@@ -22,14 +22,60 @@ header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;bac
 .identity .brand,.home .identity .brand{font:clamp(16px,1.45vw,23px) var(--big);text-decoration:none;gap:9px}
 .identity .brand b,.home .identity .brand b{transform:none;color:var(--pop)}
 .identity .brand:after,.home .identity .brand:after,.racing .identity .brand:after{display:none}
-.identity .brand .logo{
- background:linear-gradient(120deg,#fff0b3,#d28a39);box-shadow:none;transform:none;border-radius:0;margin:0;width:34px;height:39px;
- clip-path:polygon(8% 32%,0 24%,19% 6%,50% 0,81% 6%,100% 24%,92% 32%,72% 18%,54% 14%,54% 22%,75% 27%,89% 45%,89% 77%,64% 96%,64% 65%,83% 57%,83% 49%,55% 56%,55% 100%,45% 100%,45% 56%,17% 49%,17% 57%,36% 65%,36% 96%,11% 77%,11% 45%,25% 27%,46% 22%,46% 14%,28% 18%)
+/* Both marks have a fixed footprint so their motion never pushes the wordmark. */
+.identity .brand .logo{display:block;width:57px;height:60px;flex:none}
+.racing .identity .brand .logo{width:96px;height:52px}
+.logo svg{display:block;width:100%;height:100%;overflow:visible;stroke:none;fill:initial;stroke-width:initial}
+.logo .formula,.racing .logo .champion{display:none}
+.racing .logo .formula{display:block}
+.hop,.salute{transform-origin:40px 76px}
+.helmet{transform-origin:40px 42px}
+.plume{transform-origin:40px 28px}
+.eyes{transform-origin:40px 54px}
+.orbShadow{transform-origin:40px 78px}
+.glint{transform-origin:23px 33px}
+.suspension{transform-origin:72px 57px}
+.driver{transform-origin:72px 40px}
+.wheel{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+ .hop{animation:orbHop 2.7s infinite}
+ .helmet{animation:helmetSettle 2.7s infinite}
+ .plume{animation:plumeSway 1.35s infinite ease-in-out}
+ .eyes{animation:orbBlink 4.3s infinite}
+ .orbShadow{animation:orbShadow 2.7s infinite}
+ .glint{animation:brassFlash 3.5s infinite}
+ .brand:is(:hover,:focus-visible) .salute{animation:salute .62s ease-out}
+ .wheel{animation:tireSpin .44s linear infinite}
+ .suspension{animation:roadRide .32s ease-in-out infinite}
+ .driver{animation:corner .98s ease-in-out infinite}
+ .asphalt{animation:roadDash .29s linear infinite}
+ .air{animation:slipstream .46s linear infinite}
+ .brand:is(:hover,:focus-visible) .air{animation-duration:.21s}
+ .brand:is(:hover,:focus-visible) .asphalt{animation-duration:.14s}
+ .brand:is(:hover,:focus-visible) .wheel{animation-duration:.23s}
 }
-.identity .logo:before,.identity .logo:after{display:none}
+@keyframes orbHop{
+ 0%,12%,57%,100%{transform:none}
+ 18%{transform:scale(1.09,.87)}
+ 22%{transform:translateY(-6px) scale(.95,1.05)}
+ 30%{transform:translateY(-11px) rotate(-6deg)}
+ 39%{transform:scale(1.12,.84)}
+ 46%{transform:translateY(-5px) rotate(3deg)}
+ 52%{transform:scale(1.04,.95)}
+}
+@keyframes helmetSettle{0%,16%,57%,100%{transform:none}30%{transform:translateY(-3px) rotate(5deg)}39%{transform:translateY(2px)}43%{transform:translateY(-4px) rotate(-4deg)}50%{transform:rotate(2deg)}}
+@keyframes plumeSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg) skewX(-7deg)}}
+@keyframes orbBlink{0%,66%,70%,100%{transform:none}68%{transform:scaleY(.08)}}
+@keyframes orbShadow{0%,18%,39%,52%,100%{transform:none;opacity:.65}30%,46%{transform:scaleX(.62);opacity:.22}}
+@keyframes brassFlash{0%,65%,82%,100%{transform:scale(0);opacity:0}73%{transform:rotate(90deg);opacity:1}}
+@keyframes salute{0%,100%{transform:none}25%{transform:rotate(11deg) scale(1.09)}60%{transform:rotate(-5deg) scale(.98)}}
+@keyframes tireSpin{to{transform:rotate(360deg)}}
+@keyframes roadRide{0%,100%{transform:translateY(0)}25%{transform:translateY(-1.6px) rotate(.9deg)}62%{transform:translateY(.8px) rotate(-.8deg)}}
+@keyframes corner{0%,100%{transform:translate(-2px,0) rotate(-7deg)}50%{transform:translate(3px,1px) rotate(6deg)}}
+@keyframes roadDash{to{stroke-dashoffset:56}}
+@keyframes slipstream{to{stroke-dashoffset:50}}
 .racing .identity .brand{font-size:27px}
 .racing .identity .brand b{color:white;transform:skew(-10deg)}
-.racing .identity .brand .logo{width:43px;height:29px;clip-path:polygon(0 0,100% 0,56% 100%,30% 100%,63% 24%,0 24%,0 39%,49% 39%,37% 63%,0 63%);background:var(--action)}
 #racer{padding:8px 3px;background:none;border:none}
 #racer i{display:block;width:38px;height:21px;background:var(--action);border-radius:20px;padding:4px;transition:background .25s}
 #racer i:before{content:'';display:block;background:#241312;border-radius:50%;width:13px;height:13px;transition:translate .3s}
@@ -112,7 +158,8 @@ body.preferences main,.racing #battlePrefs,body:not(.racing) #racePrefs,.prefRow
 @media(max-width:720px){
  .identity{gap:4px}
  .identity .brand,.home .identity .brand{font-size:clamp(12px,3.9vw,17px);gap:5px}
- .identity .brand .logo{width:25px;height:30px}
+ .identity .brand .logo{width:40px;height:43px}
+ .racing .identity .brand .logo{width:72px;height:39px}
  .racing .identity .brand{font-size:23px}
  header>nav{display:flex;gap:2px}
  header>nav button{font-size:clamp(11px,3.1vw,14px);padding:10px 2px}
