@@ -96,6 +96,18 @@ try{
  await page.click('[data-id=Ember]')
  await click('join1')
  assert.equal((await state()).fighters[1].name,'Ember')
+ for(const id of ['plain','light','banner','sound']){
+  const button=page.locator('[data-control="'+id+'"]')
+  const before=await button.getAttribute('aria-pressed')
+  await button.click()
+  assert.notEqual(await button.getAttribute('aria-pressed'),before)
+  assert.equal(await button.getAttribute('aria-pressed'),await page.getAttribute('#'+id,'aria-pressed'))
+ }
+ await page.fill('#quickSeed','953')
+ await page.press('#quickSeed','Enter')
+ assert.equal((await state()).seed,953)
+ assert.equal(await page.inputValue('#seed'),'953')
+ assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  assert.deepEqual(errors,[])
  console.log('Verified catalog tabs, lane assignment, team drag, keyboard reordering, mobile layout and URL persistence.')
 }finally{await browser.close()}

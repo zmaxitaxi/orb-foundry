@@ -4771,3 +4771,5 @@ Checked 9,936 matchups, 864 solo/pair comparisons, custom walls, audio, source a
 Relays now replace fighters on the knockout tick. The winning lineup includes all team members, with a single team result in both aspect ratios. Verified four consecutive switches, replay, team status, portrait MP4 and landscape finishes.
 
 Racer playback now runs at 75% with one centered, beat-scheduled voice across both lanes. Removed Highlights. Layers includes course presets and custom HP. Added three piano arrangements and score wrapping. Checked 9,936 pairings and 864 analytics comparisons, preview and standalone controls, mobile layout, and MP4s including Fuse vs Magnet seed 395473977.
+
+Racer now scores physical contact directly and groups impacts within 100 ms. Removed queued beat playback. Race exports compensate for measured AAC priming when available. Battle setup mirrors appearance, preview sound and seed controls from Settings.

@@ -106,6 +106,8 @@ Cyan and coral rings mark teammates. Allies bounce off one another without frien
 
 Run `node source/teams-test.mjs` for simultaneous battle coverage. [Play Foil and Drift vs Arc and Ember](watch.html?mode=long&format=teams&a=Foil&b=Arc&q0=Drift.100&q1=Ember.100&seed=15).
 
+Battle setup includes quick controls for plain orbs, light theme, ultimate alerts, preview sound and the seed. These mirror Settings and stay outside the player.
+
 ### Orb Racer
 
 Choose **Orb Racer** from home or the studio tabs. [Fibonacci vs Golden Ratio](watch.html?mode=race&raceSeed=44) uses the million-point course. [Try the landscape marathon](watch.html?mode=race&shape=wide&course=Marathon&raceSeed=44) for a trillion-point finish. Choose a different racer above either lane or tap a portrait to cycle. The two axes are independent. Shorts and Long form change framing. Sprint, Classic and Marathon change the course. Both cameras look down the same two vertical lanes.
@@ -122,7 +124,7 @@ Choose Shorts or Long form, Layers, Music and Shuffle on the setup screen. Setti
 
 All 24 racers run at 75% of the original simulation speed. The 120 Hz clock drives replay, analytics and MP4 output. Three physics steps run every four clock ticks. Outcomes and launch conditions are unchanged.
 
-Both lanes feed a single centered instrument. Bounces supply up to four upcoming notes. Simultaneous contacts play in sequence on the same beat grid. Notes fade before the next attack. Breaks and ability effects use short unpitched sounds in music mode. Effects only preserves the original sounds. After the final note, the entire score repeats. Continue song carries the next score position to a new race. Replay keeps the original starting position.
+Both lanes share one centered instrument. Floor, wall and Pack collisions play the next note at contact. Contacts within 100 ms of a scored hit share that note. No notes are queued. Delayed abilities, breaks without a bounce and the finish use unpitched effects. Racer MP4 export measures AAC encoder delay with a silent local test when WebCodecs decoding is available. Effects only preserves the original sounds. After the final note, the entire score repeats. Continue song carries the next score position to a new race. Replay keeps the original starting position.
 
 Fourteen synthesized arrangements include Runaway, Clocks and Blinding Lights on piano. Pop selections are short instrumental interpretations. Check music rights before publishing.
 

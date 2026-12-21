@@ -73,7 +73,7 @@ export function raceSound(e){
 }
 
 // Nothing pitched underneath the melody. Breaks and the finish retain a
-// short, unpitched material sound. Note envelopes close before the next beat.
+// short, unpitched material sound. Note envelopes close before the next scored contact.
 function melodic(e,score){
  if(e.note==null){
   const win=e.kind==='win',broken=e.kind==='break'

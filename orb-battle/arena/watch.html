@@ -708,6 +708,20 @@ body.wide:not(.ready) main{row-gap:0}
  .home .brand{scale:.8;transform-origin:left center}
  #intro h1{top:23%;font-size:min(10vw,13dvh)}
 }
+#battleQuick{display:none}
+.ready #battleQuick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin:17px auto 0}
+#battleQuick button,#battleQuick label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550;color:var(--muted)}
+#battleQuick button{background:transparent;border:1px solid transparent;padding:7px 4px;white-space:nowrap}
+#battleQuick button:hover{color:inherit}
+#battleQuick button:before{content:"";width:24px;height:14px;border-radius:10px;background:radial-gradient(circle at 7px 50%,var(--muted) 4px,transparent 5px),var(--line)}
+#battleQuick button[aria-pressed=true]{color:inherit}
+#battleQuick button[aria-pressed=true]:before{background:radial-gradient(circle at 17px 50%,#182018 4px,transparent 5px),#d5ff57}
+#battleQuick input{padding:6px 9px;width:119px;font-size:13px;color:inherit;font-variant-numeric:tabular-nums}
+#battleQuick label{border-left:1px solid var(--line);padding-left:18px}
+@media(max-width:720px){
+ .ready #battleQuick{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 14px;margin-top:12px}
+ #battleQuick label{grid-column:1/-1;justify-content:center;border:none;padding:6px 0}
+}
 </style>
 <body class="home">
 <header>
@@ -734,6 +748,13 @@ body.wide:not(.ready) main{row-gap:0}
 <div id="actions">
 <button id="mix"><svg viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-3-3 3 3-3 3M3 19h2q3 0 5-4m4-6q2-4 5-4h2m-3-3 3 3-3 3"/></svg>Shuffle</button>
 <button id="swap"><svg viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Swap sides</button>
+</div>
+<div id="battleQuick" role="group" aria-label="Battle options">
+<button data-control="plain">Plain orbs</button>
+<button data-control="light">Light theme</button>
+<button data-control="banner">Ultimate alert</button>
+<button data-control="sound">Sound</button>
+<label>Seed <input id="quickSeed" type="number" min="0" max="4294967295" required></label>
 </div>
 <div id="shortcuts"></div>
 <section id="deck"><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas></div>
@@ -10088,6 +10109,7 @@ async function movie(match,view,progress,signal,playback={series,tick,drawSeries
  const video={codec:'avc1.42002a',framerate:60,width,height,bitrate:11000000,latencyMode:'realtime'}
  const audio={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000}
  if(!(await VideoEncoder.isConfigSupported(video)).supported||!(await AudioEncoder.isConfigSupported(audio)).supported)throw Error('H.264 and AAC encoders required. Try Chrome on macOS.')
+ const advance=playback.alignAudio?await primingSamples(audio):0
  const target=new muxLibrary.ArrayBufferTarget()
  const mux=new muxLibrary.Muxer({target,video:{codec:'avc',width,height,frameRate:60},audio:{codec:'aac',numberOfChannels:2,sampleRate:48000},fastStart:'in-memory',firstTimestampBehavior:'offset'})
  let failure
@@ -10109,7 +10131,7 @@ async function movie(match,view,progress,signal,playback={series,tick,drawSeries
    const vf=new VideoFrame(canvas,{timestamp:ts(i),duration:ts(i+1)-ts(i)})
    ve.encode(vf,{keyFrame:i%120===0});vf.close()
    // Keep only currently ringing sounds in memory, even for long team battles.
-   const buf=new Float32Array(1600),start=i*800
+   const buf=new Float32Array(1600),start=i*800+advance
    while(cursor<match.events.length&&match.events[cursor].n*400<start+800){
     const e=match.events[cursor++]
     voices.push({at:e.n*400,samples:playback.sound({...e,hybrid:view.hybrid})})
@@ -10132,6 +10154,46 @@ async function movie(match,view,progress,signal,playback={series,tick,drawSeries
   return new Blob([target.buffer],{type:'video/mp4'})
  }finally{
   for(const enc of [ve,ae])if(enc.state!=='closed')enc.close()
+ }
+}
+
+// AAC encoders prepend different amounts of priming audio. Measure a local
+// encode/decode round trip with an isolated impulse. Nothing is played.
+async function primingSamples(config){
+ if(!window.AudioDecoder)return 0
+ const chunks=[]
+ let encoder,decoder,description,error,frames=0,peak=0,position=0
+ const fail=e=>{error=e}
+ try{
+  encoder=new AudioEncoder({error:fail,output:(chunk,meta)=>{
+   description??=meta?.decoderConfig
+   chunks.push(chunk)
+  }})
+  encoder.configure(config)
+  const data=new Float32Array(16000)
+  data[6400]=data[6401]=.95
+  const pulse=new AudioData({data,format:'f32',numberOfFrames:8000,numberOfChannels:2,sampleRate:48000,timestamp:0})
+  try{encoder.encode(pulse)}finally{pulse.close()}
+  await encoder.flush()
+  if(error||!description)return 0
+  decoder=new AudioDecoder({error:fail,output:frame=>{
+   try{
+    const samples=new Float32Array(frame.numberOfFrames)
+    frame.copyTo(samples,{planeIndex:0,format:'f32-planar'})
+    for(const [i,x] of samples.entries())if(Math.abs(x)>peak){peak=Math.abs(x);position=frames+i}
+    frames+=samples.length
+   }finally{frame.close()}
+  }})
+  decoder.configure(description)
+  for(const chunk of chunks)decoder.decode(chunk)
+  await decoder.flush()
+  const delay=position-3200
+  return !error&&peak>.05&&delay>0&&delay<=4096?delay:0
+ }catch{
+  // Preview and video export still work in encode-only browsers.
+  return 0
+ }finally{
+  for(const codec of [encoder,decoder])if(codec&&codec.state!=='closed')codec.close()
  }
 }
 
@@ -10187,48 +10249,24 @@ function race(config){
   const ball={x:250,y:571,r:53,spin:0,rotation:0,vx:(i?-1:1)*(name==='Bolt'?346+rand()*50:380+rand()*205),vy:0,power:1,prev:0,hits:0,path:[],land:0}
   return {i,name,color,rule,detail,spring,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],elastic:.87+.26*rand()}
  })
- return {config,walls,lanes,tick:0,frame:0,notes:0,pending:0,events:[],over:false,history:[]}
+ return {config,walls,lanes,tick:0,frame:0,notes:0,lastNote:null,events:[],over:false,history:[]}
 }
 function cue(m,l,kind,b,value=0,bounce=false){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
  e.song=m.config.song
- if(bounce&&e.song){
-  // Simultaneous bounces fill consecutive slots on one beat grid.
-  // Bound the buffer to a single short phrase, even when Pack splits.
-  m.pending=Math.min(4,m.pending+1)
-  m.contact=e
+ // Both lanes play one line. Contacts within 100 ms form a single
+ // attack. Never defer a note to an unrelated tick in midair.
+ if(bounce){
+  e.bounce=true
+  const gap=e.n-(m.lastNote?.n??-Infinity)
+  if(e.song&&gap>=12){
+   if(m.lastNote)m.lastNote.duration=Math.min(m.lastNote.duration,gap)
+   e.note=(m.config.startNote||0)+m.notes++
+   e.duration=72
+   m.lastNote=e
+  }
  }
  m.events.push(e)
-}
-function rhythm(song,index){
- switch(song){
- case 'joy':{
-  const j=index%62
-  if([12,27,59].includes(j))return 66
-  if([13,28,60].includes(j))return 22
-  if([14,29,61].includes(j))return 88
-  if([35,36,40,41].includes(j))return 22
-  return 44
- }
- case 'star':return index%7===6?80:40
- case 'runaway':return 84
- case 'army':return [60,20,30,30,20,80,80][index%7]
- case 'smoke':return [36,36,54,36,36,18,72,36,36,54,36,54][index%12]
- case 'stomp':return index%3===2?72:36
- case 'fifth':return index%4===3?96:28
- case 'clocks':return 34
- case 'blinding':return 36
- default:return 36
- }
-}
-function musicTick(m){
- if(!m.contact||m.over||m.tick<(m.nextBeat||0))return
- const note=(m.config.startNote||0)+m.notes
- // Keep the grid through rests, even if both lanes are airborne.
- if(!m.pending){m.nextBeat=m.tick+rhythm(m.config.song,note);return}
- const duration=rhythm(m.config.song,note)
- m.events.push({...m.contact,n:m.tick,kind:'melody',note,duration})
- m.notes++;m.pending--;m.nextBeat=m.tick+duration
 }
 function hit(m,l,b,x,value,kind){
  if(!l.hp)return
@@ -10397,7 +10435,6 @@ function raceTick(m){
  // analytics and 60 fps export all use the same 120 Hz presentation clock.
  m.tick++
  if(m.tick%4!==0)physicsStep(m)
- musicTick(m)
 }
 function physicsStep(m){
  const n=++m.frame
@@ -11099,7 +11136,7 @@ function raceSound(e){
 }
 
 // Nothing pitched underneath the melody. Breaks and the finish retain a
-// short, unpitched material sound. Note envelopes close before the next beat.
+// short, unpitched material sound. Note envelopes close before the next scored contact.
 function melodic(e,score){
  if(e.note==null){
   const win=e.kind==='win',broken=e.kind==='break'
@@ -11944,7 +11981,7 @@ function installRace({params,pause,restore,pick}){
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
-  rights.textContent=length?'Shared melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  rights.textContent=length?'Bounce melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
   if(['army','smoke','runaway','clocks','blinding'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
   if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
@@ -11982,19 +12019,26 @@ function installRace({params,pause,restore,pick}){
  function audio(){
   if(mute)return
   if(!ac){ac=new AudioContext();limiter=ac.createDynamicsCompressor();limiter.threshold.value=-9;limiter.attack.value=.002;limiter.connect(ac.destination)}
-  soundOrigin=ac.currentTime+.045-m.tick/120
   ac.resume()
  }
- let soundOrigin=0,lastNote
+ let lastNote
  function play(e){
   const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
-  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter)
-  const at=Math.max(ac.currentTime,soundOrigin+e.n/120)
-  if(e.note!=null){
-   if(lastNote?.context===ac)lastNote.stop(at)
-   lastNote=src
+  const src=ac.createBufferSource()
+  src.buffer=buf
+  if(e.note==null){src.connect(limiter);src.start();return}
+  // Release the previous voice over a few samples to avoid a hard cut.
+  // The new attack starts in the very frame that draws the collision.
+  const at=ac.currentTime
+  if(lastNote?.src.context===ac){
+   lastNote.gain.gain.setValueAtTime(1,at)
+   lastNote.gain.gain.linearRampToValueAtTime(0,at+.003)
+   lastNote.src.stop(at+.003)
   }
+  const gain=ac.createGain()
+  src.connect(gain);gain.connect(limiter)
+  lastNote={src,gain}
   src.start(at)
  }
  function toggle(){
@@ -12008,12 +12052,7 @@ function installRace({params,pause,restore,pick}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ac&&!mute&&ms<250){
-   // Schedule against Web Audio time so animation-frame jitter cannot swing the beat.
-   const drift=soundOrigin+m.tick/120-ac.currentTime
-   if(drift<.005||drift>.10)soundOrigin=ac.currentTime+.045-m.tick/120
-   for(const e of m.events.slice(from))play(e)
-  }
+  if(ac&&!mute&&ms<250)for(const e of m.events.slice(from))play(e)
   draw()
   if(post>=186){live=false;buttons()}
  }
@@ -12098,7 +12137,7 @@ function installRace({params,pause,restore,pick}){
   const session={...m,config:{...m.config},events:m.events.map(e=>({...e}))}
   job=new AbortController();buttons()
   try{
-   const blob=await movie(session,{...view},v=>info.textContent='Rendering '+v+'%',job.signal,{series:race,tick:raceTick,drawSeries:raceDraw,sound:raceSound})
+   const blob=await movie(session,{...view},v=>info.textContent='Rendering '+v+'%',job.signal,{series:race,tick:raceTick,drawSeries:raceDraw,sound:raceSound,alignAudio:true})
    const a=document.createElement('a')
    a.href=URL.createObjectURL(blob);a.download=session.config.names.join('-vs-')+'-'+session.config.course+'-'+session.config.seed+(session.config.wide?'-wide':'-short')+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
    info.textContent='MP4 ready · '+(blob.size/1e6).toFixed(1)+' MB'
@@ -12178,9 +12217,19 @@ const everyone=Object.keys(roster).sort(),params=raceParams.get('mode')==='race'
  ?new URLSearchParams(history.state.battleQuery):raceParams
 const view={plain:params.get('plain')==='1',light:params.get('light')==='1',banner:params.get('banner')!=='0',hybrid:haveTakes&&params.get('hybrid')!=='0'}
 if(!haveTakes)$('#hybrid').style.display='none'
+// Setup shortcuts and Settings share a single set of handlers.
+const quickControls=document.querySelectorAll('#battleQuick [data-control]')
+for(const button of quickControls)button.onclick=()=>$('#'+button.dataset.control).click()
+function syncQuick(){
+ for(const button of quickControls){
+  const target=$('#'+button.dataset.control)
+  button.setAttribute('aria-pressed',target.getAttribute('aria-pressed')||'false')
+ }
+}
 function appearance(){
  document.body.classList.toggle('light',view.light)
  for(const key of Object.keys(view))$('#'+key).setAttribute('aria-pressed',view[key])
+ syncQuick()
 }
 appearance()
 for(const key of Object.keys(view))$('#'+key).onclick=()=>{
@@ -12581,6 +12630,7 @@ function refresh(){
  $('#replay').hidden=playing||post>=186
  $('#sound').textContent='Battle sounds'
  $('#sound').setAttribute('aria-pressed',enabled)
+ syncQuick()
  $('#voice').setAttribute('aria-pressed',voice)
  $('#skip').hidden=match.over
  $('#download').hidden=!match.over&&!exportJob
@@ -12614,7 +12664,7 @@ function reset(seed,start=false,inPlayer=false){
  }
  setTimeout(()=>warm(0),0)
  menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&match.config.seed===seed)
- $('#seed').value=match.config.seed
+ $('#quickSeed').value=$('#seed').value=match.config.seed
  syncURL()
  canvas.setAttribute('aria-label',match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '))
  drawSeries(ctx,match,0,view);refresh()
@@ -12671,6 +12721,11 @@ $('#mix').onclick=()=>{
  pair=[first,others[fresh()%others.length]]
  updateMatch(fresh())
 }
+$('#quickSeed').onchange=({target})=>{
+ if(!target.validity.valid)target.value=match.config.seed
+ else if(+target.value!==match.config.seed)updateMatch(+target.value)
+}
+$('#quickSeed').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 $('#seedForm').onsubmit=e=>{e.preventDefault();reset(+$('#seed').value,true)}
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
 $('#voice').onclick=()=>{voice=!voice;if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}

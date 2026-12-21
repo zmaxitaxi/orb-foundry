@@ -68,7 +68,7 @@ for(const song of ['runaway','clocks','blinding','elise','star','joy','canon','a
  assert.deepEqual(raceSound({...first,note:scoreLength(song)})[0],raceSound(first)[0])
  for(const [j,e] of notes.entries()){
   assert.equal(e.note,j)
-  assert.equal(e.kind,'melody')
+  assert(e.bounce)
   if(j)assert(e.n>=notes[j-1].n+notes[j-1].duration)
  }
  for(const e of [notes[0],notes[8],m.events.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
@@ -111,14 +111,19 @@ for(const config of [
  {names:['Frost','Fuse'],seed:4,song:'army',course:'Classic'}
 ]){
  const m=finish(config)
- const notes=m.events.filter(e=>e.kind==='melody')
+ const notes=m.events.filter(e=>e.note!=null)
  assert.equal(m.frame,Math.ceil(m.tick*.75))
  if(config.song==='joy'){
   assert.equal(m.frame,2562)
   assert.equal(notes[0].n,69)
-  assert.equal(notes[1].n,113)
+  assert.equal(notes[1].n,199)
  }
  if(config.song==='star')assert(notes.length>2*scoreLength('star'))
+ // Independently reconstruct note onsets from the raw physical contacts.
+ const expectedTicks=[]
+ for(const e of m.events)if(e.bounce&&e.n-(expectedTicks.at(-1)??-Infinity)>=12)expectedTicks.push(e.n)
+ assert.deepEqual(notes.map(e=>e.n),expectedTicks)
+ assert(notes.every(e=>['hit','wall','charge','break'].includes(e.kind)))
  let end=0
  for(const e of notes){
   const [l,r]=raceSound(e)

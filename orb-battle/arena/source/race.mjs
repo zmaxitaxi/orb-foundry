@@ -49,48 +49,24 @@ export function race(config){
   const ball={x:250,y:571,r:53,spin:0,rotation:0,vx:(i?-1:1)*(name==='Bolt'?346+rand()*50:380+rand()*205),vy:0,power:1,prev:0,hits:0,path:[],land:0}
   return {i,name,color,rule,detail,spring,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],elastic:.87+.26*rand()}
  })
- return {config,walls,lanes,tick:0,frame:0,notes:0,pending:0,events:[],over:false,history:[]}
+ return {config,walls,lanes,tick:0,frame:0,notes:0,lastNote:null,events:[],over:false,history:[]}
 }
 function cue(m,l,kind,b,value=0,bounce=false){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
  e.song=m.config.song
- if(bounce&&e.song){
-  // Simultaneous bounces fill consecutive slots on one beat grid.
-  // Bound the buffer to a single short phrase, even when Pack splits.
-  m.pending=Math.min(4,m.pending+1)
-  m.contact=e
+ // Both lanes play one line. Contacts within 100 ms form a single
+ // attack. Never defer a note to an unrelated tick in midair.
+ if(bounce){
+  e.bounce=true
+  const gap=e.n-(m.lastNote?.n??-Infinity)
+  if(e.song&&gap>=12){
+   if(m.lastNote)m.lastNote.duration=Math.min(m.lastNote.duration,gap)
+   e.note=(m.config.startNote||0)+m.notes++
+   e.duration=72
+   m.lastNote=e
+  }
  }
  m.events.push(e)
-}
-function rhythm(song,index){
- switch(song){
- case 'joy':{
-  const j=index%62
-  if([12,27,59].includes(j))return 66
-  if([13,28,60].includes(j))return 22
-  if([14,29,61].includes(j))return 88
-  if([35,36,40,41].includes(j))return 22
-  return 44
- }
- case 'star':return index%7===6?80:40
- case 'runaway':return 84
- case 'army':return [60,20,30,30,20,80,80][index%7]
- case 'smoke':return [36,36,54,36,36,18,72,36,36,54,36,54][index%12]
- case 'stomp':return index%3===2?72:36
- case 'fifth':return index%4===3?96:28
- case 'clocks':return 34
- case 'blinding':return 36
- default:return 36
- }
-}
-function musicTick(m){
- if(!m.contact||m.over||m.tick<(m.nextBeat||0))return
- const note=(m.config.startNote||0)+m.notes
- // Keep the grid through rests, even if both lanes are airborne.
- if(!m.pending){m.nextBeat=m.tick+rhythm(m.config.song,note);return}
- const duration=rhythm(m.config.song,note)
- m.events.push({...m.contact,n:m.tick,kind:'melody',note,duration})
- m.notes++;m.pending--;m.nextBeat=m.tick+duration
 }
 function hit(m,l,b,x,value,kind){
  if(!l.hp)return
@@ -259,7 +235,6 @@ export function raceTick(m){
  // analytics and 60 fps export all use the same 120 Hz presentation clock.
  m.tick++
  if(m.tick%4!==0)physicsStep(m)
- musicTick(m)
 }
 function physicsStep(m){
  const n=++m.frame

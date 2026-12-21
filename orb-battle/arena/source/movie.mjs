@@ -10,6 +10,7 @@ export async function movie(match,view,progress,signal,playback={series,tick,dra
  const video={codec:'avc1.42002a',framerate:60,width,height,bitrate:11000000,latencyMode:'realtime'}
  const audio={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000}
  if(!(await VideoEncoder.isConfigSupported(video)).supported||!(await AudioEncoder.isConfigSupported(audio)).supported)throw Error('H.264 and AAC encoders required. Try Chrome on macOS.')
+ const advance=playback.alignAudio?await primingSamples(audio):0
  const target=new muxLibrary.ArrayBufferTarget()
  const mux=new muxLibrary.Muxer({target,video:{codec:'avc',width,height,frameRate:60},audio:{codec:'aac',numberOfChannels:2,sampleRate:48000},fastStart:'in-memory',firstTimestampBehavior:'offset'})
  let failure
@@ -31,7 +32,7 @@ export async function movie(match,view,progress,signal,playback={series,tick,dra
    const vf=new VideoFrame(canvas,{timestamp:ts(i),duration:ts(i+1)-ts(i)})
    ve.encode(vf,{keyFrame:i%120===0});vf.close()
    // Keep only currently ringing sounds in memory, even for long team battles.
-   const buf=new Float32Array(1600),start=i*800
+   const buf=new Float32Array(1600),start=i*800+advance
    while(cursor<match.events.length&&match.events[cursor].n*400<start+800){
     const e=match.events[cursor++]
     voices.push({at:e.n*400,samples:playback.sound({...e,hybrid:view.hybrid})})
@@ -54,5 +55,45 @@ export async function movie(match,view,progress,signal,playback={series,tick,dra
   return new Blob([target.buffer],{type:'video/mp4'})
  }finally{
   for(const enc of [ve,ae])if(enc.state!=='closed')enc.close()
+ }
+}
+
+// AAC encoders prepend different amounts of priming audio. Measure a local
+// encode/decode round trip with an isolated impulse. Nothing is played.
+async function primingSamples(config){
+ if(!window.AudioDecoder)return 0
+ const chunks=[]
+ let encoder,decoder,description,error,frames=0,peak=0,position=0
+ const fail=e=>{error=e}
+ try{
+  encoder=new AudioEncoder({error:fail,output:(chunk,meta)=>{
+   description??=meta?.decoderConfig
+   chunks.push(chunk)
+  }})
+  encoder.configure(config)
+  const data=new Float32Array(16000)
+  data[6400]=data[6401]=.95
+  const pulse=new AudioData({data,format:'f32',numberOfFrames:8000,numberOfChannels:2,sampleRate:48000,timestamp:0})
+  try{encoder.encode(pulse)}finally{pulse.close()}
+  await encoder.flush()
+  if(error||!description)return 0
+  decoder=new AudioDecoder({error:fail,output:frame=>{
+   try{
+    const samples=new Float32Array(frame.numberOfFrames)
+    frame.copyTo(samples,{planeIndex:0,format:'f32-planar'})
+    for(const [i,x] of samples.entries())if(Math.abs(x)>peak){peak=Math.abs(x);position=frames+i}
+    frames+=samples.length
+   }finally{frame.close()}
+  }})
+  decoder.configure(description)
+  for(const chunk of chunks)decoder.decode(chunk)
+  await decoder.flush()
+  const delay=position-3200
+  return !error&&peak>.05&&delay>0&&delay<=4096?delay:0
+ }catch{
+  // Preview and video export still work in encode-only browsers.
+  return 0
+ }finally{
+  for(const codec of [encoder,decoder])if(codec&&codec.state!=='closed')codec.close()
  }
 }

@@ -21,9 +21,19 @@ const everyone=Object.keys(roster).sort(),params=raceParams.get('mode')==='race'
  ?new URLSearchParams(history.state.battleQuery):raceParams
 const view={plain:params.get('plain')==='1',light:params.get('light')==='1',banner:params.get('banner')!=='0',hybrid:haveTakes&&params.get('hybrid')!=='0'}
 if(!haveTakes)$('#hybrid').style.display='none'
+// Setup shortcuts and Settings share a single set of handlers.
+const quickControls=document.querySelectorAll('#battleQuick [data-control]')
+for(const button of quickControls)button.onclick=()=>$('#'+button.dataset.control).click()
+function syncQuick(){
+ for(const button of quickControls){
+  const target=$('#'+button.dataset.control)
+  button.setAttribute('aria-pressed',target.getAttribute('aria-pressed')||'false')
+ }
+}
 function appearance(){
  document.body.classList.toggle('light',view.light)
  for(const key of Object.keys(view))$('#'+key).setAttribute('aria-pressed',view[key])
+ syncQuick()
 }
 appearance()
 for(const key of Object.keys(view))$('#'+key).onclick=()=>{
@@ -424,6 +434,7 @@ function refresh(){
  $('#replay').hidden=playing||post>=186
  $('#sound').textContent='Battle sounds'
  $('#sound').setAttribute('aria-pressed',enabled)
+ syncQuick()
  $('#voice').setAttribute('aria-pressed',voice)
  $('#skip').hidden=match.over
  $('#download').hidden=!match.over&&!exportJob
@@ -457,7 +468,7 @@ function reset(seed,start=false,inPlayer=false){
  }
  setTimeout(()=>warm(0),0)
  menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&match.config.seed===seed)
- $('#seed').value=match.config.seed
+ $('#quickSeed').value=$('#seed').value=match.config.seed
  syncURL()
  canvas.setAttribute('aria-label',match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '))
  drawSeries(ctx,match,0,view);refresh()
@@ -514,6 +525,11 @@ $('#mix').onclick=()=>{
  pair=[first,others[fresh()%others.length]]
  updateMatch(fresh())
 }
+$('#quickSeed').onchange=({target})=>{
+ if(!target.validity.valid)target.value=match.config.seed
+ else if(+target.value!==match.config.seed)updateMatch(+target.value)
+}
+$('#quickSeed').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 $('#seedForm').onsubmit=e=>{e.preventDefault();reset(+$('#seed').value,true)}
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
 $('#voice').onclick=()=>{voice=!voice;if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}

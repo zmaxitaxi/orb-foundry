@@ -233,7 +233,7 @@ export function installRace({params,pause,restore,pick}){
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
-  rights.textContent=length?'Shared melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  rights.textContent=length?'Bounce melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
   if(['army','smoke','runaway','clocks','blinding'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
   if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
@@ -271,19 +271,26 @@ export function installRace({params,pause,restore,pick}){
  function audio(){
   if(mute)return
   if(!ac){ac=new AudioContext();limiter=ac.createDynamicsCompressor();limiter.threshold.value=-9;limiter.attack.value=.002;limiter.connect(ac.destination)}
-  soundOrigin=ac.currentTime+.045-m.tick/120
   ac.resume()
  }
- let soundOrigin=0,lastNote
+ let lastNote
  function play(e){
   const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
-  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter)
-  const at=Math.max(ac.currentTime,soundOrigin+e.n/120)
-  if(e.note!=null){
-   if(lastNote?.context===ac)lastNote.stop(at)
-   lastNote=src
+  const src=ac.createBufferSource()
+  src.buffer=buf
+  if(e.note==null){src.connect(limiter);src.start();return}
+  // Release the previous voice over a few samples to avoid a hard cut.
+  // The new attack starts in the very frame that draws the collision.
+  const at=ac.currentTime
+  if(lastNote?.src.context===ac){
+   lastNote.gain.gain.setValueAtTime(1,at)
+   lastNote.gain.gain.linearRampToValueAtTime(0,at+.003)
+   lastNote.src.stop(at+.003)
   }
+  const gain=ac.createGain()
+  src.connect(gain);gain.connect(limiter)
+  lastNote={src,gain}
   src.start(at)
  }
  function toggle(){
@@ -297,12 +304,7 @@ export function installRace({params,pause,restore,pick}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ac&&!mute&&ms<250){
-   // Schedule against Web Audio time so animation-frame jitter cannot swing the beat.
-   const drift=soundOrigin+m.tick/120-ac.currentTime
-   if(drift<.005||drift>.10)soundOrigin=ac.currentTime+.045-m.tick/120
-   for(const e of m.events.slice(from))play(e)
-  }
+  if(ac&&!mute&&ms<250)for(const e of m.events.slice(from))play(e)
   draw()
   if(post>=186){live=false;buttons()}
  }
@@ -387,7 +389,7 @@ export function installRace({params,pause,restore,pick}){
   const session={...m,config:{...m.config},events:m.events.map(e=>({...e}))}
   job=new AbortController();buttons()
   try{
-   const blob=await movie(session,{...view},v=>info.textContent='Rendering '+v+'%',job.signal,{series:race,tick:raceTick,drawSeries:raceDraw,sound:raceSound})
+   const blob=await movie(session,{...view},v=>info.textContent='Rendering '+v+'%',job.signal,{series:race,tick:raceTick,drawSeries:raceDraw,sound:raceSound,alignAudio:true})
    const a=document.createElement('a')
    a.href=URL.createObjectURL(blob);a.download=session.config.names.join('-vs-')+'-'+session.config.course+'-'+session.config.seed+(session.config.wide?'-wide':'-short')+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
    info.textContent='MP4 ready · '+(blob.size/1e6).toFixed(1)+' MB'

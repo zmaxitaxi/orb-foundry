@@ -708,6 +708,20 @@ body.wide:not(.ready) main{row-gap:0}
  .home .brand{scale:.8;transform-origin:left center}
  #intro h1{top:23%;font-size:min(10vw,13dvh)}
 }
+#battleQuick{display:none}
+.ready #battleQuick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin:17px auto 0}
+#battleQuick button,#battleQuick label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550;color:var(--muted)}
+#battleQuick button{background:transparent;border:1px solid transparent;padding:7px 4px;white-space:nowrap}
+#battleQuick button:hover{color:inherit}
+#battleQuick button:before{content:"";width:24px;height:14px;border-radius:10px;background:radial-gradient(circle at 7px 50%,var(--muted) 4px,transparent 5px),var(--line)}
+#battleQuick button[aria-pressed=true]{color:inherit}
+#battleQuick button[aria-pressed=true]:before{background:radial-gradient(circle at 17px 50%,#182018 4px,transparent 5px),#d5ff57}
+#battleQuick input{padding:6px 9px;width:119px;font-size:13px;color:inherit;font-variant-numeric:tabular-nums}
+#battleQuick label{border-left:1px solid var(--line);padding-left:18px}
+@media(max-width:720px){
+ .ready #battleQuick{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 14px;margin-top:12px}
+ #battleQuick label{grid-column:1/-1;justify-content:center;border:none;padding:6px 0}
+}
 </style>
 <body class="home">
 <header>
@@ -734,6 +748,13 @@ body.wide:not(.ready) main{row-gap:0}
 <div id="actions">
 <button id="mix"><svg viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-3-3 3 3-3 3M3 19h2q3 0 5-4m4-6q2-4 5-4h2m-3-3 3 3-3 3"/></svg>Shuffle</button>
 <button id="swap"><svg viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Swap sides</button>
+</div>
+<div id="battleQuick" role="group" aria-label="Battle options">
+<button data-control="plain">Plain orbs</button>
+<button data-control="light">Light theme</button>
+<button data-control="banner">Ultimate alert</button>
+<button data-control="sound">Sound</button>
+<label>Seed <input id="quickSeed" type="number" min="0" max="4294967295" required></label>
 </div>
 <div id="shortcuts"></div>
 <section id="deck"><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas></div>
