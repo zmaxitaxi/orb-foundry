@@ -1,0 +1,143 @@
+sword|Blade sweep|Foil swings continuously. Cutting a clone lengthens the blade. Striking the crowned shark knocks it away.|Rising cut notes and a heavier clang
+duplicator|Feeding frenzy|Pack spawns a shark every two wall bounces in the duel. Clones can split after three more bounces.|Two rising bubbles
+orbital|Gravity beads|A wall strike stamps a moon into the rim. It clicks into the next open orbit and lights up only when it deals damage.|Marble click per moon
+unarmed|Rope burn|Knuckle wraps another turn of tape around its fists after each bounce. The next punch leaves a deeper knuckle print.|Cloth rip into bass knock
+slammy|Belly flop|Thud pulls its horns in, hangs for a beat and flattens against the slab. A wider dent records each power increase.|Tuba drop
+vampire|Heart siphon|Nectar folds both wings into a heart. Fangs lock, a pink pulse travels home and the cheeks fill with the stolen HP.|Crunch, ascending thirds
+turret|Nest gun|Rivet sheds a shell at its feet. Legs pin it in place and a barrel kicks back with each permanent emplacement shot.|Ratchet and cork pop
+flash|False start|Zip folds both ears into a bolt. Every old position hangs briefly as a yellow outline while the real ears spring open at the stop.|Zip then rubber squeal
+reactor|Critical mass|Melty goes transparent as three rings align. The white core expands to the exact blast radius, then collapses to a pea.|Rising hum and gated boom
+sniper|Bank shot|Scope closes the outer iris. A single red dot jumps to the predicted bank point and the round chisels a white notch there.|Shutter, ricochet ping
+draftmaster|Quick draw|Dealer fans weapon cards. The selected silhouette slides out as a gun at range or a blade up close. The rejected cards fold away.|Card flick into weapon note
+blue-sun|Eight horizons|Eight sunspots open like pupils before eight beams snap out. Only a beam touching a target stays white at the next tick.|Eight-string rake
+black-hole|Event horizon|Maw swallows its own orbit. Nearby trails bend inward and the final captive streak disappears as the pull ends.|Reversed bell, sudden silence
+tripwire|Red stitch|Spool pins a wall contact with a knot. The thread snaps straight to the last pin and vibrates where an enemy crosses.|Taut string twang
+hydrogen-bomb|Last wick|A glowing ember crawls toward Hiss. The last spark vanishes into the shell before a white bubble grows and breaks.|Fuse sputter, deep clap
+necromancer|Bone choir|Crypt lifts a skull that splits into two jawbones. Each lands as a tiny archer. Their jaws bite shut as they shoot.|Bone clacks in stereo
+poison|Sour kiss|Toad puffs its throat and stamps a wet green lip mark on contact. Five drops run off the mark, one per damage tick.|Wet pop and five drips
+spikey|Living fence|Thorn braces with both paws. A quill stays behind at the wall and unfolds point first. A struck quill flexes and snaps back.|Wood spring and metal tick
+snake|Shed skin|Coil leaves a hollow scale at each qualifying bounce. The third scale fills and locks into a new solid tail segment.|Three-step rattle
+virus|Chain sneeze|Achoo swells one cheek and sneezes a tiny clone onto the rival. The colony doubles its chatter as the stack count rises.|Stuttering squeaks
+shrapnel|Breakaway armor|Flak sheds only the side of the shell that touched the wall. Those plates spin into sharp fragments and the soft side regrows.|Ceramic crackle
+cobwebs|Silk harp|Tangle raises a back leg at contact. The strand stays connected as the spider moves and ripples from the exact point of a crossing.|Plucked nylon
+apple|Bad seed|Pip throws the fruit in a lazy arc. A friendly catch leaves a neat core and a green pulse. An enemy catch spits seeds outward.|Bite or seed spray
+absorber|Borrowed skin|Gulp inhales the selected enemy symbol through the straw. A matching patch blooms on its back before its first borrowed attack.|Slurp, then rival sound
+batman|Lily skip|Skip flicks a crescent from behind one cheek. Every bank sheds a petal and the last curve slides back under the chin.|Skipping stone taps
+ying-yang|Turn of tide|Dusk rolls the dividing line across its face. The pale half stretches into a speed trail and the dark half compacts into a heavy fist.|High and low bells alternate
+trapper|Running knot|Hitch flicks three loose loops. Each tightens independently around a caught body, with a strain notch for every damage tick.|Rope creak
+hive-ball|Royal orders|Buzz points both antennae at a target. Scouts leave the honeycomb one cell at a time and fold their wings to dive.|Pitch-tracking buzz
+zeus|Thunder triangle|Nimbus seeds three static dots. Two edges draw in hairlines and the third closes a live triangle that ticks only inside its border.|Three dry snaps
+glass-ball|Fault line|Chime shows a hairline crack that branches into the actual shard count. Each piece keeps a bright leading edge until spent.|Glass chimes
+pistol|Double bill|Pop inflates the left cheek then the right. Two pellets leave in that order, knocking the bill sideways twice.|Dry double pop
+shotgun|Wide buck|Buck spreads both horns to the angle of the pellet fan. They spring shut as a broad wedge erupts.|Wide sand blast
+rifle|Five count|Salvo raises five dorsal plates. One folds per shot and each round loses a stripe on its two allowed banks.|Five short ticks
+sawball|Counterspin|Grind winds its two saws in opposite directions. Contact sprays sparks along each tangent while the face stays upright.|Two detuned saw notes
+cutter|Red seam|Snip pinches the air shut. A red seam opens into the actual damage zone and its edges zipper together as the timer expires.|Scissor snick and ticking
+trident|Barbed tide|Brine coils around the shaft and launches all three prongs. A pinned fork bends for three seconds then springs free.|Underwater gong
+lazer|Light leak|Lux narrows its eye to a line. A hairline spans both walls before the damaging beam opens to full width.|Sine chirp into buzz
+charger|Charger crater|Blink paws the floor, leaving a hollow outline. Both horns appear at the destination a beat before the body slams down.|Vacuum pop and impact
+parasites|Anchor bite|Cling opens its legs like a trap. On a latch, its feet turn into fixed anchors and the feeding tube pulses at each drain.|Suction ticks
+grappler|Reel in|Anchor shoots a curled hook that opens in flight. The cable draws taut on the weapon hit, then whips slack on body impact.|Chain whip, two clunks
+train|Third whistle|Toot grows one smoke puff per bank. On the third, the puffs become wheels and a locomotive barrels along the marked line.|Three whistles and rail clatter
+frost-ball|Shelf break|Floe balances a snow cap through two bounces. The third breaks it into a rolling avalanche with independent ice ricochets.|Snow crush and crystal ticks
+jackpot|Seventh spin|Lucky pulls an ear like a lever. Each failed spin lights another whisker. On the payout the reel bursts through its frame.|Slowing ticks, coin chord
+boxer|Spring jab|Mitt sights down one glove, draws it to the cheek, stretches to the target, flattens the glove on contact and shakes out the wrist.|Breath, leather smack
+artist|Wet paint|Daub draws the summon in a single stroke. The final dot becomes its eye and the creature steps off the paint.|Brush scrape and chirp
+monster|Twin hammers|Bruise raises both heavy fists. One pins the target while the other punches a crater through the first dust ring.|Staggered low knocks
+fairy|Wishbone|Wisp ties a star to a winding wand trail. The star follows the rival while the thread slowly unspools behind it.|Gliding flute
+commander|Flight deck|Scout fans its feathers into launch rails. Drones leave in formation, bank above the enemy and drop two sizes of payload.|Radio blip and rain clicks
+speed|Slipstream|Dart pulls its wings into a point. More feathers stay in the wake as speed grows, snapping back into place on the bank.|Climbing whistle
+drill|Bore down|Auger digs in with the nose cone. The tip keeps turning as the body slows and curls of block peel away from the contact.|Low ratcheting drill
+x-squared|X Squared press|Tile stamps a row along each edge. The rows snap into a square, then all cells strike the slab together.|Grid of muted pops
+fibonacci|Shell sum|Sprout draws two adjacent shell chambers. They peel free and merge into the next chamber on impact.|Two notes resolve upward
+sylvester|Seed vault|Bloom gathers the old seed heads into one pod. An extra seed slips in before it opens into the next larger flower.|Layered seed clicks
+lucas|Twin kernels|Seedling starts with two kernels on one side and one on the other. The last two bunches join at the stem before dropping.|Uneven three-note pickup
+tetration|Tower fall|Stack balances smaller exponent blocks on its head. The highest lights first and the chain runs downward into a single strike.|Pitch staircase down
+professor|Professor change|Chalk fogs both lenses, draws the next formula across them and wipes them clean to reveal the new form.|Chalk tap and lens squeak
+trifecta|Third ripple|Triad banks two faint rings under the slab. The third contact releases all three at different speeds.|Three concentric booms
+gravitator|Sink well|Plummet turns the floor into a shallow bowl. Loose fragments curve toward the lowest point and spring free at release.|Pitch bends down
+grower|Deep breath|Puff takes a gulp on each block hit. The belly stays larger, the fins struggle to keep up and the next hit flattens a wider arc.|Deepening water drum
+sticky|Taffy pull|Gum sticks to the contact patch while the rest stretches away. A thin pink strand shows exactly when the next rebound can begin.|Peeling tape
+super-slammy|Five ton|Quake stamps five hoof marks around the impact. The marks drop together into a second, deeper crater.|Five taps into sub hit
+piercer|Through line|Lance aligns beak and tail. A single white puncture travels through every layer and leaves matching holes.|One zip with layer clicks
+antimatter-bomb|Opposite wick|Null and a dark twin consume opposite ends of a countdown arc. The remaining arc shortens at each accelerated fuse.|Two reversed ticks
+time-bomb|Midnight|Doze blinks at the last tick. All loose fragments hang frozen until the clock hands separate again.|Clock stops mid-tick
+reality-bomb|Bad splice|Rift slides the left and right halves of the arena out of register. They lock back together under the new rule.|Tape stop
+tsar-bomb|Second sun|Boom vents small reactor pulses around a sealed core. At expiry the core opens into a much larger second shock front.|Pulse then long thunder
+all-in-one|All In One relay|Prism refracts the incoming bounce into a fan of ability colors. Only the currently active power comes into solid focus.|One timbre per power
+breaker|Weak spot|Crack taps a fault into the slab. A critical strike follows that exact fault and splits the whole face apart.|Hammer ring and split
+square-root|Root pull|Radish buries its leaves in a tiled square. One edge lifts free as the root count and whips back down.|Pluck into soft snap
+progressive|Minute hand|Pace draws a sweep around its shell. Each completed arc falls away as a heavier strike token.|Tick that deepens over time
+random|Loaded landing|Chance tumbles so rapidly its spots blur. The face that lands stays visible long enough to read the rolled damage.|Dice rattle and stop
+lag|Catch up|Jitter leaves three interrupted outlines. They rush into the live position in sequence and the last catches the hit.|Buffer stutter
+twins|Tag team|Echo stretches a cheek into a second head. Each twin compresses on its own contact and lights its half of the score.|Left and right chirps
+scissor|Cut here|Slice marks a dotted path with one claw. The second cuts along the dots and two halves peel apart.|Paired snaps
+whirlwind|Funnel|Twirl stacks loose rings into a funnel. Higher speed narrows the waist and pulls debris into tighter loops.|Rising air whistle
+rgb|Color switch|Pixel splits into red, green and blue outlines. The active channel snaps to the center and leaves the other two faint.|Three distinct pitches
+x-power|Superscript|Amp draws an X with its ears. A tiny exponent rides up one arm and expands when the crossing hits.|Ascending chirp
+super-x-power|Double exposure|Surge sends a second burning X through the first. The intersection blooms outward into the larger power strike.|Two octave hits
+phi|Golden turn|Curl unwinds its horn into a golden spiral. The new arc sweeps through a scaled outline of the previous one.|Bell and sympathetic ring
+factorial|Falling factors|Bang fans out numbered feathers. Each folds into the preceding one until only the product strikes.|Accelerating claps
+prime|No pairs|Solo tests each count for an even division into smaller rows. On a prime count a lone quill stands up and cuts the block.|Isolated high ping
+integral|Fill below|Inky traces a curve with a brush tail. The colored area below it pours into the damage bar.|Liquid glissando
+quadratic|Parabolic hop|Arc stretches a dotted parabola between contacts. The apex leaves a bead that grows with the exponent.|Curved pitch dive
+pi|Slice by slice|Crust spins a pie crust past a fixed notch. The next digit pops out on a wedge and lands face up.|Pie tin tick
+boomerang|Return address|Loop curls one ear into a v-shaped blade. The outgoing arc is solid and the returning arc unwinds into the ear again.|Reversing swoosh
+magnet|Pole swap|Poles turns the red and blue ends toward its target. Short field lines bow under strain and snap parallel on release.|Electrical thrum
+mines|Buried grin|Fuse buries its grin in the block. The grin reopens as a mine just before it bursts upward.|Muffled click and thump
+gravity|Heavy weather|Drop drags a stretched shadow beneath it. Each gravity increase shortens the ascent and deepens the landing squash.|Falling pitch and slap
+speed-impact|Speed Impact test|Crash streams small speed marks behind its horns. The marks catch up on impact and pile into a single damage flash.|Air rush into ram hit
+ricochet|Corner pocket|Bank tilts its cannon to the rebound angle. A bright dot marks each actual bank before the next segment begins.|Billiard clicks
+roulette|Last pocket|Spin pulls absorbed powers around a wheel. The pointer stops on a symbol that immediately replaces its pupil.|Ratchet slows into a chord
+architect|Brick by brick|Mason drops a chalk outline on the next build location. Bricks fly into it in load-bearing order and turn solid on completion.|Hollow masonry taps
+sawblade|Throwing teeth|Buzzcut winds a blade against its forehead. Each shot tears loose with a bright spinning rim and leaves a fresh gear behind.|Ratchet and buzz
+meteor|Orbital entry|Cinder lifts a pebble into the top margin. Its shadow grows before the flaming rock lands on the marked point.|Distant whistle, stone crunch
+godzilla|Fault stomp|Tecton plants a tiny heel. A crack outruns the foot and a delayed slab of ground kicks up behind it.|Floor crack, aftershock
+centy|One in a hundred|Penny lights the earned share of a coin rim. The lit arc peels off and cuts the matching fraction from the block.|Coin spin
+infinity|Never ends|Knot passes through its own crossing. The older outline stays in the other loop until the next multiplication replaces it.|Two tones trading places
+bouncer|Pocket springs|Pogo compresses its spring into a disc. Mini orbs jump out one at a time, each landing with a smaller copy of the squash.|Descending boings
+purple-sun|Solar boil|Nova grows violet hot spots on its rim. At the threshold they lift into looping plasma and snap back into the core.|Low glass whine
+phase-three-sun|Totality|Zenith goes dark inside a thin red ring. A jagged corona opens from the rim to reveal the final form.|Brief hush, full chord
+phase-two-sun|Sunrise|Dawn raises a second horizon across its middle. New rays unfold from below as the old ones fold inward.|Two-note swell
+cubed|Ice tray|Cubit stamps a square grid then pulls it into a cube. A corner turns toward the camera before all layers land.|Three stacked thuds
+double|Mirror kick|Duo crosses its ears. The outgoing strike splits into two mirrored kicks that land together.|Matched pair of pops
+tripler|Triple skip|Trio blows three throat bubbles. They burst across the slab from left to right on the multiplied hit.|Triplet clicks
+leech|Red straw|Sip hooks its mouth to the block. A moving bulge runs back through the tube and adds a ring to its body.|Hollow gulp
+crusher|Ballast|Ton locks another iron plate under its belly. The wheels disappear into the springs on the next landing.|Heavy metal latch
+berserker|Seeing red|Fury vents steam from both nostrils. The horns glow from base to tip as rage rises, then cool on discharge.|Snort into overdriven hit
+parasite|Hatch|Nibble sheds an egg on impact. A smaller hungry face cracks out, clings to the target and starts its own pulse.|Egg crack and fast taps
+needle|Eye of the needle|Stitch pulls a colored thread taut. Its needle punches through the slab and leaves the thread visible in the hole.|Tiny metallic zip
+multiplier|Wing product|Times closes both wings over the current factor. They open as an X and stamp the new multiplier on the hit.|Two wings clap
+snowball|Packed snow|Drift rolls loose flakes into its coat. Each new layer keeps a faint edge so the growth remains visible after a hit.|Packing snow squeak
+countdown|Last second|Tick sheds one lit segment at every count. The final segment swings like a hammer into the block.|Descending clock ticks
+copycat|Perfect echo|Ditto turns a mirror toward the rival. A reversed copy of the last damage number flips upright above its next strike.|Delayed rival hit
+critical|Bullseye|Spot blinks one eye into a targeting star. A successful critical hit pinches the star into a needle and punches through.|Single sharp bell
+100x|Hundred stamp|Centurion rolls two zeroes behind a raised fist. The fist lands as the leading one and both zeroes slam into place.|Stamp and two clanks
+artists|Color spill|Doodle drags a wet palette across the floor. Paint pools into the silhouette of the next creation before it pops upright.|Paint splat
+pancake|Short stack|Butter flips one pancake at the top of each arc. It settles on the stack at impact, making the butter pat hop higher.|Soft flap and plate tap
+tree|Root network|Grove sends hairline roots through existing cracks. Thick roots follow those lines and prise the slab apart.|Wood creak
+rain|Cloudburst|Mist darkens from the bottom up. Large drops pull the cloud downward, detach and strike the block independently.|Scattered pitched droplets
+hacker|Rewrite|Patch opens a bracket around the target value. A cursor scrubs only the changed digits and the new value locks in.|Key taps and accept chirp
+miner|Core sample|Flint drills a narrow shaft and lifts out a striped core. Each band matches a layer already drilled.|Motor grind and clean pop
+wdc|Stage door|Doorway folds into a thin portal. An incoming silhouette pushes through the membrane and lands in its own stance.|Hollow knock and arrival note
+one-punch-man|Last heartbeat|Skitter leaves one tiny heart hovering at the dodge point. The real body slips behind the attacker and a huge delayed fist catches up.|Heartbeat, vacuum slap
+gojo|Tidal lens|Vortex bends incoming trails around its wings. Warm and cool wing scales spiral into a single ink pearl that fires down the gap.|Two pitches meet
+john-rod|Line tension|Bobber arcs the rod over the target on each cast. The final loop cinches all previous line segments inward.|Fishing reel and string snap
+one-above-all|Tide table|Nacre opens its shell one notch for every orbiting pearl. The shell claps shut and the pearls converge in a ring.|Pearl clicks resolve together
+knight|Shield pivot|Bastion hides inside a shield shell. A blade rotates around the planted rim before the whole shell drives forward.|Scrape then shield gong
+ben-10|Five molts|Molt turns its five back scales like shutters. The selected scale spreads across the whole body and the discarded skin floats away.|Shell peel and form note
+darth-vader|Darth Vader|Undertow traps the target in a contracting air bubble. A crescent fin slices out and returns just before a crushing tail slap.|Low suction, double swish
+luke-skywalker|Reed vault|Vault plants a reed, bends it into a spring and vaults over the target. Two opposite diagonal cuts meet on landing.|Spring creak and two cuts
+magneto|Iron filings|Filings gathers loose metal into a defensive halo. A gap opens like a fan, then the pieces align into parallel piercing rails.|Metal rain and rail snap
+kratos|Cross tow|Tether crosses two claw chains behind the rival. The lines pull tight and a returning cleaver cuts through the slack after the slam.|Chain drag, steel catch
+doctor-strange|Wrong exit|Parallax opens a door in each eye. A shot swallowed by one emerges from the other at the reflected angle.|Left-right glass taps
+gambit|Marked deck|Flush pins bright cards to the target. A sweep of the staff turns the cards face up and the whole hand detonates in order.|Card flutter into rolling pops
+rubber|Backhand|Taffy anchors both feet to the wall. A stretched hand overshoots the rival and hits again on the way back.|Rubber twang twice
+pinball|Pinball warning|Tilt plants bumpers that glow brighter with each bank. All the lights switch off as stored momentum transfers on contact.|Arcade bells and payout
+origami|One sheet|Fold pinches into a plane, banks into a boomerang and opens as a crane. One colored crease stays visible through every fold.|Three crisp paper folds
+sand-pharaoh|Empty shell|Dune crumbles into a decoy with hollow eyes. A moving trail of beetles finds the mark and sand erupts there into the real body.|Sand rush and shell chatter
+xlr8|Wheelstorm|Rush folds its feet into wheels. The circular wake tightens into a tornado and unwinds when the feet touch down.|Wheel whir
+heatblast|Kiln breath|Ember pulls its flame inward until only a coal remains. The cheeks flare and the stored fire rolls forward in a curling wave.|Breath and fire roar
+diamondhead|Prism spear|Facet rotates one face toward the enemy. A long crystal extrudes from that facet, splinters and recedes along the same axis.|Crystal slide
+four-arms|Four count|Atlas drums the lower pair of fists into the ground. The upper pair meets overhead and lands in the gap between the first two dents.|Four staggered impacts
+cannonbolt|Shell roll|Rollo zips its spines into a smooth shell. A single stripe reveals spin speed until the shell pops open after the last bank.|Zipper and rolling rumble

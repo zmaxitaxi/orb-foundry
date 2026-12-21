@@ -1,0 +1,172 @@
+// Frozen aim point. Every entry emits the same capsules the painter reads.
+// No simulation random numbers consumed by animation or sampling.
+const {PI,sin,cos,abs,min,max,sqrt}=Math,T=2*PI
+const sat=v=>max(0,min(1,v)),rainbow=['#ff5060','#ffa637','#ffed61','#51eda3','#4bc6ff','#aa83ff']
+export function finaleParts(z,time){
+ const {x,y,p,o}=z,u=sat(time),v=sin(PI*u),q=1-(1-u)**3,h=p.c
+ const parts=[],each=(n,f)=>{for(let i=0;i<n;i++)f(i)}
+ const ring=(n,f)=>each(n,i=>f(T*i/n,i)),pt=(x,y)=>({x,y})
+ const bar=(a,b,c,d,r=14,color=h)=>parts.push({b:pt(a,b),c:pt(c,d),r,color})
+ const orb=(a,b,r=38,color=h,type='orb',angle=0)=>parts.push({b:pt(a,b),c:pt(a,b),r,color,type,angle})
+ const W=(a,b,r=60,angle=0)=>orb(a,b,r,h,'weapon',angle)
+ const path=(n,F,r=11,color=h)=>{let b=F(0);each(n,i=>{let d=F((i+1)/n);bar(...b,...d,r,color);b=d})}
+ const circle=(a,b,r,w=10,color=h,from=0,len=T)=>path(32,t=>[a+r*cos(from+len*t),b+r*sin(from+len*t)],w,color)
+ const drop=(i,delay=.07)=>sat((u-i*delay)*1.6)**2
+ switch(p.name){
+ case 'Dusk':
+  for(let j of [-1,1])circle(450+j*(560-575*v),450,302,26,h,u*T,PI*1.35)
+  break
+ case 'Zenith':
+  each(4,i=>{let a=PI*i/2+u*PI,r=656-568*v;W(x+r*cos(a),y+r*sin(a),124,a+PI);bar(x+r*cos(a),y+r*sin(a),x+(r+200)*cos(a),y+(r+200)*sin(a),16,'#ffe98d')})
+  break
+ case 'Foil':
+  for(let j of [-1,1]){let b=1250*sat((u-(j+1)*.15)*1.7)-630;bar(x+b-435,y+j*(b-435),x+b,y+j*b,22);W(x+b,y+j*b,90,j*.785)}
+  break
+ case 'Pack':
+  ring(7,a=>{let r=680-820*u;orb(x+r*cos(a),y+r*sin(a),58,h,'shark',a+PI)})
+  break
+ case 'Halo':
+  for(let j of [-1,1]){let a=j*u*T;circle(450,450,305-134*j*v,6);ring(3,b=>orb(450+(305-134*j*v)*cos(a+b),450+(305-134*j*v)*sin(a+b),48,'#ffe05c'))}
+  break
+ case 'Rivet':
+  each(6,i=>{let b=i%2?840:60,d=80+143*i;W(b,d,59,i%2?PI:0);let f=sat(2*u-i*.17);if(f>0&&f<1)bar(b+(x-b)*f,d+(y-d)*f,b+(x-b)*f*1.5,d+(y-d)*f*1.5,19)})
+  break
+ case 'Crypt':
+  each(7,i=>{let a=65+i*128,b=978-660*sin(PI*sat(u*1.5-i*.083));bar(a,940,a,b,8);W(a,b,72,-.28*sin(i+u*7))})
+  break
+ case 'Thorn':
+  ring(22,a=>{let r=610-378*v;bar(450+620*cos(a),450+620*sin(a),450+r*cos(a),450+r*sin(a),13);orb(450+r*cos(a),450+r*sin(a),34,h,'spike',a+PI)})
+  break
+ case 'Bobber':{
+  let a=220+470*u,b=850-730*u
+  for(let j of [-1,1]){bar(a,0,a+j*248*v,b,9);bar(a+j*248*v,b,a,b+105,14)}
+  W(a,b+105,64);break}
+ case 'Nimbus':
+  each(5,i=>{let a=90+i*180,b=sin(PI*sat(u*2-i*.22));if(b>.02)path(10,t=>[a+41*sin(t*51+i),t*935*b],16,'#fff38c')})
+  break
+ case 'Mist':
+  for(let j of [-1,1])path(44,t=>[t*900,450+j*(496-416*v)+47*sin(t*17+u*9)],29)
+  break
+ case 'Ember':
+  for(let j of [-1,1])for(let k=0;k<3;k++)path(12,t=>[450+j*t*(441-k*55),942-u*1010+t*(k*83+240*cos(7*u))-163*sin(PI*t)],17,rainbow[k])
+  W(450,942-u*1010,78,-1.57);break
+ case 'Knuckle':
+  each(10,i=>{let f=sin(PI*sat(u*4-i*.33));if(f>.01)W(i%2?950-f*622:-50+f*622,87+81*i,91,i%2?PI:0)})
+  break
+ case 'Thud':{
+  let b=880*sat(1.65*u)**3;W(x,b,163,PI/2)
+  if(u>.6)for(let j of [-1,1]){let a=x+j*(u-.6)*1710;bar(a,900,a,900-491*sin((u-.6)*7.85),39)}
+  break}
+ case 'Zip':
+  for(let j of [-1,1]){bar(450,935*q,450+j*450*(1-q),900,16);each(8,i=>{if(i*115<935*q)bar(450,i*115,450+j*78,i*115+34,14)})}
+  W(450,935*q,68,PI/2);break
+ case 'Scope':
+  circle(x,y,588*(1-u)+33,12)
+  if(u>.64){bar(0,y,900,y,22);bar(x,0,x,900,22)}break
+ case 'Dealer':
+  each(5,i=>{let a=(i-2)*(.06+.51*v);W(450+sin(a)*925*u,910-cos(a)*925*u,89,a-1.57)})
+  break
+ case 'Flare':
+  ring(9,a=>{a+=u*3;bar(450+83*cos(a),450+83*sin(a),450+476*v*cos(a+.44),450+476*v*sin(a+.44),18,rainbow[1])});orb(450,450,94);break
+ case 'Hiss':
+  each(21,i=>{let a=T*(u*1.46-i*.031),r=476-364*u+5*i;orb(x+r*cos(a),y+r*sin(a),i?32:56,h,i?'orb':'weapon',a+1.57)})
+  break
+ case 'Pip':
+  each(8,i=>{let a=57+112*i,b=840-784*abs(cos(4.8*sat(u*1.45-i*.057)))*(1-.4*u);orb(a,b,54,h,'apple')})
+  break
+ case 'Buzz':
+  ring(6,(a,i)=>{a+=u;let r=154+276*abs(cos(u*PI));let b=x+r*cos(a),d=y+r*sin(a);bar(b,d,x+r*cos(a+T/6),y+r*sin(a+T/6),13);W(b,d,55,a+PI)})
+  break
+ case 'Chime':
+  each(4,i=>{let a=112+i*226,b=150+82*sin(8*u+i),f=sat(1.78*u-i*.24);W(a,b,75);if(f>0&&f<1)circle(a,b,667*f,12,h,.74,1.66)})
+  break
+ case 'Brine':
+  each(5,i=>{let a=70+i*190;bar(a,900,a+211*sin(u*5),900-859*v,12);bar(0,i*186+88,900*q,i*186+88,8)})
+  break
+ case 'Anchor':
+  for(let j of [-1,1]){let a=450+j*380*cos(PI*u),b=125+635*v;bar(450,-44,a,b,10);W(a,b,106,j*(u-.5))}break
+ case 'Toot':
+  for(let j of [-1,1])each(4,i=>{let a=450+j*(1250*u-604-i*128);orb(a,450+j*128+66*sin(a*.009),62,h,'train',j===1?0:PI)})
+  break
+ case 'Wisp':{
+  const points=[[46,188],[218,138],[338,311],[466,352],[822,319],[749,632],[451,620],[466,352]]
+  each(7,i=>{let [a,b]=points[i],[c,d]=points[i+1],f=sat(u*9-i);if(f){bar(a,b,a+(c-a)*f,b+(d-b)*f,13);orb(a,b,46,h,'star',u*4)}});break}
+ case 'Bloom':
+  ring(7,a=>{a+=u*1.7;path(16,t=>{let r=434*sin(PI*t)*v;return [450+r*cos(a+.65*t),450+r*sin(a+.65*t)]},15)});orb(450,450,63,'#ffd152');break
+ case 'Stack':
+  each(12,i=>{let a=i*75+33,b=450+(i%2?-1:1)*140;W(a,b,80,PI*sat(2*u-i*.1)*.5-.85)})
+  break
+ case 'Lance':
+  for(let j of [-1,1]){let a=450+j*(1210*u-600),b=y+101*j;bar(a-j*520,b,a,b,19);W(a,b,111,j===1?0:PI)}
+  break
+ case 'Doze':
+  circle(450,450,355,11,h,PI,PI)
+  each(6,i=>{let a=1160*u-88-i*138;orb(a,791-542*abs(sin(a*.007)),64,h,'sheep')});break
+ case 'Rift':
+  for(let j of [-1,1])path(18,t=>[450+j*(365*v+20)+31*sin(t*64),t*900],25)
+  break
+ case 'Pixel':
+  each(4,i=>each(6,j=>{if(['011110','101101','111111','010010'][i][j]==='1')orb(165+112*j+82*sin(12*u),i*101-348+1124*u,45,h,'block')}));break
+ case 'Arc':
+  for(let j of [-1,1])each(6,i=>path(22,t=>[900*t,450+j*(450-(777-28*i)*sin(PI*t)*v)],11,rainbow[i]))
+  break
+ case 'Crash':
+  for(let i of [-1,1]){const b=449*abs(1-2*u);orb(450+i*(b+55),y,86,h,'train',i===1?PI:0)}
+  if(u>.5)ring(11,a=>orb(450+(u-.5)*1200*cos(a),y+(u-.5)*1200*sin(a),27,h,'block',a+u*6));break
+ case 'Mason':
+  each(5,i=>each(6,j=>{if((i+j)%3!==1)orb(74+150*j,975-(i+1)*159*sat(u*2-i*.17),64,h,'brick')}));break
+ case 'Nova':
+  path(5,t=>[450+433*v*cos(2*T*t+u),450+433*v*sin(2*T*t+u)],15)
+  ring(5,a=>orb(450+433*v*cos(a+u),450+433*v*sin(a+u),62,h,'star',a+u));break
+ case 'Butter':
+  each(9,i=>{const a=450+sin(u*6)*i*36,b=851-83*i*sat(3*u-i*.24);orb(a,b,81,h,'cake',.09*sin(6*u))})
+  break
+ case 'Grove':
+  each(9,i=>{let a=i*107+30,b=910-836*sat(2*u-(i%3)*.45);bar(a,900,a,b,15);bar(a,b,a+(i%2?72:-72),b-116,11)});break
+ case 'Fold':
+  for(let j of [-1,1])each(7,i=>{let a=450+j*(1450*u-625-i*43);orb(a,450+(i-3)*99*cos(PI*u)+118*sin(u*7+i*.4),57,h,'crane',j===1?0:PI)})
+  break
+ case 'Dune':
+  each(5,i=>{let a=i*192+66,b=920-(221+451*abs(sin(i*5)))*v;bar(a,946,a,b,65);W(a,b,67,u*PI)})
+  break
+ case 'Doodle':
+  path(64,t=>[450+374*sin(T*t*u*3),450+316*sin(T*t*u*2)],13)
+  W(450+374*sin(T*u*3),450+316*sin(T*u*2),63,-.6);break
+ case 'Skitter':
+  ring(8,(a,i)=>{let b=450+241*cos(a+.48),d=450+241*sin(a+.48),r=426-246*sin(u*7+i)**2;bar(450,450,b,d,10);bar(b,d,450+r*cos(a),450+r*sin(a),17)});break
+ case 'Poles':
+  for(let j of [-1,1]){W(450+j*349,450,87,j===1?PI:0);each(6,i=>{let f=(u+i/6)%1;orb(100+700*f,450+j*331*sin(PI*f)*v,31,j===1?'#ff607b':'#64eaff','block',u*6)})}
+  break
+ case 'Vortex':
+  for(let j of [-1,1])path(62,t=>[450+j*470*t*cos(8*t+u*6),450+j*470*t*sin(8*t+u*6)],17)
+  break
+ case 'Drift':
+  each(18,i=>orb((i*227+770*u)%1040-66,((i*157+1090*u)%1050)-75,41,h,'flake',i+u*5));break
+ case 'Slice':
+  for(let j of [-1,1]){let a=j*(.08+.74*(1-v));bar(56,y,56+895*cos(a),y+895*sin(a),23);circle(56,y-j*79,48,14)}
+  break
+ case 'Lucky':
+  each(3,i=>{const b=442+(1-sat(u*2-i*.35))*355*sin(u*21+i),a=164+286*i;bar(a-91,b-128,a+91,b-128,25);bar(a+91,b-128,a-52,b+131,26)})
+  break
+ case 'Tether':
+  each(3,i=>{const a=1.57+1.13*cos(PI*2*u+i*.82),b=450+657*cos(a),d=657*sin(a);bar(450,0,b,d,9);W(b,d,89,u*6)})
+  break
+ case 'Tilt':
+  each(6,i=>orb(450+409*sin(u*7+i*4),450+412*2/PI*Math.asin(sin(u*12+i)),52,h))
+  break
+ case 'Inky':
+  each(7,i=>{let b=drop(i,.05);orb(86+118*i,78+710*b,32+61*b,h,'ink',i)});break
+ case 'Prism':
+  bar(0,450,364,450,17,'#ffffff');W(374,450,94)
+  each(6,i=>bar(390,450,942,450+(i-2.5)*202*v,14,rainbow[i]));break
+ case 'Bang':
+  each(12,i=>{let b=abs(sin(i*.66-u*6));bar(38+i*75,900,38+i*75,844-620*b,31,i%3===1?h:'#fff6d8')});break
+ case 'Cinder':
+  each(8,i=>{const a=i*129-323+u*501,b=1146*drop(i)-115;bar(a,b,a-68,b-151,13,'#ff572c');orb(a,b,54,'#ffbf38','rock',3*u+i)});break
+ case 'Toad':
+  each(5,i=>{let a=74+i*188,b=i%2?305:649;orb(a,b,68,h,'lily');let f=sat(5*u-i);if(f>0&&f<1)W(a+188*f,b+(i%2?344:-344)*f-191*sin(f*PI),70)})
+  break
+ default:throw Error('Missing ultimate for '+p.name)
+ }
+ return parts
+}

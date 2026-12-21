@@ -1,0 +1,54 @@
+Foil|Crown blade|King's cross|blade
+Pack|Reef jaws|Feeding frenzy|form
+Halo|Moon rings|Orrery|form
+Rivet|Rail cannon|Firing squad|fire
+Crypt|Skull lantern|Grave march|focus
+Thorn|Barbed shell|Briar crown|form
+Bobber|Fishing rod|Big catch|focus
+Nimbus|Storm horns|Cloud split|form
+Mist|Tidal fins|High tide|form
+Ember|Drake wings|Phoenix|form
+Knuckle|Titan glove|Ten count|strike
+Thud|Forge maul|Anvil drop|strike
+Zip|Zipper jaws|Seal the sky|form
+Scope|Hawk rifle|Dead center|fire
+Dealer|Ace sleeve|Full house|fire
+Flare|Sun petals|Corona|form
+Hiss|Cobra hood|Snake pit|form
+Pip|Orchard crown|Windfall|form
+Buzz|Queen wings|Queen's guard|form
+Chime|Temple bell|Carillon|focus
+Brine|Tide trident|Neptune's net|fire
+Anchor|Navy hook|Keel haul|fire
+Toot|Steam engine|Grand junction|form
+Wisp|Ghost lights|Great bear|form
+Bloom|Rose petals|Rose window|form
+Stack|Domino plates|Double six|form
+Lance|Pennant spear|Royal joust|strike
+Doze|Cloud fleece|Moonlit flock|form
+Rift|Void scythe|World split|strike
+Pixel|Bit blaster|Last life|fire
+Arc|Spectrum harp|Double rainbow|focus
+Crash|Ram horns|Pileup|form
+Mason|Brick trowel|Fortress|strike
+Nova|Stellar mantle|Constellation|form
+Butter|Golden spatula|Short stack|strike
+Grove|Bamboo bow|Thicket|fire
+Fold|Crane wings|Thousand cranes|form
+Dune|Sand scarab|Buried city|form
+Doodle|Sketch pencil|Signature|strike
+Skitter|Spider legs|Widow walk|form
+Poles|Magnet horns|Polar shift|form
+Vortex|Spiral shell|Maelstrom|form
+Drift|Ice antlers|Whiteout|form
+Slice|Twin shears|Guillotine|strike
+Lucky|Slot reels|Jackpot|form
+Tether|Chain ball|Demolition|strike
+Tilt|Pinball fins|Multiball|form
+Inky|Quill pen|Black tide|fire
+Prism|Crystal wings|Spectrum|form
+Bang|Piano wings|Fortissimo|form
+Cinder|Molten crags|Extinction|form
+Toad|Spring feet|Pond hop|form
+Dusk|Lunar sickle|Moonfall|strike
+Zenith|Sun glaive|Solar duel|strike
