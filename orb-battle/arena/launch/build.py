@@ -1,0 +1,49 @@
+"""Run from arena after building cloud/supabase.mjs. Stage only browser assets."""
+import hashlib, re, shutil, sys
+from pathlib import Path
+out = Path(sys.argv[1]).resolve()
+assert out != Path.cwd() and not (out / 'public').exists(), 'Use an empty staging folder'
+public = out/'public'
+public.mkdir(parents=True)
+(out/'.vercelignore').write_text('.env*\n.git*\n')
+shutil.copy('launch/vercel.json', out)
+shutil.copytree('launch/api', out/'api')
+modules = set()
+def visit(name):
+    if name in modules:
+        return
+    modules.add(name)
+    for dep in re.findall(r"""from\s*['"]\./([\w-]+\.mjs)""", (Path('source')/name).read_text()):
+        visit(dep)
+visit('watch.mjs')
+files = [Path('source')/name for name in sorted(modules)]
+files += [Path('themes.css'), Path('source/mux.LICENSE'), *sorted(Path('fonts').glob('*'))]
+tag = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
+base = 'static/'+tag+'/'
+for file in files:
+    target = public/base/file
+    target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy(file,target)
+(public/'cloud').mkdir()
+for module in ['studio.mjs','supabase.mjs']:
+    shutil.copy('cloud/'+module, public/'cloud')
+shutil.copy('launch/client.js',public)
+page = Path('index.html').read_text().replace('href="themes.css','href="/'+base+'themes.css').replace('src="source/watch','src="/'+base+'source/watch')
+preloads = ''.join(f'<link rel="modulepreload" href="/{base}source/{name}">' for name in [
+ re.search(r'source/(watch.mjs\?v=\d+)',page)[1],re.search(r'./(takes.mjs\?v=\d+)',Path('source/hybrid.mjs').read_text())[1]])
+page = page.replace('<title>',preloads+'''<meta name="orb-project" content="https://mejuirkrhehkmpjyzeps.supabase.co">
+<meta name="orb-publishable-key" content="sb_publishable_Rc4pqu5rjeYujpuo_Ogt1A_l7Lhk_Sn">
+<meta name="orb-build" content="arena-e901858">
+<meta name="description" content="Create your own orb battles and races. Choose opponents, run a simulation and save or share your favorite replays.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffb950'/%3E%3Cpath d='M7 11l7 3v5l-7-3zm18 0-7 3v5l7-3z'/%3E%3C/svg%3E">
+<script src="/client.js"></script><title>''')
+page = page.replace('<body class="home">','''<body class="home">
+<div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
+(public/'index.html').write_text(page)
+for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
+    content = Path('launch/'+slug+'.html').read_text()
+    (public/(slug+'.html')).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Orb Studio</title>
+<style>body{{margin:auto;background:#100f14;color:#e3ddd6;font:17px/1.65 system-ui;max-width:650px;padding:6vh 6vw}}a{{color:#ffca80}}h1{{font: bold clamp(36px,7vw,64px) Georgia;color:#ffedd5;margin-bottom:0}}h2{{font-size:21px;margin:36px 0 4px}}p{{margin:6px 0 18px}}footer{{border-top:1px solid #51423d;padding-top:24px;margin-top:44px}}small{{color:#b7b0ad}}</style>
+<a href="/">← Orb Studio</a><main><h1>{title}</h1><small>Effective December 21, 2026</small>{content}</main>
+<footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/zmaxitaxi/orb-foundry/issues">Contact the team</a><p>Issues are public. Please leave out personal information.</p></footer></html>''')
+print(tag,len(modules))

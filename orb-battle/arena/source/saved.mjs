@@ -16,6 +16,11 @@ export function savedRuns(){
   &&publicKey?.startsWith('sb_publishable_')&&/^[a-zA-Z0-9._-]{1,80}$/.test(build||'')
  const callback=configured&&new URL(location.href).searchParams.get('code')
  let cloud
+ function connect(){
+  const moduleURL=new URL('cloud/studio.mjs',location.href)
+  cloud??=import(moduleURL.href).then(m=>m.studioCloud({project,publicKey,build,callback}))
+  return cloud
+ }
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
  const read=racing=>{
   const list=JSON.parse(localStorage.getItem(key(racing))||'[]')
@@ -45,6 +50,11 @@ export function savedRuns(){
     write(racing,[{...record,date:Date.now()},...list])
     mark(true)
     notify('Saved in this browser')
+    if(configured){
+     connect().then(client=>client.save(racing,record)).then(saved=>{
+      if(saved&&button.isConnected&&!document.body.matches('.library'))notify('Saved to this browser and cloud')
+     }).catch(()=>notify('Saved here. Open Saved to retry cloud backup.'))
+    }
    }catch{notify('Could not save. Check browser storage or download the MP4.')}
   }
  }
@@ -62,9 +72,7 @@ export function savedRuns(){
   const display=(items,remove)=>{
    if(active())render(racing,portrait,items,remove)
   }
-  const moduleURL=new URL('cloud/studio.mjs',location.href)
-  cloud??=import(moduleURL.href).then(m=>m.studioCloud({project,publicKey,build,callback}))
-  cloud.then(client=>{
+  connect().then(client=>{
    if(active())client.mount({panel,active,racing,local,display,notify})
   }).catch(()=>{
    cloud=null

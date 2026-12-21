@@ -1,4 +1,4 @@
-// Loaded only when Saved opens on a configured deployment.
+// Loaded on an explicit save or when Saved opens on a configured deployment.
 import {createClient} from './supabase.mjs'
 
 function checked({data,error}){
@@ -19,6 +19,43 @@ export function studioCloud({project,publicKey,build,callback}){
  const db=createClient(project,publicKey,{auth:{flowType:'pkce',detectSessionInUrl:false}})
  let callbackTask=callback?db.auth.exchangeCodeForSession(callback):null
  let refresh
+ // Only new, explicit saves enter the queue. A different signed-in account
+ // never sees or uploads pending items from another account.
+ const prefix='orb-sync.v1.'+build+'.'
+ const pending=id=>prefix+id+'.'
+ let flushing=Promise.resolve()
+ function flush(id){
+  const run=async()=>{
+   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(pending(id)))){
+    const raw=localStorage.getItem(key)
+    if(!raw)continue
+    const row=JSON.parse(raw)
+    if(row.user_id!==id||row.engine_version!==build)continue
+    const {error}=await db.from('orb_replays').insert([row])
+    if(error&&error.code!=='23505')throw error
+    localStorage.removeItem(key)
+   }
+  }
+  flushing=flushing.then(run,run)
+  return flushing
+ }
+ async function save(racing,record){
+  const {session}=checked(await db.auth.getSession())
+  if(!session)return false
+  const user_id=session.user.id,id=crypto.randomUUID()
+  const row={user_id,id,game:racing?'race':'battle',engine_version:build,
+   config:Object.fromEntries(new URLSearchParams(record.query)),result:record.result}
+  localStorage.setItem(pending(user_id)+id,JSON.stringify(row))
+  await flush(user_id)
+  refresh?.()
+  return true
+ }
+ window.addEventListener('online',async()=>{
+  try{
+   const {data:{session}}=await db.auth.getSession()
+   if(session){await flush(session.user.id);refresh?.()}
+  }catch{/* Saved also retries pending entries. */}
+ })
  db.auth.onAuthStateChange(event=>{
   if(event==='SIGNED_OUT'||event==='SIGNED_IN')setTimeout(()=>refresh?.(),0)
  })
@@ -108,6 +145,27 @@ export function studioCloud({project,publicKey,build,callback}){
     panel.append(sync)
    }
    panel.append(button('Sign out',logout))
+   const details=document.createElement('details')
+   details.className='accountPolicies'
+   const summary=document.createElement('summary')
+   summary.textContent='Account & privacy'
+   const info=document.createElement('p')
+   info.innerHTML='New saves sync automatically. Guest saves stay here until you back them up. <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a>'
+   const erase=button('Delete account',()=>{
+    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
+    run(async n=>{
+     const {user}=checked(await db.auth.getUser())
+     if(user.id!==owner.id)throw Error('Account changed')
+     checked(await db.rpc('delete_orb_account'))
+     for(const k of Object.keys(localStorage))if(k.startsWith(pending(user.id)))localStorage.removeItem(k)
+     await db.auth.signOut({scope:'local'})
+     notify('Account deleted. Browser saves kept.')
+     if(current(n))load()
+    })
+   })
+   erase.className='deleteAccount'
+   details.append(summary,info,erase)
+   panel.append(details)
    display(cloudView?remote:undefined,item=>{
     if(panel.hasAttribute('aria-busy')||!window.confirm('Remove this cloud copy? Browser saves will stay on this device.'))return
     run(async n=>{
@@ -132,12 +190,18 @@ export function studioCloud({project,publicKey,build,callback}){
      owner=null
      cloudView=false
      panel.replaceChildren(label('Private backup','Access your replays on other devices.'),button('Continue with Google',login,true))
+     const policies=document.createElement('small')
+     policies.className='accountPolicies'
+     policies.innerHTML='By signing in, you agree to the <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>.'
+     panel.append(policies)
      return
     }
     const {user}=checked(await db.auth.getUser())
     if(!current(n))return
     if(owner?.id!==user.id)cloudView=!local().length
     owner={id:user.id,email:user.email}
+    await flush(user.id)
+    if(!current(n))return
     const profile=checked(await db.from('orb_profiles').select('display_name').eq('user_id',user.id).maybeSingle())
     if(!current(n))return
     owner.name=profile?.display_name||user.user_metadata?.full_name||'My account'
@@ -159,5 +223,5 @@ export function studioCloud({project,publicKey,build,callback}){
   refresh=load
   load()
  }
- return {mount}
+ return {mount,save}
 }

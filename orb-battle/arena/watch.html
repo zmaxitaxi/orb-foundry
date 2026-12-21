@@ -1168,6 +1168,14 @@ body:not(.ready) .transport,body:not(.ready) .player{margin-block:5px}
  #cloudShelf button{padding-inline:6px;font-size:12px;flex:1 0 auto}
 }
 #cloudShelf .profileName::after{content:'✎';display:inline-block;font-size:13px;margin-left:7px}
+
+#cloudShelf{flex-wrap:wrap}
+#cloudShelf .accountPolicies{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.6}
+.accountPolicies summary{cursor:pointer;width:max-content}
+.accountPolicies a,.sitePolicies a{color:inherit;text-underline-offset:3px}
+.accountPolicies a:hover,.sitePolicies a:hover{color:var(--pop)}
+#cloudShelf .deleteAccount{margin-top:10px;color:#ff9a9a;background:#391414}
+.sitePolicies{display:flex;justify-content:center;gap:18px;color:var(--muted);font-size:13px;margin-top:22px}
 </style>
 <body class="home">
 <header>
@@ -1361,6 +1369,11 @@ function savedRuns(){
   &&publicKey?.startsWith('sb_publishable_')&&/^[a-zA-Z0-9._-]{1,80}$/.test(build||'')
  const callback=configured&&new URL(location.href).searchParams.get('code')
  let cloud
+ function connect(){
+  const moduleURL=new URL('cloud/studio.mjs',location.href)
+  cloud??=import(moduleURL.href).then(m=>m.studioCloud({project,publicKey,build,callback}))
+  return cloud
+ }
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
  const read=racing=>{
   const list=JSON.parse(localStorage.getItem(key(racing))||'[]')
@@ -1390,6 +1403,11 @@ function savedRuns(){
     write(racing,[{...record,date:Date.now()},...list])
     mark(true)
     notify('Saved in this browser')
+    if(configured){
+     connect().then(client=>client.save(racing,record)).then(saved=>{
+      if(saved&&button.isConnected&&!document.body.matches('.library'))notify('Saved to this browser and cloud')
+     }).catch(()=>notify('Saved here. Open Saved to retry cloud backup.'))
+    }
    }catch{notify('Could not save. Check browser storage or download the MP4.')}
   }
  }
@@ -1407,9 +1425,7 @@ function savedRuns(){
   const display=(items,remove)=>{
    if(active())render(racing,portrait,items,remove)
   }
-  const moduleURL=new URL('cloud/studio.mjs',location.href)
-  cloud??=import(moduleURL.href).then(m=>m.studioCloud({project,publicKey,build,callback}))
-  cloud.then(client=>{
+  connect().then(client=>{
    if(active())client.mount({panel,active,racing,local,display,notify})
   }).catch(()=>{
    cloud=null

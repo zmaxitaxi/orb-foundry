@@ -68,8 +68,9 @@ try{
    await click('Test pilot')
    await page.waitForSelector('.profileName:text("Gladiator")')
   }
-  await click('Back up 1')
-  await page.waitForSelector('#cloudShelf button:text("This browser")')
+  if(!race)await click('Back up 1')
+  if(race)await page.waitForSelector('#cloudShelf button:text("Cloud (1)")')
+  else await page.waitForSelector('#cloudShelf button:text("This browser")')
   assert.equal(rows.length,race?2:1)
   assert.equal(rows.at(-1).game,race?'race':'battle')
   assert.equal(rows.at(-1).user_id,user.id)

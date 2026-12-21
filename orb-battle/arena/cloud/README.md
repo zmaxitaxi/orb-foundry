@@ -1,6 +1,6 @@
 # Private studio storage
 
-The development project **Orb Studio** has the migration applied and Google enabled using a separate website OAuth client. Only the browser publishable key is included. Keep the OAuth secret inside Supabase. The website uses its own sessions and does not require any YouTube access.
+The production project **Orb Studio** has the migration applied and Google enabled using a separate website OAuth client. Only the browser publishable key is included. Keep the OAuth secret inside Supabase. The website uses its own sessions and does not require any YouTube access.
 
 ## Local development
 
@@ -12,11 +12,11 @@ npm run build --prefix cloud
 PORT=8749 node serve.mjs
 ```
 
-Open [Saved battles](http://127.0.0.1:8749/?saved=1) or [Saved races](http://127.0.0.1:8749/?saved=1). The current local replay compatibility ID is `arena-e901858`. Keep the development project separate from public deployments. Do not reapply the migration to an initialized database.
+Open [Saved battles](http://127.0.0.1:8749/?saved=1) or [Saved races](http://127.0.0.1:8749/?saved=1). The current local replay compatibility ID is `arena-e901858`. The configured loopback origin connects to the same live library. Use a disposable project for development with real writes. Do not reapply the migration to an initialized database.
 
 ## Configuring another deployment
 
-Other origins load no account code or external requests for this feature by default. On a configured HTTPS site, opening Saved loads the SDK. Google sign-in is optional. Saves always start on the device. **Back up** copies all missing browser entries for that studio into the signed-in account on request. **Cloud** reads private copies without persisting them in guest storage. Sign out keeps guest items intact. Cloud deletion needs confirmation and affects only that copy. Editing the display name creates the optional profile. No session is shared with the publishing system.
+Other origins load no account code or external requests for this feature by default. On a configured HTTPS site, saving or opening Saved loads the SDK. New saves sync automatically while signed in. Pending writes are scoped to the account and engine version and retry on reconnection or opening Saved. Google sign-in is optional. Saves always start on the device. **Back up** copies all missing browser entries for that studio into the signed-in account on request. **Cloud** reads private copies without persisting them in guest storage. Sign out keeps guest items intact. Cloud deletion needs confirmation and affects only that copy. Editing the display name creates the optional profile. No session is shared with the publishing system.
 
 1. Apply the SQL in `supabase/migrations` to a dedicated development Supabase project. Run the two-user checks below before exposing the feature.
 2. Configure [Google login](https://supabase.com/docs/guides/auth/social-login/auth-google) in that project's Auth settings. The Google redirect URI is the provider callback shown by Supabase. Add the exact studio URLs with `?saved=1` and `?saved=1&mode=race` to Supabase's [redirect allowlist](https://supabase.com/docs/guides/auth/redirect-urls). The [PKCE exchange](https://supabase.com/docs/guides/auth/sessions/pkce-flow) must finish in the same browser.
@@ -33,7 +33,7 @@ Only the current engine release is shown. Use the same ID for compatible deploym
 
 ## Browser verification
 
-Install the arena's Playwright dependencies and build the SDK as above. From the arena directory run `python3 -m http.server 8795 --bind 127.0.0.1`, then run both `node cloud/test.mjs http://127.0.0.1:8795/` and `node cloud/test.mjs http://127.0.0.1:8795/watch.html`. The test injects placeholder metadata, uses the real client and intercepts all remote requests. It exercises the Google redirect, mock callback, profile edit, two separate libraries, manual backup, offline retry, cloud deletion and sign-out. It does not exercise a real identity provider, SQL engine or RLS enforcement.
+Install the arena's Playwright dependencies and build the SDK as above. From the arena directory run `python3 -m http.server 8795 --bind 127.0.0.1`, then run both `node cloud/test.mjs http://127.0.0.1:8795/` and `node cloud/test.mjs http://127.0.0.1:8795/watch.html`. The test injects placeholder metadata, uses the real client and intercepts all remote requests. It exercises the Google redirect, mock callback, profile edit, two separate libraries, manual and automatic backup, offline retry, cloud deletion and sign-out. It does not exercise a real identity provider, SQL engine or RLS enforcement.
 
 ## Client contract
 
