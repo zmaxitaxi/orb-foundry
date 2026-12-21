@@ -48,12 +48,23 @@ for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
 <footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/zmaxitaxi/orb-foundry/issues">Contact the team</a><p>Issues are public. Please leave out personal information.</p></footer></html>''')
 print(tag,len(modules))
 meta = ''.join(re.findall('<meta name="orb-[^>]+>',page))
-for slug,title in [('admin','Insights'),('watch','Watch')]:
+for slug,title in [('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
     body=Path(f'launch/{slug}.html').read_text()
     (public/f'{slug}.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{meta}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex"><title>{title} · Orb Studio</title>
 <link rel="stylesheet" href="/studio.css"></head><body class="{slug}">{body}
 <script type="module" src="/{slug}.mjs"></script></body></html>''')
-for name in ['studio.css','watch.mjs','admin.mjs','signals.js']:
+for name in ['studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
     (public/name).write_text(Path('launch',name).read_text().replace('__BASE__',base))
+
+# Include just the unmodified simulation imports needed to check published durations.
+modules.clear()
+for name in ['race.mjs','series.mjs']:
+    visit(name)
+(out/'lib').mkdir()
+(out/'source').mkdir()
+for name in modules:
+    shutil.copy(Path('source')/name,out/'source')
+for file in Path('launch/lib').glob('*.mjs'):
+    (out/'lib'/file.name).write_text(file.read_text().replace('../../source/','../source/'))

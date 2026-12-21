@@ -12,7 +12,7 @@ python3 launch/build.py "$stage" &&
 node source/saved-test.mjs https://orb-battle-ground.vercel.app/
 ```
 
-Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. All five SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
+Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. The production migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
 
 Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for Studio browser failure events. Logs contain category labels only from the reporter. Do not send error strings or replay links. Roll back by promoting the previous verified deployment in the Vercel project. This does not roll back the database.
 
@@ -55,7 +55,7 @@ Run node launch/check-creators.mjs against the public site for read-only checks 
 
 ## Insights and Watch
 
-Apply migrations in order through 00900. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
+Apply migrations in order through 01000. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
 
 For referral reporting add src=youtube and a short campaign code to a normal site or matchup URL. No video title or user identities are needed. First-party session measurement is separate from Vercel diagnostics. Return measurement requires opting in under Settings. Skips also reach the result screen.
 
@@ -64,3 +64,13 @@ The YouTube tab uses the Orb Reports Server web client in the independent Orb St
 The Watch feed at /watch and /watch?mode=race reads published portrait recipes. For You mixes equally liked posts within each trending page. Following uses the existing creator graph. The feed runs one local simulation. No movie storage or automated publishing is involved.
 
 With the staged site served at a root URL supporting clean URLs, run node launch/check-insights.mjs and node launch/check-shorts.mjs with that URL as the first argument. The former uses test fixtures for authentication and reports. The latter reads the public feed and uses isolated browser storage.
+
+## YouTube matchup discovery
+
+Apply migration 01000 after the owner dashboard. Opening or refreshing /admin#youtube checks the newest 50 uploads with the reporting client's read-only grant. Only public releases with a supported Arena tag, two known opponents, matching rules and one seed that reproduces the published duration are listed. Ambiguous matches and legacy formats are skipped. No upload workspace or publisher secret is needed. The index expires after 28 days without a successful refresh. A new Studio recipe stays in Community if a video ages out. Refreshes preserve likes. Update the versioned recipe resolver and tests if production rules change.
+
+Use /play?src=youtube&campaign=profile as the channel profile destination. The private YouTube report offers a Copy link action per release. A link of the form /play?src=youtube&v=VIDEO_ID goes straight to the matching setup while it is indexed. Unavailable videos fall back to browsing. Recipes reproduce starting conditions and can diverge during playback, particularly in long relays. Opening a tagged link in a normal browser contributes to the analytics counts.
+
+The dashboard counts sessions that arrive via a tagged link or recognized YouTube referrer. A profile visit and a subsequent video selection share one session. Their source rows overlap. Plays, results (including skips) and saves are counts of sessions with those events, scoped to the selected date range. They do not identify unique channel viewers. These website counts use UTC while channel reports use Pacific dates and may lag.
+
+Run node launch/check-video-links.mjs against a staged or deployed clean-URL site with the two initial YouTube matchups synced. This test intercepts event writes, checks signed-out setup, and exercises a Racer fixture without publishing it. Run node launch/check-youtube.mjs for the isolated credential tests.

@@ -5,11 +5,23 @@ const game=racing?'race':'battle',mode=racing?'&mode=race':''
 document.body.classList.toggle('racing',racing)
 $('#'+game).setAttribute('aria-current','page')
 $('#back').href=racing?'/?site=racer':'/'
+$('#fromYT').href=racing?'/play?mode=race':'/play'
 document.title=(racing?'Orb Racer':'Orb Battle')+' · Watch'
 const shelf=savedRuns(),canvas=$('canvas'),ctx=canvas.getContext('2d'),log=window.orbLog
 let client,user,make,tick,draw,wave,model,view,post,carry,last,playing=false
 let ac,bus,note,sorted='trending',index=0,items=[],offset=0,more=true,version=0,loading
-let watched=0,reported=false
+let watched=0,reported=false,official=[]
+async function loadVideos(){
+ const meta=n=>$('meta[name=orb-'+n+']').content
+ try{
+  const r=await fetch(meta('project')+'/rest/v1/rpc/orb_videos',{method:'POST',headers:{apikey:meta('publishable-key'),'Content-Type':'application/json'},body:'{}'})
+  if(r.ok){
+   official=(await r.json()).filter(v=>v.game===game&&v.config.mode!=='long')
+   if(items[index])showOriginal(items[index])
+  }
+ }catch{}
+}
+loadVideos()
 const save=document.createElement('button')
 async function engine(){
  const src='/__BASE__source/'
@@ -111,6 +123,13 @@ function heart(item){
  $('#like').setAttribute('aria-label',(item.liked?'Unlike':'Like')+' · '+item.likes)
  $('#like').disabled=!!item.busy
 }
+function showOriginal(item){
+ const c=item.config
+ const clip=official.find(v=>item.studio&&Object.entries(v.config).every(([key,value])=>String(value)===String(c[key]??({night:0,shape:'short',pool:'arsenal',hp0:100,hp1:100,r0:54,r1:54})[key]))&&!c.q0&&!c.q1&&!c.layers&&!Number(c.note))
+ const original=$('#original')
+ original.hidden=!clip
+ if(clip)original.href='https://www.youtube.com/watch?v='+clip.id
+}
 function show(i,replay=false,swiped=false){
  clearTimeout(tap);tap=null
  const direction=i<index?-1:1
@@ -127,6 +146,7 @@ function show(i,replay=false,swiped=false){
  $('#avatar').href=$('#author').href
  $('#author').textContent=item.studio?'@orb_studio':item.handle?'@'+item.handle:'Community'
  $('#track').textContent='♫  '+(racing&&c.song!=='fx'?(c.song||'elise').replace(/^./,v=>v.toUpperCase())+' · '+(c.layers?'Custom':c.course||'Classic'):'Original sound · Orb '+(racing?'Racer':'Battle'))
+ showOriginal(item)
  markSaved()
  heart(item)
  $('#previous').disabled=i===0

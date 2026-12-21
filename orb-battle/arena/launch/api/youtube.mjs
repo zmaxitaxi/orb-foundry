@@ -1,3 +1,4 @@
+import {publicVideos} from '../lib/video-index.mjs'
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto'
 
 const site='https://orb-battle-ground.vercel.app'
@@ -97,10 +98,19 @@ export default async function youtube(req,res){
    token=await exchange({grant_type:'refresh_token',refresh_token:previous.refresh})
    if(!token)return reply({error:'expired'},400)
   }
-  const channel=await google('channels',{part:'snippet',mine:true,fields:'items(id,snippet/title)'},token.access_token)
+  const channel=await google('channels',{part:'snippet,contentDetails',mine:true,fields:'items(id,snippet/title,contentDetails/relatedPlaylists/uploads)'},token.access_token)
   const current=channel.items?.[0]
   if(!current?.id||(previous?current.id!==previous.id:current.snippet.title!=='OrbBattlegroundsSimulator'))return reply({error:'channel'},400)
   if(!previous)await save(seal(context,{id:current.id,refresh:token.refresh_token}))
-  return reply(await reports(token.access_token,channel,days))
+  const sync=async()=>{
+   if(!current.contentDetails?.relatedPlaylists?.uploads)return null
+   const entries=await publicVideos((path,args)=>google(path,args,token.access_token),current)
+   const saved=await fetch(rpc.replace(/orb_report_grant$/,'orb_update_videos'),post({
+    apikey,Authorization:auth,'Content-Type':'application/json'
+   },JSON.stringify({p_entries:entries})))
+   return saved.ok?entries:null
+  }
+  const [data,matches]=await Promise.all([reports(token.access_token,channel,days),sync().catch(()=>null)])
+  return reply({...data,matches})
  }catch{return reply({error:'unavailable'},502)}
 }

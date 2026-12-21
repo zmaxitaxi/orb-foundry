@@ -2,8 +2,9 @@
  const $=s=>document.querySelector(s)
  const meta=n=>$('meta[name="orb-'+n+'"]').content
  const q=new URLSearchParams(location.search), feed=location.pathname.startsWith('/watch')
- const game=()=>document.body?.classList.contains('racing')||(!document.body||feed)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
- const surface=feed?'feed':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
+ const game=()=>document.body?.classList.contains('racing')||(!document.body||feed||hub)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
+ const hub=location.pathname.startsWith('/play')
+ const surface=hub?'matchup':feed?'feed':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
  const locked=navigator.globalPrivacyControl||navigator.doNotTrack==='1'
  const store=(s,k,v)=>{try{return v===undefined?s.getItem(k):v===null?s.removeItem(k):s.setItem(k,v)}catch{}}
  const pref=()=>locked?'off':store(localStorage,'orb.metrics')||'session'
@@ -20,6 +21,7 @@
   if(!sid&&last>Date.now()-1800000)sid=store(sessionStorage,'orb.sid')
   if(!sid||last<Date.now()-1800000){
    flush()
+   source=null;campaign=null
    sid=crypto.randomUUID()
    store(sessionStorage,'orb.sid',sid)
    store(sessionStorage,'orb.source',null)
@@ -31,7 +33,7 @@
    const via=q.get('src')||q.get('utm_source')||(/(^|\.)(youtube\.com|youtu\.be)$/.test(ref)?'youtube':null)
    source=via||store(sessionStorage,'orb.source')||(q.has('play')?'shared':ref&&ref!==location.hostname?'other':'direct')
    if(!/^(direct|youtube|shared|instagram|reddit|tiktok|discord)$/.test(source))source='other'
-   campaign=q.get('campaign')||q.get('utm_campaign')||store(sessionStorage,'orb.campaign')
+   campaign=q.get('campaign')||q.get('utm_campaign')||(!via&&store(sessionStorage,'orb.campaign'))||null
    if(!campaign||!/^[a-z0-9_-]{1,48}$/i.test(campaign))campaign=null
    store(sessionStorage,'orb.source',source)
    store(sessionStorage,'orb.campaign',campaign)
@@ -54,8 +56,8 @@
  addEventListener('pagehide',flush)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('error',()=>log('error'))
- if(!q.has('code'))log('open')
- if(feed)return
+ if(!q.has('code')&&!(hub&&q.has('v')))log('open')
+ if(feed||hub)return
  const clean=new URL(location.href)
  for(const k of ['src','campaign','utm_source','utm_medium','utm_campaign'])clean.searchParams.delete(k)
  if(clean.href!==location.href)history.replaceState(history.state,'',clean)

@@ -21,8 +21,8 @@ function action(label,fn){
  b.onclick=fn
  return b
 }
-function cards(items){
- const grid=el('section','',root,'cards')
+function cards(items,host=root){
+ const grid=el('section','',host,'cards')
  for(const [name,value,detail] of items){
   const card=el('article','',grid)
   el('small',name,card)
@@ -30,8 +30,8 @@ function cards(items){
   el('span',detail,card)
  }
 }
-function table(title,headers,rows){
- const block=el('article','',root,'table')
+function table(title,headers,rows,host=root){
+ const block=el('article','',host,'table')
  el('h2',title,block)
  if(!rows?.length)return el('p','No entries in this period.',block)
  const table=el('table','',el('div','',block,'scroll'))
@@ -127,6 +127,55 @@ async function disconnect(){
   if(id===revision)load()
  }catch{if(id===revision){root.textContent='Could not confirm disconnection.';action('Retry',disconnect)}}
 }
+function trackedButton(label,href){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=async()=>{
+  const url=new URL(href,location.origin).href
+  try{await navigator.clipboard.writeText(url);b.textContent='Copied ✓';setTimeout(()=>b.textContent=label,1800)}
+  catch{prompt('Copy matchup link',url)}
+ }
+ return b
+}
+async function traffic(result,id,filter='all'){
+ const {data,error}=await db.rpc('orb_youtube_visits',{p_days:+days.value,p_game:filter})
+ if(id!==revision)return
+ const panel=el('section','',root)
+ panel.id='traffic'
+ const top=[...root.querySelectorAll('.table')].find(t=>t.querySelector('h2')?.textContent==='Top videos')
+ if(top)top.before(panel)
+ el('h2','YouTube → Orb Studio',panel)
+ const filters=el('nav','',panel)
+ const pick=el('select','',filters)
+ pick.setAttribute('aria-label','Website visits by game')
+ for(const [name,value] of [['Both games','all'],['Orb Battle','battle'],['Orb Racer','race']])pick.add(new Option(name,value))
+ pick.value=filter
+ pick.onchange=()=>{
+  const choice=pick.value
+  panel.remove()
+  traffic(result,id,choice)
+ }
+ if(error||!data?.campaigns){el('p','Website referrals unavailable.',panel);return}
+ const t=data.total||{}
+ cards([['Website visits',num(t.visits||0),'YouTube sessions'],['Started playing',num(t.plays||0),pct(t.plays,t.visits)+' of visits'],['Reached result',num(t.results||0),'Includes skips'],['Saved',num(t.saves||0),'Sessions with a save']],panel)
+ el('p','UTC · Visits are sessions from tagged links or YouTube referrers. The same visit can appear under the profile and a video. Privacy settings may limit counts.',panel)
+ const matches=(result.matches||[]).filter(m=>filter==='all'||m.game===filter)
+ const list=new Map(matches.map(m=>[m.id,m]))
+ const recorded=new Map(data.campaigns.map(x=>[x.campaign,x]))
+ const rows=[]
+ for(const key of new Set(['profile',...list.keys(),...recorded.keys()])){
+  const x=recorded.get(key)||{},match=list.get(key)
+  const a=document.createElement('a')
+  a.textContent=match?.title||'Channel profile'
+  a.href=match?'https://www.youtube.com/watch?v='+key:'/play'
+  a.target='_blank';a.rel='noopener'
+  const url=match?'/play?src=youtube&v='+key:'/play?src=youtube&campaign=profile'
+  const known=!!match||key==='profile'
+  rows.push([known?a:key||'Untagged',match?.game==='race'?'Racer':match?'Battle':'—',x.visits||0,x.plays||0,x.results||0,x.saves||0,known?trackedButton('Copy link',url):'—'])
+ }
+ table('Playable videos',['Source','Game','Visits','Plays','Results','Saves','Tracked URL'],rows,panel)
+ el('p',result.matches?'Verified against recent public uploads. Refresh to check for new releases.':'Video sync unavailable. Existing links remain cached.',panel)
+}
 async function youtube(id){
  el('p','Reading the latest available channel data…')
  const pending=callback
@@ -155,6 +204,8 @@ async function youtube(id){
   cards([['Views',num(sum(1)),'Through '+rows.at(-1)[0]],['Watch hours',num(sum(2)/60),'Estimated'],['Likes',num(sum(4)),'On channel videos'],['Subscribers',num(sum(5)),'Gained in period']])
   graph(rows,{Views:1,'Watch minutes':2,'Average seconds':3,Likes:4,'Subscribers gained':5})
  }else el('p','No daily reports available for this period.')
+ await traffic(result,id)
+ if(id!==revision)return
  table('Top videos',['Title','Views','Minutes','Avg seconds','Likes','Subs gained'],top.rows?.map(([key,...row])=>{
   const a=document.createElement('a')
   a.href='https://www.youtube.com/watch?v='+encodeURIComponent(key)

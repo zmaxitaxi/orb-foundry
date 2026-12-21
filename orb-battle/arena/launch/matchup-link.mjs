@@ -5,7 +5,7 @@ import {roster} from '../source/roster.mjs'
 import {racers,goals} from '../source/race.mjs'
 const path=process.argv[2]
 assert(path,'Usage: node launch/matchup-link.mjs path/to/metadata.json')
-const {plan}=JSON.parse(readFileSync(path,'utf8'))
+const {plan,videoId,status}=JSON.parse(readFileSync(path,'utf8'))
 const {game,config:c}=plan
 assert(Number.isInteger(c.seed)&&c.seed>=0&&c.seed<=4294967295)
 const q=new URLSearchParams({play:1})
@@ -38,5 +38,9 @@ if(game==='race'){
   q.set('r'+i,first.radius)
   if(next.length)q.set('q'+i,next.map(v=>[v.name,v.hp,v.radius].join('.')).join(','))
  })
+}
+if(status==='uploaded'&&/^[-\w]{11}$/.test(videoId)){
+ q.set('src','youtube')
+ q.set('campaign',videoId)
 }
 console.log('https://orb-battle-ground.vercel.app/?'+q)
