@@ -78,6 +78,16 @@ export function sound(e){
   }
  }
  switch(kind){
+ case 'launch':{
+  const gun=['Rivet','Scope','Pixel'].includes(e.name)
+  if(gun){
+   const pitch={Scope:72,Rivet:114,Pixel:410}[e.name]
+   layer(pitch,.19,.29,3.8,e.name==='Pixel'?.04:.73,.16)
+   layer(pitch*4,.09,.11,.7,.14,.42,.047)
+  }else{air(.16,.26);note([spec.score[0][0],spec.score[0][1],0],.68,1.55)}
+  break}
+ case 'swing':
+  air(.21,.32);layer(f*.84,.21,.16,1.64,.12,.45);layer(f*2,.19,.08,.56,.13,.31,.054);break
  case 'upgrade':
   note(spec.score[0],.66,e.value===1?1.24:1.5);layer(e.value===1?659:988,.27,.095,.018,.02,.11,.063);break
  case 'ultimate':

@@ -1,5 +1,5 @@
 Melty|Meltdown|A radioactive trefoil spins wider every meltdown.
-Scope|Crosshairs|The targeting brackets close in from farther away each shot.
+Scope|Crosshairs|A rifle round plants crosshairs that snap shut from farther away each shot.
 Hiss|Sidewinder|The serpent grows another section each time it crosses the board.
 Toad|Lily leap|Another lily pad joins the crossing. A frog lands on each one.
 Achoo|Pollen cloud|Each sneeze spreads the cloud into another row of spores.
@@ -7,9 +7,9 @@ Pip|Apple tree|An extra fruit grows on the tree and drops from the canopy.
 Buzz|Honey hive|Each swarm builds another hexagonal cell. Avoid the golden edges.
 Chime|Wind chimes|Each new hanging bell plays a higher note as it swings.
 Snip|Haircut|A comb travels across the board with more cutting teeth each pass.
-Brine|Ocean trident|A trident rises from the seabed. Each cast adds a pair of prongs.
+Brine|Ocean trident|Throw a returning trident. A wider fork rises along its path.
 Lux|Light tunnel|Another reflecting panel joins the zigzag light tunnel.
-Anchor|Drag the anchor|A heavier anchor scrapes a wider path across the floor.
+Anchor|Drag the anchor|Hurl a chained anchor to pull the rival into a sweeping hook.
 Floe|Icebergs|One extra iceberg drifts in from alternating sides.
 Mitt|Catch and pitch|A catching mitt sweeps through a wider arc and bats shots away.
 Daub|Paint roller|A widening roller paints a wet stripe across the board.
@@ -22,11 +22,11 @@ Seedling|Dandelion|The seed head releases more parachutes each time.
 Stack|Domino run|Another domino joins the chain reaction each cast.
 Triad|Three corners|Three interlocking triangles grow farther apart as they rotate.
 Quake|Seismograph|A traveling tremor adds another peak to the fault line.
-Lance|Joust|A longer striped lance rides across the board with every charge.
+Lance|Joust|Thrust the spear to shove a rival into a longer joust.
 Doze|Counting sheep|One more sheep jumps the fence each time Doze falls asleep.
-Rift|Torn space|The two halves of a jagged rift drift farther apart.
+Rift|Torn space|Reap incoming shots and tear a widening seam across the arena.
 Twirl|Ribbon dance|The ribbon gains another flowing bend with each performance.
-Pixel|Pixel invader|A pixel alien descends with larger and larger pixels.
+Pixel|Pixel invader|Burst fire paints a falling invader. Upgrades add bullets.
 Amp|Amplifier|Two speakers send out increasingly tall sound waves.
 Curl|Curling stones|A new curling stone slides into the house every round.
 Arc|Rainbow bridge|One more color joins a rainbow that arches across the board.
@@ -46,7 +46,7 @@ Times|Times tables|Multiplication signs split into one more column every turn.
 Tick|Time bomb|A countdown ends with a longer cross-shaped explosion.
 Ditto|Mirror dance|Another mirrored copy repeats the rival’s position around the center.
 Butter|Breakfast tower|Another pancake joins the wobbling tower every breakfast.
-Grove|Bamboo forest|Each spring adds a bamboo shoot to the forest.
+Grove|Bamboo forest|Shoot a seed arrow to grow a bamboo grove along its path.
 Nacre|Pearl fan|A scallop opens to reveal another pearl on its rim.
 Bastion|Drawbridge|A longer drawbridge falls into place in front of the castle.
 Flush|House of cards|Each deal adds a pair of cards to the collapsing roof.

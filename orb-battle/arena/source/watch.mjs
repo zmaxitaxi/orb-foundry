@@ -11,22 +11,29 @@ let run,playing=false,post=0,carry=0,prev=performance.now(),ac,bus,enabled=true,
 const elite=everyone.filter(n=>roster[n].weapon)
 let names,featured
 const lineup=[
- ['Dusk','Zenith',13,'Moonfall'],
+ ['Dusk','Zenith',10,'Moonfall'],
  ['Fold','Bloom',16,'Paper garden'],
+ ['Brine','Zenith',22,'Trident vs glaive'],
+ ['Scope','Rift',21,'Deadeye'],
+ ['Grove','Hiss',16,'Bamboo ambush'],
+ ['Anchor','Skitter',23,'Hook vs web'],
+ ['Pixel','Foil',28,'Parry the burst'],
+ ['Brine','Ember',22,'Tide vs fire'],
+ ['Lance','Nova',28,'Star joust'],
  ['Chime','Buzz',7,'Bells & bees'],
  ['Mist','Ember',24,'High tide'],
  ['Nova','Arc',4,'Starlight crossing'],
  ['Rift','Prism',19,'Broken light'],
  ['Thud','Toot',2,'Heavy rail'],
- ['Inky','Doodle',9,'Ink & pencil'],
+ ['Inky','Doodle',19,'Ink & pencil'],
  ['Cinder','Drift',6,'Fire & ice'],
- ['Foil','Pack',6,'Shark hunt'],
+ ['Foil','Pack',24,'Shark hunt'],
  ['Tether','Mason',12,'Demolition'],
  ['Lucky','Tilt',24,'Casino night'],
  ['Skitter','Grove',23,'Spider forest'],
  ['Halo','Bobber',3,'Moon fishing'],
  ['Pip','Butter',10,'Apple pancakes'],
- ['Brine','Anchor',22,'Deep sea'],
+ ['Brine','Anchor',16,'Deep sea'],
  ['Chime','Buzz',26,'Bells & bees'],
  ['Nova','Arc',33,'Starlight crossing'],
  ['Fold','Bloom',33,'Paper garden'],
@@ -63,7 +70,7 @@ function rosterMode(full){
  names=full?everyone:elite
  $('#all').setAttribute('aria-pressed',full)
  $('#elite').setAttribute('aria-pressed',!full)
- featured=lineup.filter(([a,b],i)=>i<16||full).filter(([a,b])=>names.includes(a)&&names.includes(b))
+ featured=lineup.filter(([a,b],i)=>i<23||full).filter(([a,b])=>names.includes(a)&&names.includes(b))
  menu.replaceChildren(new Option('Featured battles…',''))
 featured.forEach(([a,b,seed,title],j)=>menu.add(new Option(title+' · '+a+' vs '+b,String(j))))
 }
@@ -98,7 +105,7 @@ function portrait(name){
  if(!thumbnails.has(name)){
   const icon=document.createElement('canvas');icon.width=icon.height=216
   let state=setup(name,'Maw',9);state.balls[0].angle=-.68
-  state.n=23;state.balls[0].next=240
+  state.balls[1].y=state.balls[0].y-140;state.n=23;state.balls[0].next=240
   paint(icon.getContext('2d'),state,0,true)
   thumbnails.set(name,icon.toDataURL())
  }
@@ -143,7 +150,7 @@ function refresh(){
  $('#sound').textContent=enabled?'Sound on':'Sound off'
  $('#sound').setAttribute('aria-pressed',enabled)
  $('#voice').setAttribute('aria-pressed',voice)
- $('#status').textContent=post>=186?(run.winner<0?'Draw':pair[run.winner]+' wins')+' · '+(run.n/HZ).toFixed(1)+'s':playing?'Live simulation · 120 Hz':run.n?'Paused · '+(run.n/HZ).toFixed(1)+'s':names===elite?'54 fighters · Weapon damage only · 3 bars unlock an ultimate':'143 fighters · Pick either card to change fighters.'
+ $('#status').textContent=post>=186?(run.winner<0?'Draw':pair[run.winner]+' wins')+' · '+(run.n/HZ).toFixed(1)+'s':playing?'Live simulation · 120 Hz':run.n?'Paused · '+(run.n/HZ).toFixed(1)+'s':names===elite?'54 fighters · No body damage · 3 bars unlock an ultimate':'143 fighters · Pick either card to change fighters.'
 }
 function toggle(){
  if(post>=186)return reset(run.seed,true)
@@ -184,7 +191,7 @@ function frame(t){
 }
 function search(){
  let term=$('#search').value.toLowerCase().replace(/[- ]/g,'')
- let found=names.filter(n=>{let p=roster[n];return [n,p.key,p.title,p.rule,p.detail,p.weapon,p.ultimate].join(' ').toLowerCase().replace(/[- ]/g,'').includes(term)})
+ let found=names.filter(n=>{let p=roster[n];return [n,p.key,p.title,p.rule,p.detail,p.weapon,p.ultimate,p.style==='form'?'creature':p.weapon?'weapon':''].join(' ').toLowerCase().replace(/[- ]/g,'').includes(term)})
  $('#count').textContent=found.length+' / '+names.length
  $('#roster').innerHTML=found.map(n=>'<button style="--rim:'+roster[n].c+'" data-name="'+n+'"><img alt="" loading="lazy" src="'+portrait(n)+'">'+n+'<small>'+roster[n].rule+'</small></button>').join('')||'No fighters found.'
  $('#roster').scrollTop=0
@@ -197,7 +204,7 @@ function choose(i){
 }
 function select(name){pair[editing]=name;dialog.close();reset(fresh())}
 window.advanceTime=advance
-window.render_game_to_text=()=>JSON.stringify({pool:names.length,ultimate:run.finale?.p.spec.ultimate,playing,seed:run.seed,tick:run.n,post,winner:pair[run.winner]||null,done:run.done,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,hp:p.hp,weapon:p.spec.weapon,power:p.power,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
+window.render_game_to_text=()=>JSON.stringify({pool:names.length,ultimate:run.finale?.p.spec.ultimate,playing,seed:run.seed,tick:run.n,post,winner:pair[run.winner]||null,done:run.done,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
 await loadArt(async svg=>{let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img})
 $('#go').disabled=false
 $('#left').onclick=()=>choose(0);$('#right').onclick=()=>choose(1)

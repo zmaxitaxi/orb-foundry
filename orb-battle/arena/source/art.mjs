@@ -1,3 +1,5 @@
+import {relic,mantle,markings} from './regalia.mjs'
+import {stance} from './action.mjs'
 import {roster} from './roster.mjs'
 import {weapons,HZ,dist,extension,CAPTURE} from './fight.mjs'
 const {PI,sin,cos,min,max,abs,exp,hypot,atan2}=Math,TAU=PI*2
@@ -292,21 +294,71 @@ export function paint(c,s,post=0,portrait=false){
    c.fillStyle=j%3?spec.c:white;c.fillRect(u,v,size,size)
   }
  }
- function grip(p,spec,ready,fire){
-  const angle=atan2(s.balls[1-p.i].y-p.y,abs(s.balls[1-p.i].x-p.x))
-  const kick=fire-ready*.65,pass=passives.has(p.name)
-  const wind=pass?sin(6*T+p.i)*.21:0
-  const a=angle*.61+wind+({spin:1.4,swing:1.16,cut:1.4,drop:1.02,rise:-.9,leap:-.6,kick:-.29}[spec.motion]??.3)*kick
-  const reach=96+({punch:24,kick:-11,swim:14,snap:12}[spec.motion]??6)*kick
-  local(0,0,a,()=>{
-   line(43,0,reach,0,ink,14);line(43,0,reach,0,spec.dark,9)
-   local(reach,0,0,()=>{
-    let scale=.82+.071*p.rank+.12*fire
-    c.scale(scale,scale)
-    equipment(c,p,T,fire)
-    for(let i=0;i<p.rank;i++)star(-32+i*19,-42,9,sun)
-   })
+ function grip(p){
+  const other=s.balls[1-p.i],w=stance(p,other,n),id=p.name
+  if(p.thrown&&s.shots.includes(p.thrown)){
+   if(id==='Anchor'){
+    const m=p.thrown
+    line(p.x,p.y,m.x,m.y,ink,8)
+    c.setLineDash([8,7]);line(p.x,p.y,m.x,m.y,ice,4);c.setLineDash([])
+   }
+   return
+  }
+  if(w.active){
+   const last=stance(p,other,n-10),delta=last.angle-w.angle
+   if(abs(delta)>.12){
+    const start=min(last.angle,w.angle),end=max(last.angle,w.angle)
+    alpha(.33,()=>arc(p.x,p.y,w.length-27,p.c,46,start,end))
+    arc(p.x,p.y,w.length-7,white,5,start,end)
+   }
+   for(let lag of [9,5,2]){
+    const past=stance(p,other,n-lag)
+    alpha(.17,()=>local(p.x,p.y,past.angle,()=>{
+     line(w.from,0,past.length,0,p.c,w.r*1.6)
+     line(past.length-16,0,past.length,0,white,9)
+    }))
+   }
+  }
+  local(p.x,p.y,w.angle,()=>{
+   c.scale(1,w.age<43&&p.swingSide?p.swingSide:p.side)
+   if(w.age<32&&['Scope','Rivet'].includes(id)){
+    const age=w.age/32
+    local(95-99*age,-25-52*sin(age*PI),age*8,()=>{
+     c.fillStyle=sun;c.fillRect(-10,-5,20,10);c.fillStyle=white;c.fillRect(-9,-5,3,10)
+    })
+   }
+   if(id==='Scope'&&p.next>n&&p.next-n<30){
+    alpha(.68,()=>{line(223,0,1200,0,pink,3);star(227,0,14,white)})
+   }
+   relic(c,p,T,w.length,w.kick,id==='Grove'&&w.kick>.12)
+   if(n-p.fired<10&&['Rivet','Pixel','Scope'].includes(id)){
+    const r=1-(n-p.fired)/10
+    glow(w.length,0,67*r,sun);star(w.length+6,0,43*r,sun,6)
+    path([[w.length,-10],[w.length+84*r,0],[w.length,10]],white)
+   }
+   if(w.active)star(w.length,0,11+7*w.kick,white)
   })
+ }
+ function emblem(p,q){
+  if(p.spec.style==='form'){
+   c.save();c.scale(.76,.76);mantle(c,p,T,q,0);art(p.name,0,0,0);markings(c,p,T,q);art(p.name,1,0,0,95);c.restore()
+  }else local(-88,0,0,()=>relic(c,p,T,139,q))
+ }
+ function serpent(head,h){
+  if(!head){
+   path([[-32,0],[-15,-29],[14,-29],[32,0],[12,29],[-14,29]],h,ink,4)
+   path([[-25,0],[-12,-19],[11,-19],[-2,0],[11,19],[-12,19]],'#8f3c24')
+   path([[-12,0],[0,-10],[10,0],[0,10]],sun)
+   return
+  }
+  path([[-28,-23],[-6,-48],[23,-35],[52,0],[23,35],[-6,48],[-28,23]],h,ink,6)
+  for(const j of [-1,1]){
+   path([[-14,j*19],[10,j*34],[23,j*13]],ink)
+   dot(9,19*j,7,white);dot(12,19*j,4,ink)
+   path([[28,9*j],[36,25*j],[45,10*j]],white,ink)
+   line(54,0,72,10*j+7*sin(28*T),pink,5)
+  }
+  line(39,0,57,0,pink,6);star(-8,0,13,sun)
  }
  function spectacle(z){
   const {p,parts,start,end,progress}=z
@@ -316,20 +368,29 @@ export function paint(c,s,post=0,portrait=false){
    const r=107+(start-n)*2
    alpha(.4,()=>glow(z.x,z.y,r*1.55,p.c))
    for(let j=0;j<4;j++)arc(z.x,z.y,r,p.c,7,j*PI/2+T,j*PI/2+T+.82)
-   local(z.x,z.y,0,()=>{c.scale(1.65,1.65);equipment(c,p,T,0)})
+   local(z.x,z.y,0,()=>{c.scale(1.65,1.65);emblem(p,0)})
    return
   }
   alpha(strength,()=>{
    for(const {b,c:e,r,color,type,angle} of parts){
     if(!type){
+     const dx=e.x-b.x,dy=e.y-b.y,len=hypot(dx,dy)
+     if(p.name==='Brine'&&r===12&&len>60)local(e.x,e.y,atan2(dy,dx),()=>{
+      path([[-43,-28],[10,0],[-43,28],[-31,0]],sun,ink,4)
+      path([[-24,-10],[9,0],[-25,0]],white)
+     })
+     if(p.name==='Grove'&&len>60)local(b.x,b.y,atan2(dy,dx),()=>{
+      for(let i=38;i<len-10;i+=84)line(i,-r-4,i,r+4,sun,9)
+     })
      line(b.x,b.y,e.x,e.y,color,r*2)
      line(b.x,b.y,e.x,e.y,white,min(r*.43,7))
      continue
     }
+    if(p.name==='Hiss'){local(b.x,b.y,angle,()=>serpent(type==='weapon',color));continue}
     local(b.x,b.y,angle,()=>{
      c.scale(r/60,r/60)
      switch(type){
-     case 'weapon':equipment(c,p,T,progress);break
+     case 'weapon':emblem(p,progress);break
      case 'shark':
       path([[-47,-9],[-79,-45],[-78,33],[-48,8]],p.c,ink)
       path([[-52,0],[-19,-39],[-29,-72],[17,-37],[64,-5],[31,37],[-20,33]],p.c,ink)
@@ -361,7 +422,7 @@ export function paint(c,s,post=0,portrait=false){
   let ready=clamp(1-(p.next-n)/28)*(p.next>n&&!passives.has(p.name)?1:0),bounce=sin(T*7+p.i*2),q=clamp((post-28)/56)
   let ease=q*q*(3-2*q),x=p.x+(450-p.x)*ease,y=p.y+(404-p.y)*ease
   let size=p.r/54*(1+.81*ease+.055*bounce+.14*fire-.067*ready)
-  flourish(p,name,ready,fire);signature(p,name,ready)
+  if(!spec.style||spec.style==='form'||spec.style==='blade'){flourish(p,name,ready,fire);signature(p,name,ready)}
   if(p.i&&matchColor&&!portrait&&!s.done){arc(x,y,p.r+9,white,5);arc(x,y,p.r+14,ice,2)}
   if(!s.done&&(p.shield>n||p.reflect>n)){
    let col=p.shield>n?ice:'#da8bff'
@@ -388,7 +449,9 @@ export function paint(c,s,post=0,portrait=false){
    }
    if(name==='Thorn')for(let i=0;i<13;i++)local(0,0,i*TAU/13,()=>path([[49,-14],[72+bank*19,0],[49,14]],'#cdff7a',ink))
    if(name==='Ember')for(let j=0;j<3;j++)local(24*(j-1),-41,.21*sin(j*5+n*.18),()=>path([[-16,0],[8,-27-23*fire-8*sin(T*21+j)],[16,3]],j%2?sun:pink))
+   if(spec.style==='form')mantle(c,p,T,fire,ready)
    art(name,0,0,0)
+   if(spec.style==='form')markings(c,p,T,fire)
    let blink=(n+spec.j*31)%347<10
    local(4+min(6,abs(other.x-p.x)/70),1+clamp((other.y-p.y)/450)*5-fire*3,0,()=>{
     if(hurt>.47){
@@ -411,8 +474,7 @@ export function paint(c,s,post=0,portrait=false){
     c.beginPath();c.ellipse(0,0,89,24,0,0,PI);c.strokeStyle='#ff9734';c.lineWidth=8;c.stroke()
     for(let j=0;j<p.charge;j++){let a=T*4+j*TAU/p.charge;pearl(89*cos(a),24*sin(a),8,sun)}
    })
-   if(spec.weapon){if(name!=='Foil'&&!s.done)grip(p,spec,ready,fire)}
-   else if(!['Foil','Maw','Thorn','Nectar','Grind','Halo','Coil','Zenith','Drift','Nimbus','Ember','Filings','Bloom','Achoo','Flare','Atlas','Nacre','Puff','Butter','Nova'].includes(name))crest(p,spec,ready,fire)
+   if(!spec.weapon&&!['Foil','Maw','Thorn','Nectar','Grind','Halo','Coil','Zenith','Drift','Nimbus','Ember','Filings','Bloom','Achoo','Flare','Atlas','Nacre','Puff','Butter','Nova'].includes(name))crest(p,spec,ready,fire)
    if(hurt>.16)alpha(hurt*.49,()=>dot(0,0,56,white))
   })
   if(!s.done&&p.slow>n){arc(x,y,p.r+9,ice,4);for(let j=0;j<5;j++)star(x+cos(j*1.25)*p.r,y+sin(j*1.25)*p.r,12,ice,6)}
@@ -425,14 +487,8 @@ export function paint(c,s,post=0,portrait=false){
     path([[57,-9],[p.reach-25,-10],[p.reach,0],[p.reach-25,11],[57,11]],ice,white)
    }))
    local(p.x,p.y,w.a,()=>{
-    let r=p.reach
-    path([[53,-12],[r-27,-11],[r,0],[r-27,11],[53,12]],white,ink,4)
-    path([[59,1],[r-9,1],[r-25,9],[59,10]],ice)
-    line(66,0,r-27,0,'#4361ad',4)
-    path([[r-27,0],[r,0],[r-26,10]],'#6b91dd')
-    for(let i=106;i<r-23;i+=32)star(i,0,6,sun)
-    path([[54,-35],[70,-27],[67,-9],[78,0],[67,9],[70,27],[54,35],[59,0]],sun,ink,4)
-    pearl(63,0,9,'#e3396b');star(r-13,0,10+4*sin(28*T),white)
+    relic(c,p,T,p.reach)
+    star(p.reach-8,0,12+4*sin(T*28),white)
    })
   }else if(w.type==='saw')roller(w.x,w.y,w.r,w.a,p.c)
   else pearl(w.x,w.y,w.r,p.c)
@@ -442,6 +498,23 @@ export function paint(c,s,post=0,portrait=false){
   trail(m.trail,col,r*1.43)
   if(m.turned){arc(x,y,r+7,white,3);star(x,y-r-8,10,col)}
   if(m.frozen>n){arc(x,y,r+10,ice,4);star(x,y,r*1.4,white,6)}
+  if(type==='arcblade')return local(x,y,a,()=>{
+   path([[-21,-52],[14,-21],[22,0],[14,21],[-21,52],[1,0]],ice,white,5)
+  })
+  if(m.model)return local(x,y,a,()=>{
+   const id=m.model
+   if(['Anchor','Brine'].includes(id)){
+    if(id==='Anchor')c.rotate(T*10)
+    c.translate(id==='Anchor'?-120:-165,0);relic(c,m.source,T,174);return
+   }
+   if(id==='Dealer'){c.rotate(T*11);c.fillStyle=white;c.fillRect(-16,-22,32,44);star(0,0,13,pink,4,.6);return}
+   if(id==='Grove'){line(-87,0,0,0,mint,7);path([[-27,-13],[12,0],[-27,13]],sun,ink);return}
+   if(id==='Inky'){star(0,0,26,col,7,.6,T*8);dot(-4,-6,5,white);return}
+   if(id==='Pixel'){c.fillStyle=pink;c.fillRect(-18,-13,30,26);c.fillStyle=white;c.fillRect(-8,-8,15,16);return}
+   const g=id==='Scope'?mint:sun
+   line(-57,0,0,0,g,7);path([[-28,-11],[0,-11],[14,0],[0,11],[-28,11]],g,ink)
+   line(-21,-5,1,-5,white,5)
+  })
   if(type==='fire'){
    for(let i=0;i<7;i++){
     let g=(i*.39+age*5)%1
@@ -553,6 +626,15 @@ export function paint(c,s,post=0,portrait=false){
    arc(x,y,318,col,7)
    for(let j=0;j<32;j++)pearl(x+318*cos(j*TAU/32),y+318*sin(j*TAU/32),6,(j+Math.floor(T*15))%4?ink:sun)
   }
+  if(z.design==='Hiss'){
+   for(let i=z.parts.length-1;i>=0;i--){
+    const q=z.parts[i],prev=z.parts[i-1],next=z.parts[i+1]
+    if(q.broken)continue
+    const a=next?atan2(q.b.y-next.b.y,q.b.x-next.b.x):prev?atan2(prev.b.y-q.b.y,prev.b.x-q.b.x):0
+    local(q.b.x,q.b.y,a,()=>serpent(i===0,col))
+   }
+   c.restore();return
+  }
   for(const part of z.parts){
    if(part.broken||part.skin==='spotlight')continue
    const {b,c:end,w:r,skin:k}=part,h=part.color||col,d=dist(b,end),a=atan2(end.y-b.y,end.x-b.x)
@@ -564,7 +646,15 @@ export function paint(c,s,post=0,portrait=false){
      switch(k){
      case 'domino':box(0,-r,d,r*2,white);line(d*.5,-r,d*.5,r,ink,4);for(let j of [.18,.33,.74])dot(d*j,0,8,ink);return
      case 'cheese':bar(28,h);dot(d,0,19,'#c6742e');return
-     case 'twig':case 'bamboo':bar(2*r,k==='twig'?'#ad7948':mint);for(let i=0;i<d;i+=61)line(i,-r,i,r,ink,4);return
+     case 'bamboo':
+      bar(2*r,'#367552');bar(r*1.45,h);line(0,-7,d,-7,mint,6)
+      for(let i=36;i<d;i+=81){
+       line(i,-r-2,i,r+2,ink,10);line(i,-r,i,r,sun,5)
+       const j=i%2?1:-1
+       path([[i,0],[i+23,j*32],[i+57,j*45],[i+30,12*j]],h,ink)
+      }
+      return
+     case 'twig':bar(2*r,'#ad7948');for(let i=0;i<d;i+=61)line(i,-r,i,r,ink,4);return
      case 'petal':dot(d/2,0,d*.61,h,r);dot(d*.55,-r*.24,d*.45,'#ff96bd',r*.58)
       line(0,0,d*.72,0,white,4);line(.4*d,0,d*.62,-r*.54,white,3);return
      case 'playing':box(0,-r,d,r*2,white);path([[d*.5-16,0],[d*.5,-12],[d*.5+16,0],[d*.5,12]],h);dot(9,0,5,h);dot(d-9,0,5,h);return
@@ -600,7 +690,13 @@ export function paint(c,s,post=0,portrait=false){
       box(0,-r,d,2*r,h)
       box(max(0,d-79),-r,65,2*r,sun)
       line(8,0,d-8,0,ink,4);return
-     case 'arrow':case 'spear':case 'needle':case 'tine':case 'claw':case 'knife':case 'flame':
+     case 'spear':
+      if(z.design==='Brine'){
+       bar(r*1.8,h);line(3,-6,d-22,-6,white,4)
+       path([[d-51,-25],[d+10,0],[d-51,25],[d-35,0]],sun,ink)
+       path([[d-39,-18],[d+8,0],[d-32,0]],white);return
+      }
+     case 'arrow':case 'needle':case 'tine':case 'claw':case 'knife':case 'flame':
       path([[0,-r],[d*.74,-r*.84],[d+9,0],[d*.74,r],[0,r]],h,white,3)
       if(k==='arrow')path([[d-60,-51],[d,0],[d-60,51]],null,white,9,false)
       if(k==='flame')path([[0,-10],[d*.61,0],[0,10]],sun)
@@ -1132,6 +1228,10 @@ export function paint(c,s,post=0,portrait=false){
  if(portrait){
   c=stage(out,true)
   c.save();c.lineCap='round';c.lineJoin='round';c.translate(108-A.x,108-A.y)
+  if(['blade','fire','strike','focus'].includes(A.spec.style)){
+   c.translate(A.x-38,A.y+29);c.scale(.76,.76);c.translate(-A.x,-A.y)
+   if(A.spec.style!=='blade')grip(A)
+  }
   for(let w of weapons(A,n))weapon(A,w)
   hero(A);c.restore()
   out.save();out.imageSmoothingEnabled=false;out.drawImage(c.canvas,0,0,216,216);out.restore();return
@@ -1175,13 +1275,14 @@ export function paint(c,s,post=0,portrait=false){
    field(z)
   }
   for(let p of s.balls){
-   for(let w of weapons(p,n))weapon(p,w)
+   if(p.hp)for(let w of weapons(p,n))weapon(p,w)
    for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);pearl(m.x,m.y,15,sun)}
   }
   for(let m of s.shots)missile(m)
   if(s.finale){c.restore();spectacle(s.finale)}
  }
  for(let e of s.effects)if(e.kind!=='number')effect(e)
+ if(!s.done)for(const p of s.balls)if(p.hp&&['strike','fire','focus'].includes(p.spec.style))grip(p)
  for(let p of s.balls)hero(p)
  out.imageSmoothingEnabled=false;out.drawImage(c.canvas,0,0,900,900)
  c=out
@@ -1191,8 +1292,11 @@ export function paint(c,s,post=0,portrait=false){
   }
   for(let e of s.effects)if(e.kind==='number')effect(e)
   for(let p of s.balls){
+   if(!p.hp)continue
    let other=s.balls[1-p.i],dy=p.y+p.r+65>900?-1:1
    if(abs(p.x-other.x)<129&&(other.y-p.y)*dy>0&&dist(p,other)<225&&p.y>p.r+66&&p.y<834-p.r)dy*=-1
+   const dir=p.name==='Foil'?p.angle:p.spec.style&&p.spec.style!=='form'?stance(p,other,n).angle:0
+   if(sin(dir)*dy>.72&&p.y-dy*96>34&&p.y-dy*96<866)dy*=-1
    let x=p.x,y=p.y+dy*(p.r+38)
    if(abs(x-other.x)<100&&abs(y-other.y)<92)x+=p.x>=other.x?80:-80
    label(p.hp,min(850,max(50,x)),y,55+10*exp(-(n-p.hit)/15),n-p.hit<18?pink:white,9)

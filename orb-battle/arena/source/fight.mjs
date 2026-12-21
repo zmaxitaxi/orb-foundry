@@ -1,3 +1,4 @@
+import {ordnance,stance,sight} from './action.mjs'
 import {finaleParts} from './finale.mjs'
 import {construct,pose} from './setpieces.mjs'
 import {roster} from './roster.mjs'
@@ -29,7 +30,7 @@ export function setup(left,right,seed){
  for(let p of balls){
   if(p.name==='Halo')for(let i=0;i<3;i++)moon(p,i*tau/3)
   if(p.name==='Pack')spawn(s,p,p,'mini',4,451,rand()*tau,12,9,24)
-  if(p.name==='Foil')p.reach=179
+  if(p.name==='Foil')p.reach=208
  }
  return s
 }
@@ -181,6 +182,62 @@ function contact(s,p,t){
  damage(s,p,t,v,tag)
 }
 // Each move resolves against current positions. A lock stores a point, not a guaranteed hit.
+function fireArm(s,p,t,j=0){
+ if(p.silence>s.n||p.stun>s.n)return
+ const id=p.name,[v,d,r,len]=ordnance[id],a=p.bearing=sight(p,t)
+ const muzzle=at(p,a,min(len,max(54,dist(p,t)-t.r-r)))
+ const dir=a+(id==='Dealer'?j*.25:0)
+ p.fired=s.n
+ const m=spawn(s,p,muzzle,'ordnance',d,v,dir,2,0,r,id==='Anchor'?'hook':'',{
+  model:id,source:p,deploy:!j&&id!=='Rivet',range:max(20,dist(muzzle,t)),travel:0
+ })
+ if(id==='Brine'||id==='Anchor')p.thrown=m
+ if(j===0||id!=='Dealer')emit(s,p,'launch',m)
+ if(id==='Rivet'&&!j){
+  const last=s.zones.findLast(z=>z.p===p&&z.fire)
+  if(last)stroke(s,p,[xy(last),xy(p)],'circuit',5,.27,2.2,11)
+  zone(s,p,p,'cannon',30,6,.25,13,'',{fire:max(72,112-(p.casts+p.rank)*5),barrel:a})
+ }
+}
+function trigger(s,p,t){
+ const id=p.name
+ p.bearing=sight(p,t);p.swingSide=p.side
+ if(ordnance[id]){
+  fireArm(s,p,t)
+  if(id==='Dealer')for(const j of [-1,1])fireArm(s,p,t,j)
+  if(id==='Pixel'||id==='Rivet')for(let j=1;j<=(id==='Pixel'?2+p.rank:p.rank);j++)later(s,j*.088,()=>fireArm(s,p,t,j))
+ }else{
+  p.struck=false
+  later(s,.175,()=>{
+   if(p.silence>s.n||p.stun>s.n)return
+   const w=stance(p,t,s.n)
+   const tip=inside(at(p,w.angle,w.length))
+   emit(s,p,'swing',tip)
+   const focus=inside(at(p,w.angle,dist(p,t)),54)
+   if(construct(s,p,t,id,focus)){
+    const z=s.zones.at(-1)
+    z.o=tip;z.a=w.angle
+    if(id==='Lance'||id==='Dusk')z.sign=cos(w.angle)>0?1:-1
+   }
+  })
+ }
+}
+function strike(s,p,t){
+ const w=stance(p,t,s.n)
+ if(!w.active||p.stun>s.n)return
+ const from=at(p,w.angle,w.from),to=at(p,w.angle,w.length)
+ if(!p.struck&&seg(t,from,to)<w.r+t.r){
+  p.struck=true;damage(s,p,t,w.d,p.name==='Tether'?'hook':'',p)
+  fx(s,p,'cleave',t,.25,{a:w.angle})
+  if(p.name==='Knuckle')t.vy=-abs(t.vy)-280
+  if(p.name==='Lance'){t.vx+=cos(w.angle)*340;t.vy+=sin(w.angle)*340}
+ }
+ if(['Rift','Slice','Zenith','Dusk'].includes(p.name))for(const m of s.shots){
+  if(m.p!==p&&!m.dead&&seg(m,from,to)<w.r+m.r&&!(m.immune>s.n)){
+   m.dead=true;emit(s,p,'cut',m,1);fx(s,p,'cleave',m,.24,{a:w.angle})
+  }
+ }
+}
 function cast(s,p,t,name=p.name){
  const k=p.casts+p.rank,n=s.n,rand=s.rand
  // Growth follows local cast count, including borrowed moves.
@@ -205,6 +262,7 @@ function cast(s,p,t,name=p.name){
  const stat=v=>p.stat=String(v)
  const power=(v,type='token')=>{stat(v);let m=seek(type,clamp(round(v),4,23),620,3,'',26,2);m.label=String(v);return m}
  const stamp=(v,r=205)=>{stat(v);blast(r,clamp(round(v),5,24),.26,pred,'','stamp').label=String(v)}
+ if(name===p.name&&(p.spec.style==='strike'||p.spec.style==='fire'))return trigger(s,p,t)
  if(construct(s,p,t,name,pred))return
  topology(s,p,t,name,pred,lead,k,grow)
  switch(name){
@@ -333,9 +391,10 @@ export function weapons(p,n){
 }
 function melee(s,p,t){
  const n=s.n
- if(p.name==='Foil')p.reach=max(p.reach,min(318,179+6*p.banks))
+ if(p.name==='Foil')p.reach=max(p.reach,min(347,208+6*p.banks))
  p.angle+=p.name==='Foil'?(4.44+min(1.25,(p.reach-179)*.009))/HZ:.039
  if(n<p.silence)return
+ if(p.spec.style==='strike')strike(s,p,t)
  for(let w of weapons(p,n)){
   const near=o=>w.type==='blade'?seg(o,p,w):dist(w,o)
   for(let m of s.shots)if(m.p!==p&&!m.dead&&near(m)<w.r+m.r){
@@ -368,6 +427,12 @@ function melee(s,p,t){
   if(near(t)<w.r+t.r&&!(p.cool>n)){
    damage(s,p,t,p.reach?11:w.type==='scale'?10:7,'',w);p.cool=n+(p.name==='Coil'?43:55)
    if(p.reach){
+    p.riposte=(p.riposte||0)+1
+    if(p.riposte%2===0){
+     const a=aim(p,t)
+     spawn(s,p,at(p,a,72),'arcblade',5,903,a,.96,0,32)
+     emit(s,p,'swing',p)
+    }
     if(!p.lastCut)p.reach=min(419+44*p.rank,p.reach+16)
     t.vx-=sin(w.a)*280;t.vy+=cos(w.a)*280;emit(s,p,'cut',t,0)
    }else if(w.type==='saw'){emit(s,p,'rattle',w,3);fx(s,p,'cleave',w,.23,{a:w.a})}
@@ -524,6 +589,20 @@ function projectile(s,m){
  for(let k of ['x','y'])if(m[k]<m.r||m[k]>900-m.r){
   m[k]=clamp(m[k],m.r,900-m.r);m['v'+k]=abs(m['v'+k])*(m[k]<450?1:-1);wall=true
  }
+ if(m.model){
+  m.travel+=m.speed/HZ
+  const impact=wall||dist(m,t)<m.r+t.r
+  if(m.deploy&&(impact||m.travel>=m.range)){
+   m.deploy=false
+   if(!m.turned&&p===m.source&&!(t.pull>CAPTURE&&dist(m,t)<m.r+t.r)&&!(t.reflect>s.n&&dist(m,t)<m.r+t.r)){
+    construct(s,p,t,m.model,m)
+    fx(s,p,'spark',m,.21)
+   }
+  }
+  if((wall||dist(m,t)<m.r+t.r)&&m.model==='Brine'&&!m.back&&!m.turned){
+   m.back=max(1,age);m.end=s.n+141;m.turn=12;emit(s,p,'rattle',m,1)
+  }
+ }
  if(wall){
   leaveMark(s,m,t,true)
   if(m.type==='apple')p.seedSpot=xy(m)
@@ -561,7 +640,8 @@ function projectile(s,m){
   }
   if(m.type==='boomer'&&home&&p.name==='Loop')m.d+=4
   damage(s,p,t,m.d,m.tag,m)
-  if(m.type==='mini'&&p.name==='Pack'){
+  if(m.model==='Brine'&&home){m.cool=s.n+30}
+  else if(m.type==='mini'&&p.name==='Pack'){
    let u=aim(t,m);m.cool=s.n+62;m.vx=cos(u)*452;m.vy=sin(u)*452
    m.bites=(m.bites||0)+1
    if(m.bites>=3)m.dead=true

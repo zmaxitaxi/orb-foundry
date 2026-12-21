@@ -28,6 +28,10 @@ try{
 
  await page.click('#left')
  assert.equal(await page.locator('#roster button').count(),54)
+ for(const [query,count] of [['creature',30],['weapon',24]]){
+  await page.fill('#search',query)
+  assert.equal(await page.locator('#roster button').count(),count)
+ }
  await page.fill('#search','Moonfall')
  assert.equal(await page.locator('#roster button').count(),1)
  await page.click('#close')

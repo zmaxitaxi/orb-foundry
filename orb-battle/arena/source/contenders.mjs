@@ -3,7 +3,7 @@ import {setup,step,HZ} from './fight.mjs'
 import fs from 'node:fs'
 const list=Object.keys(roster).filter(n=>roster[n].weapon)
 const rows=[]
-for(let pair of ['Dusk Zenith','Foil Pack','Chime Buzz','Fold Bloom','Mist Ember','Nova Arc','Thud Toot','Rift Prism','Lucky Tilt','Inky Doodle','Pip Butter','Halo Bobber','Skitter Grove','Cinder Drift','Brine Anchor','Tether Mason','Toad Hiss','Knuckle Rivet']){
+for(let pair of ['Brine Ember','Scope Rift','Pixel Foil','Brine Zenith','Thud Pack','Anchor Skitter','Rivet Dusk','Grove Hiss','Lance Nova','Zenith Scope','Dusk Zenith','Foil Pack','Chime Buzz','Fold Bloom','Mist Ember','Nova Arc','Thud Toot','Rift Prism','Lucky Tilt','Inky Doodle','Pip Butter','Halo Bobber','Skitter Grove','Cinder Drift','Brine Anchor','Tether Mason','Toad Hiss','Knuckle Rivet']){
  const [a,b]=pair.split(' '),runs=[]
  for(let seed=1;seed<=28;seed++){
   const s=setup(a,b,seed)

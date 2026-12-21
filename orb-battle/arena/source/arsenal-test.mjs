@@ -10,7 +10,7 @@ const names=Object.keys(roster).filter(n=>roster[n].weapon)
 assert.equal(names.length,54)
 for(const field of ['weapon','ultimate'])assert.equal(new Set(names.map(n=>roster[n][field])).size,54)
 const out=createCanvas(1080,1920),sheet=createCanvas(9*169,6*202),c=sheet.getContext('2d')
-const arms=createCanvas(9*141,6*137),g=arms.getContext('2d')
+const arms=createCanvas(6*232,9*168),g=arms.getContext('2d')
 await loadArt(svg=>loadImage(Buffer.from(svg)))
 const kinds=['cast','release','ultimate','resolve','hit']
 const signatures=kinds.map(()=>new Set())
@@ -23,14 +23,15 @@ for(const [i,name] of names.entries()){
  step(state)
  assert(state.balls.every(p=>p.hp===100&&p.power===0),name+' dealt body damage')
  const s=setup(name,other,745+i),[p,t]=s.balls
- p.x=450;p.y=450;p.side=1;p.angle=-.44;t.x=820;t.y=140
+ p.x=450;p.y=450;p.side=1;p.angle=-.44;t.x=880;t.y=408;t.hp=0;t.orbit=[];s.shots=[];s.n=16;p.next=160
  if(p.name==="Halo"){p.orbit.forEach((m,j)=>{m.x=450+105*Math.cos(j*2.094);m.y=450+105*Math.sin(j*2.094)})}
  paint(out.getContext('2d'),s)
- const dx=i%9*141,dy=Math.floor(i/9)*137
- g.drawImage(out,398,807,337,208,dx,dy,140,92)
- g.fillStyle=p.c;g.font='bold 15px Arial';g.textAlign='center';g.fillText(name,dx+70,dy+126)
+ const dx=i%6*232,dy=Math.floor(i/6)*168
+ g.fillStyle='#101027';g.fillRect(dx,dy,230,166)
+ g.drawImage(out,384,772,436,222,dx,dy+13,230,117)
+ g.fillStyle='#101027';g.fillRect(dx,dy+130,230,37);g.fillStyle=p.c;g.font='bold 15px Arial';g.textAlign='center';g.fillText(name,dx+104,dy+162)
  // Stage the geometry independently of naturally earned activations below.
- t.x=740;t.y=445
+ t.x=740;t.y=445;t.hp=100
  const z={p,x:450,y:450,o:{x:170,y:380},born:-44,start:0,end:195}
  for(let tick=0;tick<=195;tick++){
   const parts=finaleParts(z,tick/195)

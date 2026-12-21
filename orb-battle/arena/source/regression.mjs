@@ -52,7 +52,7 @@ console.log('Verified all 143 replay pairs, active audio events and interaction 
 // Real seeded exchanges. Check ownership and state as well as the cue.
 for(const [a,b,seed,title,check] of [
  ['Chance','Grind',36,'FLIP TO 3',s=>s.shots.some(m=>m.rerolled&&m.d===9&&m.label===3)],
- ['Patch','Rivet',17,'HIJACK',s=>s.zones.some(z=>z.fire&&z.stolen&&z.p.name==='Patch')],
+ ['Patch','Rivet',1,'HIJACK',s=>s.zones.some(z=>z.fire&&z.stolen&&z.p.name==='Patch')],
  ['Mist','Ember',36,'STEAM BURST',s=>s.zones.filter(z=>z.type==='wave').length>=2],
  ['Nimbus','Spool',9,'LIVE CIRCUIT',s=>s.zones.some(z=>z.charged)],
  ['Doorway','Salvo',24,'RETURN MAIL',s=>s.shots.some(m=>m.turned&&m.p.name==='Doorway')],

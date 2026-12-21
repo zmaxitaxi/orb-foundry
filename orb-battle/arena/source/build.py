@@ -26,9 +26,9 @@ for line in (Path('configs/rebuilds.txt').read_text()+Path('configs/second.txt')
 elite=Path('configs/arsenal.txt').read_text().splitlines()
 assert len(elite)==54
 for line in elite:
- name,weapon,ultimate=line.split('|')
+ name,weapon,ultimate,style=line.split('|')
  assert 'weapon' not in rules[name]
- rules[name].update(weapon=weapon,ultimate=ultimate)
+ rules[name].update(style=style,weapon=weapon,ultimate=ultimate)
 marks=set()
 for line in Path('configs/pixels.txt').read_text().splitlines():
  name,mask,motion,note=line.split(' ',3)
