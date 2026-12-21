@@ -1,3 +1,4 @@
+import {effects} from './effects.mjs'
 import {pixels,meter,edgeText,smoothLabel} from './hud.mjs'
 import {creature} from './creatures.mjs'
 import {relic} from './regalia.mjs'
@@ -350,6 +351,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    path([[-12,0],[0,-10],[10,0],[0,10]],sun)
    return
   }
+  for(let i of [-1,1]){
+   path([[-25,0],[-49,i*53],[-19,i*65],[13,i*44],[28,0]],'#843452',ink,5)
+   path([[-23,i*17],[-36,i*48],[-8,i*36]],sun)
+  }
   path([[-28,-23],[-6,-48],[23,-35],[52,0],[23,35],[-6,48],[-28,23]],h,ink,6)
   for(const j of [-1,1]){
    path([[-14,j*19],[10,j*34],[23,j*13]],ink)
@@ -543,55 +548,18 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    alpha((z.struck?.79:1)*clamp((end-n)/16),()=>p.name==='Ember'?phoenix(z):bear(z))
    return
   }
-  alpha(p.name==='Pack'&&z.struck?strength*.45+.44*clamp((end-n)/16):strength,()=>{
-   for(const {b,c:e,r,color,type,angle} of parts){
-    if(!type){
-     const dx=e.x-b.x,dy=e.y-b.y,len=hypot(dx,dy)
-     if(p.name==='Brine'&&r===12&&len>60)local(e.x,e.y,atan2(dy,dx),()=>{
-      path([[-43,-28],[10,0],[-43,28],[-31,0]],sun,ink,4)
-      path([[-24,-10],[9,0],[-25,0]],white)
-     })
-     if(p.name==='Grove'&&len>60)local(b.x,b.y,atan2(dy,dx),()=>{
-      for(let i=38;i<len-10;i+=84)line(i,-r-4,i,r+4,sun,9)
-     })
-     // Inset moving glints and a shaded rim follow the actual collision segment.
-     line(b.x,b.y,e.x,e.y,p.spec.dark,r*2+3)
-     line(b.x,b.y,e.x,e.y,color,r*1.76)
-     line(b.x,b.y,e.x,e.y,white,min(r*.32,6))
-     if(len>102)local(b.x,b.y,atan2(dy,dx),()=>{
-      for(let i=0;i<len-32;i+=96){
-       const x=i+((progress*4+b.x*.003)%1)*70
-       if(x<len-12)path([[x-11,0],[x,-r*.62],[x+13,0],[x,r*.62]],white)
-      }
-     })
-     continue
+  alpha(z.struck?strength*.51+.46*clamp((end-n)/16):strength,()=>{
+   if(fx.finale(z))return
+   if(p.name==='Hiss'){
+    // Overlap scales toward the head so the eyes and fangs stay visible.
+    for(let j=parts.length-1;j>=0;j--){
+     const {b,angle,color}=parts[j]
+     local(b.x,b.y,angle,()=>{c.scale(j?.68:.98,j?.74:1);serpent(j===0,color)})
     }
-    if(p.name==='Hiss'){local(b.x,b.y,angle,()=>serpent(type==='weapon',color));continue}
-    local(b.x,b.y,angle,()=>{
-     c.scale(r/60,r/60)
-     switch(type){
-     case 'weapon':emblem(p,progress);break
-     case 'shark':
-      if(cos(angle)<0)c.scale(1,-1)
-      shark(T+angle,exp(-abs(progress-.76)*14));break
-     case 'star':star(0,0,68,color,5,.52,T);star(0,0,42,white,5,.48,T);break
-     case 'train':
-      path([[-61,-22],[-42,-45],[28,-45],[50,-20],[64,-17],[64,30],[-61,30]],color,ink)
-      line(-28,-26,23,-26,ice,17);dot(51,0,9,sun)
-      for(let i of [-36,36]){dot(i,34,18,ink);dot(i,34,8,white)}break
-     case 'crane':case 'lily':case 'apple':equipment(c,p,T+angle+b.x*.002,progress);break
-     case 'cake':dot(0,0,68,'#ae4c21',45);dot(0,-15,68,'#ffbf5b',38);dot(0,-22,49,'#d07126',22);line(-15,-29,14,-29,white,14);break
-     case 'ink':star(0,0,74,color,10,.71,T);dot(0,0,53,p.spec.dark);dot(-16,-21,14,white);break
-     case 'rock':star(0,0,66,color,9,.83,T);dot(2,2,41,'#9d361e');dot(5,5,26,'#53212f');break
-     case 'spike':path([[-43,-31],[76,0],[-43,31]],color,ink);path([[-43,-31],[76,0],[-31,-9]],white);break
-     case 'block':case 'brick':
-      c.fillStyle=color;c.fillRect(-57,-55,114,110);line(-48,-44,47,-44,white,7)
-      if(type==='brick')line(-56,35,57,35,p.spec.dark,19);break
-     case 'flake':equipment(c,p,T,0);break
-     default:pearl(0,0,55,color);arc(0,0,49,white,5,0,2)
-     }
-    })
-   }
+   }else for(const {b,r,angle} of parts)local(b.x,b.y,angle,()=>{
+    c.scale(r/60,cos(angle)<0?-r/60:r/60)
+    shark(T+angle,exp(-abs(progress-.76)*14))
+   })
   })
  }
  function hero(p){
@@ -677,6 +645,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    local(p.x,p.y,w.a,()=>{
     relic(c,p,T,p.reach)
     star(p.reach-8,0,12+4*sin(T*28),white)
+    if(p.name==='Foil')for(let j=0;j<3;j++)star(62+(p.reach-70)*((j/3+T*.9)%1),0,8,white,4,.34,T*4)
    })
   }else if(w.type==='saw')roller(w.x,w.y,w.r,w.a,p.c)
   else pearl(w.x,w.y,w.r,p.c)
@@ -691,14 +660,19 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   })
   if(m.model)return local(x,y,a,()=>{
    const id=m.model
+   if(['Dealer','Inky','Pixel'].includes(id))return fx.point(p,0,0,max(21,r),id==='Dealer'?T*12:0,m.born,age,'shot')
+   if(id==='Grove'){
+    line(-86,0,-8,0,'#295849',10);line(-86,0,-8,0,sun,4)
+    for(const j of [-1,1])path([[-54,0],[-76,j*15],[-94,j*12],[-79,0]],mint,ink)
+    path([[-25,-11],[15,0],[-25,11]],white,ink);return
+   }
+   if(id==='Brine'||id==='Anchor'){
+    for(let i=1;i<=4;i++)arc(-64-i*28,21*sin(i*3+T*12),3+2*i,ice,4)
+   }
    if(['Anchor','Brine'].includes(id)){
     if(id==='Anchor')c.rotate(T*10)
     c.translate(id==='Anchor'?-120:-165,0);relic(c,m.source,T,174);return
    }
-   if(id==='Dealer'){c.rotate(T*11);c.fillStyle=white;c.fillRect(-16,-22,32,44);star(0,0,13,pink,4,.6);return}
-   if(id==='Grove'){line(-87,0,0,0,mint,7);path([[-27,-13],[12,0],[-27,13]],sun,ink);return}
-   if(id==='Inky'){star(0,0,26,col,7,.6,T*8);dot(-4,-6,5,white);return}
-   if(id==='Pixel'){c.fillStyle=pink;c.fillRect(-18,-13,30,26);c.fillStyle=white;c.fillRect(-8,-8,15,16);return}
    const g=id==='Scope'?mint:sun
    line(-57,0,0,0,g,7);path([[-28,-11],[0,-11],[14,0],[0,11],[-28,11]],g,ink)
    line(-21,-5,1,-5,white,5)
@@ -710,7 +684,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
     alpha(1-g,()=>dot(x-cos(a)*78*g+sin(i*4)*13,y-sin(a)*78*g+cos(i*4)*13,15*(1-g),i%2?sun:pink))
    }
   }
-  if(type==='hook')line(p.x,p.y,x,y,col,3)
+  if(type==='hook'){
+   line(p.x,p.y,x,y,col,3)
+   if(p.name==='Bobber')local(x,y,a,()=>{arc(-8,0,19,ink,11,-1.6,2);arc(-8,0,19,sun,6,-1.6,2);path([[-23,21],[-7,19],[-17,6]],white,ink)})
+  }
   if(type==='star'&&p.name==='Wisp')trail(m.trail,white,12)
   local(x,y,a,()=>{
    c.scale(r/20,r/20)
@@ -824,13 +801,14 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    }
    c.restore();return
   }
-  for(const part of z.parts){
+  for(const [partIndex,part] of z.parts.entries()){
    if(part.broken||part.skin==='spotlight')continue
    const {b,c:end,w:r,skin:k}=part,h=part.color||col,d=dist(b,end),a=atan2(end.y-b.y,end.x-b.x)
    local(b.x,b.y,a,()=>{
     const bar=(w,fill)=>line(0,0,d,0,fill,w)
     const box=(x,y,w,h,fill,stroke=ink,j=4)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],fill,stroke,j)
     if(!part.live)c.globalAlpha*=.41
+    if(fx.regular(z,k,h,d,r,partIndex,age))return
     if(d>0){
      switch(k){
      case 'ram':
@@ -1105,7 +1083,8 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
      if(style==='flood'){
       alpha(.26,()=>path([...route,[tip.x,920],[0,920]],tint))
       path(route,null,tint,32,false);path(route,null,white,7,false)
-      for(let j=0;j<13;j++){const v=point(j*fraction/13);arc(v.x,v.y+18,13,ice,5,PI,TAU)}
+      for(let j=0;j<22;j++){const v=point(j*fraction/22),g=(j*.41+T*1.9)%1
+       arc(v.x,v.y+11,16,ice,7,PI,TAU);dot(v.x,v.y+9,9,white);alpha(1-g,()=>dot(v.x+16*g,v.y-g*44,7-g*5,ice))}
       return
      }
      alpha(.18,()=>{c.fillStyle=tint;c.fillRect(0,y,900,900-y)})
@@ -1151,7 +1130,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
     if(k==='cake'){dot(0,4,b,'#cc8442',16);dot(0,-5,b,'#ffe29d',16);dot(4,-10,b*.37,sun,7)}
     if(k==='vault'){pearl(0,0,b,sun);arc(0,0,b*.79,ink,4);label('$',0,0,b,ink)}
     if(k==='pip'){arc(0,0,b,col,5);dot(0,0,b*.65,white)}
-    if(k==='float'){line(0,0,p.x-x,p.y-y,col,2);pearl(0,0,b,white);dot(0,-10,b,pink,18);line(0,-9,0,-41,col,7)}
+    if(k==='float'){if(p.name==='Bobber'){local(0,0,0,()=>{c.scale(1,.31);arc(0,0,55+13*sin(T*8),ice,6);arc(0,0,31,white,5)})}line(0,0,p.x-x,p.y-y,col,2);pearl(0,0,b,white);dot(0,-10,b,pink,18);line(0,-9,0,-41,col,7)}
     if(k==='flower'){for(let j=0;j<7;j++)local(0,0,j*TAU/7+T,()=>dot(b*.62,0,b*.38,col,b*.24));pearl(0,0,b*.35,sun)}
     if(k==='target'){for(let j=3;j>0;j--)arc(0,0,b*j/3,j%2?col:white,8);dot(0,0,b*.17,pink)}
     if(k==='spore'){alpha(.35,()=>dot(0,0,b,col));for(let j=0;j<7;j++){let a=T+j*TAU/7;dot(b*.68*cos(a),b*.68*sin(a),8+4*cos(T*7+j),col)}}
@@ -1256,7 +1235,9 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    let u=s.balls[1-p.i]
    let kick=exp(-(n-(z.fired??-500))/10)
    local(x,y+sin(n*.13)*3,atan2(u.y-y,u.x-x),()=>{
-    if(k==='skull'){
+    if(p.name==='Crypt'||p.name==='Rivet'){
+     fx.point(p,0,0,36+5*kick,p.name==='Crypt'?-PI/2:0,0,age,'turret')
+    }else if(k==='skull'){
      dot(0,0,29,white,24);for(let j of [-1,1])dot(7,10*j,7,ink)
      line(26+11*kick,-14,26+11*kick,14,white,8)
     }else if(k==='drone'){
@@ -1286,6 +1267,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   if(k==='barb'){local(x,y,z.a,()=>{for(let j of [-1,0,1])path([[0,j*12-5],[42,j*19],[0,j*12+5]],ice,white,2)});return}
   if(k==='spike'){
    local(x,y,z.a,()=>{c.scale((z.r/65)*(.26+charge*.74-.35*exp(-(n-(z.flex??-300))/18)),1)
+    if(p.name==='Thorn')return fx.point(p,28,0,39,0,0,age,'quill')
     for(let j of [-1,0,1])path([[0,j*24-16],[68-abs(j)*19,34*j],[0,j*24+16]],p.c,white,3)
    });return
   }
@@ -1308,7 +1290,8 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    let pts=Array.from({length:3},(_,i)=>[x+cos(z.a+i*TAU/3)*r,y+sin(z.a+i*TAU/3)*r])
    alpha(wait?.045:.17,()=>path(pts,col));for(let i=0;i<3;i++){
     let u=pts[i],v=pts[(i+1)%3];wait?line(...u,...v,col,3):lightning(...u,...v,col,12)
-    star(...u,wait?12+charge*16:36,white);pearl(...u,12,col)
+    if(p.name==='Nimbus')fx.point(p,...u,wait?22:39,0,i,age,'cloud')
+    else{star(...u,wait?12+charge*16:36,white);pearl(...u,12,col)}
    }return
   }
   if(k==='well'){
@@ -1463,6 +1446,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  if(banner&&s.finale&&!s.done)ultimateBanner(s.finale)
  c.save();c.beginPath();c.rect(0,0,900,900);c.clip()
  c=stage(out,false)
+ const fx=effects(c,T,{line,dot,path,local,star,arc,alpha})
  if(light){
   out.fillStyle='#ffffff';out.fillRect(0,0,900,900)
  }else{
@@ -1489,7 +1473,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   }
   for(let p of s.balls){
    if(p.hp)for(let w of weapons(p,n))weapon(p,w)
-   for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);pearl(m.x,m.y,15,sun)}
+   for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);p.name==='Halo'?fx.point(p,m.x,m.y,20,T,1,T,'moon'):pearl(m.x,m.y,15,sun)}
   }
   for(let m of s.shots)missile(m)
   if(s.finale){

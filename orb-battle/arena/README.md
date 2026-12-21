@@ -52,3 +52,23 @@ The export and media checks require FFmpeg and FFprobe. The movies are local out
 Keep physics in fight.mjs, regular move shapes in setpieces.mjs and ultimate capsules in finale.mjs. action.mjs provides aiming and reach for animated weapons. regalia.mjs draws equipment and markings. creatures.mjs animates the innate fighters. hud.mjs handles typography and meters. armory.mjs supplies instruments and secondary props. art.mjs reads the same endpoints as the collision checks. audio.mjs synthesizes a shared damage sound with a fighter-specific tail, plus separate launch and resolution cues. watch.mjs owns the picker, the URL and real-time playback. The sibling cast folder supplies source art and names at build time. The separate Orb Racer code is unchanged.
 
 See [sound design and reel index](SOUND.md) for the ability and ultimate auditions.
+
+## Simple orbs and detailed attacks
+
+Start with [Moonlight express](http://127.0.0.1:8748/?a=Doze&b=Toot&seed=26&pool=arsenal&plain=1&light=1&banner=0). Next plays Drift against Cinder, Hiss against Buzz, Nimbus against Mist, Brine against Anchor and Bobber against Flare. Use **U** for the ultimate popup. The local **E** audio switch is available when the recording bank is installed. Replays use the same physics in both mixes.
+
+[Regular attacks](review/ability-light.png) show isolated first casts with the opponent's casts delayed. [Ultimate frames](review/ultimate-light.png) come from seeded battles. Run `node source/atlas.mjs` to rebuild both grids. The effect painter in source/effects.mjs uses the same points and segments as the simulation. It adds moving details like bee wings, individual domino faces, swaying bell clappers and alternating chain links. The three earlier creatures and the cobra still use their specialized painters in art.mjs.
+
+To rebuild the six-match reel, run the following from the arena directory with Node and FFmpeg installed.
+
+```sh
+node source/export.mjs Doze Toot 26 --arsenal --light --plain --no-banner
+node source/export.mjs Drift Cinder 31 --arsenal --light --plain --no-banner
+node source/export.mjs Hiss Buzz 23 --arsenal --light --plain --no-banner
+node source/export.mjs Nimbus Mist 14 --arsenal --light --plain --no-banner
+node source/export.mjs Brine Anchor 16 --arsenal --light --plain --no-banner
+node source/export.mjs Bobber Flare 26 --arsenal --light --plain --no-banner
+python3 source/showreel.py
+```
+
+The reel script checks the decoded frames, audio duration and true peaks and cuts five seconds around each pair of ultimates. See [sound notes](SOUND.md) for local sample options.

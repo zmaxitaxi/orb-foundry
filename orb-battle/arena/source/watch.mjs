@@ -26,12 +26,18 @@ let names,featured
 const lineup=[
  ['Dusk','Zenith',10,'Moonfall'],
  ['Fold','Bloom',16,'Paper garden'],
+ ['Doze','Toot',26,'Moonlight express'],
+ ['Drift','Cinder',31,'Blizzard vs extinction'],
+ ['Hiss','Buzz',23,'Fangs vs swarm'],
+ ['Nimbus','Mist',14,'Thunder vs high tide'],
+ ['Brine','Anchor',16,'Battle at sea'],
+ ['Bobber','Flare',26,'Catch the sun'],
+ ['Skitter','Fold',33,'Web vs paper'],
  ['Ember','Wisp',10,'Phoenix and bear'],
  ['Wisp','Pack',32,'Great bear vs feeding frenzy'],
  ['Pack','Ember',28,'Sharks vs phoenix'],
  ['Ember','Drift',6,'Fire and frost'],
  ['Hiss','Toad',23,'Fangs vs tongue'],
- ['Doze','Toot',26,'Sleeper train'],
  ['Bang','Zip',25,'Keys vs teeth'],
  ['Skitter','Buzz',16,'Spider vs hive'],
  ['Pack','Halo',8,'Reef orbit'],
@@ -101,7 +107,7 @@ function rosterMode(full){
  names=full?everyone:elite
  $('#all').setAttribute('aria-pressed',full)
  $('#elite').setAttribute('aria-pressed',!full)
- featured=lineup.filter(([a,b],i)=>i<38||full).filter(([a,b])=>names.includes(a)&&names.includes(b))
+ featured=lineup.filter(([a,b])=>names.includes(a)&&names.includes(b))
  menu.replaceChildren(new Option('Featured battles…',''))
 featured.forEach(([a,b,seed,title],j)=>menu.add(new Option(title+' · '+a+' vs '+b,String(j))))
 }

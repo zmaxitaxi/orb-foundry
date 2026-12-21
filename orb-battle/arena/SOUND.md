@@ -124,3 +124,9 @@ python3 source/bundle.py
 node source/export.mjs Ember Wisp 10 --arsenal --plain --light --no-banner
 node source/export.mjs Ember Wisp 10 --arsenal --plain --light --no-banner --synth
 ```
+
+## Second local sound pass
+
+The second pass uses six more two-second v3 generations, 480 credits total. The first WAV from each batch was auditioned in isolation and layered with the existing score. Nimbus gets thunder after the electrical charge, Toot gets a passing whistle, Mist gets breaking surf, Hiss has a dry rattle, Buzz has beating wings and Drift gets cracking ice. Pitched and timing-critical gestures elsewhere stay synthetic. Local playback and export share the same sample mixer.
+
+For the nine-input version of the importer, append the six additional WAV file paths in the order thunder, whistle, surf, rattlesnake, bees, ice. Run the bundler again after importing. The repository player intentionally contains the synthesized mix and an empty bank.
