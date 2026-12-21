@@ -582,6 +582,29 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   }
   if(plain){
    const radius=p.r*(1+.81*ease)
+   // Keep the number clear. All identifying marks sit behind the body.
+   local(x,y,0,()=>{
+    c.scale(radius/54,radius/54)
+    const gold='#ffbf2b',mint='#46dc98',rim='#211833'
+    if(name==='Thorn')for(let i=0;i<9;i++)local(0,0,i*TAU/9+T*.53,()=>path([[43,-12],[72+fire*9,0],[43,12]],tone(p),rim,4))
+    if(name==='Pip')local(0,-48,.12*sin(T*5),()=>{line(0,1,-4,-20,rim,6);path([[0,-9],[12,-24],[31,-23],[20,-9]],mint,rim,4)})
+    if(name==='Halo')local(0,-66+3*sin(5*T),-.14,()=>{
+     c.beginPath();c.ellipse(0,0,37,9,0,0,TAU);c.strokeStyle=rim;c.lineWidth=10;c.stroke();c.strokeStyle=gold;c.lineWidth=5;c.stroke()
+    })
+    if(name==='Bloom')for(let i=-2;i<=2;i++)local(0,0,i*.47,()=>{dot(0,-54,16,rim);dot(0,-54,12,'#ff7195')})
+    if(name==='Toot'){path([[-22,-45],[-26,-74],[-8,-74],[-8,-45]],rim);line(-30,-71,-4,-71,gold,5);dot(-17,-87-8*sin(T*8),7,'#96accb')}
+    if(name==='Pack')path([[-21,-44],[-7,-67],[16,-80],[13,-44]],tone(p),rim,4)
+    if(name==='Nimbus')path([[-19,-44],[1,-79],[23,-78],[6,-62],[21,-62],[0,-42]],gold,rim,4)
+    for(let j of [-1,1])local(0,0,0,()=>{
+     c.scale(j,1)
+     if(name==='Buzz'){line(18,-42,36,-65,rim,5);dot(36,-65,7,rim);dot(36,-65,4,gold);local(44,-17,-.54+.38*sin(37*T),()=>{dot(15,0,23,rim,13);dot(15,0,20,'#adf6ff',10)})}
+     if(name==='Toad'){dot(32,-43,19,rim);dot(32,-43,15,white);dot(32,-46,8,rim)}
+     if(name==='Doze'){dot(54,-22,18,rim,12);dot(54,-22,14,'#ffc1bc',8)}
+     if(name==='Ember'||name==='Crash')path([[14,-46],[37,-61],[49,-77],[48,-55],[36,-33]],name==='Crash'?'#fae4ab':gold,rim,4)
+     if(name==='Drift'){line(24,-40,34,-76,rim,9);line(30,-54,51,-63,rim,9);line(24,-40,34,-76,'#8ceaff',5);line(30,-54,51,-63,'#8ceaff',5)}
+     if(name==='Nova')star(67,-23+6*sin(T*4+j),12,gold)
+    })
+   })
    dot(x,y,radius+3,ink);dot(x,y,radius-2,hurt>.61?white:tone(p))
    return
   }
@@ -766,6 +789,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   c.save()
   c.globalAlpha*=flash*min(1,(1-age)*8)*(1-.58*Number(z.next===Infinity)+pulse*.51)
   c.lineCap='round';c.lineJoin='round'
+  if(z.design==='Rift')fx.cosmos(z.parts,age)
+  if(z.design==='Bang')alpha(.35,()=>{
+   for(let k=-2;k<=2;k++)line(0,z.center.y+k*43,900,z.center.y+k*43,col,4)
+  })
   if(z.design==='Spot'){
    const [first,last]=[z.parts[0],z.parts[10]]
    const {x,y}=first.b
@@ -779,9 +806,13 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    }
   }
   if(z.design==='Knuckle'){
-   const fist=z.parts.at(-1)
-   line(fist.b.x,940,fist.b.x,fist.b.y,ink,fist.w*1.46)
-   line(fist.b.x,940,fist.b.x,fist.b.y,col,fist.w*1.18)
+   const tip=z.parts.at(-1).b
+   const d=dist(z.o,tip)
+   local(z.o.x,z.o.y,atan2(tip.y-z.o.y,tip.x-z.o.x),()=>{
+    const spring=Array.from({length:23},(_,i)=>[i*d/22,i%2?18:-18])
+    path(spring,null,ink,14,false);path(spring,null,'#9eaac5',7,false)
+    line(0,0,d,0,col,6)
+   })
   }
   if(z.design==='Toot'){
    const y=max(167,min(z.center.y,733))

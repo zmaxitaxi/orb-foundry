@@ -135,6 +135,7 @@ export function sound(e){
  case 'split':note(['b',425,0]);note(spec.score.at(-1).slice(0,2).concat(58),.73,1.19);break
  case 'rattle':if(e.name==='Stitch'){note(['t',587+e.value*74,0],.91);break}if(e.name==='Coil'||e.name==='Grind'){spec.score.forEach(c=>note(c,.77));break}note([spec.score[0][0],spec.score[0][1],0],.74,1+Math.min(7,e.value)*.077);break
  case 'sting':note(['s',1175,0]);note(['g',880,39]);break
+ case 'clack':layer(628,.047,.116,.56,.17,.24);layer(226,.067,.114,.73);break
  case 'bank':{
   const gain=spec.weapon?.52:1
   layer(id?392:294,.076,.108*gain,.29,.43,.12);layer(146,.084,.074*gain,.9);break
@@ -180,7 +181,7 @@ export function sound(e){
  case 'finish':layer(71,.61,.62,3.4,.85,.4,.042,0)
  ;[392,494,587,784,988].forEach((v,j)=>{layer(v,.63,.24,.04,.11,.3,.27+.085*j,0);layer(v/4,.44,.28,.14,.13,0,.27+.085*j,0)});break
  }
- return [L,R]
+ return mixTake(e,[L,R])
 }
 export const compress=x=>.62*Math.tanh(x*1.68)
 export function track(events,count,hybrid=true){

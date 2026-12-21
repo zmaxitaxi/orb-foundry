@@ -105,5 +105,80 @@ export function relic(c,p,time,len,kick=0,flying=false){
   if(id==='Dealer')for(let i=-1;i<2;i++)J(28,i*8,2,i?F:K)
   if(['Bobber','Crypt','Chime','Arc','Inky'].includes(id))J(11,5,3,pulse)
  }
+ // Individual fittings, moving independently of the blade or receiver.
+ const tick=Math.floor(time*9)%4
+ switch(id){
+ case 'Foil':
+  for(const j of sides){P(K,6,j*3,9,j*14,17,j*14,14,j*9,11,j*11);P(G,8,j*5,10,j*13,16,j*13,13,j*11,11,j*12);J(11,j*10,1.8,A)}
+  b(24+tick*2,-2,2,3,I);break
+ case 'Lance':
+  X(14,-4,.16*sin(time*8),()=>{P(K,0,0,-8,-12,-19,-10,-14,-6,-20,-3,-9,-5);P(F,0,-1,-8,-11,-17,-10,-12,-6,-17,-4,-8,-6);L(-12,-9,-7,-9,1,G);J(-7,-7,1,W)})
+  for(let i=0;i<4;i++)L(17+4*i,4-i,20+4*i,1-i,1.2,G)
+  break
+ case 'Zenith':
+  X(12,0,time*.85,()=>{for(let i=0;i<8;i++)X(0,0,i*PI/4,()=>P(G,6,-1,14,0,7,2));J(0,0,6,F);J(0,0,3,pulse)});break
+ case 'Rift':
+  J(29,0,5,V);b(27,-3,5,7,K);b(27,-3,2,2,W)
+  for(let i=0;i<5;i++){let a=time*3+i*1.257;b(29+7*cos(a),4*sin(a),1.5,1.6,i%2?I:W)}
+  P(V,15,-3,19,-12,28,-17,23,-10,24,-6);break
+ case 'Dusk':
+  for(let i=0;i<3;i++){b(31+i,-8+6*i,2,2,W);b(30+i,-7+6*i,4,.8,I)}
+  X(9,2,sin(time*5)*.34,()=>{L(0,0,0,10,1,G);J(0,10,2.6,V)});break
+ case 'Brine':
+  for(let j of sides){P(K,9,j,12,j*10,17,j*6);P(M,10,j*2,13,j*8,15,j*6);J(24,9*j,1.65,I);b(30,j*9,3,1,G)}
+  b(22+tick*2,-1,3,2,W);break
+ case 'Scope':
+  b(8,-13,5,4,K);b(9,-12,3,2,G);P(K,11,4,18,4,22,12,14,12);P(B,13,5,17,5,20,11,15,11)
+  for(let i=0;i<3;i++)b(26+2*i,-2,1,4,K)
+  b(17,-9,2,2,pulse);break
+ case 'Rivet':
+  for(let j of sides){b(15,j*7-2,13,4,K);for(let i=0;i<4;i++)b(16+i*3,j*7-1,2,2,i===tick?W:A);P(G,23,j*6,28,j*11,33,j*10,28,j*6)}
+  break
+ case 'Pixel':
+  for(let i=0;i<4;i++)b(10+i*4,-8-i%2*3,3,5,i===tick?W:[F,G,M,A][i])
+  b(5,-2,9,3,K);b(8,-5,3,9,K);b(9,-1,1,1,W);break
+ case 'Thud':
+  for(let j of sides){P(K,19,j*6,12,j*13,20,j*13);P(G,19,j*8,15,j*12,19,j*12);b(26,j*12-1,5,2,pulse)}
+  L(28,-4,25,1,1.5,W);L(30,-1,27,4,1.5,W);break
+ case 'Grove':
+  for(let j of sides){P(K,19,j*6,29,j*11,33,j*19,24,j*16);P(M,21,j*8,28,j*12,31,j*17,25,j*15);L(23,j*10,29,j*15,1,W);b(13,j*18,3,2,G)}
+  break
+ case 'Anchor':
+  for(let j of sides){L(19,j*2,27,j*7,2,U);L(19,j*1,27,j*6,1,G);J(13,j*8,2,A)}
+  b(30,-1,6,2,W);break
+ case 'Tether':
+  X(30,0,time*3,()=>{for(let i=0;i<4;i++)X(0,0,i*PI/2,()=>{b(7,-2,2,4,G);P(F,10,-1,14,0,10,1)})});break
+ case 'Slice':
+  for(let j of sides)X(14,0,j*(.45-.42*kick),()=>{for(let i=0;i<6;i++)b(5+2*i,-1,1,1.5,B);b(-12,-4,5,1,W)})
+  b(13,-2,2,4,K);break
+ case 'Knuckle':
+  for(let i=0;i<3;i++){L(10,-6+i*4,16,-2+i*4,1.2,K);L(10,-2+i*4,16,-6+i*4,1.2,W)}
+  P(G,21,-7,26,-7,22,-1,26,-1,19,7,21,1,18,1);break
+ case 'Doodle':
+  b(7,-4,4,8,B);b(8,-4,1,8,W);for(let i=0;i<5;i++)b(14+i*3,-3,1,1+i%2,K);P(K,35,-2,41,0,35,2);break
+ case 'Butter':
+  for(let i=0;i<3;i++){b(24,-6+i*5,10,2,U);b(24,-5+i*5,10,1,W)}
+  X(30,-9-2*kick,.19,()=>{b(-4,-3,8,5,K);b(-3,-2,6,3,G);b(-3,-2,4,1,W)});break
+ case 'Mason':
+  P(U,15,-7,18,-13,30,-12,35,-5,25,-4);b(19,-12,10,3,F);b(21,-9,2,4,W);L(22,0,35,0,1,B);break
+ case 'Dealer':
+  for(let j of [-1,0,1])X(13,0,j*(.38+kick*.3),()=>{b(1,-6,2,2,j?F:K);b(18,4,2,2,j?F:K)})
+  break
+ case 'Bobber':
+  X(12,6,time*4,()=>{J(0,0,5,B);L(-3,0,3,0,1,G);b(2,-1,2,2,F)})
+  b(33,3,5,5,F);b(33,6,5,2,W);break
+ case 'Crypt':
+  for(let j of sides)P(V,25+j*3,-8,25+j*9,-15-2*sin(time*6),25+j*8,-6)
+  b(23,-3,2,2,M);b(29,-3,2,2,M);break
+ case 'Chime':
+  for(let j of sides)X(21,0,j*.77+.16*sin(time*5),()=>{L(0,-8,0,-15,1,G);J(0,-15,2,F)})
+  b(16,4,10,1,W);break
+ case 'Arc':
+  for(let i=0;i<5;i++){let x=12+4*i;J(x,-11,1.5,[F,G,M,A,V][i]);b(x,-7+3*sin(time*6+i),1,2,W)}
+  break
+ case 'Inky':
+  X(21,0,.54,()=>{for(let i=0;i<4;i++)L(-9+4*i,2-i,-5+4*i,-4-i,1,W);P(G,9,-6,20,-4,12,1);b(13,-5,2,2,K)})
+  break
+ }
  c.restore()
 }

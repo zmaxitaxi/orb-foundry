@@ -31,9 +31,13 @@ export function finaleParts(z,time){
  case 'Rivet':
   each(6,i=>{let b=i%2?840:60,d=80+143*i;W(b,d,59,i%2?PI:0);let f=sat(2*u-i*.17);if(f>0&&f<1)bar(b+(x-b)*f,d+(y-d)*f,b+(x-b)*f*1.5,d+(y-d)*f*1.5,19)})
   break
- case 'Crypt':
-  each(7,i=>{let a=65+i*128,b=978-660*sin(PI*sat(u*1.5-i*.083));bar(a,940,a,b,8);W(a,b,72,-.28*sin(i+u*7))})
-  break
+ case 'Crypt':{
+  each(9,i=>{
+   let a=1650*u-i*71-88,b=450+226*sin(a*.009+u*3)+24*sin(29*u+i)
+   W(a,b,60,.28*cos(a*.009+u*3))
+   if(i%2===0)W(a,b+(b>450?-164:164),46,-.22)
+  })
+  break}
  case 'Thorn':
   ring(22,a=>{let r=610-378*v;bar(450+620*cos(a),450+620*sin(a),450+r*cos(a),450+r*sin(a),13);orb(450+r*cos(a),450+r*sin(a),34,h,'spike',a+PI)})
   break
@@ -54,8 +58,10 @@ export function finaleParts(z,time){
   each(10,i=>{let f=sin(PI*sat(u*4-i*.33));if(f>.01)W(i%2?950-f*622:-50+f*622,87+81*i,91,i%2?PI:0)})
   break
  case 'Thud':{
-  let b=880*sat(1.65*u)**3;W(x,b,163,PI/2)
-  if(u>.6)for(let j of [-1,1]){let a=x+j*(u-.6)*1710;bar(a,900,a,900-491*sin((u-.6)*7.85),39)}
+  let b=840*sat(1.85*u)**3;W(x,b,151,PI/2)
+  if(u>.54)for(let j of [-1,1])each(5,i=>{
+   let f=(u-.54)/.46;orb(x+j*f*(196+163*i),875-4*f*(1-f)*(295+196*sin(i*2)),42,h,'rock',i+u*12)
+  })
   break}
  case 'Zip':
   for(let j of [-1,1]){bar(450,935*q,450+j*450*(1-q),900,16);each(8,i=>{if(i*115<935*q)bar(450,i*115,450+j*78,i*115+34,14)})}
@@ -80,9 +86,14 @@ export function finaleParts(z,time){
  case 'Chime':
   each(4,i=>{let a=112+i*226,b=150+82*sin(8*u+i),f=sat(1.78*u-i*.24);W(a,b,75);if(f>0&&f<1)circle(a,b,667*f,12,h,.74,1.66)})
   break
- case 'Brine':
-  each(5,i=>{let a=70+i*190;bar(a,900,a+211*sin(u*5),900-859*v,12);bar(0,i*186+88,900*q,i*186+88,8)})
-  break
+ case 'Brine':{
+  ring(6,(a,i)=>{
+   let f=a+u*2.7,d=495-309*v
+   const point=(angle,r)=>[450+r*cos(angle),450+r*sin(angle)]
+   bar(...point(f,d),...point(f+T/6,d),9)
+   bar(...point(f,d),...point(f-1,d*.37),8)
+  })
+  break}
  case 'Anchor':
   for(let j of [-1,1]){let a=450+j*380*cos(PI*u),b=125+635*v;bar(450,-44,a,b,10);W(a,b,106,j*(u-.5))}break
  case 'Toot':
@@ -113,22 +124,40 @@ export function finaleParts(z,time){
  case 'Crash':
   for(let i of [-1,1]){const b=449*abs(1-2*u);orb(450+i*(b+55),y,86,h,'train',i===1?PI:0)}
   if(u>.5)ring(11,a=>orb(450+(u-.5)*1200*cos(a),y+(u-.5)*1200*sin(a),27,h,'block',a+u*6));break
- case 'Mason':
-  each(5,i=>each(6,j=>{if((i+j)%3!==1)orb(74+150*j,975-(i+1)*159*sat(u*2-i*.17),64,h,'brick')}));break
+ case 'Mason':{
+  for(let j of [-1,1])each(6,i=>{
+   const a=450+j*(573-509*v),b=75+i*150
+   orb(a,b,69,h,'brick')
+   if(i%2===(j+1)/2)orb(a+j*140,b,69,h,'brick')
+  })
+  break}
  case 'Nova':
   path(5,t=>[450+433*v*cos(2*T*t+u),450+433*v*sin(2*T*t+u)],15)
   ring(5,a=>orb(450+433*v*cos(a+u),450+433*v*sin(a+u),62,h,'star',a+u));break
- case 'Butter':
-  each(9,i=>{const a=450+sin(u*6)*i*36,b=851-83*i*sat(3*u-i*.24);orb(a,b,81,h,'cake',.09*sin(6*u))})
-  break
- case 'Grove':
-  each(9,i=>{let a=i*107+30,b=910-836*sat(2*u-(i%3)*.45);bar(a,900,a,b,15);bar(a,b,a+(i%2?72:-72),b-116,11)});break
+ case 'Butter':{
+  each(8,i=>{
+   const f=sat(u*1.7-i*.094)
+   orb(o.x+(450-o.x)*f+sin(PI*f)*(i%2?280:-280),o.y+(827-i*81-o.y)*f-250*sin(PI*f),78,h,'cake',T*f)
+  })
+  break}
+ case 'Grove':{
+  for(let j of [-1,1])each(4,i=>{
+   let a=450+j*463,b=88+i*229,f=sat(2.1*u-.24*i),d=a-j*638*f,e=b+137*j*f
+   bar(a,b,d,e,16);for(let k of [-1,1])bar(d,e,d-j*132*f,e+k*107*f,11)
+  })
+  break}
  case 'Fold':
   for(let j of [-1,1])each(7,i=>{let a=450+j*(1450*u-625-i*43);orb(a,450+(i-3)*99*cos(PI*u)+118*sin(u*7+i*.4),57,h,'crane',j===1?0:PI)})
   break
- case 'Dune':
-  each(5,i=>{let a=i*192+66,b=920-(221+451*abs(sin(i*5)))*v;bar(a,946,a,b,65);W(a,b,67,u*PI)})
-  break
+ case 'Dune':{
+  // Run sand through a tilting hourglass.
+  const pt=(a,b)=>[450+a*cos(u*PI)-b*sin(u*PI),450+a*sin(u*PI)+b*cos(u*PI)]
+  for(let j of [-1,1]){
+   bar(...pt(-268,j*338),...pt(268,j*338),24)
+   for(let k of [-1,1])bar(...pt(k*268,j*338),...pt(0,0),14)
+  }
+  each(12,i=>{let b=((u*2+i/12)%1-.5)*620;W(...pt(b*.44*sin(i*43),b),25,u*8)})
+  break}
  case 'Doodle':
   path(64,t=>[450+374*sin(T*t*u*3),450+316*sin(T*t*u*2)],13)
   W(450+374*sin(T*u*3),450+316*sin(T*u*2),63,-.6);break
@@ -159,8 +188,12 @@ export function finaleParts(z,time){
  case 'Prism':
   bar(0,450,364,450,17,'#ffffff');W(374,450,94)
   each(6,i=>bar(390,450,942,450+(i-2.5)*202*v,14,rainbow[i]));break
- case 'Bang':
-  each(12,i=>{let b=abs(sin(i*.66-u*6));bar(38+i*75,900,38+i*75,844-620*b,31,i%3===1?h:'#fff6d8')});break
+ case 'Bang':{
+  ring(18,(a,i)=>{
+   let b=a+u*1.45,r=202+218*Math.max(0,sin(3*a-12*u))**3
+   bar(450+119*cos(b),450+119*sin(b),450+r*cos(b),450+r*sin(b),22,i%3===1?h:'#fff6d8')
+  })
+  break}
  case 'Cinder':
   each(8,i=>{const a=i*129-323+u*501,b=1146*drop(i)-115;bar(a,b,a-68,b-151,13,'#ff572c');orb(a,b,54,'#ffbf38','rock',3*u+i)});break
  case 'Toad':

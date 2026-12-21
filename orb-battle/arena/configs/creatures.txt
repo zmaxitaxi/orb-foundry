@@ -17,14 +17,14 @@ Doze|Dream leap|Sheep jump a fence at different heights and leave sleep bubbles 
 Crash|Horn lock|Twin rams collide at the target, breaking off more flying horn fragments.
 Nova|Star collapse|Stars fall inward and erupt in two opposing jets along the line of aim.
 Fold|Split flock|Paper cranes cross in formation and exchange sides as the flock folds in half.
-Dune|Sand breach|Scarabs tunnel up under the target in sequence, dragging ridges of sand behind them.
+Dune|Sand trap|More scarabs spiral down into the heart of a sand trap.
 Skitter|Web trap|Jointed legs stab in sequence, then lace the gaps with silk.
 Poles|Magnet jaws|Two magnets close around the target. Their field alternates between pulling and pushing.
 Vortex|Undertow|A spiral travels out from the shell, dragging enemies toward its collapsing eye.
-Drift|Ice roots|Falling snow crystals sprout forked icicles when they reach the floor.
+Drift|Crystal fracture|A six-pointed ice crystal bursts into more shards each cast.
 Lucky|Lucky sevens|Reels stop one by one. Each locked seven flips a coin and can bat attacks back.
 Tilt|Pinball|A silver ball rolls across a rocking paddle lined with more bumpers each turn.
 Prism|Split light|A beam fans into colors that bend at the far end like hinged wings.
-Bang|Key change|Each rising piano key launches a note that keeps climbing after the key drops.
+Bang|Travelling chord|A wider chord sweeps across the stave with every cast.
 Cinder|Aftershock|Falling lava breaks into pairs of sparks that skip away from each landing.
 Toad|Tongue lash|Leap across more lily pads, flicking a sticky tongue at the predicted target.

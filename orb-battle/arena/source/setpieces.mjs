@@ -43,7 +43,7 @@ const designs={
  Crust:[1,1,7,'slices',1.29,8,'cut'],
  Drop:[2,1,12,'spikes',1.29,11,'smash'],
  Crash:[2,2,16,'bolts',1.29,11,'smash'],
- Mason:[1,1,8,'rows',1.29,11,'armor'],
+ Mason:[1,1,8,'courses',1.29,11,'armor'],
  Buzzcut:[2,1,10,'blades',1.29,11,'cut'],
  Penny:[2,1,14,'coins',1.29,11,'bat'],
  Knot:[2,1,7,'lobes',1.29,11,'snare'],
@@ -61,7 +61,7 @@ const designs={
  Bastion:[337,64,808,'px',1.29,14,'armor'],
  Flush:[1,1,8,'pairs',1.29,11,'cut'],
  Fold:[1,2,15,'birds',1.29,11,'cut'],
- Dune:[1,1,8,'dunes',1.29,14,'snare'],
+ Dune:[1,1,8,'scarabs',1.29,14,'snare'],
 
 // Starting value, gain per use, limit, unit, active seconds, damage, interaction.
  Knuckle:[1,1,8,'rings',1.16,11,'smash'],
@@ -115,7 +115,7 @@ const designs={
  Spot:[8,3,38,'° beam',1.38,8,'shade'],
  Facet:[3,1,12,'facets',1.42,10,'bat'],
  Prism:[2,1,7,'colors',1.02,8,'cut'],
- Bang:[1,1,11,'keys',1.43,14,'stun'],
+ Bang:[1,1,11,'notes',1.43,14,'stun'],
  Spin:[2,1,10,'spokes',1.31,10,'bat'],
  Chalk:[2,1,10,'steps',1.23,10,'snare'],
  Molt:[1,1,7,'skins',1.48,15,'armor'],
@@ -206,7 +206,11 @@ export function pose(z,n){
   let q=900*u;B(from(q,0),from(q,900),14,'rod');each(j=>{let b=from(q,(j+.5)*900/L);B(b,from(q+122,b.y),18,'knife')})
   break}
  case 'Brine':{
-  let q=950-660*wave;B(P(x,q),P(x,940),18);B(P(x-33*(L-1),q),P(x+33*(L-1),q),14);each(j=>{let b=P(x+66*across(j,L,1),q);B(b,P(b.x,q-147-56*cos(j*PI)),15,'spear')})
+  // Barbs trail the trident, then turn inward and spear the catch.
+  each(j=>{
+   let angle=T*j/L+S*(1-u)**2*2.4,rad=55+310*(1-wave)
+   B(R(C,angle,rad+54+54*u),R(C,angle,rad-47),12,'spear')
+  })
   break}
  case 'Lux':{
   let pts=range(L+1,j=>P(900*j/L,y+(j%2?1:-1)*(59+170*wave)));chain(pts,10,'light');for(let b of pts)B(R(b,0,-31),R(b,0,31),8,'glass')
@@ -312,7 +316,13 @@ export function pose(z,n){
   if(u>.48)each(j=>N(R(C,j*T/L+a,1005*(u-.48)),26,'bolt2'))
   break}
  case 'Mason':{
-  each(j=>{for(let i=0;i<3;i++){let b=P(x+(i-1)*131+53*(j%2),900-(j+1)*87*r);B(b,P(b.x+115,b.y),39,'brick')}})
+  // Lay a moving arch one masonry course at a time.
+  for(let j=0;j<2*L+1;j++){
+   const d=134+L*13,m=PI*(.17+1.66*j/(2*L))+S*(u-.5)*2.6
+   let b=R(C,m,d+360*(1-ease(3*u-j*.6/L)))
+   let w=min(70,d*2.2/(2*L+1))
+   B(R(b,m-PI/2,w),R(b,m+PI/2,w),35,'brick')
+  }
   break}
  case 'Buzzcut':{
   each(j=>N(from(1080*u-86,y+across(j,L,66)),36,'saw2'))
@@ -353,10 +363,22 @@ export function pose(z,n){
   each(j=>N(R(P(450,450),z.heading+T*j/L+u,212*wave),57,'double'))
   break}
  case 'Butter':{
-  each(j=>N(P(x+96*sin(j*.6+u*T),849-j*53*r),45,'cake2'))
+  // Flip off the spatula, bounce once, land butter-side up.
+  each(j=>{
+   const q=sat(u*1.42-.42*j/L),h=q<.58?q/.58:(q-.58)/.42
+   const top=q<.58?min(225,y*.55):98
+   N(P(o.x+(x-o.x)*q*1.38+across(j,L,35),o.y+(y-o.y)*q*1.38-4*h*(1-h)*top),42,'cake2',null,q>0)
+  })
   break}
  case 'Grove':{
-  each(j=>{let b=P(X(j),902),tip=P(b.x,900-734*ease(u*1.7-j*.65/L));B(b,tip,17,'bamboo');N(tip,34,'leaf')})
+  // Arrow sprouts a branching canopy facing the arena interior.
+  let aim=towards(C,P(450,450)),trunk=R(C,aim,239*ease(2*u))
+  B(C,trunk,17,'bamboo')
+  each(j=>{
+   let b=R(C,aim,(50+156*(j%4)/3)*ease(2*u)),h=aim+(j%2?1:-1)*(.54+.26*(j%5))
+   let tip=R(b,h,(195+j*12)*ease(2.7*u-.98*j/L))
+   B(b,tip,12,'bamboo');N(tip,32,'leaf')
+  })
   break}
  case 'Nacre':{
   let b=P(x,min(840,y+188));each(j=>{let v=R(b,-PI/2+across(j,L,2.5*wave/(L-1)),325);B(b,v,9,'rod');N(v,31,'pearl2')})
@@ -382,20 +404,23 @@ export function pose(z,n){
    N(R(b,a+PI/2,w*(31+59*v)*cos(PI*u*1.48)+sin(u*13+j)*40),42,'crane2')
   });break}
  case 'Dune':{
-  // A burrowing scarab kicks up mounds in the target lane.
+  // Beetles follow the curling lip of a collapsing sand trap.
   each(j=>{
-   const X0=X(j),q=sat((u-.37*j/L)*1.62)
-   const tip=P(X0,936-(954-y+116)*sin(q*PI))
-   B(P(X0-76,918),tip,24,'sand');B(tip,P(X0+76,918),24,'sand')
-   N(tip,45,'digger')
-  });break}
+   let h=T*j/L+S*u*5,d=363*(1-u)**1.3+18
+   let b=R(C,h,d)
+   for(let i=1;i<6;i++){let e=R(C,h-S*i*.115,d+i*12);B(e,b,19-i*2,'sand',null,false);b=e}
+   N(R(C,h,d),44,'digger')
+  })
+  break}
  case 'Knuckle':{
-  const h=935-724*sin(PI*u),w=55+L*6
-  for(let j=0;j<L;j++){
-   const b=pt(x,h+72+j*56)
-   bar(ray(b,0,-w*.8),ray(b,0,w*.8),24,'cuff')
-  }
-  node(pt(x,h),w,'uppercut');break}
+  // Telescoping hook curls around the opponent from the actual glove.
+  let tip=R(o,a+S*.92*(u-.5),wave*(Math.hypot(x-o.x,y-o.y)+70)),w=52+L*4
+  each(j=>{
+   let q=(j+1)/(L+1),b=P(o.x+(tip.x-o.x)*q,o.y+(tip.y-o.y)*q)
+   B(R(b,a+S*.92*(u-.5)-PI/2,w*.57),R(b,a+S*.92*(u-.5)+PI/2,w*.57),16,'cuff')
+  })
+  N(tip,w,'uppercut')
+  break}
  case 'Zip':{
   // Teeth alternate along the line of aim. A slider stitches the gap closed.
   const seam=1040*sat(u*1.3)-520
@@ -504,11 +529,15 @@ export function pose(z,n){
    bar(ray(b,a-1.25,h),ray(b,a+1.89,h),18,'bit')
   }break}
  case 'Drift':{
-  each(j=>{
-   let X0=X(j),q=sat(1.52*u-.43*j/L),b=P(X0+51*sin(j+q*7),-45+877*q*q)
-   N(b,49,'flake')
-   if(q>.78)for(let sign of [-1,1])B(b,P(b.x+sign*98,b.y-940*(q-.78)),16,'crystal')
-  });break}
+  // Ice grows along six axes before the branches shatter.
+  let d=249*ease(2*u),q=sat((u-.58)/.42)
+  for(let i=0;i<6;i++){
+   let h=i*T/6+z.heading+S*.5*u,b=R(C,h,d)
+   B(R(C,h,d*q),b,10,'crystal')
+   for(let j of [-1,1])B(R(C,h,d*.67),R(R(C,h,d*.67),h+j*.9,d*.32),8,'crystal')
+  }
+  each(j=>N(R(C,T*j/L+z.heading+S*.5*u,625*q*q),46,'flake'))
+  break}
  case 'Radish':
   for(let j=0;j<L;j++){
    const X=(x+across(j,L,152)+1800)%900,h=866-663*sat(sin(PI*sat(u*1.48-j*.076)))
@@ -691,11 +720,12 @@ export function pose(z,n){
    B(tip,b,10,'light',rainbow[j]);B(b,R(b,h+S*1.35*wave,263),9,'light',rainbow[j])
   });break}
  case 'Bang':{
+  // A chord travels on a stave. Only inked notes and their stems hit.
   each(j=>{
-   const X0=X(j),q=sat((u-.52*j/L)*2.15),v=sin(PI*q)
-   B(P(X0,915),P(X0,890-622*v),31,'key',j%2?'#af9fff':'#fff',v>.05)
-   N(P(X0+55*sin(q*7),862-842*q),26,'note',null,q>.08)
-  });break}
+   const q=u*1.38-.38*j/L,b=from(1080*q-90,y+sin(q*T*1.7)*115+across(j,L,43))
+   B(b,P(b.x,b.y-78),6,'key');N(b,36,'note')
+  })
+  break}
  case 'Spin':
   node(C,54,'hub');for(let j=0;j<L;j++){
    const h=a+T*j/L+S*5*(1-(1-u)**2)

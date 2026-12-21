@@ -130,3 +130,21 @@ node source/export.mjs Ember Wisp 10 --arsenal --plain --light --no-banner --syn
 The second pass uses six more two-second v3 generations, 480 credits total. The first WAV from each batch was auditioned in isolation and layered with the existing score. Nimbus gets thunder after the electrical charge, Toot gets a passing whistle, Mist gets breaking surf, Hiss has a dry rattle, Buzz has beating wings and Drift gets cracking ice. Pitched and timing-critical gestures elsewhere stay synthetic. Local playback and export share the same sample mixer.
 
 For the nine-input version of the importer, append the six additional WAV file paths in the order thunder, whistle, surf, rattlesnake, bees, ice. Run the bundler again after importing. The repository player intentionally contains the synthesized mix and an empty bank.
+
+## Complete Arsenal mix
+
+The latest optional bank has 116 distinct recordings. Each of 54 fighters gets one short attack and a separate ultimate. Three isolated rubber rebounds, two resin collisions and three damage weights complete the bank. The other 89 fighters retain the classic combat sounds and share impact cues. Use E before replaying the same seed to compare against the synthesized mix. In the picker you can preview both sounds. With no bank, the switch is hidden.
+
+The attack layer follows the simulation event. Foil triggers on swing, Halo on moon creation and the rest on cast. One longer take starts on the ultimate signal. Its delay is baked into the file so that, for example, Thud's impact lands after the fall. The live hit accent still follows the collision. Unleash reduces the synthesized layer without triggering the sample twice. Voice variation comes from tick and side and never consumes simulation randomness.
+
+The two-second effects used v3. The short attacks used one-second prompts. Alternates were compared by ear, including rejected vocalizations on the thorns and frying pan. The shared bounce isolates just the first impact of a bouncing ball. Leading roll was trimmed from both resin takes. Hit weight changes at 6 and 13 damage. The four preview exports measured −20.4 to −20.1 LUFS and at most −4.7 dBTP after AAC.
+
+The public code includes the mixer, tests and an empty takes module. Keep the audio, populated module and resulting HTML on the local machine. To extend an existing nine-take module, use a separate private copy and run the following commands.
+
+```sh
+python3 source/bank.py path/to/original-nine.mjs path/to/selection.txt path/to/wavs
+python3 source/bundle.py
+node source/bank-test.mjs
+```
+
+Each pipe-separated row contains the sample key, WAV filename, maximum length in ms, delay in ms, high-pass Hz, low-pass Hz and playback rate. Ultimate keys use fighter names. Short keys append .cast. Shared keys use bank0–2, clack0–1 and hit0–2. The previously documented importer overwrites the bank, so keep the original nine as a separate input. The bank test also runs against the empty repository module.

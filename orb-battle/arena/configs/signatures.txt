@@ -1,7 +1,7 @@
 Foil|blade 1|s980 s1470:63|Parries extend the sword. Every second blade hit fires a crescent.
 Pack|fin 2|b440 b660:68|Every second bounce releases a faster shark. Pups split from the school.
 Halo|moon 3|g740 g1110:45|Each bank widens the orbit and replaces lost moons up to seven.
-Knuckle|wrap 4|d170 d97:94|Launch a rival with an uppercut. A wider fist erupts from below.
+Knuckle|wrap 4|d170 d97:94|A wider glove swings out on an extending cuff and launches its target.
 Thud|weight 1|h244 d66:209|Slam the forge maul. Each swing echoes one extra beat.
 Nectar|heart 2|b225 g494:138|Every 12 HP stolen adds a bat to the next raid, up to six.
 Rivet|gear 4|r343 r419:56 p220:124|Fire a slug and leave a linked turret. Upgrades add follow-up shots.
@@ -33,7 +33,7 @@ Buck|muzzle 7|f239 d93:14 r338:112|Grow a new tine on each antler every time the
 Salvo|muzzle 5|p293 p311:113 p329:226 p349:339 p392:452|Longer volleys mark more lanes for crossfire.
 Grind|gear 2|v117 v123:17|Every other bank releases a larger wheel that travels farther around the rim.
 Snip|scissors 1|s1100 s730:64|Each cut reaches farther and severs anything crossing the seam.
-Brine|fork 3|h220 g440:47 g660:102|Throw a returning trident. A wider fork rises along its path.
+Brine|fork 3|h220 g440:47 g660:102|A returning trident closes a growing ring of barbs around its catch.
 Lux|sight 2|u587 z1175:183|A sight line locks in before firing. The beam gets wider each time.
 Blink|door 2|w392 b196:149 d103:217|Eyes open in sequence. An extra eye wakes up every cast.
 Cling|claw 4|b233 t147:90|More suckers spiral in each cast. They drain health on contact.
@@ -77,7 +77,7 @@ Pixel|prism 3|u523 u659:66 u784:132|Burst fire paints a falling invader. Upgrade
 Amp|formula 2|u392 u784:77 u1568:151|A clean hit doubles the next seeking X up to sixteen.
 Surge|bolt 2|e392 e784:128|Each surge raises the voltage and moves the electrodes farther apart.
 Curl|spiral 3|g554 g896:127|Every spin adds another golden arm spiraling outward.
-Bang|feather 6|d265 d314:108 d389:180 d480:227|Piano keys rise from the floor in sequence. Each bar adds a key.
+Bang|feather 6|d265 d314:108 d389:180 d480:227|A wider chord sweeps across the stave with every cast.
 Solo|teeth 1|s1396 g2093:73|Music notes jump between staff lines. Add a beat each phrase.
 Inky|brush 4|b185 b247:83 b330:129|Fling ink from the pen. The stain spreads into extra blots.
 Arc|arc 1|z740 w370:163|Follow a parabola. The shot gains damage with the square of the cast count.
@@ -89,7 +89,7 @@ Drop|weight 3|w220 d87:274|Strike the floor to raise spears. Each dive adds anot
 Crash|bolt 4|z587 d103:160|Hit a wall mid-charge to open a lengthening row of faults.
 Bank|sight 3|r587 r784:107 r988:207|Each rebound swells the ball and adds three damage.
 Spin|reels 6|r659 r587:62 r494:157 t988:283|A spinning wheel slows to a stop. One more paddle joins the next spin.
-Mason|brick 3|r212 r267:94 r317:178|Each barricade is wider. Three shots bring it down.
+Mason|brick 3|r212 r267:94 r317:178|Build a rotating arch of bricks around the predicted catch. Each course adds two blocks.
 Buzzcut|gear 1|v185 s933:116|Launch a larger saw each time. It shreds shots and carves into walls.
 Cinder|meteor 1|z1175 w196:187 d67:442|One extra meteor falls from above with each shower.
 Tecton|quake 6|d233 d208:65 d185:130 d165:195 d147:260 d116:325|A broken shelf rolls across the board. Another plate splits off each time.
@@ -108,14 +108,14 @@ Fury|steam 2|v110 h165:121|The more HP lost, the deeper and longer the walls pre
 Nibble|germ 3|r622 b415:66 b523:144|An egg that survives long enough hatches into more ticks with each brood.
 Stitch|stitch 3|s1568 t784:116|Sew a line on every ricochet. Later stitches stay tight longer.
 Times|wing 2|f533 t799:56|Land both wings to multiply the second impact. The factor increases every three casts.
-Drift|flake 5|f880 g1318:134|A new snowflake joins each flurry. Flames melt flakes on contact.
+Drift|flake 5|f880 g1318:134|A six-pointed ice crystal bursts into more shards each cast.
 Tick|clock 3|r784 r587:108 r392:217 d87:317|A three-beat countdown ends in a hammer blow. The hammer gets wider each time.
 Ditto|twin 1|u494 u494:184|Copy the last damage taken into a miniature attacker. Each cast adds another point.
 Spot|sight 4|g1397 s2093:76|A searchlight sweeps across the board. The beam opens three degrees wider every pass.
 Centurion|tower 2|d74 r294:91 r370:170|A shield wall marches across the board. Add a soldier each march.
 Doodle|brush 5|b277 f550:58|A pencil closes a growing polygon. Each new corner adds another live edge.
-Butter|cake 4|f350 r698:139|Flip more pancakes each cast. Land them on the floor to build a stack.
-Grove|leaf 3|t185 r278:126 t370:222|Shoot a seed arrow to grow a bamboo grove along its path.
+Butter|cake 4|f350 r698:139|Toss another pancake with each flip. Catch the second bounce.
+Grove|leaf 3|t185 r278:126 t370:222|A seed arrow grows an extra bamboo branch toward the arena center.
 Mist|drops 9|b880 b740:94 b622:187 b523:280 b440:372|Rain sweeps wider each pass and the flood rises. Fire makes steam.
 Patch|glitch 4|r587 r740:55 e987:108 u1318:173|Each patch turns harder toward targets and can hijack a turret.
 Flint|helix 2|v123 r247:87 g741:313|A new spark joins each strike. The shower falls back down and burns.
@@ -135,7 +135,7 @@ Flush|cards 3|f698 f880:54 f1046:118|Deal more cards each hand. Hits stick and d
 Taffy|spring 1|t196 t392:127 t294:390|A candy ribbon stretches across the arena. Add one fold every pull.
 Tilt|reels 4|g659 g830:93 g988:186|A tipping plank bats shots away. One new peg joins the board each turn.
 Fold|leaf 1|f740 f987:87 f1318:164|A larger plane launches each time. It becomes a boomerang, then a hunting crane.
-Dune|sand 6|f261 r392:86 b587:148|Leave a larger explosive double at each departure. A shot can set it off.
+Dune|sand 6|f261 r392:86 b587:148|More scarabs spiral down into the heart of a sand trap.
 Rush|gear 3|v147 z880:108|Rows of arrows race in opposite directions. Add a lane each pass.
 Ember|flame 5|f293 h147:66|More flames climb higher with every other breath. Rain turns fire into steam.
 Facet|glass 5|g988 g1480:103 s1976:265|A shrinking crystal reflects shots. It gains a new face each cast.

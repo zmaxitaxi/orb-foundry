@@ -72,3 +72,9 @@ python3 source/showreel.py
 ```
 
 The reel script checks the decoded frames, audio duration and true peaks and cuts five seconds around each pair of ultimates. See [sound notes](SOUND.md) for local sample options.
+
+## Featured duels and sound
+
+Try Rift vs Grove 2 for a view through the seam into space, Crypt vs Bang 41 for a skull procession against a rotating piano, Dune vs Drift 18 for an hourglass against fracturing ice, or Knuckle vs Brine 6 for a spring hook against a closing net. All four are available in the featured menu. Plain mode adds small exterior silhouettes to 14 fighters and keeps HP clear. The 24 handheld weapons have individual fittings.
+
+The optional local ElevenLabs bank covers all 54 Arsenal fighters, wall rebounds, body collisions and damage. [Sound notes](SOUND.md) explain the mix and sample-free fallback. Run `node source/bank-test.mjs` to verify real event routing in either build.

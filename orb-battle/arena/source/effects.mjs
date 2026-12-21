@@ -90,6 +90,7 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
     P([[-26,21],[4,-5],[22,1],[12,31],[-14,38]],'#ff5666',K,5)
     S(-9,-26,13,Y);break
    case 'Thud':
+    if(kind==='rock'){P([[-55,-32],[9,-53],[63,4],[21,57],[-38,42]],'#595774',K,6);L(-38,-22,8,-37,Y,9);break}
     P([[-72,-36],[65,-36],[44,-7],[13,1],[13,17],[48,34],[48,46],[-60,46],[-60,31],[-29,16],[-29,3],[-57,-5]],'#49506e',K,6)
     box(-71,-39,141,14,'#c3d4ee');L(-53,-18,40,-18,h,6);S(-8,1,15,Y)
     break
@@ -337,6 +338,7 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
     }break
    case 'Dune':
     band('#c5793a')
+    if(r<30){draw(Y,5);break}
     for(let x=10;x<d-10;x+=49){L(x,-55,x,53,'#874434',6);box(x+5,-39,30,54,'#ecb456','#bc6e38');L(x+11,-30,x+11,9,Y,5)}
     break
    case 'Doodle':
@@ -385,10 +387,44 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
   if(['Fold','Toot','Crash'].includes(p.name)&&cos(a)<0)c.scale(1,-1)
   sprite(p.name,p.c,j,u,k)
  })
+ // Trace both collision lips in opposite directions, keeping space inside the cut.
+ function cosmos(parts,u,full=false){
+  if(!parts.length)return
+  const m=parts.length/2
+  c.save();c.beginPath()
+  for(const v of parts.slice(0,m))c.lineTo(v.b.x,v.b.y)
+  for(const v of [parts[m-1].c,parts.at(-1).c,...parts.slice(m).reverse().map(s=>s.b)])c.lineTo(v.x,v.y)
+  c.closePath();c.clip()
+  c.fillStyle='#100f32';c.fillRect(0,0,900,900)
+  const pixel=(x,y,d,h)=>{c.fillStyle=h;c.fillRect(4*Math.round(x/4),4*Math.round(y/4),d,d)}
+  for(let i=0;i<680;i++){
+   const x=(i*307+u*156)%1072-86,y=717-.62*x+82*sin(x*.009+u*2)
+   pixel(x,y+146*sin(i*191),56,'#221953')
+   pixel(x,y+80*sin(i*29),32,'#41247a')
+   pixel(x,y+46*sin(i*67),12,i%3?'#6631ae':'#b158d4')
+  }
+  for(let i=0;i<243;i++){
+   const x=(i*197+u*(50+i%4*91))%900,y=(i*i*397+i*11)%900
+   if(i%21===0)S(x,y,9+5*sin(i+t*6),i%2?C:W)
+   else pixel(x,y,i%4?4:7,i%3?W:C)
+  }
+  if(full)at(431+74*u,362+46*sin(u*4),-.31,()=>{
+   O(0,0,130,'#301d57');O(0,0,121,'#ec745d')
+   c.save();c.beginPath();c.arc(0,0,121,0,turn);c.clip()
+   for(let i=-8;i<9;i++)L(-131,i*16,131,i*16,['#ffb443','#ffd27d','#cc464e','#ff9371'][(i+8)%4],8+5*sin(i))
+   alpha(.48,()=>O(92,68,133,'#5b2069'));c.restore()
+   for(let i=0;i<3;i++){
+    c.beginPath();c.ellipse(0,0,193+i*16,37+i*5,0,-.91,PI+.91);c.strokeStyle=[C,W,V][i];c.lineWidth=i===0?12:6;c.stroke()
+   }
+   bead(214*cos(u*turn),53*sin(u*turn),17,C)
+  })
+  c.restore()
+ }
  function finale(z){
   const {p,progress:u,parts}=z,h=p.c
   if(['Pack','Wisp','Ember'].includes(p.name))return false
   const wave=sin(u*PI)
+  if(p.name==='Rift')cosmos(parts,u,true)
   if(p.name==='Dusk')pair(j=>at(450+j*(560-575*wave),450,u*turn,()=>{
    alpha(.12,()=>O(0,0,293,'#252058'))
    for(let i=0;i<13;i++)S(264*cos(i*2.4),265*sin(i*2.4),5+6*abs(sin(t*5+i)),W)
@@ -466,11 +502,15 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
  function regular(z,k,h,d,r,j,u){
   const name=z.design
   if(d===0&&(nodes[name]===k||name==='Toad'&&['frog','lily'].includes(k))){
-   const a=name==='Fold'&&z.sign<0?PI:name==='Dealer'?-1.57+.3*sin(t*11+j):name==='Knuckle'?-PI/2:name==='Doodle'?-.7:name==='Nova'?t*2:0
+   const a=name==='Fold'&&z.sign<0?PI:name==='Dealer'?-1.57+.3*sin(t*11+j):name==='Knuckle'?z.a+z.sign*.92*(u-.5):name==='Butter'?turn*2*u:name==='Dune'?t*4+j:name==='Doodle'?-.7:name==='Nova'?t*2:0
    point(z.p,0,0,max(13,r),a,j,u,k)
    return true
   }
   if(d>0&&(strokes[name]===k||name==='Skitter'&&['claw','bone'].includes(k)))return rib(name,h,j,u,d,r,k)
+  if(name==='Dune'&&k==='sand'){
+   alpha(.52,()=>{L(0,0,d,0,'#eda845',r);for(let i=0;i<4;i++)O(i*d/4,13*sin(i+j+t*8),4,Y)})
+   return true
+  }
   if(name==='Thud'&&k==='hammer'){
    box(0,-r,d,r*2,'#47435e')
    for(let x=16;x<d-16;x+=45)P([[x-12,-r],[x+8,-r],[x+29,r-10],[x+9,r-10]],Y)
@@ -538,5 +578,5 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
   }
   return false
  }
- return {sprite,point,rib,finale,regular}
+ return {sprite,point,rib,finale,regular,cosmos}
 }

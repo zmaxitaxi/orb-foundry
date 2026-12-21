@@ -17,7 +17,7 @@ Tecton|Shifting plates|A broken shelf rolls across the board. Another plate spli
 Crack|Shatter|A fracture forks from the predicted impact. Each strike adds another branch.
 Flint|Strike sparks|A new spark joins each strike. The shower falls back down and burns.
 Auger|Corkscrew|A drill grows another helical tooth as it bores through the arena.
-Drift|Snowfall|A new snowflake joins each flurry. Flames melt flakes on contact.
+Drift|Crystal fracture|A six-pointed ice crystal bursts into more shards each cast.
 Radish|Harvest|An extra radish pops out of the ground every harvest.
 Zenith|Total eclipse|Spin a sun glaive to cut shots and cast an expanding eclipse.
 Flare|Sun wheel|One more tongue of fire unfurls from the rotating sun each cast.
@@ -48,11 +48,11 @@ Echo|Echo train|More copies follow the same path a fraction of a second apart.
 Spot|Spotlight|A searchlight sweeps across the board. The beam opens three degrees wider every pass.
 Facet|Crystal cut|A shrinking crystal reflects shots. It gains a new face each cast.
 Prism|Refraction|One beam enters. One more color fans out on each split.
-Bang|Piano roll|Piano keys rise from the floor in sequence. Each bar adds a key.
+Bang|Travelling chord|A wider chord sweeps across the stave with every cast.
 Spin|Prize wheel|A spinning wheel slows to a stop. One more paddle joins the next spin.
 Chalk|Staircase|Draw a moving staircase across the arena, one more step each lesson.
 Molt|Shed skins|Each molt leaves another skin along the recent path. The shells converge on the rival.
 Gum|Sticky strings|Stretch gum from the arena to the moving body. Each cast adds a strand.
 Jitter|Blink relay|A flash jumps between decoys. Each cast adds a new stop.
 Loop|Traveling spring|A traveling spring gains a loop each sweep and rebounds shots.
-Knuckle|Uppercut|Launch a rival with an uppercut. A wider fist erupts from below.
+Knuckle|Spring hook|A wider glove swings out on an extending cuff and launches its target.

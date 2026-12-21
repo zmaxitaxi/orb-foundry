@@ -1252,6 +1252,9 @@ export function step(s){
    p.x+=sign*x*((a.r+b.r-d)/2+.1);p.y+=sign*y*((a.r+b.r-d)/2+.1)
    p.vx+=sign*x*(k+110);p.vy+=sign*y*(k+110)
   }
+  if(k>105&&s.n-(s.lastClack??-100)>12){
+   s.lastClack=s.n;emit(s,a,'clack',{x:(a.x+b.x)/2,y:(a.y+b.y)/2},k)
+  }
   if(s.rand()<.5){contact(s,a,b);contact(s,b,a)}else{contact(s,b,a);contact(s,a,b)}
  }
  for(let p of s.balls){Object.assign(p,inside(p,p.r));melee(s,p,s.balls[1-p.i])}

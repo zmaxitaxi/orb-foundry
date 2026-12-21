@@ -7,7 +7,7 @@ Pip|Apple tree|An extra fruit grows on the tree and drops from the canopy.
 Buzz|Honey hive|Each swarm builds another hexagonal cell. Avoid the golden edges.
 Chime|Wind chimes|Each new hanging bell plays a higher note as it swings.
 Snip|Haircut|A comb travels across the board with more cutting teeth each pass.
-Brine|Ocean trident|Throw a returning trident. A wider fork rises along its path.
+Brine|Harpoon net|A returning trident closes a growing ring of barbs around its catch.
 Lux|Light tunnel|Another reflecting panel joins the zigzag light tunnel.
 Anchor|Drag the anchor|Hurl a chained anchor to pull the rival into a sweeping hook.
 Floe|Icebergs|One extra iceberg drifts in from alternating sides.
@@ -33,7 +33,7 @@ Arc|Rainbow bridge|One more color joins a rainbow that arches across the board.
 Crust|Pizza slicer|Each turn adds a slice to a spinning pizza. The missing slice is safe.
 Drop|Drip ceiling|Another stalactite grows overhead before the ceiling drops.
 Crash|Head on|Two cars collide in the middle and scatter more debris each time.
-Mason|Brickwork|Build a staggered brick wall from the floor up, one row taller each time.
+Mason|Flying arch|Build a rotating arch of bricks around the predicted catch. Each course adds two blocks.
 Buzzcut|Lawn mower|A wider mower cuts a path across the arena.
 Penny|Coin fountain|Another spinning coin joins the fountain every toss.
 Knot|Clover knot|Add a lobe to a continuous knot that spins around the rival.
@@ -45,10 +45,10 @@ Nibble|Bite marks|A longer row of little jaws snaps shut in sequence.
 Times|Times tables|Multiplication signs split into one more column every turn.
 Tick|Time bomb|A countdown ends with a longer cross-shaped explosion.
 Ditto|Mirror dance|Another mirrored copy repeats the rival’s position around the center.
-Butter|Breakfast tower|Another pancake joins the wobbling tower every breakfast.
-Grove|Bamboo forest|Shoot a seed arrow to grow a bamboo grove along its path.
+Butter|Double flip|Toss another pancake with each flip. Catch the second bounce.
+Grove|Seed arrow|A seed arrow grows an extra bamboo branch toward the arena center.
 Nacre|Pearl fan|A scallop opens to reveal another pearl on its rim.
 Bastion|Drawbridge|A longer drawbridge falls into place in front of the castle.
 Flush|House of cards|Each deal adds a pair of cards to the collapsing roof.
 Fold|Origami flock|A paper crane unfolds into a larger flock every flight.
-Dune|Sandstorm|A new rolling dune joins the desert every pass.
+Dune|Sand trap|More scarabs spiral down into the heart of a sand trap.

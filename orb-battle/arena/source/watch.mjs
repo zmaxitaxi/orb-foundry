@@ -26,6 +26,11 @@ let names,featured
 const lineup=[
  ['Dusk','Zenith',10,'Moonfall'],
  ['Fold','Bloom',16,'Paper garden'],
+ ['Rift','Grove',2,'World split'],
+ ['Crypt','Bang',41,'Grave march'],
+ ['Mason','Butter',12,'Fortress'],
+ ['Dune','Drift',18,'Sand and ice'],
+ ['Knuckle','Brine',6,'Hook and net'],
  ['Doze','Toot',26,'Moonlight express'],
  ['Drift','Cinder',31,'Blizzard vs extinction'],
  ['Hiss','Buzz',23,'Fangs vs swarm'],
