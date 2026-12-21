@@ -32,6 +32,7 @@ hook = 'return {mount,save,signIn,poll,observe,user,'
 assert hook in studio.read_text()
 studio.write_text(studio.read_text().replace(hook, 'if(window.orbDailyActive)window.orbDailyClient={user,daily:args=>call("orb_daily",args)}; '+hook))
 shutil.copy('launch/client.js',public)
+shutil.copy('launch/double-pick.png',public)
 page = Path('index.html').read_text().replace('href="themes.css','href="/'+base+'themes.css').replace('src="source/watch','src="/'+base+'source/watch')
 preloads = ''.join(f'<link rel="modulepreload" href="/{base}source/{name}">' for name in [
  re.search(r'source/(watch.mjs\?v=\d+)',page)[1],re.search(r'./(takes.mjs\?v=\d+)',Path('source/hybrid.mjs').read_text())[1]])
@@ -40,7 +41,7 @@ page = page.replace('<title>',preloads+'''<meta name="orb-project" content="http
 <meta name="orb-build" content="arena-e901858">
 <meta name="description" content="Create your own orb battles and races. Choose opponents, run a simulation and save or share your favorite replays.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffb950'/%3E%3Cpath d='M7 11l7 3v5l-7-3zm18 0-7 3v5l7-3z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/daily.css"><script src="/daily.js"></script><script src="/signals.js"></script><script src="/client.js"></script><title>''')
+<link rel="stylesheet" href="/daily.css"><link rel="stylesheet" href="/picks.css"><script type="module" src="/picks.mjs"></script><script src="/daily.js"></script><script src="/signals.js"></script><script src="/client.js"></script><title>''')
 page = page.replace('<body class="home">','''<body class="home">
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
 links = '''<nav class="studioLinks" aria-label="Challenges and creators">
@@ -58,14 +59,22 @@ for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
 <footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/zmaxitaxi/orb-foundry/issues">Contact the team</a><p>Issues are public. Please leave out personal information.</p></footer></html>''')
 print(tag,len(modules))
 meta = ''.join(re.findall('<meta name="orb-[^>]+>',page))
-for slug,title in [('rank','Creator rankings'),('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
+for slug,title in [('picks','Double Pick'),('rank','Creator rankings'),('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
     body=Path(f'launch/{slug}.html').read_text()
+    share = """<link rel="canonical" href="https://orb-battle-ground.vercel.app/picks">
+<meta name="description" content="Pick the winners of one orb battle and one race. Play free, then challenge a friend to beat your score.">
+<meta property="og:title" content="Double Pick · Can you call both winners?">
+<meta property="og:description" content="Crash vs Thorn. Factorial vs Golden Ratio. Play both rounds without signing in.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://orb-battle-ground.vercel.app/picks">
+<meta property="og:image" content="https://orb-battle-ground.vercel.app/double-pick.png">
+<meta name="twitter:card" content="summary_large_image">""" if slug=='picks' else '<meta name="robots" content="noindex">'
     (public/f'{slug}.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{meta}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex"><title>{title} · Orb Studio</title>
+{share}<title>{title} · Orb Studio</title>
 <link rel="stylesheet" href="/studio.css"></head><body class="{slug}">{body}
 <script type="module" src="/{slug}.mjs"></script></body></html>''')
-for name in ['daily.js','daily.css','recommend.mjs','recommend.css','rank.mjs','rank.css','releases.mjs','studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
+for name in ['picks.css','picks.mjs','daily.js','daily.css','recommend.mjs','recommend.css','rank.mjs','rank.css','releases.mjs','studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
     (public/name).write_text(Path('launch',name).read_text().replace('__BASE__',base))
 
 # Include just the unmodified simulation imports needed to check published durations.

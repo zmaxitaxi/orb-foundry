@@ -11,6 +11,9 @@ try{
  create function auth.uid() returns uuid language sql as $$ select '00000000-0000-0000-0000-000000000001'::uuid $$;`)
  await db.exec(migration('0600_insights'))
  await db.exec(migration('1300_growth'))
+ await db.exec(migration('1400_first_players'))
+ const campaign=async()=>(await db.query('select public.orb_first_players(30) as data')).rows[0].data
+ await assert.rejects(campaign(),/Owner required/)
  const report=async(game='all',days=90)=>(await db.query("select public.orb_growth($1,$2) as data",[game,days])).rows[0].data
  await assert.rejects(report(),/Owner required/)
  await db.exec("insert into auth.users values(auth.uid());insert into orb_admins values(auth.uid());set role anon")
@@ -34,5 +37,12 @@ try{
  assert.equal(d.sessions.total,10)
  assert.equal(d.sessions.opted,9)
  assert.ok(!JSON.stringify(d).includes('visitor'))
+ await db.exec(`reset role; insert into orb_events(at_time,sid,visitor,source,campaign,game,activity,a,b,surface,device)
+ select greatest(now(),timestamptz '2026-12-22 00:00:00+00'),auth.uid(),auth.uid(),'youtube','dp_library',game,'start',a,b,'matchup','mobile'
+ from (values ('battle','Crash','Thorn'),('race','Factorial','Golden Ratio'),('race','Factorial','Golden Ratio')) t(game,a,b);
+ set role authenticated;`)
+ const stats=await campaign()
+ assert.equal(stats.players,1)
+ assert.equal(stats.sources[0].both_games,1)
  console.log('Passed access, opt-in, calendar maturity, cross-game, D1/7/30 and lookback checks')
 }finally{await db.close()}

@@ -189,3 +189,6 @@ dialog .accent{color:black;background:var(--gold)}
  .admin .table .scroll{scrollbar-width:thin}
  .admin .trend nav{gap:10px}
 }
+.firstPlayers progress{width:100%;accent-color:var(--gold);height:14px;margin-top:12px}
+.firstPlayers .table{border:none;background:none;padding:0}
+.firstPlayers a{color:var(--gold)}

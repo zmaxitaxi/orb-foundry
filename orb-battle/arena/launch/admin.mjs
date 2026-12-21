@@ -247,7 +247,13 @@ async function load(){
   $('#controls').hidden=$('#tabs').hidden=false
   root.replaceChildren()
   if(page===3)await youtube(id)
-  else if(page===4)growth(data)
+  else if(page===4){
+   growth(data)
+   if(game.value==='all'){
+    const result=await db.rpc('orb_first_players',{p_days:+days.value})
+    if(id===revision&&!result.error&&result.data?.players!=null)firstPlayers(result.data)
+   }
+  }
   else studio(data)
  }catch(e){if(id===revision){root.textContent=e.message;action('Retry',load)}}finally{if(id===revision)$('#reload').disabled=false}
 }
@@ -353,4 +359,20 @@ function growth(d){
   table('First page on return days',['Page','Browser-days','Played that day','Play rate'],d.returns.map(t=>[label(t.entry),t.visits,t.plays,pct(t.plays,t.visits)]))
   el('p','Each returning browser counts once per day. A play can happen anywhere later that day.')
  }
+}
+
+function firstPlayers(data){
+ const box=el('article','',root,'firstPlayers')
+ root.querySelector('.growthTitle').after(box)
+ el('small','First 100 · Both games',box)
+ el('h2',num(data.players)+' / 100 opt-in browsers started a run',box)
+ const bar=el('progress','',box)
+ bar.max=100
+ bar.value=data.players
+ bar.setAttribute('aria-label','Opt-in players toward 100')
+ el('p',num(data.battle)+' Battle · '+num(data.race)+' Racer · '+num(data.starts)+' play sessions including session-only visits. The selected window starts no earlier than campaign launch on Dec 21. Counts exclude passive feed views. Browsers can overlap across games and do not verify individual people.',box)
+ if(data.sources?.length)table('Double Pick',['Source','Campaign','Visits','Duel starts','Both started','Shares'],data.sources.map(x=>[x.source,x.campaign,x.visits,x.duels,x.both_games,x.shares]),box)
+ el('p','Double Pick counts sessions per campaign. A copied link counts as a share. Friend visits appear under dp_friend.',box)
+ const link=el('a','Open Double Pick ↗',box)
+ link.href='/picks'
 }

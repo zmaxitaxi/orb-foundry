@@ -1,0 +1,44 @@
+.picks{background:radial-gradient(ellipse at 0 38%,#472112,transparent 65%),radial-gradient(ellipse at 100% 38%,#112e49,transparent 65%),#090910}
+.picks main{max-width:1040px;margin:auto;text-align:center;padding:clamp(18px,6vh,72px) 4vw 18px}
+.picks h1{font:italic clamp(58px,9vw,112px)/1 Barlow,sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:5px 0}
+.picks h1 em{color:#ffca71}
+.picks main>p{font-size:clamp(14px,2vw,19px);color:#ede8e1}
+.picks section{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:32px auto}
+.picks fieldset{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--gold) 13%,transparent),transparent),#111019aa;border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);border-radius:22px;display:flex;align-items:center;justify-content:center;min-width:0;padding:18px 10px;margin:0;gap:5px;color:var(--gold)}
+.picks legend{padding:0 10px;font:800 15px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.picks .racing legend{font:italic 21px Barlow}
+.picks b{font:italic 24px Barlow}
+.picks label{position:relative;flex:1;min-width:0;padding:0 0 12px;cursor:pointer;border-radius:15px;border:1px solid #ffffff26;background:#ffffff06;color:white;font-weight:800}
+.picks input{position:absolute;top:6px;right:6px;accent-color:var(--gold);width:18px;height:18px}
+.picks canvas{display:block;height:auto;width:100%;max-width:178px;margin:auto;transition:transform .25s}
+.picks label:has(:checked),.picks label:hover{background:color-mix(in srgb,var(--gold) 13%,transparent);border-color:var(--gold)}
+.picks label:focus-within{outline:2px solid white}
+@media(prefers-reduced-motion:no-preference){.picks label:hover canvas{transform:scale(1.07) translateY(-4px)}}
+.picks form button{width:min(100%,340px);padding:14px;font-size:17px;margin-bottom:10px}
+.picks form button:disabled{opacity:1;background:#ffffff12;color:#eee;cursor:default}
+#doubleResult{width:min(94vw,360px);text-align:center;padding:26px;background:#18171e;color:#fff;border:1px solid #ffffff45;border-radius:20px}
+#doubleResult h2{font:800 26px system-ui;margin:10px 0}
+#doubleResult p{margin:0 0 16px}
+#doubleResult a,#doubleResult button{display:block;border-radius:10px;padding:12px;width:100%;font:700 15px system-ui;margin-top:8px;text-decoration:none}
+#doubleResult a{background:#ffd088;color:#161216}
+.racing #doubleResult a{background:#8fe9ff}
+#doubleResult .stay{border:none;background:none;color:#ddd}
+.pickInvite{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;margin-top:20px;background:linear-gradient(110deg,#482918,#142f47);border:1px solid #ffffff30;border-radius:15px;text-decoration:none}
+.pickInvite strong{font:italic 25px Barlow;text-transform:uppercase}
+.pickInvite span{font-size:14px}
+@media(max-width:700px){
+ .picks section{grid-template-columns:1fr;gap:12px;margin:18px auto;max-width:420px}
+ .picks fieldset{padding:5px 12px 10px}
+ .picks canvas{width:min(26vw,13dvh);min-width:65px}
+ .picks label{font-size:13px;padding-bottom:6px}
+ .picks header{height:48px;font-size:13px}
+ .picks .tag{font-size:9px}
+ .pickInvite{flex-wrap:wrap;padding:10px 14px}
+ .pickInvite span{font-size:12px}
+}
+@media(max-width:700px){
+ .picks main{padding-top:clamp(12px,3vh,28px)}
+ .picks fieldset{align-items:center}
+ .picks section{margin:14px auto}
+ .picks form button{padding:11px}
+}

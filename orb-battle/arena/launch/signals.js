@@ -3,7 +3,7 @@
  const meta=n=>$('meta[name="orb-'+n+'"]').content
  const q=new URLSearchParams(location.search), feed=location.pathname.startsWith('/watch')
  const game=()=>document.body?.classList.contains('racing')||(!document.body||feed||hub||ranking)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
- const hub=location.pathname.startsWith('/play')
+ const hub=location.pathname.startsWith('/play')||location.pathname.startsWith('/picks')
  const ranking=location.pathname.startsWith('/rank')
  const landing=ranking?'rankings':hub?'library':feed?'feed':window.orbDailyActive?'daily':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
  const locked=navigator.globalPrivacyControl||navigator.doNotTrack==='1'
