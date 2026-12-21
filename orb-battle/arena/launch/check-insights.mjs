@@ -1,0 +1,84 @@
+// Local fixtures only. No telemetry or Google grants leave this test.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+const root=process.argv[2]||'http://127.0.0.1:8796/'
+const browser=await chromium.launch()
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}})
+ const errors=[],events=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.setDefaultTimeout(12000)
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'webdriver',{get:()=>false})
+  const send=window.fetch
+  window.events=[]
+  window.fetch=(url,args)=>{
+   if(String(url).endsWith('/orb_log')){
+    window.events.push(...JSON.parse(args.body).batch)
+    return Promise.resolve(new Response(null,{status:204}))
+   }
+   return send(url,args)
+  }
+ })
+ const data={sessions:12,active:8,played:11,repeat:4,accounts:6,posts:2,saves:3,newAccounts:2,retention:[1,3,1,2],feedback:[{game:'battle',message:'<img src=bad>',category:'Suggestion',submitted:'2026-12-21T12:50:00'}],pairs:[{game:'race',a:'Drill',b:'Bolt',starts:4}],daily:[{day:new Date().toISOString().slice(0,10),visits:12,battle:4,race:6}]}
+ await page.route(root+'**',async r=>{
+  if(!r.request().isNavigationRequest())return r.continue()
+  const response=await r.fetch()
+  await r.fulfill({response,body:(await response.text()).replace(/https:\/\/[a-z]+\.supabase\.co/g,'https://orbtest.supabase.co')})
+ })
+ let callback
+ await page.route('**/*.supabase.co/**',r=>{
+  const req=r.request(),url=new URL(req.url()),path=url.pathname
+  if(path.endsWith('/orb_log'))events.push(...req.postDataJSON().batch)
+  if(path.endsWith('/authorize')){
+   const dest=new URL(url.searchParams.get('redirect_to'))
+   dest.searchParams.set('code','test')
+   callback=dest.href
+   return r.fulfill({contentType:'text/html',body:'Test consent'})
+  }
+  if(path.endsWith('/token'))return r.fulfill({json:{user:{id:'owner',user_metadata:{}},access_token:'test',refresh_token:'test',expires_in:3600,token_type:'bearer'}})
+  if(path.endsWith('/orb_insights'))return r.fulfill({json:data})
+  return r.fulfill({json:[]})
+ })
+ await page.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'application/javascript',body:'window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>opts.callback({access_token:"temporary",expires_in:60})})}}}'}))
+ await page.route('https://*.googleapis.com/**',r=>{
+  const req=r.request(),url=new URL(req.url())
+  assert.equal(req.headers().authorization,'Bearer temporary')
+  const dim=url.searchParams.get('dimensions')
+  return r.fulfill({json:dim?{rows:[[dim==='day'?'2026-12-18':'key',10,4,24,3,2]]}:{items:[{id:'key',snippet:{title:'Report fixture'}}]}})
+ })
+ for(const race of [false,true]){
+  await page.goto(root+(race?'?mode=race&src=youtube':'?a=Dusk&b=Zenith&src=youtube'))
+  await page.waitForSelector('#studioAccount',{state:'attached'})
+  await page.click(race?'#drive':'#go')
+  await page.click(race?'#resultR':'#skip')
+  await page.click(race?'#keepRace':'#keepBattle')
+
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+  events.push(...await page.evaluate(()=>window.events))
+  await page.waitForLoadState('networkidle')
+  const batch=events.filter(e=>e.game===(race?'race':'battle'))
+  console.log(batch.map(e=>e.activity))
+  for(const key of ['open','start','finish','skip','save'])assert.ok(batch.some(e=>e.activity===key&&e.source==='youtube'),key)
+  assert.ok(batch.every(e=>!e.visitor&&!e.email&&!e.user_id))
+ }
+ await page.goto(root+'admin')
+ await page.click('#report button')
+ await page.waitForURL('**/authorize**')
+ await page.goto(callback)
+ await page.waitForSelector('.cards')
+ assert.ok(await page.locator('.chart button:last-child').evaluate(b=>parseInt(getComputedStyle(b,':before').height)>120&&parseInt(getComputedStyle(b,':before').width)>0))
+ await page.screenshot({path:'/tmp/orb-insights-test.png'})
+ await page.click('text=Matchups')
+ await page.waitForSelector('text=Drill vs Bolt')
+ await page.click('text=Feedback')
+ await page.waitForSelector('text=<img src=bad>')
+ assert.equal(await page.locator('#report img').count(),0)
+ await page.click('text=YouTube')
+ await page.click('text=Connect YouTube')
+ await page.waitForSelector('text=Top videos')
+ await page.click('text=Disconnect')
+ await page.waitForSelector('text=Connect YouTube')
+ assert.deepEqual(errors,[])
+ console.log('Passed analytics, login, dashboard and read-only channel fixtures')
+}finally{await browser.close()}

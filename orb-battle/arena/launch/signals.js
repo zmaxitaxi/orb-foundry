@@ -1,0 +1,144 @@
+;(() => {
+ const $=s=>document.querySelector(s)
+ const meta=n=>$('meta[name="orb-'+n+'"]').content
+ const q=new URLSearchParams(location.search), feed=location.pathname.startsWith('/watch')
+ const game=()=>document.body?.classList.contains('racing')||(!document.body||feed)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
+ const surface=feed?'feed':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
+ const locked=navigator.globalPrivacyControl||navigator.doNotTrack==='1'
+ const store=(s,k,v)=>{try{return v===undefined?s.getItem(k):v===null?s.removeItem(k):s.setItem(k,v)}catch{}}
+ const pref=()=>locked?'off':store(localStorage,'orb.metrics')||'session'
+ const rpc=(method,data)=>fetch(meta('project')+'/rest/v1/rpc/'+method,{method:'POST',keepalive:true,
+  headers:{apikey:meta('publishable-key'),'content-type':'application/json'},body:JSON.stringify(data)})
+ let pending=[],timer,sid,source,campaign
+ function flush(){
+  clearTimeout(timer);timer=null
+  if(pending.length&&pref()!=='off')rpc('orb_log',{batch:pending.splice(0)}).catch(()=>{})
+  pending=[]
+ }
+ function session(){
+  const last=+store(sessionStorage,'orb.last')
+  if(!sid&&last>Date.now()-1800000)sid=store(sessionStorage,'orb.sid')
+  if(!sid||last<Date.now()-1800000){
+   flush()
+   sid=crypto.randomUUID()
+   store(sessionStorage,'orb.sid',sid)
+   store(sessionStorage,'orb.source',null)
+   store(sessionStorage,'orb.campaign',null)
+  }
+  store(sessionStorage,'orb.last',Date.now())
+  if(!source){
+   const ref=document.referrer&&new URL(document.referrer).hostname
+   const via=q.get('src')||q.get('utm_source')||(/(^|\.)(youtube\.com|youtu\.be)$/.test(ref)?'youtube':null)
+   source=via||store(sessionStorage,'orb.source')||(q.has('play')?'shared':ref&&ref!==location.hostname?'other':'direct')
+   if(!/^(direct|youtube|shared|instagram|reddit|tiktok|discord)$/.test(source))source='other'
+   campaign=q.get('campaign')||q.get('utm_campaign')||store(sessionStorage,'orb.campaign')
+   if(!campaign||!/^[a-z0-9_-]{1,48}$/i.test(campaign))campaign=null
+   store(sessionStorage,'orb.source',source)
+   store(sessionStorage,'orb.campaign',campaign)
+  }
+ }
+ function log(activity,c=Object.fromEntries(new URLSearchParams(location.search)),seconds){
+  try{
+   if(pref()==='off'||navigator.webdriver)return
+   session()
+   let visitor
+   if(pref()==='return'){visitor=store(localStorage,'orb.visitor')||crypto.randomUUID();store(localStorage,'orb.visitor',visitor)}
+   const name=v=>v&&/^[a-z0-9 ]{1,32}$/i.test(v)?v:null
+   pending.push({activity,sid,visitor,source,campaign,surface,game:game(),device:innerWidth<760?'mobile':'desktop',
+    a:name(c.a||c.racer0),b:name(c.b||c.racer1),seconds})
+   if(pending.length>=15)flush()
+   else timer??=setTimeout(()=>{timer=null;flush()},3000)
+  }catch{}
+ }
+ window.orbLog=log
+ addEventListener('pagehide',flush)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
+ addEventListener('error',()=>log('error'))
+ if(!q.has('code'))log('open')
+ if(feed)return
+ const clean=new URL(location.href)
+ for(const k of ['src','campaign','utm_source','utm_medium','utm_campaign'])clean.searchParams.delete(k)
+ if(clean.href!==location.href)history.replaceState(history.state,'',clean)
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(['watch','watchRace'].includes(b.id)){
+   e.stopImmediatePropagation()
+   location.assign('/watch'+(b.id==='watchRace'?'?mode=race':''))
+  }
+  if(b.matches('.choose'))log('select')
+  if(b.matches('#skip,#resultR'))log('skip')
+  if(b.matches('#download,#saveR'))log('export')
+  if(b.matches('#keepBattle,#keepRace'))setTimeout(()=>{if(b.disabled)log('save')},0)
+ },true)
+ function ready(){
+  if(!$('#studioAccount')||!$('#drive'))return
+  boot.disconnect()
+  if(q.has('code')){
+   const resume=store(sessionStorage,'orb.return')
+   store(sessionStorage,'orb.return',null)
+   const resumePage=()=>{
+    if(!$('#studioAccount.member'))return
+    signed.disconnect()
+    if(['/admin','/watch','/watch?mode=race'].includes(resume))location.replace(resume)
+    else log('signin')
+   }
+   const signed=new MutationObserver(resumePage)
+   signed.observe($('#studioAccount'),{attributes:true})
+   resumePage()
+  }
+  for(const [play,save,live,preview] of [['#go','#keepBattle','running','body.ready'],['#drive','#keepRace','live','#circuit.gridStart']]){
+   let started=false,done=false,last=''
+   const check=()=>{
+    const run=$(play).classList.contains(live),end=!$(save).hidden
+    if($(preview)&&!run)started=false
+    if(run&&(!started||done||last!==location.search)){
+     if(done&&last===location.search)log('replay')
+     started=true;last=location.search;log('start')
+    }
+    if(end&&!done&&started){log('finish');started=false}
+    done=end
+   }
+   const monitor=new MutationObserver(check)
+   for(const el of [$(play),$(save),$('body'),$('#circuit')].filter(Boolean))monitor.observe(el,{attributeFilter:['class','hidden']})
+   check()
+  }
+  new MutationObserver(()=>{
+   const msg=$('#saveNotice').textContent
+   if(msg==='Published to Community')log('publish')
+   if(msg==='Matchup link copied')log('share')
+  }).observe($('#saveNotice'),{childList:true})
+  new MutationObserver(entries=>{
+   if(entries.some(e=>e.target.id==='pollStatus'&&e.target.textContent.startsWith('Vote saved')))log('vote')
+  }).observe($('#community'),{childList:true,subtree:true})
+  for(const section of document.querySelectorAll('#battlePrefs,#racePrefs')){
+   const group=document.createElement('details')
+   group.innerHTML='<summary style="cursor:pointer;padding:14px 0">Feedback &amp; privacy</summary><label class="prefRow">Studio insights<select><option value="off">Off</option><option value="session">Session only</option><option value="return">Include return visits</option></select></label><form style="display:grid;gap:10px;padding:12px 0"><select aria-label="Feedback category"><option>Suggestion</option><option>Bug</option><option>Orb idea</option><option>Other</option></select><textarea aria-label="Feedback" placeholder="What could we improve? Leave out personal details." minlength="3" maxlength="500" required style="padding:12px;border-radius:10px;font:inherit"></textarea><button>Send feedback</button><small role="status"></small><a style="color:inherit" href="/privacy">Privacy policy</a></form>'
+   section.append(group)
+   group.addEventListener('keydown',e=>e.stopPropagation())
+   const choice=group.querySelector('select'),form=group.querySelector('form')
+   choice.disabled=!!locked
+   choice.value=pref()
+   choice.onchange=()=>{
+    store(localStorage,'orb.metrics',choice.value)
+    if(choice.value!=='return')store(localStorage,'orb.visitor',null)
+    if(choice.value==='off')pending=[]
+    document.querySelectorAll('.prefsRows details label select').forEach(el=>el.value=choice.value)
+   }
+   form.onsubmit=async e=>{
+    e.preventDefault()
+    const button=form.querySelector('button'),status=form.querySelector('small')
+    button.disabled=true
+    try{
+     const res=await rpc('orb_send_feedback',{p_game:game(),p_session:sid||crypto.randomUUID(),p_category:form.querySelector('select').value,p_message:form.querySelector('textarea').value.trim()})
+     if(!res.ok)throw Error()
+     form.reset();status.textContent='Thanks for the feedback.';log('feedback')
+    }catch{status.textContent='Could not send. Check your message or try later.'}
+    finally{button.disabled=false}
+   }
+  }
+ }
+ const boot=new MutationObserver(ready)
+ boot.observe(document.documentElement,{subtree:true,childList:true})
+ ready()
+})()

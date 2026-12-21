@@ -52,3 +52,15 @@ The fifth migration keeps Google identity and Saved display names separate from 
 Use /?creator=me for your personal Battle view or /?creator=me&mode=race for Racer. Share links use a stable public reference, never an account ID. The creator directory lists only opted-in profiles. Icons are chosen from the same allowed set in the migration and source/creators.mjs. Stats and badge progress use current public posts per game and exclude self-likes. No tracking was added to the simulator.
 
 Run node launch/check-creators.mjs against the public site for read-only checks and node cloud/test.mjs with a local server for intercepted private flows.
+
+## Insights and Watch
+
+Apply migrations in order through 00700. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
+
+For referral reporting add src=youtube and a short campaign code to a normal site or matchup URL. No video title or user identities are needed. First-party session measurement is separate from Vercel diagnostics. Return measurement requires opting in under Settings. Skips also reach the result screen.
+
+The YouTube tab uses the separate Orb Studio Reports Google web client, in testing with one owner. The production origin must be allowed and the Analytics and Data APIs enabled. Tokens are temporary and browser-only. Do not use credentials from publishing. The channel selector is independent of website login.
+
+The Watch feed at /watch and /watch?mode=race reads published portrait recipes. For You mixes equally liked posts within each trending page. Following uses the existing creator graph. The feed runs one local simulation. No movie storage or automated publishing is involved.
+
+With the staged site served at a root URL supporting clean URLs, run node launch/check-insights.mjs and node launch/check-shorts.mjs with that URL as the first argument. The former uses test fixtures for authentication and reports. The latter reads the public feed and uses isolated browser storage.

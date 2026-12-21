@@ -222,8 +222,8 @@ export function studioCloud({project,publicKey,build,callback}){
   refresh=load
   load()
  }
- async function signIn(racing){
-  const redirectTo=location.origin+location.pathname+'?saved=1'+(racing?'&mode=race':'')
+ async function signIn(racing,home=false){
+  const redirectTo=location.origin+(home?"/":location.pathname)+'?saved=1'+(racing?'&mode=race':'')
   checked(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo}}))
  }
  async function poll(game,week,pick){
