@@ -12,7 +12,7 @@ python3 launch/build.py "$stage" &&
 node source/saved-test.mjs https://orb-battle-ground.vercel.app/
 ```
 
-Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. All three SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
+Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. All four SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
 
 Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for Studio browser failure events. Logs contain category labels only from the reporter. Do not send error strings or replay links. Roll back by promoting the previous verified deployment in the Vercel project. This does not roll back the database.
 
@@ -36,3 +36,11 @@ order by week_start desc,game,votes desc;
 ```
 
 No poll result changes a schedule. Web Analytics groups direct poll and matchup visits by game under /vote/battle, /vote/race, /play/battle and /play/race. These are reporting labels. Query parameters are excluded from analytics.
+
+## Community discovery
+
+The fourth SQL migration adds public setups and likes. /community opens battles and /race-community opens races. Cards play the normal URL settings. A challenge adds a predicted side (0 or 1) to that URL. Results, profiles, videos and private replay records are never included in a post. Challenge links remain playable after removal.
+
+Publishing creates an independent copy from Saved after confirmation. The database allows up to 12 retained posts per account from the last 24 hours, deduplicates identical configurations per account, and accepts only known settings and orb names. Update the allowlists when adding new content. Trending ranks by likes from the last seven days then posting time. Only the total number of likes, the caller's own like and ownership flags, Studio designation, timestamp, settings and post ID appear in the feed.
+
+Run the browser tests in cloud/README.md against both entry points. Their intercepted requests cover Community without publishing real posts or likes. Verify production with read-only browsing and guest challenges.

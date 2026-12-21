@@ -559,3 +559,135 @@ body:is(.home,.preferences,.library,.dashboard,.browsing) #studioTools #shareMat
  .home #studioTools #studioAccount.member span{display:none}
  .home #studioTools #studioAccount.member{padding:0}
 }
+
+/* Community galleries */
+body:not(.discover) #discovery,body.discover #shelf,body.discover #studioTools #openDiscover{display:none}
+#studioTools #openDiscover{color:inherit}
+#studioTools #openDiscover svg{color:var(--pop)}
+.home #studioTools #openDiscover svg{color:#ffd280}
+.home.racing #studioTools #openDiscover svg{color:#ff7366}
+#discovery{width:min(94%,1180px);margin:clamp(22px,4vh,54px) auto 64px;color:inherit;--rim:color-mix(in srgb,var(--muted) 20%,transparent)}
+#discovery .feedHead,#discovery .feedTools,.feedDetail,.cardActions,#feedTabs,.feedTools label,#discovery .cardActions>*{display:flex;align-items:center}
+#discovery .feedHead,.feedTools,.feedDetail{justify-content:space-between;gap:14px}
+.feedHead h1{font:clamp(28px,3.65vw,52px)/1.1 var(--big);text-transform:uppercase;margin:0;letter-spacing:-.035em}
+.feedHead h1 em{font-style:normal;color:var(--pop)}
+.racing .feedHead h1{font-size:clamp(39px,5vw,68px);letter-spacing:.005em;transform:skew(-6deg)}
+.feedHead p,#feedHint,#feedState p{color:var(--muted);margin:8px 0 0;font-size:15px;line-height:1.5}
+#discovery button,#discovery a{transition:color .2s,background-color .2s,border-color .2s,transform .2s}
+#discovery a{color:inherit;text-decoration:none}
+#discovery button{font:650 14px system-ui;min-height:40px}
+#discovery .cta{padding:13px 20px;white-space:nowrap}
+#discovery .cta:hover,#discovery .cardLaunch:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.feedTools{margin-top:28px;border-bottom:1px solid var(--rim);padding-bottom:10px}
+#feedTabs{gap:5px}
+#feedTabs button{font-size:14px;color:var(--muted);background:transparent;border:1px solid transparent;padding:10px 16px}
+#feedTabs button:hover,#feedTabs button[aria-pressed=true]{color:var(--pop);background:color-mix(in srgb,var(--pop) 10%,transparent)}
+#feedTabs button[aria-pressed=true]{border-color:color-mix(in srgb,var(--pop) 20%,transparent)}
+#discovery svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.feedTools label{background:var(--panel);border:1px solid var(--line);border-radius:8px;gap:9px;padding:0 12px;color:var(--muted)}
+#feedSearch{min-width:0;width:200px;color:inherit;padding:10px 0;background:none;border:none;outline:none;font:14px/1.4 system-ui}
+#feedSearch::placeholder{color:var(--muted)}
+.feedTools label:focus-within,#discovery :focus-visible,#prediction button:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+#feedHint{font-size:12px;margin:13px 0 18px}
+#feedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.feedCard{background:var(--panel);border:1px solid var(--rim);overflow:hidden;border-radius:14px;transition:border-color .22s,box-shadow .22s}
+.feedCard:hover,.feedCard:focus-within{border-color:color-mix(in srgb,var(--pop) 68%,transparent);box-shadow:0 14px 30px #0002}
+.feedPlay{display:block}
+.matchArt{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;height:clamp(148px,13.5vw,182px);background:radial-gradient(ellipse 48% 105% at 23% 65%,hsl(var(--hue) 64% 39% / .58),transparent),radial-gradient(ellipse 49% 105% at 80% 55%,hsl(calc(var(--hue) + 120) 64% 40% / .56),transparent),linear-gradient(#190f20,#762531 75%,#190f18)}
+.matchArt:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a040839,transparent 55%,#090413a6);box-shadow:inset 0 -2px 0 #ffd28d42}
+.matchArt .arches{position:absolute;z-index:-2;width:124%;height:38%;bottom:-13%;border-top:4px solid #ffd5947a;box-shadow:0 -7px 0 #14071060,0 -9px 0 #ffc98655;background:radial-gradient(ellipse 37% 74% at 50% 90%,#0c0615ab 95%,#ffc88255 99%,transparent) 0 0/37px 56px repeat-x,#aa635575;transform:rotate(-4deg)}
+.matchArt .upper{bottom:15%;opacity:.46;transform:rotate(-4deg) scale(.94);height:26%}
+.matchArt b{font:900 25px/1 var(--big);color:#ffe9aa;text-shadow:0 3px 8px #140610;transform:skew(-7deg);z-index:1}
+.matchArt .formatTag{position:absolute;top:11px;left:13px;font:800 10px/1.2 system-ui;color:white;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 5px #000}
+.matchArt img{position:absolute;width:42%;height:87%;top:12%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 7px #0008);transition:translate .35s cubic-bezier(.17,.84,.27,1.4),rotate .35s}
+.matchArt .leftOrb{left:4%}
+.matchArt .rightOrb{right:4%;transform:scaleX(-1)}
+.racing .matchArt{background:radial-gradient(ellipse at 22% 75%,hsl(var(--hue) 67% 48% / .54),transparent 55%),radial-gradient(ellipse at 88% 55%,hsl(calc(var(--hue) + 145) 79% 47% / .52),transparent 53%),#101428}
+.racing .matchArt b{color:white;font-size:35px}
+.racing .matchArt:after{box-shadow:inset 0 -2px 0 #ff492b78}
+.trackLines,.finishLine{position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(115deg,transparent 0 19px,#dceaff13 20px 21px,transparent 22px 52px,#e2efff19 54px 57px)}
+.finishLine{inset:auto -20% 4%;height:28px;background:repeating-conic-gradient(#fff4 0 25%,transparent 0 50%) 0/28px 28px;transform:rotate(-7deg) skew(-24deg);border-block:2px solid #fff6}
+.racing .matchArt img{width:48%;height:99%;top:2%}
+.racing .matchArt .leftOrb{left:1%}
+.racing .matchArt .rightOrb{right:1%;transform:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .feedCard:hover .leftOrb{translate:6% -4%;rotate:4deg}
+ .feedCard:hover .rightOrb{translate:-6% -4%;rotate:-4deg}
+ .feedCard:hover .finishLine{animation:finishSlide .6s linear infinite}
+ @keyframes finishSlide{to{background-position:28px 0}}
+}
+.feedCard h2{font:750 clamp(17px,1.6vw,22px)/1.25 system-ui;letter-spacing:-.025em;margin:15px 16px 4px}
+.feedDetail{margin:0 16px 14px;color:var(--muted);font-size:12px;min-height:22px}
+#discovery .unpublish{padding:0;border:0;background:none;color:var(--muted);font-size:12px;min-height:22px;text-decoration:underline;text-underline-offset:3px}
+.cardActions{gap:8px;margin:0 16px 16px}
+#discovery .cardActions>*{gap:7px;justify-content:center;min-height:40px;border-radius:7px;padding:0 12px;font:650 13px system-ui}
+#discovery .cardLaunch{background:var(--action);color:var(--ink);flex:1}
+#discovery .cardLaunch svg{width:14px;fill:currentColor}
+#discovery .challenge{flex:1.3;background:transparent;border:1px solid var(--rim);color:inherit}
+#discovery .challenge:hover{border-color:var(--pop);color:var(--pop)}
+#discovery .heart{color:var(--muted);background:none;border:0;padding:0 5px;min-width:45px}
+#discovery .heart[aria-pressed=true],#discovery .heart:hover{color:#ff667b}
+#discovery .heart[aria-pressed=true] svg{fill:currentColor}
+#feedState{text-align:center;padding:24px 0;color:var(--muted)}
+#feedState button{margin-top:12px}
+#community .matchArt{margin:18px 0;border-radius:10px;height:146px}
+#community #publicPair{font:700 18px system-ui}
+#community .quiet{display:block;margin:10px auto 0;background:none;color:var(--muted);border:none}
+.pickSides{display:flex;gap:10px;margin:12px 0}
+.pickSides button{flex:1;min-height:44px;background:transparent;color:inherit;border:1px solid var(--line)}
+.pickSides button[aria-pressed=true]{color:var(--pop);border-color:currentColor}
+#prediction button:disabled{opacity:.48}
+.savedActions .publishSave{color:var(--pop)}
+.savedActions:has(.publishSave){flex-wrap:wrap}
+@media(max-width:1460px){body:not(.home) #studioTools span{display:none}}
+@media(max-width:1020px){#feedGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:780px){
+ .feedHead,.feedTools{flex-wrap:wrap}
+ .feedTools label{width:100%;order:-1}
+ #feedSearch{flex:1;width:auto}
+ .feedTools{margin-top:18px;gap:8px}
+ #feedTabs{width:100%;gap:0}
+ #feedTabs button{flex:auto;white-space:nowrap;padding:8px 3px;font-size:13px}
+ .cardActions{margin:0 10px 12px;gap:4px}
+ #discovery .cardActions>*{padding-inline:7px}
+ .feedCard h2,.feedDetail{margin-inline:12px}
+}
+@media(max-width:640px){
+ #feedGrid{grid-template-columns:minmax(0,1fr)}
+ #discovery{width:92%;margin-top:14px}
+ .feedHead h1{font-size:clamp(23px,6.65vw,36px)}
+ .racing .feedHead h1{font-size:36px}
+ .feedHead p{font-size:13px;margin-top:6px}
+ #discovery #postFromSaved{padding:8px 12px;font-size:13px}
+ .matchArt{height:clamp(128px,39vw,182px)}
+ .cardActions{margin:0 14px 14px;gap:8px}
+ .feedCard h2,.feedDetail{margin-inline:14px}
+ .feedCard h2{font-size:19px}
+ .home #studioTools #weeklyVote span,.home #studioTools #studioAccount span{display:none}
+ .home #studioTools #weeklyVote,.home #studioTools #studioAccount{padding:0}
+ .home #studioTools #openDiscover{padding:0 8px;font-size:12px;gap:5px}
+ .home #studioTools #openDiscover span{display:inline}
+}
+@media(max-width:389px){
+ .home #studioTools #openDiscover svg{display:none}
+ .home #studioTools #openDiscover{padding-inline:5px}
+ #feedTabs button{font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body:not(.home):not(.library) #studioTools #openDiscover{display:none}
+}
+@media(max-width:920px){
+ .home #studioTools #weeklyVote span,.home #studioTools #studioAccount span{display:none}
+ .home #studioTools #weeklyVote,.home #studioTools #studioAccount{padding-inline:0}
+}
+@media(max-width:430px){
+ .racing.home #studioTools #openDiscover svg{display:none}
+ .racing.home #studioTools #openDiscover{padding-inline:6px}
+ .racing.home header .identity .brand .logo{width:66px}
+}
+@media(max-width:374px){
+ .racing header:has(#studioTools) .identity .brand .logo{width:52px}
+ .racing.home #studioTools #openDiscover{padding-inline:4px;font-size:11px}
+ header:has(#studioTools){column-gap:3px}
+}
+#savedList .startFromSaved{display:block;margin:16px auto 0;padding:10px 18px;border:1px solid var(--line);color:var(--pop)}

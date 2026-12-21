@@ -1278,6 +1278,138 @@ body:is(.home,.preferences,.library,.dashboard,.browsing) #studioTools #shareMat
  .home #studioTools #studioAccount.member span{display:none}
  .home #studioTools #studioAccount.member{padding:0}
 }
+
+/* Community galleries */
+body:not(.discover) #discovery,body.discover #shelf,body.discover #studioTools #openDiscover{display:none}
+#studioTools #openDiscover{color:inherit}
+#studioTools #openDiscover svg{color:var(--pop)}
+.home #studioTools #openDiscover svg{color:#ffd280}
+.home.racing #studioTools #openDiscover svg{color:#ff7366}
+#discovery{width:min(94%,1180px);margin:clamp(22px,4vh,54px) auto 64px;color:inherit;--rim:color-mix(in srgb,var(--muted) 20%,transparent)}
+#discovery .feedHead,#discovery .feedTools,.feedDetail,.cardActions,#feedTabs,.feedTools label,#discovery .cardActions>*{display:flex;align-items:center}
+#discovery .feedHead,.feedTools,.feedDetail{justify-content:space-between;gap:14px}
+.feedHead h1{font:clamp(28px,3.65vw,52px)/1.1 var(--big);text-transform:uppercase;margin:0;letter-spacing:-.035em}
+.feedHead h1 em{font-style:normal;color:var(--pop)}
+.racing .feedHead h1{font-size:clamp(39px,5vw,68px);letter-spacing:.005em;transform:skew(-6deg)}
+.feedHead p,#feedHint,#feedState p{color:var(--muted);margin:8px 0 0;font-size:15px;line-height:1.5}
+#discovery button,#discovery a{transition:color .2s,background-color .2s,border-color .2s,transform .2s}
+#discovery a{color:inherit;text-decoration:none}
+#discovery button{font:650 14px system-ui;min-height:40px}
+#discovery .cta{padding:13px 20px;white-space:nowrap}
+#discovery .cta:hover,#discovery .cardLaunch:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.feedTools{margin-top:28px;border-bottom:1px solid var(--rim);padding-bottom:10px}
+#feedTabs{gap:5px}
+#feedTabs button{font-size:14px;color:var(--muted);background:transparent;border:1px solid transparent;padding:10px 16px}
+#feedTabs button:hover,#feedTabs button[aria-pressed=true]{color:var(--pop);background:color-mix(in srgb,var(--pop) 10%,transparent)}
+#feedTabs button[aria-pressed=true]{border-color:color-mix(in srgb,var(--pop) 20%,transparent)}
+#discovery svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.feedTools label{background:var(--panel);border:1px solid var(--line);border-radius:8px;gap:9px;padding:0 12px;color:var(--muted)}
+#feedSearch{min-width:0;width:200px;color:inherit;padding:10px 0;background:none;border:none;outline:none;font:14px/1.4 system-ui}
+#feedSearch::placeholder{color:var(--muted)}
+.feedTools label:focus-within,#discovery :focus-visible,#prediction button:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+#feedHint{font-size:12px;margin:13px 0 18px}
+#feedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.feedCard{background:var(--panel);border:1px solid var(--rim);overflow:hidden;border-radius:14px;transition:border-color .22s,box-shadow .22s}
+.feedCard:hover,.feedCard:focus-within{border-color:color-mix(in srgb,var(--pop) 68%,transparent);box-shadow:0 14px 30px #0002}
+.feedPlay{display:block}
+.matchArt{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;height:clamp(148px,13.5vw,182px);background:radial-gradient(ellipse 48% 105% at 23% 65%,hsl(var(--hue) 64% 39% / .58),transparent),radial-gradient(ellipse 49% 105% at 80% 55%,hsl(calc(var(--hue) + 120) 64% 40% / .56),transparent),linear-gradient(#190f20,#762531 75%,#190f18)}
+.matchArt:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a040839,transparent 55%,#090413a6);box-shadow:inset 0 -2px 0 #ffd28d42}
+.matchArt .arches{position:absolute;z-index:-2;width:124%;height:38%;bottom:-13%;border-top:4px solid #ffd5947a;box-shadow:0 -7px 0 #14071060,0 -9px 0 #ffc98655;background:radial-gradient(ellipse 37% 74% at 50% 90%,#0c0615ab 95%,#ffc88255 99%,transparent) 0 0/37px 56px repeat-x,#aa635575;transform:rotate(-4deg)}
+.matchArt .upper{bottom:15%;opacity:.46;transform:rotate(-4deg) scale(.94);height:26%}
+.matchArt b{font:900 25px/1 var(--big);color:#ffe9aa;text-shadow:0 3px 8px #140610;transform:skew(-7deg);z-index:1}
+.matchArt .formatTag{position:absolute;top:11px;left:13px;font:800 10px/1.2 system-ui;color:white;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 5px #000}
+.matchArt img{position:absolute;width:42%;height:87%;top:12%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 7px #0008);transition:translate .35s cubic-bezier(.17,.84,.27,1.4),rotate .35s}
+.matchArt .leftOrb{left:4%}
+.matchArt .rightOrb{right:4%;transform:scaleX(-1)}
+.racing .matchArt{background:radial-gradient(ellipse at 22% 75%,hsl(var(--hue) 67% 48% / .54),transparent 55%),radial-gradient(ellipse at 88% 55%,hsl(calc(var(--hue) + 145) 79% 47% / .52),transparent 53%),#101428}
+.racing .matchArt b{color:white;font-size:35px}
+.racing .matchArt:after{box-shadow:inset 0 -2px 0 #ff492b78}
+.trackLines,.finishLine{position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(115deg,transparent 0 19px,#dceaff13 20px 21px,transparent 22px 52px,#e2efff19 54px 57px)}
+.finishLine{inset:auto -20% 4%;height:28px;background:repeating-conic-gradient(#fff4 0 25%,transparent 0 50%) 0/28px 28px;transform:rotate(-7deg) skew(-24deg);border-block:2px solid #fff6}
+.racing .matchArt img{width:48%;height:99%;top:2%}
+.racing .matchArt .leftOrb{left:1%}
+.racing .matchArt .rightOrb{right:1%;transform:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .feedCard:hover .leftOrb{translate:6% -4%;rotate:4deg}
+ .feedCard:hover .rightOrb{translate:-6% -4%;rotate:-4deg}
+ .feedCard:hover .finishLine{animation:finishSlide .6s linear infinite}
+ @keyframes finishSlide{to{background-position:28px 0}}
+}
+.feedCard h2{font:750 clamp(17px,1.6vw,22px)/1.25 system-ui;letter-spacing:-.025em;margin:15px 16px 4px}
+.feedDetail{margin:0 16px 14px;color:var(--muted);font-size:12px;min-height:22px}
+#discovery .unpublish{padding:0;border:0;background:none;color:var(--muted);font-size:12px;min-height:22px;text-decoration:underline;text-underline-offset:3px}
+.cardActions{gap:8px;margin:0 16px 16px}
+#discovery .cardActions>*{gap:7px;justify-content:center;min-height:40px;border-radius:7px;padding:0 12px;font:650 13px system-ui}
+#discovery .cardLaunch{background:var(--action);color:var(--ink);flex:1}
+#discovery .cardLaunch svg{width:14px;fill:currentColor}
+#discovery .challenge{flex:1.3;background:transparent;border:1px solid var(--rim);color:inherit}
+#discovery .challenge:hover{border-color:var(--pop);color:var(--pop)}
+#discovery .heart{color:var(--muted);background:none;border:0;padding:0 5px;min-width:45px}
+#discovery .heart[aria-pressed=true],#discovery .heart:hover{color:#ff667b}
+#discovery .heart[aria-pressed=true] svg{fill:currentColor}
+#feedState{text-align:center;padding:24px 0;color:var(--muted)}
+#feedState button{margin-top:12px}
+#community .matchArt{margin:18px 0;border-radius:10px;height:146px}
+#community #publicPair{font:700 18px system-ui}
+#community .quiet{display:block;margin:10px auto 0;background:none;color:var(--muted);border:none}
+.pickSides{display:flex;gap:10px;margin:12px 0}
+.pickSides button{flex:1;min-height:44px;background:transparent;color:inherit;border:1px solid var(--line)}
+.pickSides button[aria-pressed=true]{color:var(--pop);border-color:currentColor}
+#prediction button:disabled{opacity:.48}
+.savedActions .publishSave{color:var(--pop)}
+.savedActions:has(.publishSave){flex-wrap:wrap}
+@media(max-width:1460px){body:not(.home) #studioTools span{display:none}}
+@media(max-width:1020px){#feedGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:780px){
+ .feedHead,.feedTools{flex-wrap:wrap}
+ .feedTools label{width:100%;order:-1}
+ #feedSearch{flex:1;width:auto}
+ .feedTools{margin-top:18px;gap:8px}
+ #feedTabs{width:100%;gap:0}
+ #feedTabs button{flex:auto;white-space:nowrap;padding:8px 3px;font-size:13px}
+ .cardActions{margin:0 10px 12px;gap:4px}
+ #discovery .cardActions>*{padding-inline:7px}
+ .feedCard h2,.feedDetail{margin-inline:12px}
+}
+@media(max-width:640px){
+ #feedGrid{grid-template-columns:minmax(0,1fr)}
+ #discovery{width:92%;margin-top:14px}
+ .feedHead h1{font-size:clamp(23px,6.65vw,36px)}
+ .racing .feedHead h1{font-size:36px}
+ .feedHead p{font-size:13px;margin-top:6px}
+ #discovery #postFromSaved{padding:8px 12px;font-size:13px}
+ .matchArt{height:clamp(128px,39vw,182px)}
+ .cardActions{margin:0 14px 14px;gap:8px}
+ .feedCard h2,.feedDetail{margin-inline:14px}
+ .feedCard h2{font-size:19px}
+ .home #studioTools #weeklyVote span,.home #studioTools #studioAccount span{display:none}
+ .home #studioTools #weeklyVote,.home #studioTools #studioAccount{padding:0}
+ .home #studioTools #openDiscover{padding:0 8px;font-size:12px;gap:5px}
+ .home #studioTools #openDiscover span{display:inline}
+}
+@media(max-width:389px){
+ .home #studioTools #openDiscover svg{display:none}
+ .home #studioTools #openDiscover{padding-inline:5px}
+ #feedTabs button{font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body:not(.home):not(.library) #studioTools #openDiscover{display:none}
+}
+@media(max-width:920px){
+ .home #studioTools #weeklyVote span,.home #studioTools #studioAccount span{display:none}
+ .home #studioTools #weeklyVote,.home #studioTools #studioAccount{padding-inline:0}
+}
+@media(max-width:430px){
+ .racing.home #studioTools #openDiscover svg{display:none}
+ .racing.home #studioTools #openDiscover{padding-inline:6px}
+ .racing.home header .identity .brand .logo{width:66px}
+}
+@media(max-width:374px){
+ .racing header:has(#studioTools) .identity .brand .logo{width:52px}
+ .racing.home #studioTools #openDiscover{padding-inline:4px;font-size:11px}
+ header:has(#studioTools){column-gap:3px}
+}
+#savedList .startFromSaved{display:block;margin:16px auto 0;padding:10px 18px;border:1px solid var(--line);color:var(--pop)}
 </style>
 <body class="home">
 <header>
@@ -1453,8 +1585,279 @@ body:is(.home,.preferences,.library,.dashboard,.browsing) #studioTools #shareMat
 </div>
 </div>
 </dialog>
-<script type="module">const {community}=(()=>{// Website controls only. An unconfigured offline export still plays shared matches.
-function community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery}){
+<script type="module">const {discovery}=(()=>{// Community is an overlay on the studio's library route. It never draws to the game canvas.
+function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery}){
+ const $=s=>document.querySelector(s)
+ const make=(tag,cls,text)=>{
+  const e=document.createElement(tag)
+  e.className=cls
+  if(text)e.textContent=text
+  return e
+ }
+ const button=(cls,label,click)=>{
+  const b=make('button',cls,label)
+  b.onclick=click
+  return b
+ }
+ const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+ const people=icon('M3 20v-2a6 6 0 0 1 12 0v2M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2')
+ const heart=icon('M12 21 3 12C-2 6 6-1 12 6 18-1 26 6 21 12Z')
+ const group=make('section','')
+ group.id='discovery'
+ group.setAttribute('aria-label','Community matchups')
+ $('#shelf').after(group)
+ const nav=button('','',()=>show())
+ nav.id='openDiscover'
+ nav.innerHTML=people+'<span>Community</span>'
+ nav.title='Community'
+ nav.setAttribute('aria-label','Community')
+ $('#weeklyVote').before(nav)
+ const active=()=>document.body.matches('.discover')
+ const game=()=>racerSite()?'race':'battle'
+ const pair=c=>c.mode==='race'?[c.racer0,c.racer1]:[c.a,c.b]
+ const label=c=>c.mode==='race'?(c.layers?'Custom · '+c.layers.split('.').length+' layers':c.course||'Classic'):
+  c.mode==='long'?(c.format==='teams'?'Long form · Teams':'Long form · Relay'):c.mode==='relay'?'Team relay':'Duel'
+ const name=(c,i)=>c.mode==='long'||c.mode==='relay'?'Team '+(i+1):pair(c)[i]===pair(c)[1-i]?(i?'Right':'Left'):pair(c)[i]
+ function url(c,pick){
+  const query=new URLSearchParams(c)
+  query.set('play','1')
+  if(pick!=null)query.set('challenge',pick)
+  return location.origin+location.pathname+'?'+query
+ }
+ function poster(c){
+  const art=make('div','matchArt')
+  const seed=Number(c.raceSeed??c.seed)
+  art.style.setProperty('--hue',String(seed%360))
+  art.setAttribute('aria-hidden','true')
+  const race=c.mode==='race'
+  art.innerHTML=race?
+   '<div class="trackLines"></div><div class="finishLine"></div>':
+   '<div class="arches"></div><div class="arches upper"></div>'
+  pair(c).forEach((n,i)=>{
+   const img=new Image()
+   img.alt=''
+   img.className=i?'rightOrb':'leftOrb'
+   try{img.src=(race?circuit.portrait:portrait)(n)}catch{img.hidden=true}
+   art.append(img)
+  })
+  art.append(make('b','','VS'))
+  return art
+ }
+ function question(c,recipient){
+  const names=pair(c)
+  open(recipient==null?'Challenge a friend':'Matchup challenge','<p class="challengeText"></p><div id="prediction"></div>')
+  const choices=$('#prediction')
+  choices.before(poster(c))
+  const text=$('.challengeText')
+  if(recipient!=null){
+   choices.before(make('h3','',names.join(' vs ')))
+   text.textContent='Your friend picked '+name(c,recipient)+'. Can '+name(c,1-recipient)+' win?'
+   choices.append(button('cta','Play this matchup',()=>{
+    modal.close()
+    $(racerSite()?'#drive':'#go').click()
+   }))
+   return
+  }
+  text.textContent='Pick a winner, then share the matchup with a friend.'
+  const picks=make('div','pickSides')
+  choices.append(picks)
+  const send=button('cta','Copy challenge link',async()=>{
+   if(await copy(url(c,selected),'Copy challenge link'))send.textContent='Link copied ✓'
+  })
+  let selected
+  send.disabled=true
+  names.forEach((n,i)=>{
+   const pick=button('',name(c,i)===n?n:name(c,i)+' · '+n,()=>{
+    selected=i
+    for(const el of picks.children)el.setAttribute('aria-pressed',el===pick)
+    send.disabled=false
+    send.textContent='Copy challenge link'
+   })
+   pick.setAttribute('aria-pressed','false')
+   picks.append(pick)
+  })
+  choices.append(send)
+ }
+ function publish(c){
+  const type=game()
+  if((c.mode==='race')!==racerSite())return
+  open('Publish '+type+'?','<h3 id="publicPair"></h3><p>Everyone can play and share these settings. Your name, email, result and video stay private. You can unpublish from My posts.</p><div id="postActions"></div>')
+  $('#publicPair').textContent=pair(c).join(' vs ')+' · '+label(c)
+  $('#publicPair').before(poster(c))
+  const actions=$('#postActions')
+  const submit=button('cta','Publish to Community',async()=>{
+   submit.disabled=true
+   try{
+    const client=await shelf.connect()
+    const user=await client.user()
+    if(!actions.isConnected||!modal.open)return
+    if(!user)return profile()
+    await client.publish(type,c)
+    if(!modal.open||!actions.isConnected)return
+    modal.close()
+    show('mine')
+    shelf.notify('Published to Community')
+   }catch(e){
+    submit.disabled=false
+    actions.querySelector('p')?.remove()
+    actions.append(make('p','',e.message==='Daily limit reached'?'You can publish up to 12 matchups in 24 hours.':'Couldn’t publish. Check your connection and try again.'))
+   }
+  })
+  actions.append(submit,button('quiet','Cancel',()=>modal.close()))
+  shelf.connect().then(client=>client.user()).then(user=>{
+   if(!user&&actions.isConnected){
+    submit.textContent='Sign in to publish'
+    submit.onclick=()=>profile()
+   }
+  }).catch(()=>{})
+ }
+ document.addEventListener('publishMatch',e=>publish(e.detail))
+ let version=0
+ function show(sort='trending'){
+  enterDiscovery()
+  const race=racerSite(),type=game(),typePlural=race?'races':'battles'
+  const view=++version
+  const current=()=>view===version&&active()
+  group.innerHTML=`
+   <div class="feedHead"><div><h1>Community <em>${typePlural}</em></h1>
+   <p>Play a matchup or challenge a friend to pick the winner.</p></div>
+   <button class="cta" id="postFromSaved">＋ Publish from Saved</button></div>
+   <div class="feedTools"><div role="group" aria-label="Browse matchups" id="feedTabs"></div>
+   <label>${icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6')}<input type="search" id="feedSearch" placeholder="Search by orb" aria-label="Search by orb" maxlength="80"></label></div>
+   <p id="feedHint"></p>
+   <div id="feedGrid"></div><div id="feedState" role="status"></div>`
+  $('#postFromSaved').onclick=()=>{
+   showSaved()
+   if($('#savedList article'))shelf.notify('Choose Publish on a saved '+type+'.')
+  }
+  const grid=$('#feedGrid'),state=$('#feedState'),tabs=$('#feedTabs'),search=$('#feedSearch')
+  let request=0,delay,client
+  const filters={trending:'Trending',new:'Newest',liked:'Liked',mine:'My posts'}
+  const hints={trending:'Most likes in the last 7 days · Newest first on ties',new:'Recently published '+typePlural,liked:'Your liked '+typePlural,mine:'Your published '+typePlural}
+  for(const [key,title] of Object.entries(filters)){
+   const tab=button('',title,()=>{sort=key;load()})
+   tab.dataset.sort=key
+   tabs.append(tab)
+  }
+  search.oninput=()=>{
+   clearTimeout(delay)
+   request++
+   delay=setTimeout(()=>{if(current())load()},180)
+  }
+  function card(post,user){
+   const c=post.config
+   const title=pair(c).join(' vs ')
+   const item=make('article','feedCard')
+   const art=poster(c)
+   const go=make('a','feedPlay')
+   go.href=url(c)
+   go.setAttribute('aria-label','Play '+title)
+   go.append(art,make('h2','',title))
+   const details=make('div','feedDetail')
+   const by=post.studio?'Studio pick':post.mine?'Your post':'Community'
+   const date=new Date(post.posted).toLocaleDateString(undefined,{month:'short',day:'numeric'})
+   const teams=[c.q0,c.q1].map(q=>q?q.split(',').length+1:1)
+   const description=race?(c.shape==='wide'?'Wide':'Portrait'):c.mode==='relay'||c.mode==='long'?teams.join(' vs '):
+    (c.hp0||'100')===(c.hp1||'100')?(c.hp0||'100')+' HP':(c.hp0||'100')+' / '+(c.hp1||'100')+' HP'
+   const info=make('span','',by+' · '+description)
+   info.title='Published '+date+' · Seed '+(c.seed??c.raceSeed)
+   details.append(info)
+   const like=button('heart','',async()=>{
+    if(!user)return profile()
+    like.disabled=true
+    try{
+     post.likes=await client.react(post.id,post.liked?'unlike':'like')
+     post.liked=!post.liked
+     update()
+     if(sort==='liked'&&!post.liked&&current())load()
+    }catch{shelf.notify('Couldn’t update your like. Try again.')}
+    finally{like.disabled=false}
+   })
+   function update(){
+    like.innerHTML=heart
+    like.append(String(post.likes))
+    like.setAttribute('aria-pressed',post.liked)
+    like.setAttribute('aria-label','Like '+title+' · '+post.likes+' likes')
+   }
+   update()
+   const play=make('a','cardLaunch','Play')
+   play.insertAdjacentHTML('afterbegin',icon('M6 4v16l13-8z'))
+   play.href=go.href
+   play.tabIndex=-1
+   play.setAttribute('aria-hidden','true')
+   const actions=make('div','cardActions')
+   const challenge=button('challenge','Challenge',()=>question(c))
+   challenge.insertAdjacentHTML('afterbegin',icon('M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2'))
+   actions.append(play,challenge,like)
+   if(post.mine){
+    const remove=button('unpublish','Unpublish',()=>{
+     open('Unpublish '+type+'?','<p>This removes the public post and its likes. Your saves and previously shared links will still work.</p><div id="postActions"></div>')
+     const yes=button('cta','Unpublish',async()=>{
+      yes.disabled=true
+      try{
+       await client.react(post.id,'remove')
+       if(yes.isConnected)modal.close()
+       if(current())load()
+      }catch{yes.disabled=false;yes.textContent='Retry unpublish'}
+     })
+     $('#postActions').append(yes,button('quiet','Cancel',()=>modal.close()))
+    })
+    details.append(remove)
+   }
+   art.append(make('span','formatTag',label(c)))
+   item.append(go,details,actions)
+   return item
+  }
+  async function load(offset=0){
+   clearTimeout(delay)
+   const id=++request
+   const ready=()=>current()&&id===request
+   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.sort===sort)
+   $('#feedHint').textContent=hints[sort]
+   if(!offset)grid.replaceChildren()
+   state.textContent='Loading '+typePlural+'…'
+   try{
+    client=await shelf.connect()
+    const user=await client.user()
+    if(!ready())return
+    if(!user&&(sort==='mine'||sort==='liked')){
+     state.replaceChildren(make('p','','Sign in to see your '+(sort==='mine'?'posts.':'likes.')),button('cta','Sign in',()=>profile()))
+     return
+    }
+    const rows=await client.discover(type,sort,search.value.trim().replace(/\s+vs\.?\s+/i,' '),offset)
+    if(!ready())return
+    state.replaceChildren()
+    for(const row of rows.slice(0,12)){
+     if(!grid.querySelector('[data-post="'+row.id+'"]')){
+      const el=card(row,user)
+      el.dataset.post=row.id
+      grid.append(el)
+     }
+    }
+    if(rows.length>12)state.append(button('','Show more',()=>load(offset+12)))
+    if(!grid.children.length){
+     const searching=!!search.value.trim()
+     state.append(make('p','',searching?'No matching orbs.':sort==='mine'?'Publish a saved '+type+' to see it here.':sort==='liked'?'Like a matchup to keep it here.':'No matchups yet.'))
+     if(searching)state.append(button('','Clear search',()=>{search.value='';load();search.focus()}))
+     else if(sort==='liked')state.append(button('','Browse trending',()=>tabs.firstChild.click()))
+    }
+   }catch{
+    if(ready())state.replaceChildren(make('p','','Couldn’t load matchups.'),button('','Retry',()=>load(offset)))
+   }
+  }
+  load()
+ }
+ if(raceParams.get('discover')==='1')show()
+ else if(['0','1'].includes(raceParams.get('challenge'))&&raceParams.get('play')==='1'&&!document.body.matches('.library,.home,.preferences,.dashboard,.browsing')){
+  const c=Object.fromEntries(racerSite()?new URLSearchParams(location.search):battleQuery())
+  question(c,Number(raceParams.get('challenge')))
+ }
+}
+
+return {discovery}})()
+const {community}=(()=>{
+// Website controls only. An unconfigured offline export still plays shared matches.
+function community({enterDiscovery,shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery}){
  const $=s=>document.querySelector(s)
  const body=document.body
  if(raceParams.get('play')==='1'&&!body.matches('.home,.library,.preferences')){
@@ -1488,7 +1891,7 @@ function community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battle
  const policies='<a href="'+base+'terms" target="_blank" rel="noopener">Terms</a> · <a href="'+base+'privacy" target="_blank" rel="noopener">Privacy</a>'
  const account=$('#studioAccount')
  const vote=$('#weeklyVote')
- const key='orb-poll-return'
+ const key='orb-poll-return',resume='orb-discovery-return'
  const page=()=>racerSite()?'race':'battle'
  function identify(user){
   account.title=user?'My account':'Sign in'
@@ -1532,6 +1935,8 @@ function community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battle
     $('#community .googleEntry').onclick=async e=>{
      e.currentTarget.disabled=true
      try{
+      if(!back&&body.matches('.discover'))sessionStorage.setItem(resume,page())
+      else sessionStorage.removeItem(resume)
       if(back)sessionStorage.setItem(key,page())
       else sessionStorage.removeItem(key)
       await client.signIn(racerSite())
@@ -1641,16 +2046,23 @@ function community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battle
    update(data)
   }catch{if(modal.open&&(target.isConnected||$('#ballotList')))fail(ballot)}
  }
+ discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery})
  account.onclick=()=>profile()
  vote.onclick=ballot
  if(raceParams.has('vote'))ballot()
  // Restore the account badge only when a session exists. Leave guest loads local.
  try{
+  const resumeFeed=raceParams.has('code')&&sessionStorage.getItem(resume)===page()
+  sessionStorage.removeItem(resume)
   const returning=raceParams.has('code')&&sessionStorage.getItem(key)===page()
   if(raceParams.has('code'))sessionStorage.removeItem(key)
   if(raceParams.has('code')||Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){
    shelf.connect().then(client=>client.observe(user=>{
     identify(user)
+    if(user&&resumeFeed&&!vote.dataset.returned){
+     vote.dataset.returned='1'
+     setTimeout(()=>$('#openDiscover').click(),0)
+    }
     if(user&&returning&&!modal.open&&!vote.dataset.returned){
      vote.dataset.returned='1'
      setTimeout(ballot,0)
@@ -1681,7 +2093,7 @@ function savedRuns(){
  let cloud
  function connect(){
   const moduleURL=new URL('cloud/studio.mjs',location.href)
-  cloud??=import(moduleURL.href+'?v=142').then(m=>m.studioCloud({project,publicKey,build,callback}))
+  cloud??=import(moduleURL.href+'?v=143').then(m=>m.studioCloud({project,publicKey,build,callback}))
   return cloud
  }
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
@@ -1730,7 +2142,7 @@ function savedRuns(){
   panel.setAttribute('aria-label','Replay backup')
   if(current)current.replaceWith(panel)
   else $('#savedList').before(panel)
-  const active=()=>panel.isConnected&&document.body.matches('.library')
+  const active=()=>panel.isConnected&&document.body.matches('.library:not(.discover)')
   const local=()=>read(racing)
   const display=(items,remove)=>{
    if(active())render(racing,portrait,items,remove)
@@ -1753,6 +2165,13 @@ function savedRuns(){
   if(!items.length){
    list.className='empty'
    list.textContent=remote?'No cloud copies for this version. Back up your browser saves to see them here.':'No saved '+title+' yet. Finish a '+(racing?'race':'battle')+' and choose Save '+(racing?'race':'battle')+'.'
+   if(configured&&!remote){
+    const create=document.createElement('button')
+    create.className='startFromSaved'
+    create.textContent=racing?'Create race':'Create battle'
+    create.onclick=()=>$(racing?'#makeRace':'#create').click()
+    list.append(create)
+   }
    return
   }
   list.className=''
@@ -1791,6 +2210,13 @@ function savedRuns(){
     }catch{
      if(copy.isConnected)window.prompt('Copy this replay link',url)
     }
+   }
+   if(configured){
+    const publish=document.createElement('button')
+    publish.className='publishSave'
+    publish.textContent='Publish'
+    publish.onclick=()=>document.dispatchEvent(new CustomEvent('publishMatch',{detail:Object.fromEntries(q)}))
+    forget.before(publish)
    }
    if(remote)forget.setAttribute('aria-label','Remove cloud copy of '+names.join(' vs '))
    forget.onclick=()=>{
@@ -14009,7 +14435,7 @@ function clearScene(){
   $('#savedList').replaceChildren()
   if(!racerSite())refresh()
  }
- body.classList.remove('dashboard','library')
+ body.classList.remove('dashboard','library','discover')
  circuit.preferences(false)
  window.scrollTo(0,0)
 }
@@ -14049,6 +14475,7 @@ function toRace(scaling=false){
  }
 }
 function switchSite(){
+ const keepFeed=body.matches('.discover')
  stopCrossover?.()
  const origin=$('.logo').getBoundingClientRect()
  const track=$('#racer i').getBoundingClientRect()
@@ -14057,6 +14484,7 @@ function switchSite(){
  if(race)circuit.leave()
  else circuit.enter()
  home()
+ if(keepFeed)$('#openDiscover').click()
  if(!still.matches)stopCrossover=crossover(!race,origin,track)
 }
 $('#racer').onclick=switchSite
@@ -14067,7 +14495,7 @@ function previewBattle(){
 }
 function openPreferences(){
  if(body.matches('.preferences'))return closePreferences()
- returnTo=body.matches('.library')?'library':body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
+ returnTo=body.matches('.discover')?'discover':body.matches('.library')?'library':body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
  if(playing)toggle()
  circuit.pause()
  leaveCatalog()
@@ -14081,6 +14509,7 @@ function openPreferences(){
 function closePreferences(){
  if(returnTo==='home')home()
  else if(returnTo==='catalog')showCatalog()
+ else if(returnTo==='discover')$('#openDiscover').click()
  else if(returnTo==='library')showSaved()
  else if(racerSite())toRace(returnTo==='dashboard')
  else studioPage()
@@ -14206,8 +14635,17 @@ $('#browse').onclick=showCatalog
 
 
 $('#stageTab').onclick=showCatalog
+function enterDiscovery(){
+ if(playing)toggle()
+ circuit.pause()
+ leaveCatalog()
+ studioPage()
+ body.classList.add('library','discover')
+ for(const button of document.querySelectorAll('header>nav button'))button.setAttribute('aria-pressed',false)
+ history.replaceState(history.state,'','?discover=1'+(racerSite()?'&mode=race':''))
+}
 function showSaved(){
- if(body.matches('.library'))return
+ if(body.matches('.library:not(.discover)'))return
  if(playing)toggle()
  circuit.pause()
  leaveCatalog()
@@ -14233,5 +14671,5 @@ if(raceParams.has('saved'))showSaved()
 else if(raceParams.get('savedRun')==='result')$(racerSite()?'#resultR':'#skip').click()
 else if(raceParams.get('savedRun')==='replay')$(racerSite()?'#drive':'#go').click()
 
-community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery})
+community({enterDiscovery,shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery})
 </script></html>

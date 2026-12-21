@@ -9,7 +9,7 @@ try{
  const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:320,height:720}})
  page.setDefaultTimeout(7000)
  let callbackURL,injected=false,seenCloud=false,denied=false,profile=null,rows=[]
- let mine=null
+ let mine=null,post=null
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',async route=>{
@@ -33,6 +33,24 @@ try{
   if(url.pathname.endsWith('/token'))return respond(session)
   if(url.pathname.endsWith('/user'))return respond(user)
   if(url.pathname.endsWith('/logout'))return respond({})
+  if(url.pathname.endsWith('/rpc/orb_publish')){
+   const {p_game,p_config}=req.postDataJSON()
+   assert.equal(req.headers().authorization,'Bearer fake-session')
+   assert(!p_config.result&&!p_config.email&&!p_config.user_id)
+   post={id:'test-post',game:p_game,config:p_config,posted:new Date().toISOString(),mine:true,liked:false,likes:0}
+   return respond(post.id)
+  }
+  if(url.pathname.endsWith('/rpc/orb_discover')){
+   const {p_game,p_sort,p_search}=req.postDataJSON()
+   return respond(post?.game===p_game&&!p_search&&(p_sort!=='liked'||post.liked)?[post]:[])
+  }
+  if(url.pathname.endsWith('/rpc/orb_react')){
+   const {p_id,p_action}=req.postDataJSON()
+   assert.equal(post.id,p_id)
+   if(p_action==='remove')post=null
+   else {post.liked=p_action==='like';post.likes=Number(post.liked)}
+   return respond(post?.likes||0)
+  }
   if(url.pathname.endsWith('/rpc/orb_poll')){
    const {p_week,p_pick,p_game}=req.postDataJSON()
    assert.equal(p_game,'battle')
@@ -123,6 +141,52 @@ try{
  await page.click('.ballotRow a')
  await page.getByRole('button',{name:'Play this matchup'}).waitFor()
  assert.equal((await page.evaluate(()=>JSON.parse(window.render_game_to_text()))).playing,false)
+ await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.challengeLink=t}}}))
+ for(const race of [false,true]){
+  await page.goto(base+'?discover=1'+(race?'&mode=race':''))
+  await page.click('#racer')
+  await page.waitForSelector(race?'body.discover:not(.racing)':'body.discover.racing')
+  await page.click('#racer')
+  await page.waitForSelector(race?'body.discover.racing':'body.discover:not(.racing)')
+  await page.click('#postFromSaved')
+  await page.waitForSelector('#cloudShelf .profileName')
+  await page.click('.publishSave')
+  await page.click('#postActions .quiet')
+  assert.equal(post,null)
+  await page.click('.publishSave')
+  await page.click('#postActions .cta')
+  await page.waitForSelector('.feedCard')
+  assert.equal(post.game,race?'race':'battle')
+  await page.click('.heart')
+  await page.waitForSelector('.heart[aria-pressed=true]')
+  await page.click('[data-sort=liked]')
+  await page.click('.heart')
+  await page.waitForSelector('#feedState button')
+  await page.click('[data-sort=new]')
+  await page.fill('#feedSearch','unlisted')
+  await page.waitForSelector('#feedState button:text("Clear search")')
+  await page.click('#feedState button')
+  await page.click('.challenge')
+  await page.click('.pickSides button')
+  await page.click('#prediction .cta')
+  const link=await page.evaluate(()=>window.challengeLink)
+  const dest=new URL(link)
+  assert.equal(dest.searchParams.get('challenge'),'0')
+  assert.equal(dest.searchParams.get(race?'raceSeed':'seed'),race?'601':'303')
+  await page.goto(link)
+  await page.click('#prediction .cta')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).playing)
+  await page.click('#openDiscover')
+  await page.click('#settingsButton')
+  await page.click('#donePrefs')
+  await page.click('[data-sort=mine]')
+  await page.click('.unpublish')
+  await page.click('#postActions .cta')
+  await page.waitForSelector('#feedState p')
+  assert.equal(post,null)
+  await page.click('#savedTab')
+  await page.waitForSelector('#savedList article')
+ }
  assert.deepEqual(errors,[])
- console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry guest preservation, sign-in return, voting, vote replacement and matchup launch with intercepted requests.')
+ console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry guest preservation, sign-in return, voting, vote replacement and matchup launch, publish confirmation, likes, search, challenge playback and unpublishing with intercepted requests.')
 }finally{await browser.close()}

@@ -1,5 +1,6 @@
+import {discovery} from './discovery.mjs'
 // Website controls only. An unconfigured offline export still plays shared matches.
-export function community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery}){
+export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery}){
  const $=s=>document.querySelector(s)
  const body=document.body
  if(raceParams.get('play')==='1'&&!body.matches('.home,.library,.preferences')){
@@ -33,7 +34,7 @@ export function community({shelf,raceParams,racerSite,portrait,circuit,showSaved
  const policies='<a href="'+base+'terms" target="_blank" rel="noopener">Terms</a> · <a href="'+base+'privacy" target="_blank" rel="noopener">Privacy</a>'
  const account=$('#studioAccount')
  const vote=$('#weeklyVote')
- const key='orb-poll-return'
+ const key='orb-poll-return',resume='orb-discovery-return'
  const page=()=>racerSite()?'race':'battle'
  function identify(user){
   account.title=user?'My account':'Sign in'
@@ -77,6 +78,8 @@ export function community({shelf,raceParams,racerSite,portrait,circuit,showSaved
     $('#community .googleEntry').onclick=async e=>{
      e.currentTarget.disabled=true
      try{
+      if(!back&&body.matches('.discover'))sessionStorage.setItem(resume,page())
+      else sessionStorage.removeItem(resume)
       if(back)sessionStorage.setItem(key,page())
       else sessionStorage.removeItem(key)
       await client.signIn(racerSite())
@@ -186,16 +189,23 @@ export function community({shelf,raceParams,racerSite,portrait,circuit,showSaved
    update(data)
   }catch{if(modal.open&&(target.isConnected||$('#ballotList')))fail(ballot)}
  }
+ discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery})
  account.onclick=()=>profile()
  vote.onclick=ballot
  if(raceParams.has('vote'))ballot()
  // Restore the account badge only when a session exists. Leave guest loads local.
  try{
+  const resumeFeed=raceParams.has('code')&&sessionStorage.getItem(resume)===page()
+  sessionStorage.removeItem(resume)
   const returning=raceParams.has('code')&&sessionStorage.getItem(key)===page()
   if(raceParams.has('code'))sessionStorage.removeItem(key)
   if(raceParams.has('code')||Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){
    shelf.connect().then(client=>client.observe(user=>{
     identify(user)
+    if(user&&resumeFeed&&!vote.dataset.returned){
+     vote.dataset.returned='1'
+     setTimeout(()=>$('#openDiscover').click(),0)
+    }
     if(user&&returning&&!modal.open&&!vote.dataset.returned){
      vote.dataset.returned='1'
      setTimeout(ballot,0)

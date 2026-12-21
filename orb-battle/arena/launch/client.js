@@ -12,7 +12,7 @@
     window.va = (...args) => (window.vaq ||= []).push(args)
     window.va('beforeSend', event => {
       const game = query.get('site') === 'racer' || query.get('mode') === 'race' ? 'race' : 'battle'
-      const entry = query.has('vote') ? 'vote' : query.has('play') ? 'play' : null
+      const entry = query.has('discover') ? 'community' : query.has('challenge') ? 'challenge' : query.has('vote') ? 'vote' : query.has('play') ? 'play' : null
       event.url = location.origin + (entry ? '/' + entry + '/' + game : location.pathname)
       delete event.referrer
       return event

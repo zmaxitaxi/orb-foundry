@@ -149,7 +149,7 @@ export function studioCloud({project,publicKey,build,callback}){
    const info=document.createElement('p')
    info.innerHTML='New saves sync automatically. Guest saves stay here until you back them up. <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a>'
    const erase=button('Delete account',()=>{
-    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Your votes will also be deleted. Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
+    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Public posts, likes and votes will also be deleted. Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
     run(async n=>{
      const {user}=checked(await db.auth.getUser())
      if(user.id!==owner.id)throw Error('Account changed')
@@ -231,5 +231,9 @@ export function studioCloud({project,publicKey,build,callback}){
  }
  const observe=fn=>db.auth.onAuthStateChange((event,session)=>fn(session?.user))
  const user=async()=>checked(await db.auth.getSession()).session?.user
- return {mount,save,signIn,poll,observe,user}
+ const call=async(name,args)=>checked(await db.rpc(name,args))
+ const discover=(p_game,p_sort,p_search,p_offset)=>call('orb_discover',{p_game,p_sort,p_search,p_offset})
+ const publish=(p_game,p_config)=>call('orb_publish',{p_game,p_config})
+ const react=(p_id,p_action)=>call('orb_react',{p_id,p_action})
+ return {mount,save,signIn,poll,observe,user,discover,publish,react}
 }

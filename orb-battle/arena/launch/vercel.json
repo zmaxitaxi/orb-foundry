@@ -1,6 +1,8 @@
 {
   "cleanUrls": true,
   "redirects": [
+    {"source":"/community","destination":"/?discover=1","permanent":false},
+    {"source":"/race-community","destination":"/?discover=1&mode=race","permanent":false},
     {"source":"/vote","destination":"/?vote=1","permanent":false},
     {"source":"/race-vote","destination":"/?vote=1&site=racer","permanent":false},
     {"source":"/watch","destination":"/","permanent":false}],

@@ -1,5 +1,5 @@
 import {community} from './community.mjs'
-import {savedRuns} from './saved.mjs?v=142'
+import {savedRuns} from './saved.mjs?v=143'
 import {crossover} from './crossover.mjs'
 import {createPicker} from './picker.mjs'
 import {backdrop} from './scenery.mjs?v=131'
@@ -566,7 +566,7 @@ function clearScene(){
   $('#savedList').replaceChildren()
   if(!racerSite())refresh()
  }
- body.classList.remove('dashboard','library')
+ body.classList.remove('dashboard','library','discover')
  circuit.preferences(false)
  window.scrollTo(0,0)
 }
@@ -606,6 +606,7 @@ function toRace(scaling=false){
  }
 }
 function switchSite(){
+ const keepFeed=body.matches('.discover')
  stopCrossover?.()
  const origin=$('.logo').getBoundingClientRect()
  const track=$('#racer i').getBoundingClientRect()
@@ -614,6 +615,7 @@ function switchSite(){
  if(race)circuit.leave()
  else circuit.enter()
  home()
+ if(keepFeed)$('#openDiscover').click()
  if(!still.matches)stopCrossover=crossover(!race,origin,track)
 }
 $('#racer').onclick=switchSite
@@ -624,7 +626,7 @@ function previewBattle(){
 }
 function openPreferences(){
  if(body.matches('.preferences'))return closePreferences()
- returnTo=body.matches('.library')?'library':body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
+ returnTo=body.matches('.discover')?'discover':body.matches('.library')?'library':body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
  if(playing)toggle()
  circuit.pause()
  leaveCatalog()
@@ -638,6 +640,7 @@ function openPreferences(){
 function closePreferences(){
  if(returnTo==='home')home()
  else if(returnTo==='catalog')showCatalog()
+ else if(returnTo==='discover')$('#openDiscover').click()
  else if(returnTo==='library')showSaved()
  else if(racerSite())toRace(returnTo==='dashboard')
  else studioPage()
@@ -763,8 +766,17 @@ $('#browse').onclick=showCatalog
 
 
 $('#stageTab').onclick=showCatalog
+function enterDiscovery(){
+ if(playing)toggle()
+ circuit.pause()
+ leaveCatalog()
+ studioPage()
+ body.classList.add('library','discover')
+ for(const button of document.querySelectorAll('header>nav button'))button.setAttribute('aria-pressed',false)
+ history.replaceState(history.state,'','?discover=1'+(racerSite()?'&mode=race':''))
+}
 function showSaved(){
- if(body.matches('.library'))return
+ if(body.matches('.library:not(.discover)'))return
  if(playing)toggle()
  circuit.pause()
  leaveCatalog()
@@ -790,4 +802,4 @@ if(raceParams.has('saved'))showSaved()
 else if(raceParams.get('savedRun')==='result')$(racerSite()?'#resultR':'#skip').click()
 else if(raceParams.get('savedRun')==='replay')$(racerSite()?'#drive':'#go').click()
 
-community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery})
+community({enterDiscovery,shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery})

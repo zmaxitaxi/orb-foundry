@@ -18,7 +18,7 @@ export function savedRuns(){
  let cloud
  function connect(){
   const moduleURL=new URL('cloud/studio.mjs',location.href)
-  cloud??=import(moduleURL.href+'?v=142').then(m=>m.studioCloud({project,publicKey,build,callback}))
+  cloud??=import(moduleURL.href+'?v=143').then(m=>m.studioCloud({project,publicKey,build,callback}))
   return cloud
  }
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
@@ -67,7 +67,7 @@ export function savedRuns(){
   panel.setAttribute('aria-label','Replay backup')
   if(current)current.replaceWith(panel)
   else $('#savedList').before(panel)
-  const active=()=>panel.isConnected&&document.body.matches('.library')
+  const active=()=>panel.isConnected&&document.body.matches('.library:not(.discover)')
   const local=()=>read(racing)
   const display=(items,remove)=>{
    if(active())render(racing,portrait,items,remove)
@@ -90,6 +90,13 @@ export function savedRuns(){
   if(!items.length){
    list.className='empty'
    list.textContent=remote?'No cloud copies for this version. Back up your browser saves to see them here.':'No saved '+title+' yet. Finish a '+(racing?'race':'battle')+' and choose Save '+(racing?'race':'battle')+'.'
+   if(configured&&!remote){
+    const create=document.createElement('button')
+    create.className='startFromSaved'
+    create.textContent=racing?'Create race':'Create battle'
+    create.onclick=()=>$(racing?'#makeRace':'#create').click()
+    list.append(create)
+   }
    return
   }
   list.className=''
@@ -128,6 +135,13 @@ export function savedRuns(){
     }catch{
      if(copy.isConnected)window.prompt('Copy this replay link',url)
     }
+   }
+   if(configured){
+    const publish=document.createElement('button')
+    publish.className='publishSave'
+    publish.textContent='Publish'
+    publish.onclick=()=>document.dispatchEvent(new CustomEvent('publishMatch',{detail:Object.fromEntries(q)}))
+    forget.before(publish)
    }
    if(remote)forget.setAttribute('aria-label','Remove cloud copy of '+names.join(' vs '))
    forget.onclick=()=>{
