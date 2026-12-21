@@ -1,4 +1,4 @@
-import {racers} from './race.mjs'
+import {racers,impactPower} from './race.mjs'
 const ink='#1c232b',tau=Math.PI*2
 const fmt=x=>x.toLocaleString('en-US')
 function box(c,x,y,w,h,col,stroke=0,r=0){
@@ -29,8 +29,17 @@ function spiral(c){
 export function raceOrb(c,name,x,y,r,n=0,b={}){
  const [col,,, ,icon]=racers[name]
  c.save();c.translate(x,y);c.scale(r/54,r/54);c.lineJoin=c.lineCap='round'
- const squash=Math.max(0,1-(n-(b.land||-100))/14)
- c.scale(1+.18*squash,1-.19*squash)
+ // Pin the compressed edge to the contact and keep silhouette area constant.
+ const pulse=t=>t>=0&&t<18?Math.exp(-t/6)*Math.cos(t*.31):0
+ const floor=pulse(n-b.land)*Math.min(.145,(b.impact||0)/11000)
+ const wall=pulse(n-b.wall)*Math.min(.105,(b.wallSpeed||0)/6200)
+ const sy=(1-floor)/(1-wall)
+ c.translate(54*(b.wallSide||0)*(1-1/sy),54*(1-sy))
+ c.scale(1/sy,sy)
+ if(b.charging){
+  c.beginPath();c.arc(0,0,62,-tau/4,-tau/4+tau*Math.min(1,(n-b.land)/(120*b.period)))
+  c.strokeStyle=col;c.lineWidth=6;c.stroke()
+ }
  if(icon==='sun'){
   c.save();c.rotate(n*.016)
   for(let j=0;j<10;j++){
@@ -51,7 +60,7 @@ export function raceOrb(c,name,x,y,r,n=0,b={}){
  dot(c,0,0,52,col)
  c.beginPath();c.arc(0,0,45,.25,2.75);c.strokeStyle='#24133829';c.lineWidth=11;c.stroke()
  c.beginPath();c.arc(0,0,52,0,tau);c.strokeStyle=ink;c.lineWidth=5;c.stroke()
- c.beginPath();c.arc(0,0,40,3.84,4.56);c.strokeStyle='#ffffffbb';c.lineWidth=5;c.stroke()
+ c.beginPath();c.arc(0,0,40,3.84+(b.rotation||0),4.56+(b.rotation||0));c.strokeStyle='#ffffffbb';c.lineWidth=5;c.stroke()
  if(icon==='fib'){c.rotate(n*.015);spiral(c)}
  else if(icon==='die'){
   c.rotate(Math.max(0,1-(n-(b.land||-80))/34)*tau)
@@ -70,7 +79,7 @@ export function raceOrb(c,name,x,y,r,n=0,b={}){
  }else if(icon==='sun'){dot(c,0,0,30,'#ffb326',5);dot(c,0,0,18,'#fff8a8')}
  else if(icon==='grow'){line(c,[[-24,0],[24,0]],ink,10);line(c,[[0,-24],[0,24]],ink,10)}
  else if(icon==='drill'){line(c,[[-25,-12],[0,12],[25,-12]],ink,10)}
- else txt(c,icon==='phi'?'φ':icon,0,1,icon==='phi'?76:51,ink,76)
+ else if(!emblem(c,icon,b,n,col))txt(c,icon==='phi'?'φ':icon,0,1,icon==='phi'?76:51,ink,76)
  c.restore()
 }
 function checker(c,y,fg,bg){
@@ -82,13 +91,15 @@ export function raceDraw(c,m,post,view){
  const wide=m.config.wide,n=m.tick+post,night=view.night
  const W=c.canvas.width,H=c.canvas.height
  const paper=night?'#161a21':'#ffffff',fg=night?'#f2f2f3':'#14161b'
- const gap=wide?74:28,w=wide?632:484,edge=(W-gap-2*w)/2
- const base=wide?453:868,head=wide?196:355
+ const gap=wide?60:22,w=wide?838:516,edge=(W-gap-2*w)/2
+ const base=wide?534:920,head=wide?211:362
  const [a,b]=m.lanes,lag=Math.min(a.scroll,b.scroll)/170,lead=Math.max(a.scroll,b.scroll)/170
  const camera=Math.max(0,lag-1)
- const pitch=Math.min(wide?119:168,(H-base-(wide?151:281))/(Math.max(3,lead-camera)+1))
+ const pitch=Math.min(wide?132:188,(H-base-(wide?135:260))/(Math.max(2,lead-camera)+1))
  const floor=k=>base+(k-camera)*pitch
- const bar=wide?65:82
+ const bar=wide?64:78
+ const q=Math.min(1,Math.max(0,(post-28)/56)),ease=q*q*(3-2*q)
+ let champion
  c.save();c.lineCap=c.lineJoin='round'
  box(c,0,0,W,H,night?'#101216':'#f5f1e8')
  function condensed(text,x,y,size,col,maxWidth,stroke=0){
@@ -123,7 +134,7 @@ export function raceDraw(c,m,post,view){
   }
   const end=floor(m.walls.length)
   if(end<H){
-   c.save();c.translate(0,end);c.scale(w/500,w/500)
+   c.save();c.translate(0,end);c.scale(w/500,wide?.84:1)
    checker(c,0,fg,paper);checker(c,75,paper,fg);c.restore()
   }
   for(const e of l.impacts){
@@ -137,12 +148,12 @@ export function raceDraw(c,m,post,view){
    c.restore()
   }
   for(const p of balls){
-   const r=p.r*(wide?.65:.80)
+   const r=p.r*(wide?.74:.78)
    const px=x=>r+(x-p.r)*(w-2*r)/(500-2*p.r)
    // Ease the very top of a high arc into the free space under the name.
    const py=y=>{
     const actual=floor((y+p.r-950)/170)-r
-    const ceiling=head+r+6,room=wide?84:138
+    const ceiling=head+r+6,room=wide?49:75
     return actual>=ceiling+room?actual:ceiling+room*Math.exp((actual-ceiling-room)/room)
    }
    const x=px(p.x),y=py(p.y)
@@ -154,6 +165,7 @@ export function raceDraw(c,m,post,view){
    }
    const stage=Math.min(1,Math.log10(p.power)/7)
    signature(c,l,p,x,y,r,n,stage,fg)
+   racePower(c,l,p,x,y,r,n,px,py,floor,w,fg)
    if(p.beam&&n-p.beam<18){
     line(c,[[x,y],[x,floor(p.beamLevel)]],color,21+stage*33);line(c,[[x,y],[x,floor(p.beamLevel)]],'#fff6bf',7+stage*13)
    }
@@ -172,6 +184,10 @@ export function raceDraw(c,m,post,view){
    if(l.icon==='drill'&&p.taps){
     for(let j=0;j<5;j++)line(c,[[x-25+j*12,y+r],[x-32+j*15,y+r+12+(n+j*7)%22]],color,6)
    }
+   if(m.over&&m.winner===i&&p===ball&&q>0){
+    champion={name:l.name,x:edge+i*(w+gap)+x,y,r,p}
+    continue
+   }
    const drill=l.icon==='drill'&&p.taps
    raceOrb(c,l.name,x+(drill?Math.sin(n*2)*4:0),y+(drill?Math.cos(n)*6:0),r,n,p)
    if(l.icon==='bolt'&&n-p.wall<20){
@@ -182,9 +198,9 @@ export function raceDraw(c,m,post,view){
   c.restore()
   const titleY=wide?67:156
   condensed(l.name,mid,titleY,wide?72:76,color,w-34,wide?5:6)
-  const rule=l.name==='Factorial'?'Next factor ×'+(ball.hits+2):l.name==='Square'?(2**Math.min(ball.hits,23)).toLocaleString('en-US')+'²':l.name==='Fibonacci'&&ball.hits>1&&ball.power<1e14?fmt(ball.power-ball.prev)+' + '+fmt(ball.prev):l.name==='Golden Ratio'?'Multiply by 1.618…':l.rule
+  const rule=ball.charging?'Charging • hit follows':l.chilled?'Frozen • next hit breaks':l.icon==='fuse'&&ball.hits%3===2?'Armed • ×5':l.icon==='carry'&&ball.spare?'Saved '+fmt(ball.spare):l.icon==='prism'&&ball.rays?'Stored rays: '+ball.rays:l.name==='Factorial'?'Next factor ×'+(ball.hits+2):l.name==='Square'?(2**Math.min(ball.hits,23)).toLocaleString('en-US')+'²':l.name==='Fibonacci'&&ball.hits>1&&ball.power<1e14?fmt(ball.power-ball.prev)+' + '+fmt(ball.prev):l.name==='Golden Ratio'?'Multiply by 1.618…':l.rule
   txt(c,rule,mid,titleY+(wide?61:84),wide?31:34,fg,w-31,600)
-  const power=l.name==='Drill'&&ball.taps?ball.tapPower:Math.round(ball.power)
+  const power=l.name==='Drill'&&ball.taps?ball.tapPower:impactPower(l,ball)
   condensed('Damage: '+fmt(power),mid,titleY+(wide?103:149),wide?39:46,fg,w-44)
   for(const x of [0,w])box(c,x-5,0,10,H,fg)
   c.restore()
@@ -197,12 +213,22 @@ export function raceDraw(c,m,post,view){
   condensed(m.config.layers?'Break all '+m.walls.length+' layers':'First to break '+fmt(m.walls.at(-1)),W/2,y+3,wide?58:61,'white',width-60)
   c.restore()
  }
- if(m.over){
-  const winner=m.lanes[m.winner],p=Math.min(1,post/26)
-  c.translate(W/2,wide?320:568)
-  const size=.9+.1*(1-(1-p)**3)
-  c.scale(size,size);box(c,-420,-72,840,144,ink,0,15)
-  condensed(winner?winner.name+' wins!':'Tie!',0,4,85,winner?.color||'white',790)
+ if(m.over&&q>0){
+  // Battle's 28-tick hold, 56-tick smoothstep and 61-tick title reveal.
+  c.save();c.globalAlpha=ease*.92
+  box(c,0,0,W,H,paper);c.restore()
+  const cx=W/2,cy=H*.445
+  if(champion){
+   const {name,x,y,r,p}=champion
+   const size=r+(110-r)*ease+5*ease*Math.sin(n*7/120)
+   raceOrb(c,name,x+(cx-x)*ease,y+(cy-y)*ease,size,n,p)
+  }
+  if(post>61){
+   c.globalAlpha=Math.min(1,(post-61)/24)
+   const winner=m.lanes[m.winner]
+   condensed(winner?winner.name.toUpperCase()+' WINS':'DRAW',cx,champion?cy+209:cy,wide?108:102,winner?.color||fg,W*.88,winner?8:0)
+   txt(c,(m.tick/120).toFixed(2)+' s',cx,champion?cy+300:cy+93,48,fg,W*.8,700)
+  }
  }
  c.restore()
 }
@@ -287,6 +313,164 @@ function signature(c,l,b,x,y,r,n,stage,fg){
   if(age<34){
    c.globalAlpha=(1-age/34)*.68
    c.beginPath();c.arc(0,0,r+age*(1+stage),0,tau);c.lineWidth=5;c.strokeStyle=col;c.stroke()
+  }
+  break
+ }
+ c.restore()
+}
+function emblem(c,id,b,n,col){
+ const stroke=(...p)=>line(c,p,ink,7)
+ const ring=(r,start,end)=>{c.beginPath();c.arc(0,0,r,start,end);c.strokeStyle=ink;c.lineWidth=6;c.stroke()}
+ switch(id){
+ case 'tempo':
+  for(const y of [-13,9])stroke([-20,y-5],[0,y+10],[20,y-5])
+  break
+ case 'fuse':
+  dot(c,-3,6,21,ink);stroke([3,-13],[11,-27],[24,-22]);dot(c,24,-22,7,'#fff5a3')
+  break
+ case 'echo':
+  dot(c,-22,0,6,ink);for(const r of [15,30,45]){c.save();c.translate(-17,0);ring(r,-.71,.71);c.restore()}break
+ case 'magnet':
+  c.rotate(Math.PI);ring(20,0,Math.PI)
+  for(const d of [-20,20]){box(c,d-6,-22,12,27,ink);box(c,d-6,-23,12,11,'white')}
+  break
+ case 'carry':
+  box(c,-25,-9,50,31,ink,0,5);line(c,[[-12,-9],[-12,-20],[12,-20],[12,-9]],ink,6)
+  box(c,-4,0,8,15,col);box(c,-10,4,20,6,col);break
+ case 'saw':
+  c.rotate(b.rotation||0)
+  for(let j=0;j<10;j++){c.rotate(tau/10);stroke([0,37],[0,59],[12,48])}
+  dot(c,0,0,22,'#ebf2ff',5);dot(c,0,0,9,ink);break
+ case 'comet':
+  for(const z of [-18,0,18])line(c,[[z,-23],[z-11,3]],ink,6)
+  dot(c,-5,10,16,'#fff5bf',5);break
+ case 'portal':
+  for(let i=0;i<2;i++){ring(25,.2,2.52);stroke([-19,3],[-21,16],[-8,17]);c.rotate(Math.PI)}
+  dot(c,0,0,9,'white');break
+ case 'frost':
+  for(let j=0;j<6;j++){c.rotate(tau/6);line(c,[[0,0],[0,31]],ink,5);line(c,[[-8,20],[0,12],[8,20]],ink,4)}break
+ case 'pascal':
+  for(let j=0;j<3;j++)for(let k=0;k<=j;k++)dot(c,(k-j/2)*22,j*19-19,7,j===2&&k===1?'white':ink)
+  break
+ case 'prism':
+  stroke([0,-28],[-28,19],[28,19],[0,-28]);line(c,[[-29,0],[3,0],[30,9]],'white',5);break
+ case 'pendulum':
+  stroke([-22,-20],[22,-20],[0,-20],[12,12]);dot(c,12,14,13,ink);break
+ default:return false
+ }
+ return true
+}
+function racePower(c,l,p,x,y,r,n,px,py,floor,w,fg){
+ const col=l.color,stage=Math.min(1,p.hits/22)
+ const stroke=(a,b,d,e,color,width=5)=>line(c,[[a,b],[d,e]],color,width)
+ const surface=floor(l.level)
+ const oval=(u,v,rx,ry,color,width=5)=>{
+  c.beginPath();c.ellipse(u,v,rx,ry,0,0,tau);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ c.save()
+ switch(l.icon){
+ case 'tempo':
+  for(let j=0;j<1+Math.floor(3*stage);j++){
+   const h=y-r-12-j*13
+   line(c,[[x-13,h-6],[x,h],[x+13,h-6]],col,4)
+  }
+  break
+ case 'fuse':{
+  const count=p.hits%3
+  for(const d of [-1,1])dot(c,x+d*11,y-r-12,7,count>=(d<0?1:2)?'#ffb21f':col,3)
+  if(count===2)for(let j=0;j<7;j++){
+   const a=j*tau/7+n*.086
+   stroke(x+r*Math.cos(a),y+r*Math.sin(a),x+(r+13)*Math.cos(a),y+(r+13)*Math.sin(a),'#f18d23')
+  }
+  if(p.blast&&n-p.blast.n<39){
+   const u=(n-p.blast.n)/39
+   c.globalAlpha=1-u
+   for(let j=0;j<13;j++){
+    const a=j*Math.PI/12,h=(68+70*stage)*(1+.22*Math.cos(j*7))
+    stroke(px(p.blast.x)+h*.45*u*Math.cos(a),floor(p.blast.level)-h*.45*u*Math.sin(a),px(p.blast.x)+h*u*Math.cos(a),floor(p.blast.level)-h*u*Math.sin(a),j%2?col:'#efa31b',9)
+   }
+  }
+  break
+ }
+ case 'echo':
+  if(p.echo){
+   const u=(n-p.echo.start)/35
+   c.globalAlpha=.35+u*.44
+   const v=surface-r-135*Math.sin(Math.PI*u)
+   for(const j of [0,10])oval(px(p.echo.x),v,r+j,r+j,col)
+  }
+  break
+ case 'magnet':
+  for(const o of p.shards||[])if(!o.spent){
+   c.save();c.translate(px(o.x),py(o.y));c.rotate(Math.atan2(y-py(o.y),x-px(o.x)))
+   box(c,-11,-6,22,12,'#a2aebf',3,3);c.restore()
+  }
+  for(let j=0;j<p.iron;j++){
+   c.save();c.translate(x,y);c.rotate(Math.PI+(j-(p.iron-1)*.5)*.48)
+   box(c,-7,r+4,14,9,'#dbe2ef',3,2);c.restore()
+  }
+  break
+ case 'carry':
+  if(p.spare){
+   const coins=Math.min(5,Math.ceil(Math.log10(1+p.spare)))
+   for(let j=0;j<coins;j++)box(c,x-17,y-r-14-j*8,34,9,'#eab849',3,4)
+  }
+  break
+ case 'saw':
+  if(p.skate){
+   const sign=-Math.sign(p.vx)
+   for(let i=0;i<7;i++){
+    const len=(n*7+i*23)%67
+    stroke(x+sign*len,surface-len*(i%3)*.4,x+sign*(len+9),surface-len*(i%3)*.4-6,'#eea129',4)
+   }
+  }
+  break
+ case 'comet':
+  for(const o of p.rocks||[]){
+   const u=px(o.x),v=py(o.y+r)
+   stroke(u,v-52,u,v,col+'80',13);dot(c,u,v,12,col,3);dot(c,u-3,v-4,4,'#fff8cc')
+  }
+  break
+ case 'portal':
+  if(p.gate&&n-p.gate.n<52){
+   c.globalAlpha=1-(n-p.gate.n)/52
+   for(const [u,v] of [[px(p.gate.x),floor(p.gate.level)-6],[px(500-p.gate.x),py(l.scroll+480+p.r)]]){
+    oval(u,v,58,12,fg,12);oval(u,v,58,12,col,7)
+   }
+  }
+  break
+ case 'frost':
+  if(l.chilled)for(let j=1;j<=9;j++){
+   const u=w*j/10
+   line(c,[[u-8,surface],[u,surface-15-9*Math.sin(j)],[u+8,surface]],col,7)
+  }
+  if(p.shatter&&n-p.shatter.n<37){
+   const t=(n-p.shatter.n)/37;c.globalAlpha=1-t
+   for(let j=1;j<12;j++){
+    const u=w*j/12,v=floor(p.shatter.level)-Math.sin(t*Math.PI)*(35+j%4*21)
+    line(c,[[u-5,v],[u,v-15],[u+6,v+3],[u-5,v]],col,4)
+   }
+  }
+  break
+ case 'pascal':{
+  const depth=1+Math.min(3,Math.floor(p.hits/3))
+  for(let j=0;j<depth;j++)for(let k=0;k<=j;k++)dot(c,x+(k-j*.5)*16,y-r-12-(depth-j-1)*14,5,col)
+  break
+ }
+ case 'prism':
+  for(let j=0;j<(p.rays||0);j++)stroke(x-16+8*j,y-r-5,x-24+12*j,y-r-31,['#ed695e','#5faabf','#e59f48','#9e74dc','#76bd8d'][j],6)
+  if(p.flash&&n-p.flash.n<24){
+   c.globalAlpha=1-(n-p.flash.n)/24
+   for(let j=0;j<p.flash.count;j++){
+    const u=w*(j+1)/(p.flash.count+1)
+    stroke(x,y,u,floor(p.flash.level),['#ed695e','#5faabf','#e59f48','#9e74dc','#76bd8d'][j],8)
+   }
+  }
+  break
+ case 'pendulum':
+  if(p.bob){
+   const radius=p.bob.r*r/p.r,u=p.bob.x*w/500,v=Math.min(surface-radius,py(p.bob.y+p.bob.r-p.r)+r-radius)
+   stroke(x,y,u,v,fg,5);dot(c,u,v,radius,col,4);dot(c,u-radius*.27,v-radius*.29,radius*.18,'white')
   }
   break
  }

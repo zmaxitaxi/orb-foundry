@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {race,raceTick,racers,goals} from './race.mjs'
-import {raceSound} from './raceaudio.mjs'
+import {raceSound,scoreLength} from './raceaudio.mjs'
 const names=Object.keys(racers)
 function run(a,b,seed,course){
  const m=race({names:[a,b],course,seed})
@@ -22,7 +22,7 @@ for(const course of Object.keys(goals)){
    time+=m.tick;count++
   }
  }
- console.log(course,count,draw,'draws',Math.round(time/count/120)+'s',names.map((n,i)=>n+':'+Math.round(win[i]*100/132)).join(' '))
+ console.log(course,count,draw,'draws',Math.round(time/count/120)+'s',names.map((n,i)=>n+':'+Math.round(win[i]*100/(12*(names.length-1)))).join(' '))
 }
 for(const a of names){
  const m=run(a,'Golden Ratio',15,'Classic')
@@ -54,17 +54,52 @@ function finish(config){
 }
 const dry=finish(custom)
 assert.deepEqual(dry.walls,custom.layers)
-for(const song of ['elise','star','joy','canon']){
+for(const song of ['elise','star','joy','canon','army','smoke','arcade','stomp','king','cancan','fifth']){
  const m=finish({...custom,song})
  assert.deepEqual(m.history,dry.history)
  assert.equal(m.tick,dry.tick)
  const notes=m.events.filter(e=>e.note!=null)
  assert(notes.length>=10)
+ const next=finish({...custom,song,startNote:notes.length})
+ assert.equal(next.events.find(e=>e.note!=null).note,notes.length)
+ assert.deepEqual(next.history,dry.history)
+ assert(scoreLength(song)>=40)
+ const first=notes[0]
+ assert.notDeepEqual(raceSound({...first,note:scoreLength(song)})[0],raceSound(first)[0])
  for(const [j,e] of notes.entries()){
   assert.equal(e.note,j)
-  if(j)assert(e.n-notes[j-1].n>=14)
+  assert(['charge','wall','hit','break'].includes(e.kind))
  }
  for(const e of [notes[0],notes[8],m.events.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
 }
 for(const name of names)for(const v of [1,1e12])finish({...custom,names:[name,name],layers:Array(32).fill(v)})
-console.log('Custom layers, all four piano arrangements and sound-independent results passed.')
+console.log('Custom layers, all eleven arrangements and sound-independent results passed.')
+
+// A glancing impact must spend the remaining fraction of its step moving away.
+for(const name of names){
+ const m=race({names:[name,'Double'],seed:12,course:'Classic'})
+ const b=m.lanes[0].balls[0]
+ Object.assign(b,{x:445,y:640,vx:720,vy:0})
+ raceTick(m)
+ assert(Math.abs(b.y-640-1750/120**2)<1e-9)
+ assert(b.vx<0&&Math.abs(b.x-443)<.01)
+ assert(Math.abs(b.vy-3500/120)<1e-9)
+}
+const drop=race({names:['Double','Square'],seed:7,course:'Classic'})
+const body=drop.lanes[0].balls[0]
+Object.assign(body,{y:894,vy:1800})
+raceTick(drop)
+assert(body.y<897&&body.vy<0&&body.hits===1)
+
+const echo=run('Echo','Pack',44,'Classic')
+assert(echo.events.some((e,i)=>i&&e.note!=null&&echo.events[i-1].note!=null&&e.n-echo.events[i-1].n<14))
+assert(echo.events.filter(e=>e.kind==='echo').every(e=>e.note==null))
+const drill=race({names:['Drill','Saw'],course:'Classic',seed:44,layers:[1,500]})
+while(!drill.lanes[0].level)raceTick(drill)
+assert(!drill.lanes[0].balls[0].taps)
+assert.equal(drill.lanes[0].hp,500)
+for(const song of ['army','smoke','elise','fifth','king','canon']){
+ const m=finish({...custom,song})
+ const e=m.events.find(e=>e.note===0)
+ assert.deepEqual(raceSound({...e,note:scoreLength(song)}),raceSound({...e,note:undefined}))
+}

@@ -4761,3 +4761,9 @@ Long form now offers simultaneous teams and relay switching. Tested team targeti
 Added an independent 12-racer simulation, both portrait and landscape export, original stereo impact cues and an animated tab switch. Reviewed the EarClacks Fibonacci vs Golden Ratio opening, middle and closing stretch. Both lanes share the same downward scroll. Race-only timing sweep covers 792 seeded matchups per distance. Verified four 60 fps MP4 exports, mobile layout, return to the previous battle, and reload from race URLs. Racer tests live under arena/source.
 
 Added 12 escalating race signatures, four bounce piano arrangements, preset highlights and custom layer editing. Verified seeded race outcomes are independent of music, including 32-layer courses.
+
+### Orb Racer · 24 racers and continuous rebounds
+
+Replaced per-flight gravity with analytical wall and floor contacts, damped camera follow, rolling and multi-body impacts. Added twelve original racers, widened both layouts, matched Battle's winner timing and expanded collision music to eleven non-looping scores. Continue song carries the note offset into a new seed. Pop reductions use original synth voices and are not verified note-for-note transcriptions.
+
+Checked 9,936 matchups, 864 solo/pair comparisons, custom walls, audio, source and standalone dashboard controls, and H.264/AAC exports. Sprint still favors Drill and Fuse. Marathon favors Grow and Tempo. No catch-up force or Battle tuning was introduced.

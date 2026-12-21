@@ -9868,28 +9868,34 @@ async function movie(match,view,progress,signal,playback={series,tick,drawSeries
 }
 
 return {movie}})()
-const {racers,goals,race,raceTick,validLayers}=(()=>{// Race-only simulation. Distances are portrait pixels, clock is 120 Hz.
+const {racers,goals,race,raceTick,validLayers,impactPower}=(()=>{// Race-only simulation. Distances are portrait pixels, clock is 120 Hz.
 const racers={
- Fibonacci:['#61b6a4','Add the last two','1, 1, 2, 3, 5, 8…',.72,'fib'],
- 'Golden Ratio':['#e3ad60','Multiply by φ','×1.618… • rounded on impact',.75,'phi'],
- Double:['#df7775','Double each hit','1, 2, 4, 8, 16…',1.02,'×2'],
- Square:['#9b95cf','Double the base, then square','1², 2², 4², 8²…',1.65,'x²'],
- Factorial:['#d48b65','Multiply by the hit count','1!, 2!, 3!, 4!, 5!…',1.16,'n!'],
- Dice:['#c98fac','Roll a multiplier','×1, ×2 or ×3 each hit',.92,'die'],
- Bolt:['#e3bf60','Double on wall hits','Every side bounce charges ×2',.66,'bolt'],
- Halo:['#80adce','Orbiting striker','×1.5 each bounce + satellite hit',.66,'orbit'],
- Drill:['#d58166','Drill 3–5 times','×1.6 per landing • extra taps at 100 and 10K',.68,'drill'],
- Pack:['#8e9ed3','Split at layers 3 and 7','Three at layer 3 • four at 7 • ×1.5 each',.68,'pack'],
- Flare:['#da7560','Fire on the descent','Beam and bounce • ×1.7 per jump',.86,'sun'],
- Grow:['#a1bd78','Bigger on every hit','×1.8 damage • growing radius',.89,'grow']
+ Fibonacci:['#61b6a4','Add the last two','1, 1, 2, 3, 5, 8…',96,'fib'],
+ 'Golden Ratio':['#e3ad60','Multiply by φ','×1.618… • rounded on impact',103,'phi'],
+ Double:['#df7775','Double each hit','Charge after every four hits',157,'×2'],
+ Square:['#9b95cf','Double the base, then square','1², 2², 4², 8²…',190,'x²'],
+ Factorial:['#d48b65','Multiply by the hit count','1!, 2!, 3!, 4!, 5!…',141,'n!'],
+ Dice:['#c98fac','Roll a multiplier','×1, ×2 or ×3 each hit',195,'die'],
+ Bolt:['#e3bf60','Double on wall hits','Every side bounce charges ×2',122,'bolt'],
+ Halo:['#80adce','Orbiting striker','×1.5 each bounce + satellite hit',70,'orbit'],
+ Drill:['#d58166','Drill 3–5 times','×1.48 per landing • extra taps at 100 and 10K',138,'drill'],
+ Pack:['#8e9ed3','Split at layers 3 and 7','Three at layer 3 • four at 7 • ×1.5 each',101,'pack'],
+ Flare:['#da7560','Fire on the descent','Beam and bounce • ×1.7 per jump',146,'sun'],
+ Grow:['#a1bd78','Bigger on every hit','×1.8 damage • growing radius',185,'grow'],
+ Tempo:['#59b6cd','Lower bounce, faster hits','Each bounce shortens the next jump • ×1.5',87,'tempo'],
+ Fuse:['#ef845e','Every third hit explodes','Two sparks arm a fivefold blast',132,'fuse'],
+ Echo:['#ac91cb','Repeat the last hit','A delayed echo can strike the next layer',114,'echo'],
+ Magnet:['#db7079','Collect iron on the way up','Each captured shard adds 25% to your landing',135,'magnet'],
+ Carry:['#7ab17a','Keep leftover damage','Overkill goes straight into the next bounce',132,'carry'],
+ Saw:['#91a2b5','Cut while rolling','Longer runs and sharper teeth • cut every 42 px',181,'saw'],
+ Comet:['#ed9e60','Rain rocks from the apex','One more fragment every four jumps, up to five',121,'comet'],
+ Portal:['#8e8bd4','Warp to the ceiling','Return to the top with more speed',115,'portal'],
+ Frost:['#65badd','Freeze at half HP','The next hit shatters a frozen layer',120,'frost'],
+ Pascal:['#549c90','Center of Pascal’s triangle','1, 2, 6, 20, 70, 252…',138,'pascal'],
+ Prism:['#cf87b4','Split light on wall hits','Each side bounce banks another light ray',118,'prism'],
+ Pendulum:['#bd975e','Swing a heavier weight','The weight strikes first and gains mass',121,'pendulum']
 }
 const goals={Sprint:1000,Classic:1e6,Marathon:1e12}
-// Course-specific launch tuning only. No dependence on the opponent or current lead.
-const timing={
- Sprint:{Fibonacci:.93,'Golden Ratio':.95,Double:.98,Factorial:1.15,Dice:.96,Halo:1.01,Drill:1.14,Pack:1.06,Flare:1.025,Grow:.98},
- Classic:{Fibonacci:.988,'Golden Ratio':.99,Double:1.024,Square:1.04,Factorial:1.085,Dice:.965,Halo:1.004,Drill:.99,Pack:.993,Flare:.965,Grow:1.08},
- Marathon:{'Golden Ratio':.99,Double:1.02,Square:1.05,Factorial:1.026,Dice:.96,Halo:.968,Drill:.873,Pack:.94,Flare:.94,Grow:1.121}
-}
 const phi=(1+Math.sqrt(5))/2
 function random(seed){
  let v=seed>>>0
@@ -9908,22 +9914,20 @@ function race(config){
   }
  }
  const lanes=config.names.map((name,i)=>{
-  const [color,rule,detail,base,icon]=racers[name]
-  const period=base*(timing[config.course][name]||1)
+  const [color,rule,detail,spring,icon]=racers[name]
   const rand=random(config.seed^(i?0x749ab225:0xd175bd31))
-  const ball={x:250,y:571,r:53,vx:(i?-1:1)*(name==='Bolt'?319+rand()*100:440+rand()*320),vy:0,power:1,prev:0,hits:0,path:[],land:0}
-  return {i,name,color,rule,detail,period,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],speed:.93+.14*rand()}
+  const ball={x:250,y:571,r:53,spin:0,rotation:0,vx:(i?-1:1)*(name==='Bolt'?346+rand()*50:380+rand()*205),vy:0,power:1,prev:0,hits:0,path:[],land:0}
+  return {i,name,color,rule,detail,spring,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],elastic:.87+.26*rand()}
  })
  return {config,walls,lanes,tick:0,events:[],over:false,history:[]}
 }
-function cue(m,l,kind,b,value=0){
+function cue(m,l,kind,b,value=0,bounce=false){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
- // One shared melody, even when several members of Pack strike together.
+ // Score only physical contacts. Simultaneous bounces have a stable order.
  e.song=m.config.song
- if(kind!=='win'&&m.tick>=(m.nextNote||0)){
-  e.note=m.notes||0
-  m.notes=e.note+1
-  m.nextNote=m.tick+14
+ if(bounce){
+  e.note=(m.config.startNote||0)+(m.notes||0)
+  m.notes=(m.notes||0)+1
  }
  m.events.push(e)
 }
@@ -9933,7 +9937,7 @@ function hit(m,l,b,x,value,kind){
  l.hp=Math.max(0,l.hp-value);l.damage=value;l.last=n
  const broken=!l.hp
  l.impacts.push({x,level,n,value,broken,kind})
- cue(m,l,broken?'break':kind,b,value)
+ cue(m,l,broken?'break':kind,b,value,kind==='hit')
  if(!broken)return
  l.hp=m.walls[++l.level]||0
  if(l.name==='Pack'&&l.hp&&(l.level===2||l.level===6)){
@@ -9958,7 +9962,134 @@ function upgrade(l,b){
  case 'Grow':b.power*=1.8;b.r=Math.min(132,b.r+4);b.y=950+(l.level-Number(l.impacts.at(-1).broken))*170-b.r;break
  case 'Flare':b.power*=1.7;break
  case 'Pack':case 'Halo':b.power*=1.5;break
- case 'Drill':b.power*=1.6;break
+ case 'Drill':b.power*=1.48;break
+ case 'Tempo':b.power*=1.50;break
+ case 'Fuse':b.power*=1.68;break
+ case 'Echo':b.power*=1.64;break
+ case 'Magnet':b.power*=1.67;break
+ case 'Carry':b.power*=1.68;break
+ case 'Saw':b.power*=1.58;break
+ case 'Comet':b.power*=1.66;break
+ case 'Portal':b.power*=1.215;break
+ case 'Frost':b.power*=1.65;break
+ case 'Pascal':b.power=Math.round(v*(4-2/b.hits));break
+ case 'Prism':b.power*=1.64;break
+ case 'Pendulum':b.power*=1.64;break
+ }
+}
+// World units are lane pixels and seconds. Powered tiles supply a fixed amount
+// of spring energy per unit mass. A broken tile returns less impact energy.
+const gravity=3500
+const dt=1/120
+function launch(l,b,broken){
+ const rebound=broken?.51:.69
+ const height=l.spring*l.elastic*(l.icon==='tempo'?1/(1+.019*b.hits):1)
+ const energy=b.vy*b.vy*rebound*rebound+2*gravity*height
+ // Smooth progressive damping of exceptionally long drops.
+ const limit=2*gravity*310
+ b.vy=-Math.sqrt(energy>limit?limit+Math.min(2*gravity*35,(energy-limit)*.12):energy)
+ b.period=-2*b.vy/gravity
+}
+function floorContact(m,l,b){
+ const n=m.tick,landing=l.level,oldHP=l.hp
+ b.land=n;b.impact=b.vy
+ // Alternating charge and release for the very steep sequences.
+ if(b.charging){
+  b.charging=false
+  cue(m,l,'charge',b,0,true)
+  launch(l,b,false)
+  return
+ }
+ const value=impactPower(l,b)
+ hit(m,l,b,b.x,value,'hit')
+ landed(m,l,b,value,oldHP,landing)
+ if(l.name==='Drill'&&l.hp&&l.level===landing){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
+ upgrade(l,b)
+ b.power=Math.min(1e14,b.power)
+ if(l.name==='Dice')m.events.at(-1).roll=b.roll
+ if(['Square','Pascal','Factorial'].includes(l.name)||(l.name==='Double'&&b.hits%4===0))b.charging=true
+ b.beam=b.orbit=0
+ b.x=Math.max(b.r,Math.min(500-b.r,b.x))
+ if(!l.hp)return
+ if(l.icon==='portal'){
+  b.gate={x:b.x,n,level:landing}
+  b.x=500-b.x;b.path=[];b.y=480+170*l.level+b.r
+  b.vx*=-1
+  b.vy=Math.min(b.vy,215+Math.min(485,13*b.hits))
+  return
+ }
+ if(b.skate||b.taps){b.vy=0;return}
+ // Coulomb-limited tangential impulse couples slip to spin of a disk.
+ const slip=b.vx-b.spin*b.r
+ const drag=Math.min((l.icon==='bolt'?0:.003)*b.vy,Math.abs(slip)/3)*Math.sign(slip)
+ b.vx-=drag;b.spin+=2*drag/b.r
+ launch(l,b,l.level!==landing)
+}
+function wallContact(m,l,b){
+ b.x=b.vx>0?500-b.r:b.r
+ const side=Math.sign(b.vx)
+ b.vx*=l.icon==='bolt'?-1:-.998
+ b.spin+=.08*(-side*b.vy/b.r-b.spin)
+ b.wall=m.tick;b.wallSide=side;b.wallSpeed=Math.abs(b.vx)
+ if(l.icon==='prism')b.rays=Math.min(5,(b.rays||0)+1)
+ if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b,0,true)}
+ else cue(m,l,'wall',b,0,true)
+}
+function supported(m,l,b,floor){
+ if(b.taps){
+  if(m.tick>=b.nextTap){
+   b.nextTap=m.tick+Math.max(4,9-b.taps)
+   hit(m,l,b,b.x,b.tapPower,'tap');b.taps--
+  }
+ }else if(b.skate){
+  b.vx+=Math.sign(b.vx||1)*Math.min(1800*dt,720-Math.abs(b.vx))
+  b.spin=b.vx/b.r;b.rotation+=b.spin*dt
+  const d=Math.min(Math.abs(b.vx)*dt,b.skate)
+  b.x+=Math.sign(b.vx)*d;b.cut+=d;b.skate-=d
+  if(b.x<b.r||b.x>500-b.r)wallContact(m,l,b)
+  if(b.cut>=42){b.cut-=42;hit(m,l,b,b.x,b.tooth,'cut')}
+ }else return false
+ if(!l.hp||floor!==950+170*l.level){
+  b.taps=b.skate=0
+  // A tool cannot keep drilling thin air after its support collapses.
+ }else if(!b.taps&&!b.skate)launch(l,b,false)
+ return true
+}
+// Solve the next sidewall or floor impact analytically, then spend the
+// unused fraction of the tick on the reflected trajectory.
+function fly(m,l,b){
+ let remaining=dt
+ for(let j=0;j<4&&remaining>1e-10;j++){
+  const floor=950+170*l.level
+  const side=b.vx===0?Infinity:Math.max(0,((b.vx>0?500-b.r:b.r)-b.x)/b.vx)
+  const d=Math.max(0,floor-b.r-b.y)
+  const down=l.hp?(Math.sqrt(b.vy*b.vy+2*gravity*d)-b.vy)/gravity:Infinity
+  const t=Math.min(side,down,remaining)
+  b.x+=b.vx*t;b.y+=b.vy*t+.5*gravity*t*t
+  b.vy+=gravity*t;b.rotation+=b.spin*t
+  remaining-=t
+  if(t===side)wallContact(m,l,b)
+  if(t===down){
+   b.y=floor-b.r
+   floorContact(m,l,b)
+   if(b.skate||b.taps)break
+  }
+ }
+}
+function companions(m,l){
+ for(let j=0;j<l.balls.length;j++)for(const b of l.balls.slice(j+1)){
+  const a=l.balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001
+  if(d>=a.r+b.r)continue
+  const u=dx/d,v=dy/d,push=(a.r+b.r-d)*.5
+  const impulse=Math.max(0,((a.vx-b.vx)*u+(a.vy-b.vy)*v)*.94)
+  if(impulse>0)cue(m,l,'wall',a,0,true)
+  for(const p of [a,b]){
+   const sign=p===b?1:-1
+   p.x=Math.max(p.r,Math.min(500-p.r,p.x+u*sign*push))
+   p.y+=v*sign*push
+   if(l.hp)p.y=Math.min(950+170*l.level-p.r,p.y)
+   p.vx+=u*sign*impulse;p.vy+=v*sign*impulse
+  }
  }
 }
 function raceTick(m){
@@ -9966,72 +10097,33 @@ function raceTick(m){
  const n=++m.tick
  for(const l of m.lanes){
   l.impacts=l.impacts.filter(e=>n-e.n<84)
-  l.scroll+=(Math.min(m.walls.length-1,l.level)*170-l.scroll)*.081
+  // Critically damped camera follow, independent of world dynamics.
+  const target=Math.min(m.walls.length-1,l.level)*170
+  const offset=l.scroll-target, decay=Math.exp(-16*dt)
+  const k=(l.scrollV||0)+16*offset
+  l.scroll=target+(offset+k*dt)*decay
+  l.scrollV=((l.scrollV||0)-16*k*dt)*decay
   for(const b of [...l.balls]){
    if(n%2===0){b.path.unshift({x:b.x,y:b.y});if(b.path.length>15)b.path.pop()}
    const floor=950+l.level*170
-   if(!l.hp)b.taps=0
-   if(b.taps){
-    if(n>=b.nextTap){
-     b.nextTap=n+Math.max(4,9-b.taps)
-     b.y=floor-b.r;hit(m,l,b,b.x,b.tapPower,'tap');b.taps--
+   if(l.hp&&supported(m,l,b,floor))continue
+   if(l.hp){
+    if(['comet','magnet','pendulum','echo'].includes(l.icon))airborne(m,l,b)
+    if(l.name==='Flare'&&b.vy>0&&!b.beam&&floor-b.y<285){
+     b.beam=n;b.beamLevel=l.level;hit(m,l,b,b.x,Math.round(b.power*(1+Math.min(.65,b.hits*.025))),'beam')
     }
-    if(b.taps&&l.hp)continue
-   }
-   b.x+=b.vx/120
-   if(b.x<b.r||b.x>500-b.r){
-    b.x=b.x<b.r?b.r:500-b.r
-    b.vx=-Math.sign(b.vx)*Math.min(880,Math.max(430,Math.abs(b.vx)*(.90+.20*l.rand())))
-    if(l.name==='Bolt')b.vx=Math.sign(b.vx)*((m.config.course==='Marathon'?332:m.config.course==='Sprint'?308:323)+l.rand()*80)
-    b.wall=n
-    if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b)}
-    else cue(m,l,'wall',b)
-   }
-   if(!l.hp){
-    b.vy+=4200/120;b.y+=b.vy/120
-    if(b.y>=floor+48)l.crossed=n
-    continue
-   }
-   const t=b.period||.83,g=8*(292-b.r*.62)/(t*t)
-   b.vy+=g/120;b.y+=b.vy/120
-   // The ceiling travels with the lane so high arcs cannot hide behind the HUD.
-   if(b.y<l.scroll+480+b.r){
-    b.y=l.scroll+480+b.r;b.vy=Math.abs(b.vy)*.72
-    cue(m,l,'wall',b)
-   }
-   if(l.name==='Flare'&&b.vy>0&&!b.beam&&floor-b.y<285){
-    b.beam=n;b.beamLevel=l.level;hit(m,l,b,b.x,Math.round(b.power*(1+Math.min(.65,b.hits*.025))),'beam')
-   }
-   if(l.name==='Halo'){
-    b.reach=95+Math.min(46,b.hits*1.8)
-    b.angle=(b.angle||0)+Math.PI/(39-Math.min(14,b.hits*.48))
-    if(Math.sin(b.angle)>.6&&b.y+b.reach*Math.sin(b.angle)+21>=floor&&!b.orbit){
-     b.orbit=n;hit(m,l,b,b.x+b.reach*Math.cos(b.angle),Math.round(b.power),'orbit')
+    if(l.name==='Halo'){
+     b.reach=95+Math.min(46,b.hits*1.8)
+     b.angle=(b.angle||0)+Math.PI/(39-Math.min(14,b.hits*.48))
+     if(Math.sin(b.angle)>.6&&b.y+b.reach*Math.sin(b.angle)+21>=floor&&!b.orbit){
+      b.orbit=n;hit(m,l,b,b.x+b.reach*Math.cos(b.angle),Math.round(b.power),'orbit')
+     }
     }
    }
-   if(!l.hp||b.y+b.r<950+l.level*170)continue
-   const landing=l.level
-   b.land=n;b.y=950+l.level*170-b.r
-   const value=Math.round(b.power)
-   hit(m,l,b,b.x,value,'hit')
-   if(l.name==='Drill'&&l.hp){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
-   upgrade(l,b)
-   b.power=Math.min(1e14,b.power)
-   if(l.name==='Dice')m.events.at(-1).roll=b.roll
-   const stage=Math.min(1,Math.log10(b.power)/8)
-   // The shapes of the arcs become more pronounced as the sequence grows.
-   if(l.name==='Fibonacci')b.vx=Math.sign(b.vx)*(510+stage*(b.hits%2?320:-75))
-   if(l.name==='Golden Ratio')b.vx=Math.sign(b.vx)*(480+265*(b.hits*phi%1))
-   if(l.name==='Double')b.vx=-b.vx*(1+.1*stage)
-   if(l.name==='Square')b.vx=(b.hits%2?-1:1)*(460+stage*245)
-   if(l.name==='Dice')b.vx=Math.sign(b.vx)*(400+145*b.roll)
-   b.beam=b.orbit=0
-   // Different launch energies keep fast growth from always beating fast contacts.
-   b.period=l.period*l.speed*(.89+.22*l.rand())
-   if(l.name==='Double')b.period*=1+(b.hits%2?-.15:.15)*stage
-   if(l.name==='Factorial')b.period*=Math.min(1.55,.74+.077*b.hits)
-   b.vy=l.hp?((l.level-landing)*170-4*(292-b.r*.62))/b.period:380
+   fly(m,l,b)
+   if(!l.hp&&b.y>=950+l.level*170+48)l.crossed=n
   }
+  if(l.balls.length>1)companions(m,l)
  }
  const won=m.lanes.filter(l=>l.crossed)
  if(won.length){
@@ -10041,7 +10133,111 @@ function raceTick(m){
  }
 }
 
-return {racers,goals,race,raceTick,validLayers}})()
+// A projectile follows the same world coordinates as its owner. Re-evaluate the
+// floor when it arrives so a falling stone can land on a newly exposed wall.
+function airborne(m,l,b){
+ const n=m.tick
+ if(b.echo&&n>=b.echo.at){
+  hit(m,l,b,b.echo.x,b.echo.value,'echo')
+  b.echo=null
+ }
+ if(l.icon==='comet'&&b.vy>=0&&!b.rained&&b.hits){
+  b.rained=true
+  const count=Math.min(5,1+Math.floor(b.hits/4))
+  b.rocks=Array.from({length:count},(_,j)=>({
+   x:500*(j+.5)/count,y:b.y-50,vy:640+j*95,value:Math.ceil(b.power*.38)
+  }))
+ }
+ if(b.rocks){
+  for(const o of b.rocks){
+   o.y+=o.vy*dt+.5*gravity*dt*dt;o.vy+=gravity*dt
+   if(o.y+12>=950+170*l.level){
+    hit(m,l,b,o.x,o.value,'stone');o.spent=true
+   }
+  }
+  b.rocks=b.rocks.filter(o=>!o.spent)
+ }
+ if(b.shards){
+  for(const o of b.shards){
+   if(o.spent)continue
+   const dx=b.x-o.x,dy=b.y-o.y,r=Math.hypot(dx,dy)||1
+   const step=Math.min(r,3+Math.min(11,b.hits*.63)+360/r)
+   o.x+=dx/r*step;o.y+=dy/r*step
+   if(r<b.r+8){
+    o.spent=true;b.iron++;cue(m,l,'iron',b)
+   }
+  }
+ }
+ if(l.icon==='pendulum'){
+  // A slack chain transmits tension only. The weight keeps its inertia
+  // when the pivot rebounds and can drag along a slab before lifting off.
+  const length=105+Math.min(62,b.hits*3),r=20+Math.min(28,b.hits)
+  const o=b.bob??={x:b.x,y:b.y+length,vx:0,vy:0}
+  o.r=r
+  o.vy+=gravity*dt;o.x+=o.vx*dt;o.y+=o.vy*dt
+  const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)
+  if(d>length){
+   const u=dx/d,v=dy/d,radial=Math.max(0,(o.vx-b.vx)*u+(o.vy-b.vy)*v)
+   o.x-=(d-length)*u;o.y-=(d-length)*v
+   o.vx-=radial*u;o.vy-=radial*v
+  }
+  if(o.x<r||o.x>500-r){
+   o.x=Math.max(r,Math.min(500-r,o.x))
+   o.vx=(o.x===r?1:-1)*Math.abs(o.vx)*.65
+  }
+  const surface=950+170*l.level-r
+  if(o.y>=surface){
+   o.y=surface;o.vy=-Math.abs(o.vy)*.38
+   if(!b.swung&&b.vy>0){
+    hit(m,l,b,o.x,Math.round(b.power*r/20),'weight')
+    b.swung=true
+   }
+  }
+ }
+}
+function impactPower(l,b){
+ const v=Math.round(b.power)
+ switch(l.icon){
+ case 'fuse':return v*(b.hits%3===2?5:1)
+ case 'magnet':return Math.round(v*(1+(b.iron||0)/4))
+ case 'carry':return v+(b.spare||0)
+ case 'frost':return l.chilled?l.hp:v
+ case 'prism':return v*(1+(b.rays||0))
+ default:return v
+ }
+}
+function landed(m,l,b,value,oldHP,landing){
+ const n=m.tick
+ switch(l.icon){
+ case 'echo':b.echo={x:b.x,at:n+35,value,start:n};break
+ case 'fuse':if(b.hits%3===2)b.blast={x:b.x,n,level:landing};break
+ case 'magnet':
+  b.iron=0
+  b.shards=Array.from({length:Math.min(6,2+Math.floor(b.hits/4))},(_,j)=>({
+   x:25+(j*167+b.hits*83)%450,y:b.y-110-(j*73)%193
+  }))
+  break
+ case 'carry':b.spare=Math.max(0,value-oldHP);break
+ case 'saw':
+  if(l.level===landing){
+   b.cut=0;b.skate=26+Math.min(135,b.hits*5);b.tooth=Math.max(1,Math.round(value*Math.min(1,Math.max(.04,(b.hits-10)*.046))))
+   b.spin=b.vx/b.r
+  }
+  break
+ case 'comet':b.rained=false;break
+ case 'frost':
+  if(l.chilled)b.shatter={x:b.x,n,level:landing}
+  l.chilled=l.level===landing&&l.hp<=m.walls[landing]/2
+  break
+ case 'prism':
+  b.flash={n,x:b.x,level:landing,count:b.rays||0}
+  b.rays=0
+  break
+ case 'pendulum':b.swung=false;break
+ }
+}
+
+return {racers,goals,race,raceTick,validLayers,impactPower}})()
 const {raceOrb,raceDraw}=(()=>{
 const ink='#1c232b',tau=Math.PI*2
 const fmt=x=>x.toLocaleString('en-US')
@@ -10073,8 +10269,17 @@ function spiral(c){
 function raceOrb(c,name,x,y,r,n=0,b={}){
  const [col,,, ,icon]=racers[name]
  c.save();c.translate(x,y);c.scale(r/54,r/54);c.lineJoin=c.lineCap='round'
- const squash=Math.max(0,1-(n-(b.land||-100))/14)
- c.scale(1+.18*squash,1-.19*squash)
+ // Pin the compressed edge to the contact and keep silhouette area constant.
+ const pulse=t=>t>=0&&t<18?Math.exp(-t/6)*Math.cos(t*.31):0
+ const floor=pulse(n-b.land)*Math.min(.145,(b.impact||0)/11000)
+ const wall=pulse(n-b.wall)*Math.min(.105,(b.wallSpeed||0)/6200)
+ const sy=(1-floor)/(1-wall)
+ c.translate(54*(b.wallSide||0)*(1-1/sy),54*(1-sy))
+ c.scale(1/sy,sy)
+ if(b.charging){
+  c.beginPath();c.arc(0,0,62,-tau/4,-tau/4+tau*Math.min(1,(n-b.land)/(120*b.period)))
+  c.strokeStyle=col;c.lineWidth=6;c.stroke()
+ }
  if(icon==='sun'){
   c.save();c.rotate(n*.016)
   for(let j=0;j<10;j++){
@@ -10095,7 +10300,7 @@ function raceOrb(c,name,x,y,r,n=0,b={}){
  dot(c,0,0,52,col)
  c.beginPath();c.arc(0,0,45,.25,2.75);c.strokeStyle='#24133829';c.lineWidth=11;c.stroke()
  c.beginPath();c.arc(0,0,52,0,tau);c.strokeStyle=ink;c.lineWidth=5;c.stroke()
- c.beginPath();c.arc(0,0,40,3.84,4.56);c.strokeStyle='#ffffffbb';c.lineWidth=5;c.stroke()
+ c.beginPath();c.arc(0,0,40,3.84+(b.rotation||0),4.56+(b.rotation||0));c.strokeStyle='#ffffffbb';c.lineWidth=5;c.stroke()
  if(icon==='fib'){c.rotate(n*.015);spiral(c)}
  else if(icon==='die'){
   c.rotate(Math.max(0,1-(n-(b.land||-80))/34)*tau)
@@ -10114,7 +10319,7 @@ function raceOrb(c,name,x,y,r,n=0,b={}){
  }else if(icon==='sun'){dot(c,0,0,30,'#ffb326',5);dot(c,0,0,18,'#fff8a8')}
  else if(icon==='grow'){line(c,[[-24,0],[24,0]],ink,10);line(c,[[0,-24],[0,24]],ink,10)}
  else if(icon==='drill'){line(c,[[-25,-12],[0,12],[25,-12]],ink,10)}
- else txt(c,icon==='phi'?'φ':icon,0,1,icon==='phi'?76:51,ink,76)
+ else if(!emblem(c,icon,b,n,col))txt(c,icon==='phi'?'φ':icon,0,1,icon==='phi'?76:51,ink,76)
  c.restore()
 }
 function checker(c,y,fg,bg){
@@ -10126,13 +10331,15 @@ function raceDraw(c,m,post,view){
  const wide=m.config.wide,n=m.tick+post,night=view.night
  const W=c.canvas.width,H=c.canvas.height
  const paper=night?'#161a21':'#ffffff',fg=night?'#f2f2f3':'#14161b'
- const gap=wide?74:28,w=wide?632:484,edge=(W-gap-2*w)/2
- const base=wide?453:868,head=wide?196:355
+ const gap=wide?60:22,w=wide?838:516,edge=(W-gap-2*w)/2
+ const base=wide?534:920,head=wide?211:362
  const [a,b]=m.lanes,lag=Math.min(a.scroll,b.scroll)/170,lead=Math.max(a.scroll,b.scroll)/170
  const camera=Math.max(0,lag-1)
- const pitch=Math.min(wide?119:168,(H-base-(wide?151:281))/(Math.max(3,lead-camera)+1))
+ const pitch=Math.min(wide?132:188,(H-base-(wide?135:260))/(Math.max(2,lead-camera)+1))
  const floor=k=>base+(k-camera)*pitch
- const bar=wide?65:82
+ const bar=wide?64:78
+ const q=Math.min(1,Math.max(0,(post-28)/56)),ease=q*q*(3-2*q)
+ let champion
  c.save();c.lineCap=c.lineJoin='round'
  box(c,0,0,W,H,night?'#101216':'#f5f1e8')
  function condensed(text,x,y,size,col,maxWidth,stroke=0){
@@ -10167,7 +10374,7 @@ function raceDraw(c,m,post,view){
   }
   const end=floor(m.walls.length)
   if(end<H){
-   c.save();c.translate(0,end);c.scale(w/500,w/500)
+   c.save();c.translate(0,end);c.scale(w/500,wide?.84:1)
    checker(c,0,fg,paper);checker(c,75,paper,fg);c.restore()
   }
   for(const e of l.impacts){
@@ -10181,12 +10388,12 @@ function raceDraw(c,m,post,view){
    c.restore()
   }
   for(const p of balls){
-   const r=p.r*(wide?.65:.80)
+   const r=p.r*(wide?.74:.78)
    const px=x=>r+(x-p.r)*(w-2*r)/(500-2*p.r)
    // Ease the very top of a high arc into the free space under the name.
    const py=y=>{
     const actual=floor((y+p.r-950)/170)-r
-    const ceiling=head+r+6,room=wide?84:138
+    const ceiling=head+r+6,room=wide?49:75
     return actual>=ceiling+room?actual:ceiling+room*Math.exp((actual-ceiling-room)/room)
    }
    const x=px(p.x),y=py(p.y)
@@ -10198,6 +10405,7 @@ function raceDraw(c,m,post,view){
    }
    const stage=Math.min(1,Math.log10(p.power)/7)
    signature(c,l,p,x,y,r,n,stage,fg)
+   racePower(c,l,p,x,y,r,n,px,py,floor,w,fg)
    if(p.beam&&n-p.beam<18){
     line(c,[[x,y],[x,floor(p.beamLevel)]],color,21+stage*33);line(c,[[x,y],[x,floor(p.beamLevel)]],'#fff6bf',7+stage*13)
    }
@@ -10216,6 +10424,10 @@ function raceDraw(c,m,post,view){
    if(l.icon==='drill'&&p.taps){
     for(let j=0;j<5;j++)line(c,[[x-25+j*12,y+r],[x-32+j*15,y+r+12+(n+j*7)%22]],color,6)
    }
+   if(m.over&&m.winner===i&&p===ball&&q>0){
+    champion={name:l.name,x:edge+i*(w+gap)+x,y,r,p}
+    continue
+   }
    const drill=l.icon==='drill'&&p.taps
    raceOrb(c,l.name,x+(drill?Math.sin(n*2)*4:0),y+(drill?Math.cos(n)*6:0),r,n,p)
    if(l.icon==='bolt'&&n-p.wall<20){
@@ -10226,9 +10438,9 @@ function raceDraw(c,m,post,view){
   c.restore()
   const titleY=wide?67:156
   condensed(l.name,mid,titleY,wide?72:76,color,w-34,wide?5:6)
-  const rule=l.name==='Factorial'?'Next factor ×'+(ball.hits+2):l.name==='Square'?(2**Math.min(ball.hits,23)).toLocaleString('en-US')+'²':l.name==='Fibonacci'&&ball.hits>1&&ball.power<1e14?fmt(ball.power-ball.prev)+' + '+fmt(ball.prev):l.name==='Golden Ratio'?'Multiply by 1.618…':l.rule
+  const rule=ball.charging?'Charging • hit follows':l.chilled?'Frozen • next hit breaks':l.icon==='fuse'&&ball.hits%3===2?'Armed • ×5':l.icon==='carry'&&ball.spare?'Saved '+fmt(ball.spare):l.icon==='prism'&&ball.rays?'Stored rays: '+ball.rays:l.name==='Factorial'?'Next factor ×'+(ball.hits+2):l.name==='Square'?(2**Math.min(ball.hits,23)).toLocaleString('en-US')+'²':l.name==='Fibonacci'&&ball.hits>1&&ball.power<1e14?fmt(ball.power-ball.prev)+' + '+fmt(ball.prev):l.name==='Golden Ratio'?'Multiply by 1.618…':l.rule
   txt(c,rule,mid,titleY+(wide?61:84),wide?31:34,fg,w-31,600)
-  const power=l.name==='Drill'&&ball.taps?ball.tapPower:Math.round(ball.power)
+  const power=l.name==='Drill'&&ball.taps?ball.tapPower:impactPower(l,ball)
   condensed('Damage: '+fmt(power),mid,titleY+(wide?103:149),wide?39:46,fg,w-44)
   for(const x of [0,w])box(c,x-5,0,10,H,fg)
   c.restore()
@@ -10241,12 +10453,22 @@ function raceDraw(c,m,post,view){
   condensed(m.config.layers?'Break all '+m.walls.length+' layers':'First to break '+fmt(m.walls.at(-1)),W/2,y+3,wide?58:61,'white',width-60)
   c.restore()
  }
- if(m.over){
-  const winner=m.lanes[m.winner],p=Math.min(1,post/26)
-  c.translate(W/2,wide?320:568)
-  const size=.9+.1*(1-(1-p)**3)
-  c.scale(size,size);box(c,-420,-72,840,144,ink,0,15)
-  condensed(winner?winner.name+' wins!':'Tie!',0,4,85,winner?.color||'white',790)
+ if(m.over&&q>0){
+  // Battle's 28-tick hold, 56-tick smoothstep and 61-tick title reveal.
+  c.save();c.globalAlpha=ease*.92
+  box(c,0,0,W,H,paper);c.restore()
+  const cx=W/2,cy=H*.445
+  if(champion){
+   const {name,x,y,r,p}=champion
+   const size=r+(110-r)*ease+5*ease*Math.sin(n*7/120)
+   raceOrb(c,name,x+(cx-x)*ease,y+(cy-y)*ease,size,n,p)
+  }
+  if(post>61){
+   c.globalAlpha=Math.min(1,(post-61)/24)
+   const winner=m.lanes[m.winner]
+   condensed(winner?winner.name.toUpperCase()+' WINS':'DRAW',cx,champion?cy+209:cy,wide?108:102,winner?.color||fg,W*.88,winner?8:0)
+   txt(c,(m.tick/120).toFixed(2)+' s',cx,champion?cy+300:cy+93,48,fg,W*.8,700)
+  }
  }
  c.restore()
 }
@@ -10336,9 +10558,167 @@ function signature(c,l,b,x,y,r,n,stage,fg){
  }
  c.restore()
 }
+function emblem(c,id,b,n,col){
+ const stroke=(...p)=>line(c,p,ink,7)
+ const ring=(r,start,end)=>{c.beginPath();c.arc(0,0,r,start,end);c.strokeStyle=ink;c.lineWidth=6;c.stroke()}
+ switch(id){
+ case 'tempo':
+  for(const y of [-13,9])stroke([-20,y-5],[0,y+10],[20,y-5])
+  break
+ case 'fuse':
+  dot(c,-3,6,21,ink);stroke([3,-13],[11,-27],[24,-22]);dot(c,24,-22,7,'#fff5a3')
+  break
+ case 'echo':
+  dot(c,-22,0,6,ink);for(const r of [15,30,45]){c.save();c.translate(-17,0);ring(r,-.71,.71);c.restore()}break
+ case 'magnet':
+  c.rotate(Math.PI);ring(20,0,Math.PI)
+  for(const d of [-20,20]){box(c,d-6,-22,12,27,ink);box(c,d-6,-23,12,11,'white')}
+  break
+ case 'carry':
+  box(c,-25,-9,50,31,ink,0,5);line(c,[[-12,-9],[-12,-20],[12,-20],[12,-9]],ink,6)
+  box(c,-4,0,8,15,col);box(c,-10,4,20,6,col);break
+ case 'saw':
+  c.rotate(b.rotation||0)
+  for(let j=0;j<10;j++){c.rotate(tau/10);stroke([0,37],[0,59],[12,48])}
+  dot(c,0,0,22,'#ebf2ff',5);dot(c,0,0,9,ink);break
+ case 'comet':
+  for(const z of [-18,0,18])line(c,[[z,-23],[z-11,3]],ink,6)
+  dot(c,-5,10,16,'#fff5bf',5);break
+ case 'portal':
+  for(let i=0;i<2;i++){ring(25,.2,2.52);stroke([-19,3],[-21,16],[-8,17]);c.rotate(Math.PI)}
+  dot(c,0,0,9,'white');break
+ case 'frost':
+  for(let j=0;j<6;j++){c.rotate(tau/6);line(c,[[0,0],[0,31]],ink,5);line(c,[[-8,20],[0,12],[8,20]],ink,4)}break
+ case 'pascal':
+  for(let j=0;j<3;j++)for(let k=0;k<=j;k++)dot(c,(k-j/2)*22,j*19-19,7,j===2&&k===1?'white':ink)
+  break
+ case 'prism':
+  stroke([0,-28],[-28,19],[28,19],[0,-28]);line(c,[[-29,0],[3,0],[30,9]],'white',5);break
+ case 'pendulum':
+  stroke([-22,-20],[22,-20],[0,-20],[12,12]);dot(c,12,14,13,ink);break
+ default:return false
+ }
+ return true
+}
+function racePower(c,l,p,x,y,r,n,px,py,floor,w,fg){
+ const col=l.color,stage=Math.min(1,p.hits/22)
+ const stroke=(a,b,d,e,color,width=5)=>line(c,[[a,b],[d,e]],color,width)
+ const surface=floor(l.level)
+ const oval=(u,v,rx,ry,color,width=5)=>{
+  c.beginPath();c.ellipse(u,v,rx,ry,0,0,tau);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ c.save()
+ switch(l.icon){
+ case 'tempo':
+  for(let j=0;j<1+Math.floor(3*stage);j++){
+   const h=y-r-12-j*13
+   line(c,[[x-13,h-6],[x,h],[x+13,h-6]],col,4)
+  }
+  break
+ case 'fuse':{
+  const count=p.hits%3
+  for(const d of [-1,1])dot(c,x+d*11,y-r-12,7,count>=(d<0?1:2)?'#ffb21f':col,3)
+  if(count===2)for(let j=0;j<7;j++){
+   const a=j*tau/7+n*.086
+   stroke(x+r*Math.cos(a),y+r*Math.sin(a),x+(r+13)*Math.cos(a),y+(r+13)*Math.sin(a),'#f18d23')
+  }
+  if(p.blast&&n-p.blast.n<39){
+   const u=(n-p.blast.n)/39
+   c.globalAlpha=1-u
+   for(let j=0;j<13;j++){
+    const a=j*Math.PI/12,h=(68+70*stage)*(1+.22*Math.cos(j*7))
+    stroke(px(p.blast.x)+h*.45*u*Math.cos(a),floor(p.blast.level)-h*.45*u*Math.sin(a),px(p.blast.x)+h*u*Math.cos(a),floor(p.blast.level)-h*u*Math.sin(a),j%2?col:'#efa31b',9)
+   }
+  }
+  break
+ }
+ case 'echo':
+  if(p.echo){
+   const u=(n-p.echo.start)/35
+   c.globalAlpha=.35+u*.44
+   const v=surface-r-135*Math.sin(Math.PI*u)
+   for(const j of [0,10])oval(px(p.echo.x),v,r+j,r+j,col)
+  }
+  break
+ case 'magnet':
+  for(const o of p.shards||[])if(!o.spent){
+   c.save();c.translate(px(o.x),py(o.y));c.rotate(Math.atan2(y-py(o.y),x-px(o.x)))
+   box(c,-11,-6,22,12,'#a2aebf',3,3);c.restore()
+  }
+  for(let j=0;j<p.iron;j++){
+   c.save();c.translate(x,y);c.rotate(Math.PI+(j-(p.iron-1)*.5)*.48)
+   box(c,-7,r+4,14,9,'#dbe2ef',3,2);c.restore()
+  }
+  break
+ case 'carry':
+  if(p.spare){
+   const coins=Math.min(5,Math.ceil(Math.log10(1+p.spare)))
+   for(let j=0;j<coins;j++)box(c,x-17,y-r-14-j*8,34,9,'#eab849',3,4)
+  }
+  break
+ case 'saw':
+  if(p.skate){
+   const sign=-Math.sign(p.vx)
+   for(let i=0;i<7;i++){
+    const len=(n*7+i*23)%67
+    stroke(x+sign*len,surface-len*(i%3)*.4,x+sign*(len+9),surface-len*(i%3)*.4-6,'#eea129',4)
+   }
+  }
+  break
+ case 'comet':
+  for(const o of p.rocks||[]){
+   const u=px(o.x),v=py(o.y+r)
+   stroke(u,v-52,u,v,col+'80',13);dot(c,u,v,12,col,3);dot(c,u-3,v-4,4,'#fff8cc')
+  }
+  break
+ case 'portal':
+  if(p.gate&&n-p.gate.n<52){
+   c.globalAlpha=1-(n-p.gate.n)/52
+   for(const [u,v] of [[px(p.gate.x),floor(p.gate.level)-6],[px(500-p.gate.x),py(l.scroll+480+p.r)]]){
+    oval(u,v,58,12,fg,12);oval(u,v,58,12,col,7)
+   }
+  }
+  break
+ case 'frost':
+  if(l.chilled)for(let j=1;j<=9;j++){
+   const u=w*j/10
+   line(c,[[u-8,surface],[u,surface-15-9*Math.sin(j)],[u+8,surface]],col,7)
+  }
+  if(p.shatter&&n-p.shatter.n<37){
+   const t=(n-p.shatter.n)/37;c.globalAlpha=1-t
+   for(let j=1;j<12;j++){
+    const u=w*j/12,v=floor(p.shatter.level)-Math.sin(t*Math.PI)*(35+j%4*21)
+    line(c,[[u-5,v],[u,v-15],[u+6,v+3],[u-5,v]],col,4)
+   }
+  }
+  break
+ case 'pascal':{
+  const depth=1+Math.min(3,Math.floor(p.hits/3))
+  for(let j=0;j<depth;j++)for(let k=0;k<=j;k++)dot(c,x+(k-j*.5)*16,y-r-12-(depth-j-1)*14,5,col)
+  break
+ }
+ case 'prism':
+  for(let j=0;j<(p.rays||0);j++)stroke(x-16+8*j,y-r-5,x-24+12*j,y-r-31,['#ed695e','#5faabf','#e59f48','#9e74dc','#76bd8d'][j],6)
+  if(p.flash&&n-p.flash.n<24){
+   c.globalAlpha=1-(n-p.flash.n)/24
+   for(let j=0;j<p.flash.count;j++){
+    const u=w*(j+1)/(p.flash.count+1)
+    stroke(x,y,u,floor(p.flash.level),['#ed695e','#5faabf','#e59f48','#9e74dc','#76bd8d'][j],8)
+   }
+  }
+  break
+ case 'pendulum':
+  if(p.bob){
+   const radius=p.bob.r*r/p.r,u=p.bob.x*w/500,v=Math.min(surface-radius,py(p.bob.y+p.bob.r-p.r)+r-radius)
+   stroke(x,y,u,v,fg,5);dot(c,u,v,radius,col,4);dot(c,u-radius*.27,v-radius*.29,radius*.18,'white')
+  }
+  break
+ }
+ c.restore()
+}
 
 return {raceOrb,raceDraw}})()
-const {raceSound}=(()=>{
+const {raceSound,scoreLength}=(()=>{
 // Short stereo mallets, material transients and a pitched glass tail. One score for live and MP4.
 function raceSound(e){
  const win=e.kind==='win',breaks=e.kind==='break',soft=e.kind==='wall',icon=racers[e.name][4]
@@ -10390,24 +10770,76 @@ function raceSound(e){
     case 'drill':timbre=.5*(noise+sin(121+t*410))*(1+Math.sin(360*t));break
     case 'pack':timbre=.4*sin(f*1.25)+.43*sin(f*1.5);break
     case 'sun':timbre=.7*noise*Math.sin(26*t)+.46*sin(370+2050*t);break
+    case 'tempo':timbre=.59*sin(790+strength*970)*Math.exp(-40*t);break
+    case 'fuse':timbre=e.hits%3===2?1.7*noise+.86*sin(79-95*t):sin(720)*.46;break
+    case 'echo':timbre=.62*sin(f*2)*(t<.06?1:Math.exp(-23*(t%.06)));break
+    case 'magnet':timbre=.43*sin(f*3.3)+.29*sin(f*4.61);break
+    case 'carry':timbre=.49*sin(1280)+.37*sin(1710);break
+    case 'saw':timbre=.64*noise*(.55+.45*sin(143+strength*92));break
+    case 'comet':timbre=.65*sin(730-1680*t)+.23*noise;break
+    case 'portal':timbre=.58*sin(231+2200*t);break
+    case 'frost':timbre=.47*sin(2110)*Math.exp(-25*t)+.36*click;break
+    case 'pascal':timbre=.48*sin(f*1.5)+.49*sin(f*2.25);break
+    case 'prism':timbre=.31*(sin(f*2)+sin(f*3)+sin(f*4));break
+    case 'pendulum':timbre=.82*sin(182-86*strength)+.31*sin(451);break
     case 'grow':timbre=1.05*sin(138-62*strength-135*t);break
    }
    v=v*.76+z*timbre*Math.exp(-11*t)
   }
   left[i]=v*env*vol*(1-pan);right[i]=v*env*vol*(1+pan)
  }
- return e.song?piano(e,[left,right]):[left,right]
+ const score=Object.hasOwn(scores,e.song)?scores[e.song]:null
+ if(!score)return [left,right]
+ const key=score.notes[e.note]
+ if(key==null){
+  for(const a of [left,right])for(let i=0;i<a.length;i++)a[i]*=win?.56:.25
+  return [left,right]
+ }
+ // A scored collision replaces the pitched impact. No backing track, chord
+ // or extra onset. The two lanes lightly pan successive notes.
+ const type=score.instrument==='drums'?(key===38?'clap':'boot'):score.instrument
+ const a=type==='piano'?pianoKey(key):voice(type,key,type==='brass'?.49:.37)
+ const gain=type==='piano'?.86:type==='chip'?1.22:1
+ return [1-pan*.38,1+pan*.38].map(g=>Float32Array.from(a,x=>x*g*gain))
 }
 
-// Original arrangements, advanced by impacts rather than a background clock.
-// [MIDI bass, right hand phrase]. A zero bass leaves room for the pickup.
+// Lead lines in onset order. At a chord take one voice. Mutopia Project
+// 931, 1888, 941 (public domain) and 1700, Canon in D, Jim Paterson,
+// www.mfiles.co.uk, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+// https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700
+const part=(instrument,...sections)=>({instrument,notes:sections.flat(Infinity)})
+const repeat=(count,...sections)=>Array(count).fill(sections)
+const bass=[40,40,43,40,38,36,35],turn=[40,40,43,40,38,36,38,36,35]
+const climb=[43,43,43,43,45,45,45,45],high=[52,52,55,52,50,48,47]
+// Trade between the bass figure and a higher synth answer. The second
+// verse changes register and the final one resolves back to the low tonic.
+const answer=[59,59,62,59,57,55,52]
+const verse=[bass,answer,high,turn,bass,answer,high,turn,climb]
+const chorus=[high,turn,high,turn]
+const solo=[[64,67,69,67,64,62,60,59],[64,67,69,71,69,67,64,62,60,59],[64,64,67,64,62,60,59],[64,64,67,64,62,60,62,60,59]]
+const guitar=[55,58,60,55,58,61,60,55,58,60,58,55]
+const gVerse=[[43,50,53,55,53,50,43,46],[48,55,58,60,58,55,48,46],[43,50,53,55,53,50,43,46],[43,50,53,55,53,50,46,43]]
+const gHook=[[48,48,55,58,56,56,51,48],[43,50,53,55,53,50,46,43],[48,48,55,58,56,56,51,48]]
+const gSolo=[[67,70,72,73,72,70,67,65,63,60],[62,65,67,70,72,70,67,65,67],[75,74,72,70,67,70,72,73,72,70],[67,65,63,62,60,58,55]]
+const folkA=[76,71,72,74,72,71,69,69,72,76,74,72,71,72,74,76,72,69,69,74,77,81,79,77,76,72,76,74,72,71,71,72,74,76,72,69,69]
+const folkB=[64,60,62,59,60,57,56,59,64,60,62,59,60,64,69,69,68]
+const galop=[60,65,65,67,69,72,70,69,67,67,67,69,70,74,72,70,69,65,65,67,69,72,70,69,67,72,69,67,65]
+const run=[72,74,76,77,76,74,72,70,69,70,72,74,72,70,69,67,65,67,69,70,72,74,76,77,79,81,82,84,82,81,79,77]
+const stomp=[36,36,38]
 const scores={
- elise:[[0,76,75,76,75,76,71,74,72],[45,69,60,64,69],[40,71,64,68,71],[45,72,64,76,75,76,75,76,71,74,72],[45,69,60,64,69],[40,71,64,72,71],[45,69,71,72,74],[48,76,67,77,76],[43,74,65,76,74],[45,72,64,74,72],[40,71,64,76,64,76,76]],
- joy:[[48,64,64,65,67],[43,67,65,64,62],[48,60,60,62,64],[43,64,62,62],[48,64,64,65,67],[43,67,65,64,62],[48,60,60,62,64],[48,62,60,60],[43,62,62,64,60],[43,62,64,65,64,60],[43,62,64,65,64,62],[43,60,62,55],[48,64,64,65,67],[43,67,65,64,62],[48,60,60,62,64],[48,62,60,60]],
- star:[[48,60,60,67,67],[41,69,69,67],[41,65,65,64,64],[43,62,62,60],[48,67,67,65,65],[48,64,64,62],[48,67,67,65,65],[48,64,64,62],[48,60,60,67,67],[41,69,69,67],[41,65,65,64,64],[43,62,62,60]],
- canon:[[38,66,62,69,74],[45,64,61,69,73],[47,62,59,66,71],[42,61,57,66,69],[43,59,55,62,67],[38,57,54,62,66],[43,59,55,62,67],[45,61,57,64,69],[38,74,73,71,69],[45,67,66,67,64],[47,66,64,62,61],[42,59,57,59,61],[43,62,61,59,57],[38,55,54,55,52],[43,55,59,62,67],[45,69,67,66,64]]
+ elise:part('piano',[76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,69,72,72,72,65,69,72,77,76,76,74,82,81,81,79,77,76,74,72,70,69,70,69,67,69,70,72,74,75,76,76,77,69,72,74,71,72,79,67,79,69,79,71,79,72,79,74,79,76,79,84,83,81,79,77,76,74,79,77,74,72,79,67,79,69,79,71,79,72,79,74,79,76,79,84,83,81,79,77,76,74,79,77,74,76,77,76,75,76,71,76,75,76,71,76,75,76,71,76,75,76,71,76,75,76,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,73,74,76,77,77,77,76,74,72,71,69,69,69,72,71,69,73,74,76,77,77,77,77,75,74,72,70,69,68,68,69,71,57,60,64,69,72,76,74,72,71,69,72,76,81,84,88,86,84,83,81,84,88,93,96,100,98,96,95,94,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69]),
+ joy:part('piano',[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60,62,55,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60]),
+ star:part('piano',[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60]),
+ canon:part('piano',[74,73,71,69,67,66,67,71,66,57,62,66,71,74,71,73,78,76,74,73,71,69,71,73,73,74,73,74,62,61,69,64,66,62,74,73,71,73,66,69,71,67,66,64,67,66,64,62,73,71,69,67,66,64,67,66,64,62,61,59,57,55,54,55,54,57,64,64,62,62,61,61,59,59,57,57,55,55,57,57,59,71,76,74,73,71,69,67,69,66,67,67,67,69,67,66,64,64,64,66,64,62,61,57,55,61,59,57,61,71,66,61,59,57,59,64,59,57,69,71,66,64,67,62,66,61,64,59,62,57,61,55,59,61,57,59,54,55]),
+ king:part('pluck',[66,35,37,38,40,42,38,42,41,37,41,40,36,40,35,37,38,40,42,38,42,47,45,42,38,42,45,47,49,50,52,54,50,54,53,49,53,52,48,52,47,49,50,52,54,50,54,59,57,54,50,54,57,42,44,46,47,49,46,49,50,46,50,49,46,49,42,44,46,47,49,46,49,50,46,50,49,54,56,58,59,61,58,61,62,58,62,61,58,61,54,56,58,59,61,58,61,62,58,62,61,35,37,38,40,42,38,42,41,37,41,40,36,40,35,37,38,40,42,38,42,47,45,42,38,42,45,47,49,50,52,54,50,54,53,49,53,52,48,52,47,49,50,52,54,50,54,59,57,54,50,54,57,59,61,62,64,66,62,66,65,61,65,64,60,64,59,61,62,64,66,62,66,71,69,66,62,66,69,62,71,73,74,76,78,74,78,77,73,77,76,72,76,71,73,74,76,78,74,78,83,81,78,74,78,81,74,66,68,70,71,73,70,73,74,70,74,73,70,73,66,68,70,71,73,70,73,74,70,74,73,70,78,80,82,83,85,82,85,86,82,86,85,82,85,78,80,82,83,85,82,85,86,82,86,85,82,59,61,62,64,66,62,66,65,61,65,64,60,65,59,61,62,64,66,62,66,71,69,66,64,66,69,64,71,73,74,76,78,74,78,77,73,77,76,72,76,71,73,74,76,78,74,78,83,78,74,78,83,71,83,85,86,88,90,86,90,89,85,89,88,84,88,83,85,86,88,90,86,90,95,93,90,86,90,93,83,85,86,88,90,86,90,89,85,89,88,84,88,83,85,86,88,90,86,90,95,93,90,86,90,93,90,92,94,95,97,94,97,98,94,98,97,94,97,90,91,94,95,97,94,97,98,94,98,97,90,92,94,95,97,94,97,99,94,99,97,94,97,90,91,94,95,97,94,97,98,94,98,97,83,85,86,88,90,86,90,89,85,89,88,84,88,83,85,86,88,90,83,90,95,93,90,86,90,93,83,85,86,88,90,86,90,89,85,89,88,84,88,83,85,86,88,90,86,90,95,90,86,90,95,83,92,93,94,95,92,93,94,95,71,73,74,76,78,74,78,83,82,78,82,85,83,92,93,94,95,92,93,94,95,83,85,86,88,90,86,90,95,94,90,94,97,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95,92,93,94,95]),
+ fifth:part('brass',[67,67,67,63,65,65,65,62,67,67,67,63,68,68,68,67,75,75,75,72,67,67,67,62,68,68,68,67,77,77,77,74,79,79,77,75,63,63,65,74,79,79,77,75,63,63,65,74,79,79,77,75,72,79,68,68,68,65,68,68,68,65,62,62,62,59,56,56,56,55,43,43,43,63,68,68,68,65,62,62,62,59,56,56,56,55,74,74,74,63,67,72,72,72,48,48,48,71,71,71,74,74,48,48,48,72,72,72,75,75,74,74,77,77,76,76,79,79,77,77,80,80,79,79,82,82,80,80,84,84,83,83,86,84,87,87,87,84,79,79,79,75,72,67,67,63,60,60,60,59,89,86,86,83,79,77,77,74,71,67,65,62,59,60,60,60,87,87,87,84,81,81,81,78,75,75,75,72,69,69,69,69,70,70,75,74,75,77,46,72,46,72,70,70,75,74,75,77,46,72,46,72,70,70,75,74,75,77,46,72,46,72,70,70,72,73,72,70,48,72,48,70,68,73,75,77,75,73,51,75,51,73,72,75,77,78,57,77,57,75,77,78,58,77,58,75,77,78,59,77,59,75,77,78,60,77,60,75,77,78,60,77,60,78,81,60,82,84,82,80,80,79,77,75,75,74,72,74,77,75,70,67,74,72,68,65,72,70,67,63,58,81,82,81,82,81,82,81,82,84,82,80,80,79,77,75,75,74,72,74,77,75,70,67,74,72,68,65,72,70,67,63,58,70,82,82,75,79,79,79,74,82,82,82,79,75,75,75,70,77,77,77,79,79,79,79,74,82,82,82,79,75,75,75,70,82,82,82,82,82,82,82,82,86,86,86,87,70,70,70,67,61,61,61,60,72,72,72,68,73,73,73,72,80,80,80,77,61,61,61,60,72,72,72,67,73,73,73,72,82,82,82,79,61,61,61,60,84,84,82,80,68,68,70,79,84,84,82,80,68,68,70,79,84,84,82,80,80,80,79,77,77,77,75,74,74,74,72,71,67,67,65,75,75,75,77,79,67,67,65,75,75,75,77,79,67,67,65,75,63,63,62,81,60,82,58,84,57,85,55,86,74,74,72,70,67,67,69,69,74,74,72,70,79,79,81,69,62,74,60,70,79,79,81,82,67,69,70,72,78,81,82,84,66,69,70,72,78,81,82,84,69,70,72,74,79,82,84,86,67,70,72,74,79,82,84,86,82,84,86,87,78,78,78,87,87,88,88,88,88,79,79,79,88,88,86,86,86,86,85,85,85,86,86,86,86,86,86,79,81,74,72,69,66,72,72,72,78,78,81,86,86,83,79,79,79,72,74,67,77,74,71,71,71,71,71,71,74,79,79,76,84,84,84,77,79,64,65,77,79,64,65,72,73,66,69,75,73,70,71,71,73,73,73,61,73,61,73,61,74,62,74,62,74,62,74,62,74,74,74,71,72,69,74,62,74,62,74,62,74,62,56,56,56,53,80,80,80,77,56,56,56,53,80,80,80,77,56,56,56,53,80,80,80,77,80,80,80,77,80,80,80,77,79,79,79,75,77,77,77,74,67,67,67,63,68,68,68,67,75,75,75,72,67,67,67,67,68,68,68,67,77,77,77,74,79,79,77,75,63,63,65,74,79,79,77,75,63,63,65,74,79,79,77,75,72,79,68,68,68,65,62,62,62,59,56,56,56,55,43,43,43,63,68,68,68,65,62,62,62,59,56,56,56,55,71,71,71,72,67,72,72,72,71,71,71,74,74,72,72,72,75,75,74,74,77,77,76,76,79,79,77,77,80,80,79,79,82,82,80,80,84,84,83,83,86,84,87,87,87,84,79,79,79,75,72,67,67,63,60,60,60,59,89,86,86,83,79,77,77,74,71,67,65,62,59,60,60,60,87,87,87,84,81,81,81,78,75,75,75,72,69,69,69,66,67,67,72,71,72,74,43,69,43,69,67,67,72,71,72,74,43,69,43,69,67,70,72,73,72,70,48,72,48,70,69,72,74,75,74,72,50,74,50,72,71,77,79,80,56,79,56,77,79,80,57,79,57,77,79,80,62,79,62,77,79,80,62,79,62,78,79,81,62,79,62,78,79,81,79,78,79,78,79,78,79,79,81,79,77,77,76,74,72,72,71,69,71,74,72,67,64,71,69,65,62,69,67,64,60,55,78,79,78,79,78,79,78,79,81,79,77,77,76,74,72,72,71,69,71,74,72,67,64,71,69,65,62,69,67,64,60,55,67,79,79,72,76,76,76,72,79,79,79,76,72,72,72,67,74,74,74,76,76,76,76,72,79,79,79,76,72,72,72,67,79,79,79,79,79,79,79,79,83,83,83,84,72,72,72,72,84,72,84,72,84,72,85,68,68,68,85,85,85,85,65,65,65,68,87,87,87,87,69,69,69,87,87,87,87,72,72,72,75,67,67,67,63,71,72,74,75,77,79,80,79,80,79,80,79,63,71,72,74,75,77,79,80,79,80,79,80,79,80,79,82,80,79,77,80,79,77,75,79,77,75,74,77,75,74,72,75,74,72,70,74,72,70,68,72,70,68,67,70,68,65,67,63,67,62,67,63,67,65,67,63,67,65,67,67,72,68,72,67,72,68,72,71,77,72,77,71,77,72,77,74,79,75,72,74,75,77,74,75,77,79,75,77,79,80,77,79,81,83,79,81,83,84,79,80,75,77,74,75,77,79,78,79,67,72,74,75,77,74,63,65,67,63,77,79,80,77,71,72,74,71,72,74,75,72,71,72,74,71,72,74,75,74,72,70,68,67,68,67,72,72,80,79,79,75,79,79,75,74,72,70,68,67,72,72,68,67,80,79,79,79,79,79,72,79,79,79,79,74,74,74,74,75,77,74,75,55,77,55,72,79,79,79,79,79,79,79,79,79,75,77,77,77,74,67,67,67,63,68,68,68,67,75,75,75,72,67,67,67,63,68,68,68,67,75,75,75,72,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,79,83,84,83,84,71,72]),
+ army:part('bass',bass,high,verse,chorus,verse.flat().map(k=>k+12),chorus,solo,climb,verse,chorus,high,turn,40),
+ smoke:part('guitar',guitar,guitar,repeat(2,gVerse,gVerse,gHook,guitar),gSolo,gVerse,gVerse,gHook,guitar,gSolo,guitar,43),
+ arcade:part('chip',folkA,folkB,folkA),
+ cancan:part('reed',galop,run,galop,run.map(x=>x-12),galop,65,69,72,77),
+ stomp:part('drums',repeat(8,stomp),36,36,38,38,repeat(7,stomp),36,38,36,38,repeat(8,stomp),38,36,36,36,38,36)
 }
-const melodies=Object.fromEntries(Object.entries(scores).map(([k,seq])=>[k,seq.flatMap(([bass,...keys])=>keys.map((key,j)=>({key,bass:j?0:bass})))]))
+function scoreLength(song){return Object.hasOwn(scores,song)?scores[song].notes.length:0}
 const samples=new Map()
 function pianoKey(key){
  if(samples.has(key))return samples.get(key)
@@ -10432,33 +10864,37 @@ function pianoKey(key){
  samples.set(key,data)
  return data
 }
-function piano(e,fx){
- const seq=melodies[e.song]
- if(!seq)return fx
- if(e.note==null&&e.kind!=='win'){for(const a of fx)for(let i=0;i<a.length;i++)a[i]*=.26;return fx}
- const win=e.kind==='win'
- const out=[new Float32Array(win?69600:68000),new Float32Array(win?69600:68000)]
- for(let j=0;j<2;j++)for(let i=0;i<fx[j].length;i++)out[j][i]+=fx[j][i]*(win?0:e.kind==='wall'?.2:.31)
- function key(k,gain,delay=0){
-  const a=pianoKey(k)
-  for(let j=0;j<2;j++){
-   const v=gain*(e.i===j?1.1:.9)
-   for(let i=0;i<a.length&&i+delay<out[j].length;i++)out[j][i+delay]+=v*a[i]
+const waveCache=new Map()
+function voice(type,key,duration){
+ const id=[type,key,duration].join('/')
+ if(waveCache.has(id))return waveCache.get(id)
+ const a=new Float32Array(Math.round(duration*48000))
+ const hz=440*2**((key-69)/12)
+ let rng=127*key+17,prev=0,body=0
+ for(let i=0;i<a.length;i++){
+  const t=i/48000,x=t*hz*2*Math.PI
+  const s=Math.sin
+  rng=(Math.imul(rng,1664525)+1013904223)>>>0
+  const noise=rng/2147483648-1,hiss=noise-prev;prev=noise
+  body+=.21*(noise-body)
+  let v=0
+  switch(type){
+  case 'chip':v=.15*(s(x)+.34*s(3*x)+.2*s(5*x)+.10*s(7*x));break
+  case 'bass':v=.21*Math.tanh(1.8*s(x)+.7*s(x*2.004)+.25*s(3*x))+.09*noise*Math.exp(-t*140);break
+  case 'guitar':v=.205*Math.tanh(2.4*s(x)+1.8*s(x*3.001)+.95*s(x*2.002)+.33*s(4*x))+.09*body*Math.exp(-t*40);break
+  case 'pluck':v=.19*(s(x)+.66*s(2*x)+.43*s(3*x)+body)*Math.exp(-t*10)+.07*s(x*2);break
+  case 'brass':v=.15*Math.tanh(1.35*s(x)+.82*s(2.008*x)+.7*s(3*x)+.4*s(4*x));break
+  case 'reed':v=.14*(s(x+.03*s(30*t))+.55*s(x*2.002)+.32*s(3*x)+.25*s(1.005*x));break
+  case 'boot':v=(.37*s(375*t+6*(1-Math.exp(-72*t)))+.55*body+.14*s(663*t))*Math.exp(-10*t);break
+  case 'clap':v=(.25*hiss+.55*body+.10*s(1220*t))*Math.exp(-17*Math.max(0,t-.03))*(t<.034?.35+.65*Math.abs(s(t*288)):1);break
   }
+  a[i]=v*Math.min(1,i/(type==='brass'?760:70),(a.length-i)/1152)*Math.exp(-t*1.8)
  }
- if(win){
-  const chord=e.song==='elise'?[45,52,57,60,64,69]:e.song==='canon'?[38,45,50,54,57,62]:[36,43,48,52,55,60]
-  chord.forEach((v,i)=>key(v,.65,i*2760))
- }else if(e.note!=null){
-  const {key:k,bass}=seq[e.note%seq.length]
-  key(k,1)
-  if(bass){key(bass,.57);key(bass+7,.27,1160)}
-  if(e.k>=5&&e.kind==='break')key(k+12,.22,240)
- }
- return out
+ waveCache.set(id,a)
+ return a
 }
 
-return {raceSound}})()
+return {raceSound,scoreLength}})()
 const {speedway}=(()=>{
 
 // Title sequence only. Camera tracks the leaders, then pushes in at the tape.
@@ -11020,8 +11456,10 @@ function installRace({params,pause,restore}){
  <select id="featuredR" aria-label="Featured races"><option value="">Highlights…</option></select>
  <button id="setupR">← Setup</button><button id="swapR">Swap lanes</button><button id="shuffleR">Shuffle</button><button id="again">Replay</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="editR">Layers</button>
- <select id="songR" aria-label="Bounce piano"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup></select>
- <button id="resultR">Skip to finish</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
+ <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
+ <optgroup label="Electronic arrangements"><option value="army">Seven Nation Army · bass</option><option value="smoke">Smoke on the Water · guitar</option></optgroup>
+ <optgroup label="Beats and melodies"><option value="stomp">Stadium stomp · drums</option><option value="arcade">Korobeiniki · arcade</option><option value="king">Mountain King · plucks</option><option value="fifth">Fifth · I · brass</option><option value="cancan">Can-can · reeds</option></optgroup></select>
+ <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to finish</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
  <div id="raceInfo" role="status"></div>
  <dialog id="layersR" aria-labelledby="layerTitle">
  <div class="bar"><h2 id="layerTitle">Custom layers</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
@@ -11038,7 +11476,9 @@ function installRace({params,pause,restore}){
  const shape=$('#shape')
  shape.value=params.get('shape')==='wide'?'wide':'short'
  const song=$('#songR'),editor=$('#layersR'),rows=$('#wallRows'),error=$('#layerError')
- song.value=['elise','joy','canon','star','fx'].includes(params.get('song'))?params.get('song'):'elise'
+ song.value=Array.from(song.options).some(o=>o.value===params.get('song'))?params.get('song'):'elise'
+ let startNote=Math.min(scoreLength(song.value)-1,Number(params.get('note'))>>>0)
+ startNote=Math.max(0,startNote)
  const incoming=params.get('layers')?.split('.').map(Number)
  let custom=validLayers(incoming)?incoming:null
  function markLayers(){
@@ -11097,6 +11537,7 @@ function installRace({params,pause,restore}){
  function sync(){
   if(!active||!location.protocol.startsWith('http'))return
   const q=new URLSearchParams({mode:'race',racer0:selectors[0].value,racer1:selectors[1].value,shape:shape.value,course:preset,song:song.value,raceSeed:seed.value,night:+view.night})
+  if(startNote)q.set('note',startNote)
   if(custom)q.set('layers',custom.join('.'))
   history.replaceState({battleQuery},'','?'+q)
  }
@@ -11120,10 +11561,25 @@ function installRace({params,pause,restore}){
   drive.setAttribute('aria-label',live?'Pause race':m.over?'Replay race':m.tick?'Resume race':'Start race')
   drive.hidden=m.over
   $('#resultR').hidden=m.over;$('#saveR').hidden=!m.over;$('#saveR').disabled=!!job
+  const next=startNote+(m.notes||0),total=scoreLength(song.value)
+  const more=$('#continueR')
+  more.hidden=!m.over||next>=total
+  more.textContent='Continue song · '+(next+1)+'/'+total
   $('#abortR').hidden=!job
   $('#rSound').textContent=mute?'Sound off':'Sound on'
   $('#rLight').textContent=view.night?'Day':'Night'
   if(!job)info.textContent=m.over?(m.winner<0?'Tie':m.lanes[m.winner].name+' wins')+' · '+(m.tick/120).toFixed(2)+' s':live?'First across the line wins':m.tick?'Paused':'Pick two racers and press play'
+ }
+ const rights=document.createElement('small')
+ rights.style.cssText='grid-column:1/-1;text-align:center;color:var(--muted)'
+
+ section.append(rights)
+ function musicInfo(){
+  const length=scoreLength(song.value)
+  rights.hidden=!length
+  rights.textContent=length?'One note per bounce · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  if(['army','smoke'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
+  if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
  const draw=()=>raceDraw(ctx,m,post,view)
  function reset(){
@@ -11132,28 +11588,28 @@ function installRace({params,pause,restore}){
   const wide=shape.value==='wide'
   section.classList.toggle('landscape',wide)
   canvas.width=wide?1920:1080;canvas.height=wide?1080:1920
-  m=race({wide,names:selectors.map(e=>e.value),course:preset,layers:custom,song:song.value==='fx'?null:song.value,seed:+seed.value})
+  m=race({wide,startNote,names:selectors.map(e=>e.value),course:preset,layers:custom,song:song.value==='fx'?null:song.value,seed:+seed.value})
   for(const l of m.lanes){
    const lane=$('#lane'+l.i),icon=document.createElement('canvas')
    icon.width=icon.height=360
    raceOrb(icon.getContext('2d'),l.name,180,165,111)
    lane.querySelector('img').src=icon.toDataURL()
    lane.style.setProperty('--accent',racers[l.name][0])
-   backdrop($('#startR .scenery').children[l.i],l.name,racers[l.name][0],({fib:'∞',phi:'φ',die:'⚄',orbit:'◎',sun:'☀',bolt:'ϟ',drill:'▼',pack:'∴',grow:'✳'})[racers[l.name][4]]||racers[l.name][4],l.i)
+   backdrop($('#startR .scenery').children[l.i],l.name,racers[l.name][0],({fib:'∞',phi:'φ',die:'⚄',orbit:'◎',sun:'☀',bolt:'ϟ',drill:'▼',pack:'∴',grow:'✳',tempo:'»',fuse:'✹',echo:'◉',magnet:'∩',carry:'+',saw:'⚙',comet:'☄',portal:'◎',frost:'❄',pascal:'△',prism:'◭',pendulum:'◒'})[racers[l.name][4]]||racers[l.name][4],l.i)
    lane.querySelector('strong').textContent=l.rule
    lane.querySelector('p').textContent=l.detail
   }
-  sync();buttons();draw()
+  musicInfo();sync();buttons();draw()
  }
  function audio(){
   if(mute)return
   if(!ac){ac=new AudioContext();limiter=ac.createDynamicsCompressor();limiter.threshold.value=-9;limiter.attack.value=.002;limiter.connect(ac.destination)}
   ac.resume()
  }
- function play(e){
+ function play(e,delay){
   const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
-  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter);src.start()
+  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter);src.start(ac.currentTime+delay)
  }
  function toggle(){
   if(m.over)reset()
@@ -11166,7 +11622,7 @@ function installRace({params,pause,restore}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ms<250&&ac&&!mute)for(const e of m.events.slice(from))play(e)
+  if(ms<250&&ac&&!mute)for(const e of m.events.slice(from))play(e,(e.n-m.events[from].n)/120)
   draw()
   if(post>=186){live=false;buttons()}
  }
@@ -11193,7 +11649,13 @@ function installRace({params,pause,restore}){
   ['Flare','Halo',14,'wide','elise'],
   ['Fibonacci','Golden Ratio',69,'short','joy'],
   ['Pack','Drill',65,'short','canon'],
-  ['Square','Dice',31,'wide','star']
+  ['Square','Dice',31,'wide','star'],
+  ['Pendulum','Prism',18,'short','arcade'],
+  ['Frost','Fuse',4,'wide','army'],
+  ['Portal','Echo',4,'short','smoke'],
+  ['Magnet','Comet',76,'wide','king'],
+  ['Pascal','Carry',4,'short','fifth'],
+  ['Tempo','Saw',27,'short','stomp']
  ]
  picks.forEach(([a,b,,,track],i)=>featured.add(new Option(a+' vs '+b+' · '+song.querySelector('[value="'+track+'"]').textContent,i)))
  featured.onchange=()=>{
@@ -11202,23 +11664,33 @@ function installRace({params,pause,restore}){
   featured.selectedIndex=0
   selectors[0].value=a;selectors[1].value=b;seed.value=id
   custom=null;preset=course.value='Classic';markLayers()
-  shape.value=format;song.value=track
+  startNote=0;shape.value=format;song.value=track
   reset();toggle()
  }
  shape.onchange=seed.onchange=reset
  song.onchange=()=>{
+  startNote=m.config.startNote=0
+  musicInfo()
   const selected=song.value==='fx'?null:song.value
   m.config.song=selected
-  for(const e of m.events)e.song=selected
-  sync()
+  let note=0
+  for(const e of m.events){
+   e.song=selected
+   if(e.note!=null)e.note=note++
+  }
+  sync();buttons()
  }
  $('#rSound').onclick=()=>{mute=!mute;if(mute)ac?.suspend();else if(live)audio();buttons()}
  $('#rLight').onclick=()=>{view.night=!view.night;sync();draw();buttons()}
  $('#expandR').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
  $('#resultR').onclick=()=>{live=false;ac?.close();ac=null;while(!m.over)raceTick(m);post=186;draw();buttons()}
+ $('#continueR').onclick=()=>{
+  startNote+=m.notes||0;seed.value=roll();reset();toggle()
+ }
  $('#again').onclick=()=>{reset();toggle()}
- $('#newR').onclick=()=>{seed.value=roll();reset()}
+ $('#newR').onclick=()=>{startNote=0;seed.value=roll();reset()}
  $('#shuffleR').onclick=()=>{
+  startNote=0
   const [a,b]=selectors;a.selectedIndex=roll()%a.length
   b.selectedIndex=(a.selectedIndex+1+roll()%(a.length-1))%a.length
   seed.value=roll();reset()
@@ -11256,7 +11728,7 @@ function installRace({params,pause,restore}){
    document.title='Orb Racer · Block race'
    window.onkeydown=e=>{if(editor.open||body.matches('.home,.dashboard')||e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
    window.advanceTime=advance
-   window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,layers:m.walls,song:song.value,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
+   window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,layers:m.walls,song:song.value,startNote,notes:m.notes||0,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
    if(!m)reset();else {sync();buttons();draw()}
    last=performance.now();animation=requestAnimationFrame(frame)
   }else{

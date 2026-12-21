@@ -1,25 +1,31 @@
 // Race-only simulation. Distances are portrait pixels, clock is 120 Hz.
 export const racers={
- Fibonacci:['#61b6a4','Add the last two','1, 1, 2, 3, 5, 8…',.72,'fib'],
- 'Golden Ratio':['#e3ad60','Multiply by φ','×1.618… • rounded on impact',.75,'phi'],
- Double:['#df7775','Double each hit','1, 2, 4, 8, 16…',1.02,'×2'],
- Square:['#9b95cf','Double the base, then square','1², 2², 4², 8²…',1.65,'x²'],
- Factorial:['#d48b65','Multiply by the hit count','1!, 2!, 3!, 4!, 5!…',1.16,'n!'],
- Dice:['#c98fac','Roll a multiplier','×1, ×2 or ×3 each hit',.92,'die'],
- Bolt:['#e3bf60','Double on wall hits','Every side bounce charges ×2',.66,'bolt'],
- Halo:['#80adce','Orbiting striker','×1.5 each bounce + satellite hit',.66,'orbit'],
- Drill:['#d58166','Drill 3–5 times','×1.6 per landing • extra taps at 100 and 10K',.68,'drill'],
- Pack:['#8e9ed3','Split at layers 3 and 7','Three at layer 3 • four at 7 • ×1.5 each',.68,'pack'],
- Flare:['#da7560','Fire on the descent','Beam and bounce • ×1.7 per jump',.86,'sun'],
- Grow:['#a1bd78','Bigger on every hit','×1.8 damage • growing radius',.89,'grow']
+ Fibonacci:['#61b6a4','Add the last two','1, 1, 2, 3, 5, 8…',96,'fib'],
+ 'Golden Ratio':['#e3ad60','Multiply by φ','×1.618… • rounded on impact',103,'phi'],
+ Double:['#df7775','Double each hit','Charge after every four hits',157,'×2'],
+ Square:['#9b95cf','Double the base, then square','1², 2², 4², 8²…',190,'x²'],
+ Factorial:['#d48b65','Multiply by the hit count','1!, 2!, 3!, 4!, 5!…',141,'n!'],
+ Dice:['#c98fac','Roll a multiplier','×1, ×2 or ×3 each hit',195,'die'],
+ Bolt:['#e3bf60','Double on wall hits','Every side bounce charges ×2',122,'bolt'],
+ Halo:['#80adce','Orbiting striker','×1.5 each bounce + satellite hit',70,'orbit'],
+ Drill:['#d58166','Drill 3–5 times','×1.48 per landing • extra taps at 100 and 10K',138,'drill'],
+ Pack:['#8e9ed3','Split at layers 3 and 7','Three at layer 3 • four at 7 • ×1.5 each',101,'pack'],
+ Flare:['#da7560','Fire on the descent','Beam and bounce • ×1.7 per jump',146,'sun'],
+ Grow:['#a1bd78','Bigger on every hit','×1.8 damage • growing radius',185,'grow'],
+ Tempo:['#59b6cd','Lower bounce, faster hits','Each bounce shortens the next jump • ×1.5',87,'tempo'],
+ Fuse:['#ef845e','Every third hit explodes','Two sparks arm a fivefold blast',132,'fuse'],
+ Echo:['#ac91cb','Repeat the last hit','A delayed echo can strike the next layer',114,'echo'],
+ Magnet:['#db7079','Collect iron on the way up','Each captured shard adds 25% to your landing',135,'magnet'],
+ Carry:['#7ab17a','Keep leftover damage','Overkill goes straight into the next bounce',132,'carry'],
+ Saw:['#91a2b5','Cut while rolling','Longer runs and sharper teeth • cut every 42 px',181,'saw'],
+ Comet:['#ed9e60','Rain rocks from the apex','One more fragment every four jumps, up to five',121,'comet'],
+ Portal:['#8e8bd4','Warp to the ceiling','Return to the top with more speed',115,'portal'],
+ Frost:['#65badd','Freeze at half HP','The next hit shatters a frozen layer',120,'frost'],
+ Pascal:['#549c90','Center of Pascal’s triangle','1, 2, 6, 20, 70, 252…',138,'pascal'],
+ Prism:['#cf87b4','Split light on wall hits','Each side bounce banks another light ray',118,'prism'],
+ Pendulum:['#bd975e','Swing a heavier weight','The weight strikes first and gains mass',121,'pendulum']
 }
 export const goals={Sprint:1000,Classic:1e6,Marathon:1e12}
-// Course-specific launch tuning only. No dependence on the opponent or current lead.
-const timing={
- Sprint:{Fibonacci:.93,'Golden Ratio':.95,Double:.98,Factorial:1.15,Dice:.96,Halo:1.01,Drill:1.14,Pack:1.06,Flare:1.025,Grow:.98},
- Classic:{Fibonacci:.988,'Golden Ratio':.99,Double:1.024,Square:1.04,Factorial:1.085,Dice:.965,Halo:1.004,Drill:.99,Pack:.993,Flare:.965,Grow:1.08},
- Marathon:{'Golden Ratio':.99,Double:1.02,Square:1.05,Factorial:1.026,Dice:.96,Halo:.968,Drill:.873,Pack:.94,Flare:.94,Grow:1.121}
-}
 const phi=(1+Math.sqrt(5))/2
 function random(seed){
  let v=seed>>>0
@@ -38,22 +44,20 @@ export function race(config){
   }
  }
  const lanes=config.names.map((name,i)=>{
-  const [color,rule,detail,base,icon]=racers[name]
-  const period=base*(timing[config.course][name]||1)
+  const [color,rule,detail,spring,icon]=racers[name]
   const rand=random(config.seed^(i?0x749ab225:0xd175bd31))
-  const ball={x:250,y:571,r:53,vx:(i?-1:1)*(name==='Bolt'?319+rand()*100:440+rand()*320),vy:0,power:1,prev:0,hits:0,path:[],land:0}
-  return {i,name,color,rule,detail,period,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],speed:.93+.14*rand()}
+  const ball={x:250,y:571,r:53,spin:0,rotation:0,vx:(i?-1:1)*(name==='Bolt'?346+rand()*50:380+rand()*205),vy:0,power:1,prev:0,hits:0,path:[],land:0}
+  return {i,name,color,rule,detail,spring,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],elastic:.87+.26*rand()}
  })
  return {config,walls,lanes,tick:0,events:[],over:false,history:[]}
 }
-function cue(m,l,kind,b,value=0){
+function cue(m,l,kind,b,value=0,bounce=false){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
- // One shared melody, even when several members of Pack strike together.
+ // Score only physical contacts. Simultaneous bounces have a stable order.
  e.song=m.config.song
- if(kind!=='win'&&m.tick>=(m.nextNote||0)){
-  e.note=m.notes||0
-  m.notes=e.note+1
-  m.nextNote=m.tick+14
+ if(bounce){
+  e.note=(m.config.startNote||0)+(m.notes||0)
+  m.notes=(m.notes||0)+1
  }
  m.events.push(e)
 }
@@ -63,7 +67,7 @@ function hit(m,l,b,x,value,kind){
  l.hp=Math.max(0,l.hp-value);l.damage=value;l.last=n
  const broken=!l.hp
  l.impacts.push({x,level,n,value,broken,kind})
- cue(m,l,broken?'break':kind,b,value)
+ cue(m,l,broken?'break':kind,b,value,kind==='hit')
  if(!broken)return
  l.hp=m.walls[++l.level]||0
  if(l.name==='Pack'&&l.hp&&(l.level===2||l.level===6)){
@@ -88,7 +92,134 @@ function upgrade(l,b){
  case 'Grow':b.power*=1.8;b.r=Math.min(132,b.r+4);b.y=950+(l.level-Number(l.impacts.at(-1).broken))*170-b.r;break
  case 'Flare':b.power*=1.7;break
  case 'Pack':case 'Halo':b.power*=1.5;break
- case 'Drill':b.power*=1.6;break
+ case 'Drill':b.power*=1.48;break
+ case 'Tempo':b.power*=1.50;break
+ case 'Fuse':b.power*=1.68;break
+ case 'Echo':b.power*=1.64;break
+ case 'Magnet':b.power*=1.67;break
+ case 'Carry':b.power*=1.68;break
+ case 'Saw':b.power*=1.58;break
+ case 'Comet':b.power*=1.66;break
+ case 'Portal':b.power*=1.215;break
+ case 'Frost':b.power*=1.65;break
+ case 'Pascal':b.power=Math.round(v*(4-2/b.hits));break
+ case 'Prism':b.power*=1.64;break
+ case 'Pendulum':b.power*=1.64;break
+ }
+}
+// World units are lane pixels and seconds. Powered tiles supply a fixed amount
+// of spring energy per unit mass. A broken tile returns less impact energy.
+export const gravity=3500
+const dt=1/120
+function launch(l,b,broken){
+ const rebound=broken?.51:.69
+ const height=l.spring*l.elastic*(l.icon==='tempo'?1/(1+.019*b.hits):1)
+ const energy=b.vy*b.vy*rebound*rebound+2*gravity*height
+ // Smooth progressive damping of exceptionally long drops.
+ const limit=2*gravity*310
+ b.vy=-Math.sqrt(energy>limit?limit+Math.min(2*gravity*35,(energy-limit)*.12):energy)
+ b.period=-2*b.vy/gravity
+}
+function floorContact(m,l,b){
+ const n=m.tick,landing=l.level,oldHP=l.hp
+ b.land=n;b.impact=b.vy
+ // Alternating charge and release for the very steep sequences.
+ if(b.charging){
+  b.charging=false
+  cue(m,l,'charge',b,0,true)
+  launch(l,b,false)
+  return
+ }
+ const value=impactPower(l,b)
+ hit(m,l,b,b.x,value,'hit')
+ landed(m,l,b,value,oldHP,landing)
+ if(l.name==='Drill'&&l.hp&&l.level===landing){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
+ upgrade(l,b)
+ b.power=Math.min(1e14,b.power)
+ if(l.name==='Dice')m.events.at(-1).roll=b.roll
+ if(['Square','Pascal','Factorial'].includes(l.name)||(l.name==='Double'&&b.hits%4===0))b.charging=true
+ b.beam=b.orbit=0
+ b.x=Math.max(b.r,Math.min(500-b.r,b.x))
+ if(!l.hp)return
+ if(l.icon==='portal'){
+  b.gate={x:b.x,n,level:landing}
+  b.x=500-b.x;b.path=[];b.y=480+170*l.level+b.r
+  b.vx*=-1
+  b.vy=Math.min(b.vy,215+Math.min(485,13*b.hits))
+  return
+ }
+ if(b.skate||b.taps){b.vy=0;return}
+ // Coulomb-limited tangential impulse couples slip to spin of a disk.
+ const slip=b.vx-b.spin*b.r
+ const drag=Math.min((l.icon==='bolt'?0:.003)*b.vy,Math.abs(slip)/3)*Math.sign(slip)
+ b.vx-=drag;b.spin+=2*drag/b.r
+ launch(l,b,l.level!==landing)
+}
+function wallContact(m,l,b){
+ b.x=b.vx>0?500-b.r:b.r
+ const side=Math.sign(b.vx)
+ b.vx*=l.icon==='bolt'?-1:-.998
+ b.spin+=.08*(-side*b.vy/b.r-b.spin)
+ b.wall=m.tick;b.wallSide=side;b.wallSpeed=Math.abs(b.vx)
+ if(l.icon==='prism')b.rays=Math.min(5,(b.rays||0)+1)
+ if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b,0,true)}
+ else cue(m,l,'wall',b,0,true)
+}
+function supported(m,l,b,floor){
+ if(b.taps){
+  if(m.tick>=b.nextTap){
+   b.nextTap=m.tick+Math.max(4,9-b.taps)
+   hit(m,l,b,b.x,b.tapPower,'tap');b.taps--
+  }
+ }else if(b.skate){
+  b.vx+=Math.sign(b.vx||1)*Math.min(1800*dt,720-Math.abs(b.vx))
+  b.spin=b.vx/b.r;b.rotation+=b.spin*dt
+  const d=Math.min(Math.abs(b.vx)*dt,b.skate)
+  b.x+=Math.sign(b.vx)*d;b.cut+=d;b.skate-=d
+  if(b.x<b.r||b.x>500-b.r)wallContact(m,l,b)
+  if(b.cut>=42){b.cut-=42;hit(m,l,b,b.x,b.tooth,'cut')}
+ }else return false
+ if(!l.hp||floor!==950+170*l.level){
+  b.taps=b.skate=0
+  // A tool cannot keep drilling thin air after its support collapses.
+ }else if(!b.taps&&!b.skate)launch(l,b,false)
+ return true
+}
+// Solve the next sidewall or floor impact analytically, then spend the
+// unused fraction of the tick on the reflected trajectory.
+function fly(m,l,b){
+ let remaining=dt
+ for(let j=0;j<4&&remaining>1e-10;j++){
+  const floor=950+170*l.level
+  const side=b.vx===0?Infinity:Math.max(0,((b.vx>0?500-b.r:b.r)-b.x)/b.vx)
+  const d=Math.max(0,floor-b.r-b.y)
+  const down=l.hp?(Math.sqrt(b.vy*b.vy+2*gravity*d)-b.vy)/gravity:Infinity
+  const t=Math.min(side,down,remaining)
+  b.x+=b.vx*t;b.y+=b.vy*t+.5*gravity*t*t
+  b.vy+=gravity*t;b.rotation+=b.spin*t
+  remaining-=t
+  if(t===side)wallContact(m,l,b)
+  if(t===down){
+   b.y=floor-b.r
+   floorContact(m,l,b)
+   if(b.skate||b.taps)break
+  }
+ }
+}
+function companions(m,l){
+ for(let j=0;j<l.balls.length;j++)for(const b of l.balls.slice(j+1)){
+  const a=l.balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001
+  if(d>=a.r+b.r)continue
+  const u=dx/d,v=dy/d,push=(a.r+b.r-d)*.5
+  const impulse=Math.max(0,((a.vx-b.vx)*u+(a.vy-b.vy)*v)*.94)
+  if(impulse>0)cue(m,l,'wall',a,0,true)
+  for(const p of [a,b]){
+   const sign=p===b?1:-1
+   p.x=Math.max(p.r,Math.min(500-p.r,p.x+u*sign*push))
+   p.y+=v*sign*push
+   if(l.hp)p.y=Math.min(950+170*l.level-p.r,p.y)
+   p.vx+=u*sign*impulse;p.vy+=v*sign*impulse
+  }
  }
 }
 export function raceTick(m){
@@ -96,77 +227,142 @@ export function raceTick(m){
  const n=++m.tick
  for(const l of m.lanes){
   l.impacts=l.impacts.filter(e=>n-e.n<84)
-  l.scroll+=(Math.min(m.walls.length-1,l.level)*170-l.scroll)*.081
+  // Critically damped camera follow, independent of world dynamics.
+  const target=Math.min(m.walls.length-1,l.level)*170
+  const offset=l.scroll-target, decay=Math.exp(-16*dt)
+  const k=(l.scrollV||0)+16*offset
+  l.scroll=target+(offset+k*dt)*decay
+  l.scrollV=((l.scrollV||0)-16*k*dt)*decay
   for(const b of [...l.balls]){
    if(n%2===0){b.path.unshift({x:b.x,y:b.y});if(b.path.length>15)b.path.pop()}
    const floor=950+l.level*170
-   if(!l.hp)b.taps=0
-   if(b.taps){
-    if(n>=b.nextTap){
-     b.nextTap=n+Math.max(4,9-b.taps)
-     b.y=floor-b.r;hit(m,l,b,b.x,b.tapPower,'tap');b.taps--
+   if(l.hp&&supported(m,l,b,floor))continue
+   if(l.hp){
+    if(['comet','magnet','pendulum','echo'].includes(l.icon))airborne(m,l,b)
+    if(l.name==='Flare'&&b.vy>0&&!b.beam&&floor-b.y<285){
+     b.beam=n;b.beamLevel=l.level;hit(m,l,b,b.x,Math.round(b.power*(1+Math.min(.65,b.hits*.025))),'beam')
     }
-    if(b.taps&&l.hp)continue
-   }
-   b.x+=b.vx/120
-   if(b.x<b.r||b.x>500-b.r){
-    b.x=b.x<b.r?b.r:500-b.r
-    b.vx=-Math.sign(b.vx)*Math.min(880,Math.max(430,Math.abs(b.vx)*(.90+.20*l.rand())))
-    if(l.name==='Bolt')b.vx=Math.sign(b.vx)*((m.config.course==='Marathon'?332:m.config.course==='Sprint'?308:323)+l.rand()*80)
-    b.wall=n
-    if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b)}
-    else cue(m,l,'wall',b)
-   }
-   if(!l.hp){
-    b.vy+=4200/120;b.y+=b.vy/120
-    if(b.y>=floor+48)l.crossed=n
-    continue
-   }
-   const t=b.period||.83,g=8*(292-b.r*.62)/(t*t)
-   b.vy+=g/120;b.y+=b.vy/120
-   // The ceiling travels with the lane so high arcs cannot hide behind the HUD.
-   if(b.y<l.scroll+480+b.r){
-    b.y=l.scroll+480+b.r;b.vy=Math.abs(b.vy)*.72
-    cue(m,l,'wall',b)
-   }
-   if(l.name==='Flare'&&b.vy>0&&!b.beam&&floor-b.y<285){
-    b.beam=n;b.beamLevel=l.level;hit(m,l,b,b.x,Math.round(b.power*(1+Math.min(.65,b.hits*.025))),'beam')
-   }
-   if(l.name==='Halo'){
-    b.reach=95+Math.min(46,b.hits*1.8)
-    b.angle=(b.angle||0)+Math.PI/(39-Math.min(14,b.hits*.48))
-    if(Math.sin(b.angle)>.6&&b.y+b.reach*Math.sin(b.angle)+21>=floor&&!b.orbit){
-     b.orbit=n;hit(m,l,b,b.x+b.reach*Math.cos(b.angle),Math.round(b.power),'orbit')
+    if(l.name==='Halo'){
+     b.reach=95+Math.min(46,b.hits*1.8)
+     b.angle=(b.angle||0)+Math.PI/(39-Math.min(14,b.hits*.48))
+     if(Math.sin(b.angle)>.6&&b.y+b.reach*Math.sin(b.angle)+21>=floor&&!b.orbit){
+      b.orbit=n;hit(m,l,b,b.x+b.reach*Math.cos(b.angle),Math.round(b.power),'orbit')
+     }
     }
    }
-   if(!l.hp||b.y+b.r<950+l.level*170)continue
-   const landing=l.level
-   b.land=n;b.y=950+l.level*170-b.r
-   const value=Math.round(b.power)
-   hit(m,l,b,b.x,value,'hit')
-   if(l.name==='Drill'&&l.hp){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
-   upgrade(l,b)
-   b.power=Math.min(1e14,b.power)
-   if(l.name==='Dice')m.events.at(-1).roll=b.roll
-   const stage=Math.min(1,Math.log10(b.power)/8)
-   // The shapes of the arcs become more pronounced as the sequence grows.
-   if(l.name==='Fibonacci')b.vx=Math.sign(b.vx)*(510+stage*(b.hits%2?320:-75))
-   if(l.name==='Golden Ratio')b.vx=Math.sign(b.vx)*(480+265*(b.hits*phi%1))
-   if(l.name==='Double')b.vx=-b.vx*(1+.1*stage)
-   if(l.name==='Square')b.vx=(b.hits%2?-1:1)*(460+stage*245)
-   if(l.name==='Dice')b.vx=Math.sign(b.vx)*(400+145*b.roll)
-   b.beam=b.orbit=0
-   // Different launch energies keep fast growth from always beating fast contacts.
-   b.period=l.period*l.speed*(.89+.22*l.rand())
-   if(l.name==='Double')b.period*=1+(b.hits%2?-.15:.15)*stage
-   if(l.name==='Factorial')b.period*=Math.min(1.55,.74+.077*b.hits)
-   b.vy=l.hp?((l.level-landing)*170-4*(292-b.r*.62))/b.period:380
+   fly(m,l,b)
+   if(!l.hp&&b.y>=950+l.level*170+48)l.crossed=n
   }
+  if(l.balls.length>1)companions(m,l)
  }
  const won=m.lanes.filter(l=>l.crossed)
  if(won.length){
   m.over=true;m.winner=won.length===2?-1:won[0].i
   m.history=m.lanes.map(l=>[l.level,l.hp,l.crossed||0])
   cue(m,won[0],'win',won[0].balls[0])
+ }
+}
+
+// A projectile follows the same world coordinates as its owner. Re-evaluate the
+// floor when it arrives so a falling stone can land on a newly exposed wall.
+function airborne(m,l,b){
+ const n=m.tick
+ if(b.echo&&n>=b.echo.at){
+  hit(m,l,b,b.echo.x,b.echo.value,'echo')
+  b.echo=null
+ }
+ if(l.icon==='comet'&&b.vy>=0&&!b.rained&&b.hits){
+  b.rained=true
+  const count=Math.min(5,1+Math.floor(b.hits/4))
+  b.rocks=Array.from({length:count},(_,j)=>({
+   x:500*(j+.5)/count,y:b.y-50,vy:640+j*95,value:Math.ceil(b.power*.38)
+  }))
+ }
+ if(b.rocks){
+  for(const o of b.rocks){
+   o.y+=o.vy*dt+.5*gravity*dt*dt;o.vy+=gravity*dt
+   if(o.y+12>=950+170*l.level){
+    hit(m,l,b,o.x,o.value,'stone');o.spent=true
+   }
+  }
+  b.rocks=b.rocks.filter(o=>!o.spent)
+ }
+ if(b.shards){
+  for(const o of b.shards){
+   if(o.spent)continue
+   const dx=b.x-o.x,dy=b.y-o.y,r=Math.hypot(dx,dy)||1
+   const step=Math.min(r,3+Math.min(11,b.hits*.63)+360/r)
+   o.x+=dx/r*step;o.y+=dy/r*step
+   if(r<b.r+8){
+    o.spent=true;b.iron++;cue(m,l,'iron',b)
+   }
+  }
+ }
+ if(l.icon==='pendulum'){
+  // A slack chain transmits tension only. The weight keeps its inertia
+  // when the pivot rebounds and can drag along a slab before lifting off.
+  const length=105+Math.min(62,b.hits*3),r=20+Math.min(28,b.hits)
+  const o=b.bob??={x:b.x,y:b.y+length,vx:0,vy:0}
+  o.r=r
+  o.vy+=gravity*dt;o.x+=o.vx*dt;o.y+=o.vy*dt
+  const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)
+  if(d>length){
+   const u=dx/d,v=dy/d,radial=Math.max(0,(o.vx-b.vx)*u+(o.vy-b.vy)*v)
+   o.x-=(d-length)*u;o.y-=(d-length)*v
+   o.vx-=radial*u;o.vy-=radial*v
+  }
+  if(o.x<r||o.x>500-r){
+   o.x=Math.max(r,Math.min(500-r,o.x))
+   o.vx=(o.x===r?1:-1)*Math.abs(o.vx)*.65
+  }
+  const surface=950+170*l.level-r
+  if(o.y>=surface){
+   o.y=surface;o.vy=-Math.abs(o.vy)*.38
+   if(!b.swung&&b.vy>0){
+    hit(m,l,b,o.x,Math.round(b.power*r/20),'weight')
+    b.swung=true
+   }
+  }
+ }
+}
+export function impactPower(l,b){
+ const v=Math.round(b.power)
+ switch(l.icon){
+ case 'fuse':return v*(b.hits%3===2?5:1)
+ case 'magnet':return Math.round(v*(1+(b.iron||0)/4))
+ case 'carry':return v+(b.spare||0)
+ case 'frost':return l.chilled?l.hp:v
+ case 'prism':return v*(1+(b.rays||0))
+ default:return v
+ }
+}
+function landed(m,l,b,value,oldHP,landing){
+ const n=m.tick
+ switch(l.icon){
+ case 'echo':b.echo={x:b.x,at:n+35,value,start:n};break
+ case 'fuse':if(b.hits%3===2)b.blast={x:b.x,n,level:landing};break
+ case 'magnet':
+  b.iron=0
+  b.shards=Array.from({length:Math.min(6,2+Math.floor(b.hits/4))},(_,j)=>({
+   x:25+(j*167+b.hits*83)%450,y:b.y-110-(j*73)%193
+  }))
+  break
+ case 'carry':b.spare=Math.max(0,value-oldHP);break
+ case 'saw':
+  if(l.level===landing){
+   b.cut=0;b.skate=26+Math.min(135,b.hits*5);b.tooth=Math.max(1,Math.round(value*Math.min(1,Math.max(.04,(b.hits-10)*.046))))
+   b.spin=b.vx/b.r
+  }
+  break
+ case 'comet':b.rained=false;break
+ case 'frost':
+  if(l.chilled)b.shatter={x:b.x,n,level:landing}
+  l.chilled=l.level===landing&&l.hp<=m.walls[landing]/2
+  break
+ case 'prism':
+  b.flash={n,x:b.x,level:landing,count:b.rays||0}
+  b.rays=0
+  break
+ case 'pendulum':b.swung=false;break
  }
 }

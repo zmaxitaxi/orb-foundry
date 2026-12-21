@@ -112,27 +112,43 @@ Choose **Orb Racer** from home or the studio tabs. [Fibonacci vs Golden Ratio](w
 
 Press Play, then tap the race to pause or resume. Replay keeps the seed, New seed changes launch conditions, and Skip to finish runs the simulation to completion. Download MP4 encodes 60 fps H.264 with stereo AAC locally in a WebCodecs-capable browser. Sound off mutes preview only. The first racer through the checkered line wins. Crossing on the same simulation tick produces a tie.
 
-- Race tuning, ability progression, wall health and fixed-step physics are in `source/race.mjs`. Launch timing varies by course and racer. There is no position-based boost. Never use battle tuning for racers.
+- Race tuning, ability progression, wall health and fixed-step physics are in `source/race.mjs`. Gravity is shared at 3,500 lane pixels/s². Solve wall and floor contact within each 120 Hz step. Rebound energy depends on incident speed, surface breakage, spring height and seeded elasticity. There is no position-based boost. Never use battle tuning for racers.
 - `source/raceart.mjs` draws both aspect ratios. `source/raceaudio.mjs` synthesizes contact, wall, ability, break and finish cues. Preview and export consume the same events.
-- Run `node source/race-test.mjs` for the 2,376-race sweep, replay and sound checks. Run `node source/race-ui-test.mjs` with the local server active for the control and tab tests.
+- Run `node source/race-test.mjs` for the 9,936-race sweep, replay and sound checks. Run `node source/race-ui-test.mjs` with the local server active for the control and tab tests.
 
 #### Musical races and custom courses
 
-**Highlights** starts four seeded races. **Layers** edits 1–32 shared walls with integer strength up to 1 trillion each. Change individual values, or set the first HP, multiplier and layer count and press **Fill**. **Apply** starts a fresh setup using that course. Selecting a preset returns to its default layers. The link stores the custom list, underlying timing preset, racers, music, format and seed.
+**Highlights** starts ten seeded races. **Layers** edits 1–32 shared walls with integer strength up to 1 trillion each. Change individual values, or set the first HP, multiplier and layer count and press **Fill**. **Apply** starts a fresh setup using that course. Selecting a preset returns to its default layers. The link stores the custom list, underlying course, racers, music, format and seed.
 
-The two lanes advance one synthesized piano melody. Hits within 14 ticks share a note. The arrangement follows the actual rhythm of the race, so the tempo varies. Choose Für Elise, Ode to Joy, Canon in D, Twinkle Twinkle or Effects only. The soundtrack selector works during a race and after the finish for MP4 export.
+The 24 racers share one score. Each floor or side contact advances one note, including charge bounces. A collision between two Pack members counts once. Ability hits have separate effects. After the last note, the race continues with effects. **Continue song** starts another seed at the next unplayed note. **Replay** keeps the same excerpt. **New seed** starts at the beginning. The zero-based `note` URL parameter and MP4 export preserve that position.
+
+Eleven arrangements use synthesized instruments. The pop options are original electronic reductions with multiple sections and endings. They are not exact transcriptions or licensed recordings. Check rights before publishing. Short races can cover only part of a score.
+
+The monophonic classical reductions select one pitch per onset from Mutopia editions of [Für Elise](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931), [In the Hall of the Mountain King](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888), [Symphony No. 5, first movement](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=941) and [Canon in D](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700). The Canon violin part was adapted from Jim Paterson, [mfiles](https://www.mfiles.co.uk), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Timing comes from race contacts.
 
 | Racer | Watch for |
 |---|---|
 | Fibonacci | Two terms merge on descent. The addition is shown above the lane. |
 | Golden Ratio | A golden spiral sweeps wider with each power of φ. |
-| Double | Two echoes reunite on alternating fast and slow arcs. |
+| Double | Doubles on every strike and charges after four strikes. |
 | Square | Nested frames rotate a quarter turn as the base doubles. |
 | Factorial | A ticking dial counts the factors on increasingly heavy jumps. |
-| Dice | Each throw shows the multiplier and changes the sideways speed. |
+| Dice | Each throw shows the multiplier for the next impact. |
 | Bolt | Wall contact doubles charge and lengthens the lightning wake. |
 | Halo | Its satellite gains reach and orbital speed. |
 | Drill | The drill gets extra taps at 100 and 10,000 power. |
 | Pack | The first split makes three racers, then a fourth joins at layer seven. |
 | Flare | The descending beam gains width and bonus damage with each jump. |
 | Grow | The body and collision radius expand together, with a deeper impact. |
+| Tempo | Lower rebounds shorten the interval between strikes. |
+| Fuse | Two lit sparks signal a fivefold third strike. |
+| Echo | Delayed damage can strike the next layer. |
+| Magnet | Each iron shard caught adds 25% to the landing. |
+| Carry | Overkill rolls into the next impact. |
+| Saw | Longer runs cut every 42 pixels with increasingly sharp teeth. |
+| Comet | The apex releases a growing shower of fragments. |
+| Portal | Mirrored entry returns to the ceiling with rising launch speed. |
+| Frost | A layer below half freezes and shatters on the next strike. |
+| Pascal | Central binomial coefficients grow between charge bounces. |
+| Prism | Side contacts store up to five light rays. |
+| Pendulum | A weighted bob on a slack chain can strike before its carrier. |
