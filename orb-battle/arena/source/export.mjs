@@ -13,10 +13,12 @@ if(!Object.hasOwn(roster,a)||!Object.hasOwn(roster,b)||!Number.isInteger(seed)||
 await loadArt(svg=>loadImage(Buffer.from(svg)))
 fs.mkdirSync('renders',{recursive:true})
 const view={plain:process.argv.includes('--plain'),light:process.argv.includes('--light')}
-const ref=setup(a,b,seed),s=setup(a,b,seed),t=performance.now(),name=(process.argv.includes('--arsenal')?'renders/arsenal-':process.argv.includes('--pixel')?'renders/pixel-':'renders/')+(a+'-'+b+'-'+seed).toLowerCase()+(view.plain?'-plain':'')+(view.light?'-light':'')
+if(process.argv.includes('--no-banner'))view.banner=false
+if(process.argv.includes('--synth'))view.hybrid=false
+const ref=setup(a,b,seed),s=setup(a,b,seed),t=performance.now(),name=(process.argv.includes('--arsenal')?'renders/arsenal-':process.argv.includes('--pixel')?'renders/pixel-':'renders/')+(a+'-'+b+'-'+seed).toLowerCase()+(view.plain?'-plain':'')+(view.light?'-light':'')+(view.banner===false?'-clean':'')+(view.hybrid===false?'-synth':'')
  while(!ref.done)step(ref)
  const count=Math.ceil(ref.n/2)+95
- fs.writeFileSync(name+'.pcm',Buffer.from(track(ref.events,count).buffer))
+ fs.writeFileSync(name+'.pcm',Buffer.from(track(ref.events,count,view.hybrid).buffer))
  const ff=spawn('ffmpeg',('-v error -y -f rawvideo -blocksize 8294400 -pix_fmt rgba -s 1080x1920 -r 60 -i - -f f32le -ar 48000 -ac 2 -i '+name+'.pcm -c:v libx264 -threads 5 -preset veryfast -crf 15 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart '+name+'.mp4').split(' '),{stdio:['pipe','ignore','inherit']})
  const closed=once(ff,'close'),canvas=createCanvas(1080,1920),ctx=canvas.getContext('2d')
  for(let frame=0;frame<count;frame++){

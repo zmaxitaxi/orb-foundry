@@ -53,7 +53,7 @@ export async function loadArt(load,names=Object.keys(roster)){
   sprites[name]=frames
  }))
 }
-export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
+export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=true}={}){
  const [A,B]=s.balls,n=s.n+post,T=n/HZ
  const matchColor=[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
  const line=(x,y,u,v,col,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
@@ -339,8 +339,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
   })
  }
  function emblem(p,q){
-  if(p.spec.style==='form'&&plain){dot(0,0,51,ink);dot(0,0,46,tone(p));star(0,0,33,white)}
-  else if(p.spec.style==='form'){
+  if(p.spec.style==='form'){
    c.save();c.scale(.76,.76);creature(c,p,T,q);c.restore()
   }else local(-88,0,0,()=>relic(c,p,T,139,q))
  }
@@ -385,7 +384,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
   const {p,start,born}=z,age=n-born,live=n-start
   const hue=tone(p),q=clamp(age/44),flash=exp(-abs(live)/12)
   const power=live<0?q:.35*clamp((z.end-n)/48)
-  alpha((light?.52:.17)+.32*power,()=>{c.fillStyle='#070720';c.fillRect(0,0,900,900)})
+  alpha((light?.32:.17)+.32*power,()=>{c.fillStyle='#070720';c.fillRect(0,0,900,900)})
   if(live<0){
    local(p.x,p.y,0,()=>{
     for(let i=0;i<18;i++)local(0,0,i*2.4+q*.6,()=>{
@@ -401,6 +400,133 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
    alpha(.25+.55*power,()=>path([[d+6,-6],[d-(38+27*sin(j*54+T*17))*(power+flash*2.6),0],[d+6,6]],j%3?hue:white))
   })
  }
+ // Creature effects are painted on the same pixel surface as the combatants.
+ function flame(x,y,r,a,phase){
+  local(x,y,a,()=>{
+   c.scale(r/24,r/24)
+   const bend=9*sin(T*24+phase)
+   path([[-75,bend],[-32,-12],[-45,-24],[-8,-21],[12,-20],[24,-5],[21,10],[8,22],[-15,21],[-52,28],[-31,13]],'#ef3b18','#801432',4)
+   path([[-56,bend],[-8,-15],[11,-12],[18,2],[9,14],[-30,16],[-16,6]],'#ffab10')
+   path([[-21,1],[5,-9],[14,1],[6,10]],'#fff8a2')
+   for(let j=0;j<4;j++){
+    const q=(T*4+j*.25+phase)%1
+    dot(-20-q*72,19*sin(j*7+phase)+bend*q,5-4*q,j%2?sun:'#fc5023')
+   }
+  })
+ }
+ function phoenix(z){
+  // Follow the six simulated wing contours, including the changing downstroke.
+  const u=z.progress,body=z.parts.at(-1).b,ruby='#8b1932',red='#ee3520',gold='#ffac0d',cream='#fff6ae'
+  const wing=(side,row,t)=>{
+   const v=min(11.999,t*12),seg=z.parts[(side<0?0:36)+12*row+Math.floor(v)],q=v%1
+   return [seg.b.x+(seg.c.x-seg.b.x)*q,seg.b.y+(seg.c.y-seg.b.y)*q]
+  }
+  for(const side of [-1,1]){
+   // Translucent vanes bridge the ribs without hiding the safe gaps.
+   for(let j=0;j<12;j++){
+    const root=wing(side,0,j/12),edge=wing(side,0,(j+1)/12)
+    const low=wing(side,2,(j+1)/12),inner=wing(side,2,j/12)
+    const end=[low[0]+side*(34+j*1.8),low[1]+14+8*sin(u*14+j)]
+    alpha(.38,()=>path([root,edge,end,inner],j%2?red:'#fe8a1f',ruby,3))
+    alpha(.61,()=>path([root,[root[0]+side*8,root[1]],end],gold))
+   }
+   for(let row=2;row>=0;row--){
+    const edge=Array.from({length:13},(_,i)=>wing(side,row,i/12))
+    path(edge,null,ruby,32,false);path(edge,null,red,24,false)
+    for(let i=11;i>=0;i--){
+     const [x,y]=edge[i],[ex,ey]=edge[i+1],lift=sin(i*.7-13*u)*7
+     const h=19+row*7+lift
+     path([[x-side*9,y-10],[ex,ey-10],[ex+side*11,ey+h],[ex-side*12,ey+h*.52],[x,y+21]],row===0?gold:row===1?'#ff6814':red,ruby,3)
+     path([[x,y-6],[ex,ey-5],[ex+side*5,ey+h*.57]],row===0?cream:row===1?sun:gold)
+     if(row===2&&i%2){
+      const k=(T*2+i*.23)%1
+      alpha(1-k,()=>star(ex+side*k*21,ey+40+74*k,11*(1-k),gold))
+     }
+    }
+   }
+  }
+  local(body.x,body.y,0,()=>{
+   for(let i=-2;i<=2;i++){
+    const d=i*32+sin(13*u+i)*21,h=145-abs(i)*27
+    path([[-32,16],[32,16],[d+13,h*.71],[d,h],[d-14,h*.58]],red,ruby,4)
+    path([[0,15],[d+6,h*.65],[d,h-19],[d-14,h*.53]],sun)
+   }
+   path([[0,-86],[38,-45],[61,0],[48,38],[0,79],[-48,38],[-61,0],[-38,-45]],red,ruby,6)
+   for(const i of [-1,1]){
+    path([[i*15,-39],[i*74,-85],[i*55,-34],[i*26,-11],[i*40,9],[0,59],[0,-24]],gold,ruby,4)
+    path([[i*8,-32],[i*47,-51],[i*32,-25],[i*13,-18]],ink)
+    dot(i*21,-32,5,white)
+    path([[i*8,10],[i*47,-1],[i*27,26],[0,49]],cream)
+   }
+   path([[-16,-48],[0,-82],[16,-48],[0,-23]],cream,ruby,4)
+   star(0,16,21,white)
+  })
+ }
+ function spirit(r,phase){
+  const wobble=sin(T*13+phase)*8
+  c.scale(r/32,r/32)
+  path([[-22,15],[-26,-5],[-9,-21],[wobble-6,-44],[11,-22],[23,-28],[26,1],[18,20],[0,28]],mint,'#163355',4)
+  path([[-16,6],[-3,-18],[2,-5],[14,-14],[17,8],[6,19],[-9,18]],'#156693')
+  dot(-6,6,3,white,6);dot(8,6,3,white,6)
+  star(-22+wobble,-20,8,white)
+ }
+ function bear(z){
+  const u=z.progress,navy='#14214a',teal='#18708a'
+  // Only the illuminated constellation is solid. The bear is a fading apparition.
+  alpha(.68*clamp((u-.19)*3.7),()=>local(597,473,0,()=>{
+   const scale=.86+.14*sin(u*PI)
+   c.scale(scale,scale)
+   const jaw=44+39*sin(u*PI)**4
+   for(const i of [-1,1]){
+    dot(i*114,-108,57,navy);dot(i*114,-108,45,mint);dot(i*114,-108,30,teal)
+   }
+   path([[-148,-77],[-76,-142],[0,-152],[76,-142],[148,-77],[172,15],[133,99],[68,157],[0,183],[-68,157],[-133,99],[-172,15]],navy,mint,7)
+   for(const i of [-1,1]){
+    local(0,0,0,()=>{
+     c.scale(i,1)
+     path([[4,-127],[75,-119],[132,-62],[119,-11],[157,4],[105,36],[139,41],[65,118],[79,47],[39,13],[25,-70]],teal)
+     path([[33,-68],[113,-79],[91,-48],[42,-28]],navy)
+     path([[39,-55],[99,-65],[67,-39],[43,-39]],mint)
+     dot(60,-50,8,white)
+     path([[24,1],[56,-19],[93,41],[61,68],[31,44]],mint)
+     path([[41,39],[70,48],[49,85]],white)
+     for(let j=0;j<3;j++)path([[88+j*21,46],[101+j*21,25],[74+j*21,103+12*sin(T*8+j)]],teal)
+    })
+   }
+   path([[-47,32],[47,32],[35,45+jaw],[0,62+jaw],[-35,45+jaw]],'#0b0f2a',teal,6)
+   path([[-21,jaw+33],[0,jaw+16],[21,jaw+33],[0,jaw+47]],mint)
+   path([[-39,1],[-19,-12],[19,-12],[39,1],[0,32]],navy,mint,6)
+   star(0,-89,27,mint)
+  }))
+  for(const {b,c:e,type} of z.parts)if(!type){
+   line(b.x,b.y,e.x,e.y,navy,25);line(b.x,b.y,e.x,e.y,mint,14)
+   const q=(u*4+b.x*.007)%1
+   star(b.x+(e.x-b.x)*q,b.y+(e.y-b.y)*q,16,white)
+  }
+  for(const {b,type} of z.parts)if(type){
+   dot(b.x,b.y,41,navy);arc(b.x,b.y,39,mint,6)
+   star(b.x,b.y,51,mint,4,.4,u*2);star(b.x,b.y,31,white,4,.32,u*2)
+  }
+ }
+ function shark(t,q){
+  const blue='#1682cd',deep='#11224d',a=sin(t*21)*21,open=7+17*q
+  local(-45,0,.012*a,()=>{
+   path([[16,-13],[-22,-9],[-54,-45],[-46,0],[-54,32],[-20,9],[14,15]],blue,deep,5)
+   path([[-44,-23],[-21,-5],[-30,0]],ice)
+  })
+  path([[-46,-15],[-22,-34],[-42,-68],[-9,-56],[14,-38],[43,-31],[67,-6],[59,8],[42,30],[-11,37],[-51,16]],blue,deep,6)
+  path([[-41,-14],[-8,-33],[38,-25],[56,-9],[5,-15]],ice)
+  path([[-48,5],[-4,12],[44,-2],[61,8],[38,32],[-11,32]],white)
+  path([[-3,4],[65,-6],[49,open],[22,open+2]],'#851d42',deep,4)
+  for(let i=0;i<4;i++)path([[10+i*12,3-i*2],[21+i*12,1-i*2],[16+i*12,12-i]],white)
+  path([[-26,5],[1,15],[-36,49]],blue,deep,4)
+  path([[7,-28],[41,-16],[23,-8],[14,-11]],deep);dot(23,-17,4,sun)
+  for(let i=0;i<3;i++)line(-24+i*8,-12,-28+i*8,0,deep,3)
+  for(let j=0;j<5;j++){
+   const k=(t*2+j*.2)%1
+   alpha(1-k,()=>arc(-66-k*93,31*sin(j*7+t*5),4+6*k,ice,4))
+  }
+ }
  function spectacle(z){
   const {p,parts,start,end,progress}=z
   const wait=n<start
@@ -412,7 +538,12 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
    local(z.x,z.y,0,()=>{c.scale(1.65,1.65);emblem(p,0)})
    return
   }
-  alpha(strength,()=>{
+  // Keep the moving silhouette legible after an early hit.
+  if(p.name==='Ember'||p.name==='Wisp'){
+   alpha((z.struck?.79:1)*clamp((end-n)/16),()=>p.name==='Ember'?phoenix(z):bear(z))
+   return
+  }
+  alpha(p.name==='Pack'&&z.struck?strength*.45+.44*clamp((end-n)/16):strength,()=>{
    for(const {b,c:e,r,color,type,angle} of parts){
     if(!type){
      const dx=e.x-b.x,dy=e.y-b.y,len=hypot(dx,dy)
@@ -423,8 +554,16 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
      if(p.name==='Grove'&&len>60)local(b.x,b.y,atan2(dy,dx),()=>{
       for(let i=38;i<len-10;i+=84)line(i,-r-4,i,r+4,sun,9)
      })
-     line(b.x,b.y,e.x,e.y,color,r*2)
-     line(b.x,b.y,e.x,e.y,white,min(r*.43,7))
+     // Inset moving glints and a shaded rim follow the actual collision segment.
+     line(b.x,b.y,e.x,e.y,p.spec.dark,r*2+3)
+     line(b.x,b.y,e.x,e.y,color,r*1.76)
+     line(b.x,b.y,e.x,e.y,white,min(r*.32,6))
+     if(len>102)local(b.x,b.y,atan2(dy,dx),()=>{
+      for(let i=0;i<len-32;i+=96){
+       const x=i+((progress*4+b.x*.003)%1)*70
+       if(x<len-12)path([[x-11,0],[x,-r*.62],[x+13,0],[x,r*.62]],white)
+      }
+     })
      continue
     }
     if(p.name==='Hiss'){local(b.x,b.y,angle,()=>serpent(type==='weapon',color));continue}
@@ -433,9 +572,8 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
      switch(type){
      case 'weapon':emblem(p,progress);break
      case 'shark':
-      path([[-47,-9],[-79,-45],[-78,33],[-48,8]],p.c,ink)
-      path([[-52,0],[-19,-39],[-29,-72],[17,-37],[64,-5],[31,37],[-20,33]],p.c,ink)
-      path([[2,6],[58,-3],[26,33],[-12,34]],white,ink);dot(18,-17,9,ink);break
+      if(cos(angle)<0)c.scale(1,-1)
+      shark(T+angle,exp(-abs(progress-.76)*14));break
      case 'star':star(0,0,68,color,5,.52,T);star(0,0,42,white,5,.48,T);break
      case 'train':
       path([[-61,-22],[-42,-45],[28,-45],[50,-20],[64,-17],[64,30],[-61,30]],color,ink)
@@ -565,6 +703,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
    line(-57,0,0,0,g,7);path([[-28,-11],[0,-11],[14,0],[0,11],[-28,11]],g,ink)
    line(-21,-5,1,-5,white,5)
   })
+  if(type==='fire'&&p.name==='Ember')return flame(x,y,r,a,age)
   if(type==='fire'){
    for(let i=0;i<7;i++){
     let g=(i*.39+age*5)%1
@@ -584,7 +723,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
       c.rotate(-a);art(p.name,0,0,0,44);art(p.name,1,0,0,37)
       if(m.d>6)arc(0,0,25,sun,3);break
      }
-     c.scale(.35,cos(a)<0?-.35:.35);creature(c,p,T+m.id,.5);break
+     c.scale(.36,cos(a)<0?-.36:.36);shark(T+x*.001,.5+.5*sin(T*18));break
     case 'paint':
      c.rotate(-a);star(0,0,25,col,7,.7,T*3);dot(-6,-1,5,white);dot(6,-1,5,white);dot(-5,0,2,ink);dot(7,0,2,ink);arc(0,4,7,ink,2,.2,2.9);break
     case 'germ':star(0,0,25,col,8,.58,T*4);dot(0,0,13,ink);c.rotate(-a);dot(-5,0,3,white);dot(5,0,3,white);break
@@ -778,11 +917,22 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
       if(z.design==='Triad'){bar(2*r,h);line(0,-4,d,-4,white,4);path([[-14,0],[14,17],[14,-17]],sun,ink);return}
       if(z.design==='Facet'){path([[0,0],[d*.5,-r*1.3],[d,0],[d*.45,r]],h,white,4);path([[0,0],[d*.5,-r],[d,0]],white);star(0,0,12+13*abs(cos(T*5+b.x*.01)),h);return}
       path([[0,0],[d*.53,-22],[d,0],[d*.42,21]],ice,white,3);star(0,0,22,h);return
-     case 'flux':case 'arch':case 'spiral':case 'spring':case 'chalk':case 'foam':case 'ink':case 'light':
+     case 'light':
+      if(z.design==='Wisp'){
+       path([[0,-7],[d*.5,-4],[d,0],[0,7]],mint,'#16648b',2)
+       for(let i=0;i<d;i+=65){
+        const x=i+((T*4+b.x*.03)%1)*61
+        if(x<d)star(x,6*sin(x*.2),9,white)
+       }
+       return
+      }
+      bar(r*1.68,h);bar(4,white)
+      if(z.design==='Arc'&&b.y<840&&cos(age*10+b.x*.015+b.y*.05)>.992)star(0,0,20,white)
+      return
+     case 'flux':case 'arch':case 'spiral':case 'spring':case 'chalk':case 'foam':case 'ink':
       bar(r*1.68,h);bar(k==='ink'?2:4,white)
       if(k==='foam')dot(d,0,12,white)
       if(k==='chalk')dot(d,0,9,sun)
-      if(k==='light'&&z.design==='Arc'&&b.y<840&&cos(age*10+b.x*.015+b.y*.05)>.992)star(0,0,20,white)
       return
      case 'boot':bar(2*r,ink);bar(r*1.72,h);line(0,r*.68,d,r*.68,white,9);return
      case 'paddle':bar(2*r,h);dot(d,0,15,white);return
@@ -904,6 +1054,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
     case 'blot':dot(0,0,r,h);for(let i=0;i<6;i++)dot(r*.88*cos(i),r*.88*sin(i),r*.27,h);break
     case 'bomb':dot(0,0,r,ink);arc(0,0,r,white,4);line(12,-34,33,-56,h,6);star(33,-56,19,sun);break
     case 'spark':
+     if(z.design==='Wisp'){spirit(r,b.x*.006);break}
      if(z.design==='Nova'){
       const dir=atan2(b.y-z.center.y,b.x-z.center.x)
       local(0,0,dir,()=>{const tail=58*cos(age*PI)
@@ -939,6 +1090,16 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
    }
    alpha((z.next===Infinity?.28:1)*min(1,(1-age)*6),()=>{
     const L=pts.slice(1).reduce((d,v,i)=>d+dist(v,pts[i]),0)*fraction
+    if(style==='wick'&&p.name==='Ember'){
+     path(route,null,'#9c1e21',24,false);path(route,null,'#ff7818',16,false)
+     for(let j=0;j<L;j+=38){
+      const o=point(j/max(1,L)*fraction)
+      flame(o.x,o.y,14+3*sin(T*12+j),-PI/2+sin(T*9+j)*.24,j)
+     }
+     path(route,null,'#fff098',6,false)
+     flame(tip.x,tip.y,18,-PI/2,T)
+     return
+    }
     if(style==='flood'||style==='sunrise'){
      const y=first.y
      if(style==='flood'){
@@ -1299,7 +1460,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
  c.save();c.lineCap='round';c.lineJoin='round';c.fillStyle=light?'#e6e6eb':'#06060c';c.fillRect(0,0,1080,1920);c.translate(90,478)
  const tone=p=>p.i&&matchColor?(parseInt(A.c.slice(1,3),16)>202?ice:'#ff689a'):p.c
  for(let p of s.balls)caption(p,p.name,-63,70,tone(p),9,412)
- if(s.finale&&!s.done)ultimateBanner(s.finale)
+ if(banner&&s.finale&&!s.done)ultimateBanner(s.finale)
  c.save();c.beginPath();c.rect(0,0,900,900);c.clip()
  c=stage(out,false)
  if(light){

@@ -30,7 +30,7 @@ try{
  await page.click('#go')
  const frozen=await state()
  assert(!frozen.playing&&frozen.tick>0)
- for(const key of ['l','p','l','p']){
+ for(const key of ['l','p','u','e','l','p','u','e']){
   await page.keyboard.press(key)
   const mode=await state()
   assert.deepEqual({...mode,view:frozen.view},frozen)

@@ -1,3 +1,4 @@
+import {mixTake} from './hybrid.mjs'
 import {signature} from './voices.mjs'
 import {rng,HZ} from './fight.mjs'
 import {roster} from './roster.mjs'
@@ -14,7 +15,7 @@ const voices={
 }
 export function sound(e){
  const custom=signature(e)
- if(custom)return custom
+ if(custom)return mixTake(e,custom)
  const spec=roster[e.name],{kind,n,i:id}=e,x=Math.max(0,Math.min(900,e.x)),rand=rng(n+spec.j*93)
  let [f,bend,noise,metal,d,gap]=voices[spec.tone]
  f*=2**((spec.j%7-3)/12)
@@ -182,10 +183,10 @@ export function sound(e){
  return [L,R]
 }
 export const compress=x=>.62*Math.tanh(x*1.68)
-export function track(events,count){
+export function track(events,count,hybrid=true){
  const out=new Float32Array(count*1600)
  for(const e of events){
-  let o=Math.round(e.n/HZ*RATE)*2,[l,r]=sound(e)
+  let o=Math.round(e.n/HZ*RATE)*2,[l,r]=sound({...e,hybrid})
   for(let i=0;i<l.length&&o+2*i<out.length;i++){out[o+i*2]+=l[i];out[o+i*2+1]+=r[i]}
  }
  return out.map(compress)

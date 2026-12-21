@@ -109,3 +109,18 @@ Trim silence, align the transient and compare each against the current version a
 | 163.2 | Wisp | Haunting | Great bear |
 | 166.4 | Zenith | Total eclipse | Solar duel |
 | 169.6 | Zip | Jaw lock | Seal the sky |
+
+## Local ElevenLabs comparison
+
+The original research above describes the synthesized baseline. For the subsequent local test we used one two-second v3 generation each for Ember, Wisp and Pack at 80 credits per batch. We listened to the first two WAVs from each batch. Ember uses take 2 with the cry delayed 285 ms toward takeoff, Wisp uses take 1 pitched down with a short echo, and Pack uses take 2 with the initial splash compressed. Keep the source WAVs and the locally built bank private. The shareable build falls back to synthesis. Confirm the generating account's usage rights before publishing any sampled version.
+
+Use **E** for the next ultimate's audio, **U** for the banner, **P** for plain bodies and **L** for light mode. Switch before replaying the same seed. The impact accent remains simulation-driven. Only the three featured ultimates use the recording layer. Each 10-second section of the local comparison reel plays five seconds of synthesis followed by the same five seconds with the recording. The order is Ember vs Wisp 10, Wisp vs Pack 32 and Pack vs Ember 28.
+
+To make a local recording bank with your own audio, use a private copy of the arena. The following commands embed samples in both source/takes.mjs and watch.html. Keep both files out of any shared commit.
+
+```sh
+python3 source/import-takes.py phoenix.wav bear.wav sharks.wav
+python3 source/bundle.py
+node source/export.mjs Ember Wisp 10 --arsenal --plain --light --no-banner
+node source/export.mjs Ember Wisp 10 --arsenal --plain --light --no-banner --synth
+```

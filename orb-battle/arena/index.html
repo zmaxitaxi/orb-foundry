@@ -63,7 +63,7 @@ form{margin-top:11px;padding-top:11px}
 .pool button[aria-pressed=true]{color:#f3f4ff;background:#353544;box-shadow:0 1px 3px #0005}
 #moves b,#inspect b{color:#ffe28c;font-weight:600}
 
-.view{display:flex;gap:8px;margin:11px 0}
+.view{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0}
 .view button{display:flex;gap:9px;align-items:center;justify-content:center;flex:1;padding:9px 4px;font-size:13px;background:#13131a}
 .view button:before{content:'';height:14px;width:25px;border-radius:12px;background:radial-gradient(circle at 7px 7px,#fff 4px,transparent 5px),#515161}
 .view button[aria-pressed=true]:before{background:radial-gradient(circle at 18px 7px,#101016 4px,transparent 5px),#d2ff56}
@@ -86,11 +86,11 @@ body.light{background:#e6e6eb;color:#17172b;--line:#d8dae1}
 <div id="fighters"><button class="pick" id="left"></button><button class="pick" id="right"></button></div>
 <div class="row"><button id="go" disabled>Loading…</button><button id="replay">Replay</button><button id="rematch">New fight</button></div>
 <div class="showcase"><select id="featured" aria-label="Featured battles"></select><button id="next" title="Play next featured battle">Next ↗</button></div>
-<div class="view" role="group" aria-label="Battle appearance"><button id="plain" aria-pressed="false">Plain orbs</button><button id="light" aria-pressed="false">Light theme</button></div>
+<div class="view" role="group" aria-label="Battle appearance"><button id="plain" aria-pressed="false">Plain orbs</button><button id="light" aria-pressed="false">Light theme</button><button id="banner" aria-pressed="true">Ultimate popup</button><button id="hybrid" aria-pressed="true" title="Recorded ultimate calls for Ember, Wisp and Pack">ElevenLabs FX</button></div>
 <form><label class="eyebrow" for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" required><button>Run seed</button></form>
 <span id="status"></span><div id="moves"></div>
 <details><summary>How it works &amp; original duels</summary><p>Pick either fighter to change them. Arsenal fighters deal no body damage. Every point dealt adds one charge, every point taken adds half and counters add three. Marks at 20 and 40 upgrade each attack. At 60 the fighter casts one ultimate. Watch the warning, it can miss. The other 89 fighters keep their original rules. New fight rerolls launch angles, pace, aim and timing. Replay repeats the seed. After 35 seconds damage increases. Both sides lose 5 HP per second from 42 seconds.</p>
-<p>Space pauses. F toggles full screen. L changes theme and P toggles plain orbs. Voice uses local browser speech when available.</p>
+<p>Space pauses. F toggles full screen. L changes theme and P toggles plain orbs. U toggles the ultimate popup. E switches the mix for the next ultimate. Voice uses local browser speech when available.</p>
 <a href="/maw-halo/watch.html" target="_blank">Maw vs Halo ↗</a>
 <a href="/sword-duplicator/watch.html" target="_blank">Foil vs Pack ↗</a>
 <a href="/vampire-spikey/watch.html" target="_blank">Nectar vs Thorn ↗</a>

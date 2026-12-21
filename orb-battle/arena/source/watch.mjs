@@ -1,11 +1,13 @@
 import {HZ,setup,step} from './fight.mjs'
 import {roster} from './roster.mjs'
 import {loadArt,paint} from './art.mjs'
+import {haveTakes} from './hybrid.mjs'
 import {warmVoice} from './voices.mjs'
 import {sound,compress} from './audio.mjs'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),dialog=$('dialog')
 const everyone=Object.keys(roster).sort(),params=new URLSearchParams(location.search)
-const view={plain:params.get('plain')==='1',light:params.get('light')==='1'}
+const view={plain:params.get('plain')==='1',light:params.get('light')==='1',banner:params.get('banner')!=='0',hybrid:haveTakes&&params.get('hybrid')!=='0'}
+if(!haveTakes)$('#hybrid').style.display='none'
 function appearance(){
  document.body.classList.toggle('light',view.light)
  for(const key of Object.keys(view))$('#'+key).setAttribute('aria-pressed',view[key])
@@ -24,6 +26,9 @@ let names,featured
 const lineup=[
  ['Dusk','Zenith',10,'Moonfall'],
  ['Fold','Bloom',16,'Paper garden'],
+ ['Ember','Wisp',10,'Phoenix and bear'],
+ ['Wisp','Pack',32,'Great bear vs feeding frenzy'],
+ ['Pack','Ember',28,'Sharks vs phoenix'],
  ['Ember','Drift',6,'Fire and frost'],
  ['Hiss','Toad',23,'Fangs vs tongue'],
  ['Doze','Toot',26,'Sleeper train'],
@@ -122,7 +127,7 @@ function changeMode(full){
 function syncURL(){
  if(!location.protocol.startsWith('http'))return
  const q=new URLSearchParams({a:pair[0],b:pair[1],seed:run.seed,pool:names===elite?'arsenal':'all'})
- for(const key of Object.keys(view))if(view[key])q.set(key,1)
+ for(const key of Object.keys(view))if(view[key]!==['hybrid','banner'].includes(key))q.set(key,Number(view[key]))
  history.replaceState(null,'','?'+q)
 }
 rosterMode(params.get('pool')==='all'||pair.some(n=>!roster[n].weapon))
@@ -162,7 +167,7 @@ function demo(ultimate=false){
  const schedule=ultimate?[['ultimate',0],['unleash',44],['resolve',142]]:[['cast',0]]
  const start=sampleAC.currentTime+.035
  for(const [kind,n] of schedule){
-  const pcm=sound({kind,n,name:focusName,x:450,value:1})
+  const pcm=sound({kind,n,hybrid:view.hybrid,name:focusName,x:450,value:1})
   const src=sampleAC.createBufferSource();src.buffer=sampleAC.createBuffer(2,pcm[0].length,48000)
   for(let i=0;i<2;i++)src.buffer.copyToChannel(pcm[i].map(compress),i)
   src.connect(sampleAC.destination);src.start(start+n/HZ)
@@ -175,7 +180,7 @@ function startAudio(){
 }
 function play(e){
  if(!ac||!enabled)return
- const samples=sound(e),buf=ac.createBuffer(2,samples[0].length,48000)
+ const samples=sound({...e,hybrid:view.hybrid}),buf=ac.createBuffer(2,samples[0].length,48000)
  for(let i=0;i<2;i++)buf.copyToChannel(samples[i].map(compress),i)
  const src=ac.createBufferSource();src.buffer=buf;src.connect(bus);src.start()
 }
@@ -270,6 +275,6 @@ $('form').onsubmit=e=>{e.preventDefault();reset(+$('#seed').value,true)}
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
 $('#voice').onclick=()=>{voice=!voice;$('#voice').textContent=voice?'Voice on':'Voice off';if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
-window.onkeydown=e=>{if(dialog.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyP')$('#plain').click()}
+window.onkeydown=e=>{if(dialog.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
 window.speechSynthesis?.getVoices()
 reset(params.has('seed')?Number(params.get('seed')):fresh());requestAnimationFrame(frame)
