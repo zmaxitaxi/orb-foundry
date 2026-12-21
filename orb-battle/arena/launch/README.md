@@ -84,3 +84,11 @@ Migration 01100 stores private daily completion dates. The guest streak uses loc
 Migration 01200 computes per-game public standings on /rank and /rank?mode=race. Only listed creators with published posts appear. Each of the first five posts earns 5 XP, each external like earns 5 XP and each distinct external supporter earns 10 XP. Each 50 XP adds a level. Unpublishing or removing likes can lower a score.
 
 Run node launch/check-rank.mjs and node launch/check-recommend.mjs offline. Run node launch/check-daily.mjs and node launch/check-shorts.mjs with a staged or production URL ending in a slash.
+
+## Growth and retention
+
+Apply 01300 before deploying the new event labels. The owner-only /admin#growth report accepts 7, 30 or 90 calendar days including today. Weekly change always compares two complete UTC weeks of seven rolling days. Growth excludes error events and game-specific reports exclude the shared video library. Sessions may span midnight or visit both games. Their daily counts need not sum to the distinct period total.
+
+Only browsers that choose Include return visits contribute to cross-day reporting. First seen uses the available trailing 120 days for that filter. Returning browsers had a visit on a later UTC date, including today. D1, D7 and D30 use exact dates and exclude incomplete follow-up days. The cohort table groups by the first observed date or first-day behavior. First-day behavior groups overlap. Neither the comparisons nor the invite and calendar campaign tags establish causality. A calendar download request does not establish import or attendance. No messages are sent.
+
+Run node launch/check-growth.mjs /path/to/isolated-test-project with @electric-sql/pglite installed there to exercise the migration in memory. Run check-return.mjs, check-daily.mjs and check-insights.mjs under launch with a trailing-slash website URL for isolated browser fixtures.

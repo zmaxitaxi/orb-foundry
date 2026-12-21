@@ -42,3 +42,18 @@ body:not(.racing) .studioLinks a:nth-child(n+3), body.racing .studioLinks a:nth-
  body.home #launch .studioLinks a:before,body.home #launch .row svg{display:none}
 }
 body.home main{display:none!important}
+#dailyExtras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#orbDaily #dailyExtras button{padding:6px;font-size:13px;color:var(--gold);border:1px solid #fff3;background:#ffffff08}
+#orbDaily #dailyExtras button:hover{border-color:var(--gold)}
+#orbDaily #dailyExtras small,#dailyExtras a{grid-column:1/-1}
+#orbDaily #dailyExtras small{color:#dfdbe0;letter-spacing:0;text-transform:none;font-weight:500;font-size:12px}
+#dailyExtras small:empty{display:none}
+@media(max-height:630px){
+ #orbDaily #dailyStats{margin-top:9px;padding-top:6px}
+ #orbDaily #dailyWeek{margin:6px auto}
+ #orbDaily #dailyExtras{margin-top:6px}
+ #orbDaily p{margin-bottom:10px}
+}
+#dailyConsent{display:flex;gap:8px;align-items:flex-start;text-align:left;margin:14px auto 0;color:#e2dfda;font:600 12px/1.4 system-ui;cursor:pointer}
+#dailyConsent input{appearance:auto;accent-color:var(--gold);width:16px;height:16px;flex:none;margin:1px 0}
+#orbDaily #dailyConsent small{display:block;margin-top:2px;letter-spacing:0;text-transform:none;color:#bbb9c4;font:400 11px/1.4 system-ui}

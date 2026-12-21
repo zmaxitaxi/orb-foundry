@@ -2,9 +2,10 @@
  const $=s=>document.querySelector(s)
  const meta=n=>$('meta[name="orb-'+n+'"]').content
  const q=new URLSearchParams(location.search), feed=location.pathname.startsWith('/watch')
- const game=()=>document.body?.classList.contains('racing')||(!document.body||feed||hub)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
+ const game=()=>document.body?.classList.contains('racing')||(!document.body||feed||hub||ranking)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
  const hub=location.pathname.startsWith('/play')
- const surface=hub?'matchup':feed?'feed':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
+ const ranking=location.pathname.startsWith('/rank')
+ const landing=ranking?'rankings':hub?'library':feed?'feed':window.orbDailyActive?'daily':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
  const locked=navigator.globalPrivacyControl||navigator.doNotTrack==='1'
  const store=(s,k,v)=>{try{return v===undefined?s.getItem(k):v===null?s.removeItem(k):s.setItem(k,v)}catch{}}
  const pref=()=>locked?'off':store(localStorage,'orb.metrics')||'session'
@@ -13,6 +14,7 @@
  let pending=[],timer,sid,source,campaign
  function flush(){
   clearTimeout(timer);timer=null
+  if(pref()!=='return')for(const event of pending)delete event.visitor
   if(pending.length&&pref()!=='off')rpc('orb_log',{batch:pending.splice(0)}).catch(()=>{})
   pending=[]
  }
@@ -46,7 +48,9 @@
    let visitor
    if(pref()==='return'){visitor=store(localStorage,'orb.visitor')||crypto.randomUUID();store(localStorage,'orb.visitor',visitor)}
    const name=v=>v&&/^[a-z0-9 ]{1,32}$/i.test(v)?v:null
-   pending.push({activity,sid,visitor,source,campaign,surface,game:game(),device:innerWidth<760?'mobile':'desktop',
+   pending.push({activity,sid,visitor,source,campaign,
+    surface:landing==='daily'&&activity!=='open'&&!window.orbDailyActive?'studio':
+     document.body?.classList.contains('discover')?'community':landing,game:game(),device:innerWidth<760?'mobile':'desktop',
     a:name(c.a||c.racer0),b:name(c.b||c.racer1),seconds})
    if(pending.length>=15)flush()
    else timer??=setTimeout(()=>{timer=null;flush()},3000)
@@ -57,7 +61,13 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('error',()=>log('error'))
  if(!q.has('code')&&!(hub&&q.has('v')))log('open')
- if(feed||hub)return
+ if(feed||hub||ranking){
+  document.addEventListener('click',event=>{
+   const a=event.target.closest('a')
+   if(a?.hostname==='www.youtube.com')log('youtube_out')
+  },true)
+  return
+ }
  const clean=new URL(location.href)
  for(const k of ['src','campaign','utm_source','utm_medium','utm_campaign'])clean.searchParams.delete(k)
  if(clean.href!==location.href)history.replaceState(history.state,'',clean)
@@ -82,7 +92,7 @@
    const resumePage=()=>{
     if(!$('#studioAccount.member'))return
     signed.disconnect()
-    if(['/admin','/watch','/watch?mode=race'].includes(resume))location.replace(resume)
+    if(['/watch','/watch?mode=race'].includes(resume)||/^\/admin(?:\?[a-z0-9=&]+)?(?:#(?:growth|feedback|matchups|youtube))?$/.test(resume))location.replace(resume)
     else log('signin')
    }
    const signed=new MutationObserver(resumePage)
@@ -119,13 +129,18 @@
    section.append(group)
    group.addEventListener('keydown',e=>e.stopPropagation())
    const choice=group.querySelector('select'),form=group.querySelector('form')
+   choice.className='studioConsent'
    choice.disabled=!!locked
    choice.value=pref()
    choice.onchange=()=>{
     store(localStorage,'orb.metrics',choice.value)
     if(choice.value!=='return')store(localStorage,'orb.visitor',null)
-    if(choice.value==='off')pending=[]
-    document.querySelectorAll('.prefsRows details label select').forEach(el=>el.value=choice.value)
+    if(choice.value!=='return')for(const event of pending)delete event.visitor
+    if(choice.value==='off'){
+     pending=[];sid=source=campaign=null
+     for(const k of ['orb.sid','orb.last','orb.source','orb.campaign','orb.recommend.battle','orb.recommend.race'])store(sessionStorage,k,null)
+    }
+    document.querySelectorAll('select.studioConsent').forEach(el=>el.value=choice.value)
    }
    form.onsubmit=async e=>{
     e.preventDefault()

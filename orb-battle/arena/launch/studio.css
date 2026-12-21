@@ -144,3 +144,48 @@ dialog .accent{color:black;background:var(--gold)}
 #info #original{min-height:0;font:650 13px system-ui;white-space:nowrap;color:var(--gold)}
 #games{gap:clamp(12px,6vw,40px)}
 @media(max-width:360px){#games a{font-size:13px}#games{gap:14px}}
+
+/* Owner analytics */
+.admin #tabs,.admin #controls{flex-wrap:wrap;overflow:visible}
+.admin #controls select{min-width:0}
+.admin .chart button.zero:before{height:0}
+.admin .trend nav{min-width:0;flex-wrap:wrap}
+.admin .trend select{max-width:100%}
+.growthTitle,.meter,.growthSplit,.rates{display:grid;gap:12px}
+.growthTitle,.meter{grid-template-columns:1fr auto;align-items:baseline}
+.growthTitle span,.rates span{color:var(--mute);font-size:13px}
+.growthSplit{grid-template-columns:repeat(2,minmax(0,1fr))}
+.meter{gap:6px;margin-top:14px;font-size:13px;font-variant-numeric:tabular-nums}
+.meter div{grid-column:1/-1;height:6px;border-radius:8px;background:linear-gradient(to right,var(--gold) var(--fill),var(--line) var(--fill))}
+.rates{grid-template-columns:repeat(3,1fr);margin:24px 0}
+.rates>div{padding-left:12px;border-left:2px solid var(--gold)}
+.rates strong{display:block;font-size:clamp(21px,3vw,34px);font-variant-numeric:tabular-nums}
+.cohort .table{background:none;border:none;padding:0;border-radius:0}
+.cohort .table h2{display:none}
+.cohort .heat{display:block;text-align:center;background:color-mix(in srgb,var(--gold) var(--intensity,0%),transparent);border-radius:7px;min-width:76px;color:white;padding:7px;font-weight:700}
+.heat small{display:block;color:inherit;font:500 12px system-ui;letter-spacing:0;text-transform:none}
+.cohort td:nth-child(n+3),.cohort th:nth-child(n+3){text-align:center;padding:4px}
+.cohort td:first-child,.cohort th:first-child{min-width:90px}
+.admin #report>*,.growthSplit>*{min-width:0}
+@media(max-width:720px){
+ .growthSplit,.growthTitle{grid-template-columns:1fr}
+ .growthTitle{gap:2px}
+ .admin #controls{width:100%}
+ .admin #controls select{flex:auto}
+ .admin #tabs button{flex:auto;padding-inline:8px}
+ .rates{gap:5px}
+ .rates>div{padding-left:6px}
+ .rates span{font-size:11px}
+ .admin header{gap:6px}
+ .admin .tag{font-size:10px;letter-spacing:.06em}
+}
+
+.emptyChart{position:relative}
+.emptyChart:after{content:'No activity in this period';position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none}
+@media(max-width:540px){
+ .cohort .scroll{max-width:100%}
+ .cohort td:first-child,.cohort th:first-child{min-width:72px;max-width:90px;position:sticky;left:0;background:#191922;z-index:1}
+ .cohort .heat{min-width:64px}
+ .admin .table .scroll{scrollbar-width:thin}
+ .admin .trend nav{gap:10px}
+}

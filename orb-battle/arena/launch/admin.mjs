@@ -6,7 +6,11 @@ const root=$('#report'),game=$('#game'),days=$('#days')
 const params=new URLSearchParams(location.search)
 let callback=params.has('state')?{code:params.get('code'),state:params.get('state')}:null
 if(callback)history.replaceState(null,'','/admin#youtube')
-let page=location.hash==='#youtube'?3:0,revision=0
+const routes=['','#matchups','#feedback','#youtube','#growth']
+let page=Math.max(0,routes.indexOf(location.hash)),revision=0
+const filter=new URLSearchParams(location.search)
+if(['battle','race'].includes(filter.get('game')))game.value=filter.get('game')
+if(['7','30','90'].includes(filter.get('days')))days.value=filter.get('days')
 const num=n=>n==null?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:1})
 const pct=(a,b)=>b?num(100*a/b)+'%':'—'
 function el(tag,value,host=root,cls=''){
@@ -59,8 +63,11 @@ function graph(rows,series){
   chart.replaceChildren()
   const values=rows.map(row=>row[series[chooser.value]])
   const max=Math.max(1,...values)
+  chart.classList.toggle('emptyChart',!values.some(Boolean))
   rows.forEach(([date],i)=>{
    const bar=el('button','',chart)
+   bar.classList.toggle('zero',!values[i])
+   bar.title=date+' · '+num(values[i])
    bar.style.setProperty('--bar',100*values[i]/max+'%')
    const caption=date+' · '+num(values[i])+' '+chooser.value.toLowerCase()
    bar.setAttribute('aria-label',caption)
@@ -71,7 +78,7 @@ function graph(rows,series){
  chooser.onchange()
 }
 function studio(d){
- const e=d.events||{},r=d.retention
+ const e=d.events||{}
  if(page===2){
   el('p','Up to 100 recent submissions. Times in UTC.')
   if(!d.feedback?.length)el('article','No feedback yet. Players can send a note from Settings.')
@@ -93,8 +100,8 @@ function studio(d){
  el('p','UTC · Sessions expire after 30 minutes of inactivity. Results include skips. Feed time counts active playback.')
  table('Playback',['Game / entry','Starts','Results','Saves','Shares','Avg feed seconds'],d.games?.map(x=>[x.game+' / '+x.surface,x.starts,x.finishes,x.saves,x.shares,x.seconds]))
  table('Acquisition',['Source','Campaign','Sessions','Reached result'],d.sources?.map(x=>[x.source,x.campaign,x.sessions,pct(x.active,x.sessions)]))
- cards([['Day 1 return',pct(r[0],r[1]),r[0]+' of '+r[1]+' eligible browsers'],['Day 7 return',pct(r[2],r[3]),r[2]+' of '+r[3]+' eligible browsers'],['Accounts · sitewide',num(d.accounts),num(d.newAccounts)+' new'],['Community posts',num(d.posts),num(d.saves)+' cloud saves']])
- el('p','Returns use opt-in browsers first seen in the period. Today’s cohort data is provisional. Studio picks are excluded from community posts.')
+ cards([['Accounts · sitewide',num(d.accounts),num(d.newAccounts)+' new'],['Community posts',num(d.posts),'Excludes Studio picks'],['Cloud saves',num(d.saves),'Signed-in players'],['Remixes',num(e.remix||0),'From the feed']])
+ action('Explore retention →',()=>$('#growthTab').click())
  table('Recorded actions',['Event','Count'],Object.entries(e).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k==='export'?'export requests':k,n]))
 }
 async function reportApi(action,extra={}){
@@ -215,34 +222,41 @@ async function youtube(id){
 }
 async function load(){
  const id=++revision
+ const query=new URLSearchParams()
+ if(game.value!=='all'&&page!==3)query.set('game',game.value)
+ if(days.value!=='30')query.set('days',days.value)
+ history.replaceState(null,'','/admin'+(query.size?'?'+query:'')+routes[page])
  root.textContent='Loading…'
  game.hidden=page===3
+ $('#reload').disabled=true
  document.body.classList.toggle('racing',game.value==='race'&&page!==3)
  try{
   if(!(await db.auth.getSession()).data.session){
    root.textContent=''
    el('p','Sign in with the Orb Studio owner account to view reports.')
    action('Sign in with Google',async()=>{
-    sessionStorage.setItem('orb.return','/admin')
+    sessionStorage.setItem('orb.return',location.pathname+location.search+location.hash)
     const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/?saved=1'}})
     if(error)el('p','Sign-in unavailable. Please retry.')
    })
    return
   }
-  const {data,error}=await db.rpc('orb_insights',{p_game:page===3?'all':game.value,p_days:+days.value})
+  const {data,error}=await db.rpc(page===4?'orb_growth':'orb_insights',{p_game:page===3?'all':game.value,p_days:+days.value})
   if(id!==revision)return
   if(error)throw Error(error.code==='42501'?'Owner access required. Switch accounts in Saved.':'Reports are unavailable. Please retry.')
   $('#controls').hidden=$('#tabs').hidden=false
   root.replaceChildren()
   if(page===3)await youtube(id)
+  else if(page===4)growth(data)
   else studio(data)
- }catch(e){if(id===revision){root.textContent=e.message;action('Retry',load)}}
+ }catch(e){if(id===revision){root.textContent=e.message;action('Retry',load)}}finally{if(id===revision)$('#reload').disabled=false}
 }
-const tabs=$('#tabs').querySelectorAll('button')
+const tabs=Array.from($('#tabs').querySelectorAll('button'))
+$('#tabs').insertBefore($('#growthTab'),tabs[1])
 tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===page))
 tabs.forEach((b,i,all)=>b.onclick=()=>{
  page=i
- history.replaceState(null,'',page===3?'/admin#youtube':'/admin')
+
  all.forEach(t=>t.setAttribute('aria-pressed',t===b))
  load()
 })
@@ -251,3 +265,92 @@ db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()})
 addEventListener('pagehide',()=>{root.replaceChildren()})
 addEventListener('pageshow',e=>{if(e.persisted)load()})
 load()
+
+function growth(d){
+ const s=d.sessions,w=d.weeks,groups=d.cohorts||[],all=groups.find(x=>x.kind==='total')
+ const rate=(row,n)=>pct(row?.['r'+n],row?.['n'+n])
+ const sample=(row,n)=>row?.['n'+n]?num(row['r'+n])+' of '+num(row['n'+n]):'No mature cohort'
+ const names={race:'Orb Racer',battle:'Orb Battle',studio:'Studio',matchup:'Matchup',library:'Video library',feed:'Watch feed',rankings:'Rankings',daily:'Daily challenge',community:'Community',youtube:'YouTube'}
+ const label=k=>Object.hasOwn(names,k)?names[k]:k
+ const title=el('section','',root,'growthTitle')
+ el('h2','Growth & retention',title)
+ el('span',d.today+' UTC · Today is partial',title)
+ const change=w.prior?(w.recent>w.prior?'+':'')+pct(w.recent-w.prior,w.prior):'No comparison yet'
+ cards([['Sessions',num(s.total),num(s.played)+' played · '+pct(s.played,s.total)],
+ ['Last 7 full days',num(w.recent),change+' · prior week '+num(w.prior)],
+ ['Opt-in browsers',num(d.browsers),num(s.opted)+' of '+num(s.total)+' sessions linked'],
+ ['Came back',d.browsers?num(d.returning):'—',d.browsers?pct(d.returning,d.browsers)+' of opt-in browsers':'Waiting for opt-ins']])
+ el('p','A return means activity on a later UTC date. First seen uses up to 120 days of history in the selected game. The combined view counts each browser once and includes cross-game returns.')
+ const timeline=new Map(d.trend?.map(x=>[x.d,x]))
+ const end=Date.parse(d.today)
+ const metrics={Sessions:4,'Played sessions':5,'YouTube sessions':6}
+ if(d.browsers)Object.assign(metrics,{'Returning browsers':1,'New browsers':2,'Returned and played':3})
+ graph(Array.from({length:+days.value},(_,i)=>{
+   const date=new Date(end-(days.value-1-i)*86400000).toISOString().slice(0,10)
+   const t=timeline.get(date)
+   return [date,t?.returning_count||0,t?.fresh||0,t?.replaying||0,t?.sessions||0,t?.playing||0,t?.youtube||0]
+  }),metrics)
+ if(!d.browsers){
+  const empty=el('article','',root,'emptyGrowth')
+  el('h2','Waiting for opt-in visits',empty)
+  el('p','Session totals still include anonymous visits. Cross-day metrics require “Include return visits” in Settings → Feedback & privacy. Session-only visits never count as new or returning browsers.',empty)
+ }
+ const counts=[['Started a run or clip',s.played],['Played and reached a result',s.results],['Saved',s.saved],['Shared',s.shared],['Opened YouTube',s.outbound]]
+ const split=el('section','',root,'growthSplit')
+ function meters(title,rows,total,note){
+  const box=el('article','',split)
+  el('h2',title,box)
+  el('p',note,box)
+  for(const [key,n] of rows){
+   const item=el('div','',box,'meter')
+   el('span',key,item)
+   el('b',num(n)+' · '+pct(n,total),item)
+   const bar=el('div','',item)
+   bar.style.setProperty('--fill',total?100*n/total+'%':'0%')
+  }
+ }
+ meters('Session activity',counts,s.total,'Share of all sessions. Results include skips.')
+ meters('Daily challenges',[['Visited',s.daily],['Completed',s.completed],['Copied an invite',s.invited],['Requested a reminder',s.reminded]],s.total,'Share of all sessions. Skips earn no completion.')
+ el('p',num(s.calendar)+' sessions arrived via calendar links. '+num(s.referred)+' arrived via daily invites. '+num(s.converted)+' started playing ('+pct(s.converted,s.referred)+'). YouTube clicks and calendar downloads measure intent only.')
+ const cohort=el('article','',root,'cohort')
+ el('h2','Who returns?',cohort)
+ el('p','Exact days after first visit. Each percentage uses only browsers whose entire return day has passed. A dash means no eligible sample. Choose 90 days for Day 30.',cohort)
+ const summary=el('section','',cohort,'rates')
+ for(const n of [1,7,30]){
+  const cell=el('div','',summary)
+  el('small','Day '+n,cell)
+  el('strong',rate(all,n),cell)
+  el('span',sample(all,n),cell)
+ }
+ if(all){
+  const options={week:'First week',action:'First-day activity',source:'First source',entry:'First page',device:'Device',game:'First game',video:'YouTube entry'}
+  const chooser=el('select','',cohort)
+  chooser.setAttribute('aria-label','Group retention by')
+  for(const [key,value] of Object.entries(options))chooser.add(new Option(value,key))
+  const panel=el('section','',cohort)
+  chooser.onchange=()=>{
+   const k=chooser.value
+   panel.replaceChildren()
+   const rows=groups.filter(x=>x.kind===k)
+   if(k==='week')rows.sort((a,b)=>b.label.localeCompare(a.label))
+   const mat=rows.map(row=>[label(row.label),row.n,...[1,7,30].map(n=>{
+    const item=document.createElement('span')
+    item.className='heat'
+    const size=row['n'+n]
+    item.textContent=rate(row,n)
+    if(size){
+     item.style.setProperty('--intensity',Math.round(5+40*row['r'+n]/size)+'%')
+     el('small',sample(row,n),item)
+    }
+    return item
+   })])
+   table(options[k],['Group','New','Day 1','Day 7','Day 30'],mat,panel)
+   el('p',(k==='week'?'Weeks start Monday. ':k==='action'?'One browser can appear under several actions. ':k==='video'?'Only the first tagged landing counts. ':'')+'Small samples vary widely. These patterns cannot establish cause.',panel)
+  }
+  chooser.onchange()
+ }
+ if(d.returns?.length){
+  table('First page on return days',['Page','Browser-days','Played that day','Play rate'],d.returns.map(t=>[label(t.entry),t.visits,t.plays,pct(t.plays,t.visits)]))
+  el('p','Each returning browser counts once per day. A play can happen anywhere later that day.')
+ }
+}

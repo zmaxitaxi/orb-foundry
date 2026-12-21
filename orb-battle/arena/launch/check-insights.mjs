@@ -37,6 +37,16 @@ try{
    return r.fulfill({contentType:'text/html',body:'Test consent'})
   }
   if(path.endsWith('/token'))return r.fulfill({json:{user:{id:'owner',user_metadata:{}},access_token:'test',refresh_token:'test',expires_in:3600,token_type:'bearer'}})
+  if(path.endsWith('/orb_growth')){
+   const {p_game,p_days}=req.postDataJSON()
+   const group={n:39,n1:35,r1:16,n7:22,r7:4,n30:0,r30:0}
+   const has=p_game!=='race'
+   return r.fulfill({json:{today:'2026-12-21',browsers:has?40:0,returning:has?19:0,weeks:{recent:50,prior:24},
+    sessions:{total:94,opted:has?43:0,played:80,results:61,shared:13,saved:30,daily:21,completed:15,invited:3,reminded:4,outbound:8,referred:4,converted:3,calendar:2},
+    cohorts:has?[{...group,kind:'total'},{...group,kind:'week',label:'2026-12-07'},{...group,kind:'source',label:'youtube'}]:[],
+    trend:Array.from({length:p_days},(_,i)=>({d:new Date(Date.parse('2026-12-21')-i*86400000).toISOString().slice(0,10),sessions:15+i%6,fresh:i%6,returning_count:i%4,replaying:0})),
+    returns:has?[{entry:'daily',visits:17,plays:12}]:[]}})
+  }
   if(path.endsWith('/orb_insights'))return r.fulfill({json:data})
   return r.fulfill({json:[]})
  })
@@ -72,6 +82,25 @@ try{
  await page.waitForSelector('.cards')
  assert.ok(await page.locator('.chart button:last-child').evaluate(b=>parseInt(getComputedStyle(b,':before').height)>120&&parseInt(getComputedStyle(b,':before').width)>0))
  await page.screenshot({path:'/tmp/orb-insights-test.png'})
+ await page.click('#growthTab')
+ await page.waitForSelector('.rates')
+ assert.match(await page.innerText('.rates'),/45.7%/)
+ await page.selectOption('.cohort select','source')
+ assert.match(await page.innerText('.cohort table'),/YouTube/)
+ for(const [width,height] of [[320,568],[1280,820]]){
+  await page.setViewportSize({width,height})
+  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  await page.screenshot({path:'/tmp/growth'+width+'.png',fullPage:true})
+ }
+ await page.selectOption('#game','race')
+ await page.waitForSelector('.emptyGrowth')
+ await page.selectOption('#days','90')
+ await page.reload()
+ await page.waitForSelector('.emptyGrowth')
+ assert.equal(await page.inputValue('#days'),'90')
+ await page.selectOption('#game','battle')
+ await page.waitForSelector('.cohort table')
+ assert.equal(await page.locator('.chart button').count(),90)
  await page.click('text=Matchups')
  await page.waitForSelector('text=Drill vs Bolt')
  await page.click('text=Feedback')

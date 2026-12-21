@@ -101,13 +101,13 @@
  const [a,b,seed,course,song]=picks[index%picks.length]
  const config=race?{mode:'race',racer0:a,racer1:b,raceSeed:seed,course,song}:{a,b,seed,pool:'arsenal',light:'1'}
  const q=new URLSearchParams(config)
- for(const key of ['src','utm_source','utm_campaign'])if(params.has(key))q.set(key,params.get(key))
+ for(const key of ['src','campaign','utm_source','utm_campaign'])if(params.has(key))q.set(key,params.get(key))
  history.replaceState(null,'','?'+q)
  const $=s=>document.querySelector(s)
  const ready=new MutationObserver(()=>{
   if(!$('#studioAccount'))return
   ready.disconnect()
-  mount()
+  queueMicrotask(mount)
  })
  ready.observe(document.documentElement,{subtree:true,childList:true})
 
@@ -132,7 +132,7 @@
    catch{writable=false}
   }
   function progress(){
-   if(!modal.open)return
+   if(!modal.open||!$('#dailySync'))return
    const complete=days.has(today)
    let count=0
    while(days.has(iso(index-(complete?0:1)-count)))count++
@@ -142,7 +142,10 @@
     const label=new Date(date).toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})
     return '<span class="'+(done?'earned':'')+'" aria-label="'+date+(done?' completed':' incomplete')+'">'+label+'<i>'+(done?'✓':date.slice(-2))+'</i></span>'
    }).join('')
-   $('#dailySync').textContent=(synced?'Account synced':writable?'On this device':'Session only')+' · Resets at 00:00 UTC'
+   const left=Math.max(0,Math.ceil(((index+1)*day-Date.now())/60000))
+   const clock=left?'Next in '+Math.floor(left/60)+'h '+left%60+'m':'New daily available'
+   $('#dailySync').textContent=(synced?'Account synced':writable?'On this device':'Session only')+' · '+clock
+   if(complete)extras()
    if(complete&&!finished){
     $('#dailyHeading').textContent='Daily complete'
     $('#dailyHint').textContent='You earned today’s mark. Pick a side to replay for fun.'
@@ -178,6 +181,54 @@
     await sync()
    }catch{/* A guest can play offline. */}
   }
+  function extras(){
+   if($('#dailyExtras'))return
+   const panel=document.createElement('section')
+   panel.id='dailyExtras'
+   panel.innerHTML='<button id="dailyInvite">Copy invite</button><button id="dailyCalendar">Daily reminder</button><small role="status"></small>'
+   $('#dailyStats').after(panel)
+   const note=panel.querySelector('small')
+   const link=code=>location.origin+'/?daily=1'+(race?'&mode=race':'')+'&src=shared&campaign='+code
+   $('#dailyInvite').onclick=async()=>{
+    const url=link('daily_invite')
+    try{
+     await navigator.clipboard.writeText(url)
+     note.textContent='Copied · Opens the current daily without spoilers'
+     window.orbLog?.('invite',config)
+    }catch{prompt('Copy the daily challenge link',url)}
+   }
+   $('#dailyCalendar').onclick=()=>{
+    if(panel.querySelector('a'))return
+    const url=link('daily_calendar')
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+    const tomorrow=new Date()
+    tomorrow.setDate(tomorrow.getDate()+1)
+    const date=[tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('')
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Orb Studio//Daily//EN','BEGIN:VEVENT',
+     'UID:daily-'+game+'@'+location.hostname,'DTSTAMP:'+stamp,'DTSTART:'+date+'T180000','DURATION:PT5M',
+     'RRULE:FREQ=DAILY','TRANSP:TRANSPARENT','SUMMARY:Orb '+(race?'Racer':'Battle')+' daily challenge',
+     'URL:'+url,'DESCRIPTION:'+url,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Daily challenge',
+     'END:VALARM','END:VEVENT','END:VCALENDAR','']
+    const file=document.createElement('a')
+    file.download='orb-'+game+'-daily.ics'
+    file.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(lines.map(line=>line.replace(/(.{72})(?=.)/g,'$1\r\n ')).join('\r\n'))
+    file.textContent='Download calendar · 6 PM daily'
+    file.onclick=()=>window.orbLog?.('reminder',config)
+    panel.append(file)
+    note.textContent='Import to your calendar. Starts tomorrow at 6 PM local time.'
+    file.focus()
+   }
+  }
+  let clockTimer
+  function refreshClock(){
+   if(!modal.open)return
+   if(Math.floor(Date.now()/day)!==index){
+    clearInterval(clockTimer)
+    modal.innerHTML='<h2 id="dailyHeading">New daily ready</h2><a href="/?daily=1'+(race?'&mode=race':'')+'">Play today’s challenge →</a>'
+    return
+   }
+   progress()
+  }
   function show(title,hint,content){
    modal.innerHTML=`<button id="dailyDismiss" aria-label="Close">×</button>
     <small>${race?'Orb Racer':'Orb Battle'} · Daily</small>
@@ -187,13 +238,23 @@
     <div id="dailyStats"><strong id="dailyStreak"></strong>
     <div id="dailyWeek"></div><span id="dailySync"></span></div>`
    $('#dailyDismiss').onclick=()=>modal.close()
+   modal.onclose=()=>{
+    if(modal.open)return
+    clearInterval(clockTimer)
+    if(!playingDaily)window.orbDailyActive=false
+   }
    modal.showModal()
+   modal.scrollTop=0
+   clearInterval(clockTimer)
+   clockTimer=setInterval(refreshClock,30000)
    progress()
   }
+  let playingDaily=false
   function play(pick){
+   playingDaily=true
    modal.close()
    const controller=new AbortController()
-   const cancel=()=>{controller.abort();observer.disconnect()}
+   const cancel=()=>{controller.abort();observer.disconnect();playingDaily=false;window.orbDailyActive=false}
    document.addEventListener('click',e=>{
     if(e.target.closest('#skip,#resultR,#mix,#shuffleR,#setupR,#newR,#setup,header nav button,.brand'))cancel()
    },{capture:true,signal:controller.signal})
@@ -209,9 +270,11 @@
      show('New daily ready','The UTC day changed during your run.',`<a href="/?daily=1${race?'&mode=race':''}">Start today’s challenge</a>`)
      return
     }
+    window.orbDailyActive=true
     const winner=race?[a,b][state.winner]:state.winner
     const repeat=days.has(today)
     finished=true
+    if(!repeat)window.orbLog?.('daily_complete',config)
     days.add(today)
     save()
     synced=false
@@ -228,6 +291,20 @@
   read()
   show('Pick a winner','',
    '<div id="dailyPicks"><button>'+a+'</button><b>VS</b><button>'+b+'</button></div>')
+  // Reuse the same consent control as Settings. A streak never requires analytics.
+  const consent=$('select.studioConsent')
+  if(consent&&!consent.disabled&&consent.value!=='off'){
+   const option=document.createElement('label')
+   option.id='dailyConsent'
+   option.innerHTML='<input type="checkbox"><span>Include return visits in Studio insights<small>Optional · Uses a random browser ID. Change in Settings.</small></span>'
+   const box=option.querySelector('input')
+   box.checked=consent.value==='return'
+   box.onchange=()=>{
+    consent.value=box.checked?'return':'session'
+    consent.dispatchEvent(new Event('change'))
+   }
+   modal.append(option)
+  }
   const portraits=document.querySelectorAll(race?'.trackIcon img':'.hero img')
   modal.querySelectorAll('#dailyPicks button').forEach((button,i)=>{
    if(portraits[i])button.prepend(portraits[i].cloneNode())
