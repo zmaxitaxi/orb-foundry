@@ -1,3 +1,5 @@
+import {lore,idleAnimation} from './lore.mjs?v=121'
+import {titleScene} from './home.mjs?v=121'
 import {bosses} from './bosses.mjs'
 import {series,tick,drawSeries} from './series.mjs'
 import {movie} from './movie.mjs'
@@ -87,23 +89,72 @@ $('#remove').onclick=()=>{
  dialog.close();reset(match.config.seed)
 }
 $('#replace').onclick=e=>{e.stopPropagation();dialog.close();closePops();openPicker(editing,slotIndex)}
+const picker=$('#picker')
+const clean=text=>text.toLowerCase().replace(/[- ]/g,'')
 function openPicker(i,j){
  if(playing)toggle()
- const d=$('#team'+i+' details')
- d.dataset.slot=j
- d.open=true
- const room=innerHeight-d.getBoundingClientRect().bottom-28
- d.querySelector('.list').style.maxHeight=innerWidth>950?Math.max(138,Math.min(innerHeight*.42,room-96))+'px':'42vh'
- const search=d.querySelector('input')
- search.value=''
- search.oninput()
- search.focus({preventScroll:true})
+ closePops()
+ editing=i;slotIndex=j
+ $('#pickTitle').textContent='Choose an orb · Team '+(i+1)
+ $('#filters').innerHTML=['All','Arsenal','Creatures','Classic',...(mode==='long'?['Bosses']:[])].map((label,k)=>
+  `<button aria-pressed="${!k}">${label}</button>`).join('')
+ $('#search').value=''
+ filterOrbs()
+ picker.showModal()
+ $('#search').focus()
 }
-function closePops(except){
- for(const d of document.querySelectorAll('details[open]'))if(d!==except)d.open=false
+function orbType(n){
+ const f=roster[n]
+ return f.boss?'Bosses':f.style==='form'?'Creatures':f.weapon?'Arsenal':'Classic'
 }
-document.addEventListener('click',e=>closePops(e.target.closest('details')))
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()})
+function searchOrbs(pool,filter,query){
+ return pool.filter(n=>{
+  const f=roster[n]
+  const type=orbType(n)
+  if(filter!=='All'&&filter!==type&&!(filter==='Arsenal'&&f.weapon))return false
+  return clean([n,f.rule,f.ultimate,f.detail,f.weapon,type,type==='Arsenal'?'weapon':'',f.key,f.title].join(' ')).includes(query)
+ })
+}
+function filterOrbs(){
+ const filter=$('#filters [aria-pressed=true]').textContent
+ const query=clean($('#search').value)
+ const pool=mode==='long'?[...bosses,...everyone]:everyone
+ const results=searchOrbs(pool,filter,query)
+ $('#count').textContent=results.length+' of '+pool.length+' orbs'
+ const grid=$('.list')
+ const current=team(editing)[slotIndex]?.name
+ grid.innerHTML=results.map(n=>`<button data-name="${n}" aria-pressed="${n===current}"><img alt="" src="${portrait(n)}"><span>${n}<small>${roster[n].rule}</small></span></button>`).join('')||'<p>No matches. Try another name or filter.</p>'
+ grid.scrollTop=0
+}
+$('#filters').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return
+ for(const b of $('#filters').children)b.setAttribute('aria-pressed',b===e.target)
+ filterOrbs()
+}
+$('#search').oninput=filterOrbs
+$('#searchForm').onsubmit=e=>{e.preventDefault();filterOrbs();$('.list button')?.focus()}
+$('#dismiss').onclick=()=>picker.close()
+$('.list').onclick=e=>{
+ const n=e.target.closest('button')?.dataset.name
+ if(!n)return
+ if(!bosses.includes(n)&&!names.includes(n))rosterMode(true)
+ put(editing,slotIndex,entry(n))
+ picker.close();reset(match.config.seed)
+ $('#team'+editing+' .choose').focus({preventScroll:true})
+}
+for(const modal of [dialog,picker,$('#bio')])modal.addEventListener('click',e=>{
+ if(e.target===modal){
+  const r=modal.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
+ }
+})
+function closePops(){ $('#settings').open=false }
+document.addEventListener('click',e=>{if(!e.target.closest('#settings'))closePops()})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return
+ closePops()
+ if(picker.open){e.preventDefault();picker.close()}
+})
 function studio(){
  document.body.classList.toggle('wide',mode==='long')
  for(const id of ['duel','relay','long'])$('#'+id).setAttribute('aria-pressed',mode===id)
@@ -114,30 +165,13 @@ function studio(){
  $('#raid').hidden=$('#size').hidden=mode!=='long'
  for(const i of [0,1]){
   const el=$('#team'+i),list=team(i)
-  el.innerHTML=`<h2><span>Team 0${i+1}</span><small>${list.length} orb${list.length>1?'s':''}</small></h2>
-   <details><summary>${list[0].name}</summary>
-   <div class="pop"><div class="row"><input type="search" aria-label="Search team ${i+1}" placeholder="Search fighters or abilities"><button aria-label="Close picker">×</button></div><div class="list"></div></div></details>
-   <div class="lineup">${list.map(({name,hp,radius},j)=>`<button id="${j?'slot'+i+'-'+j:i?'right':'left'}" class="orb ${(simultaneous()?list.length>2:j)?'reserve':''}" style="--orb:${roster[name].c}" title="View ability and edit ${name}" data-slot="${j}"><img alt="" src="${portrait(name)}"><strong>${name}</strong><small>${hp} HP · ${radius} px</small><em>⋯</em></button>`).join('')}</div>
+  const lead=list[0]
+  el.innerHTML=`<h2>Team 0${i+1}</h2>
+   <button class="hero" aria-label="Choose team ${i+1} orb"><img alt="" src="${portrait(lead.name)}"></button>
+   <button class="choose" aria-label="Change ${lead.name}">${lead.name}</button>
+   <div class="lineup">${list.map(({name,hp,radius},j)=>`<button id="${j?'slot'+i+'-'+j:i?'right':'left'}" class="orb ${j?'reserve':'starter'}" aria-label="Edit ${name}, ${hp} HP, radius ${radius}" data-slot="${j}"><img alt="" src="${portrait(name)}"><strong>${name}</strong><small>${hp} HP · ${radius} px</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>`).join('')}</div>
    ${mode!=='duel'&&list.length<12?'<button class="add">＋ Add orb</button>':''}`
-  const picker=el.querySelector('details'),input=el.querySelector('input'),grid=el.querySelector('.list')
-  picker.querySelector('summary').onclick=e=>{
-   e.preventDefault()
-   if(picker.open)picker.open=false
-   else openPicker(i,0)
-  }
-  picker.querySelector('.row button').onclick=()=>picker.open=false
-  input.oninput=()=>{
-   const q=input.value.toLowerCase().replace(/[- ]/g,'')
-   const pool=mode==='long'?[...bosses,...names]:names
-   grid.innerHTML=pool.filter(n=>[n,roster[n].rule,roster[n].ultimate,roster[n].detail,roster[n].weapon,roster[n].boss?'boss':roster[n].style==='form'?'creature':roster[n].weapon?'weapon':'',roster[n].key,roster[n].title].join(' ').toLowerCase().replace(/[- ]/g,'').includes(q)).map(n=>`<button data-name="${n}" title="${roster[n].rule}"><img alt="" src="${portrait(n)}">${n}</button>`).join('')||'No matches'
-   grid.scrollTop=0
-  }
-  input.onkeydown=e=>{if(e.key==='Enter')grid.querySelector('button')?.click()}
-  grid.onclick=e=>{
-   const n=e.target.closest('button')?.dataset.name
-   if(!n)return
-   put(i,+picker.dataset.slot,entry(n));reset(match.config.seed)
-  }
+  el.querySelector('.choose').onclick=el.querySelector('.hero').onclick=()=>openPicker(i,0)
   for(const b of el.querySelectorAll('.orb'))b.onclick=()=>inspect(i,+b.dataset.slot)
   const add=el.querySelector('.add')
   if(add)add.onclick=e=>{e.stopPropagation();closePops();openPicker(i,list.length)}
@@ -366,12 +400,26 @@ function speak(){
  const phrase=new SpeechSynthesisUtterance(match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '));phrase.voice=v;phrase.rate=1.08;speechSynthesis.speak(phrase)
 }
 function refresh(){
+ const ready=!playing&&!match.tick
+ document.body.classList.toggle('ready',ready)
+ const target=ready?$('#actions'):$('.stage')
+ if($('#go').parentElement!==target){
+  target.append($('#go'))
+  const controls=$('.transport')
+  if(ready){
+   $('#actions').prepend($('#mix'))
+   $('#shortcuts').append($('#skip'))
+  }else{
+   controls.querySelector('#back').after($('#mix'))
+   $('#full').before($('#skip'))
+  }
+ }
  const label=playing?'Pause':post>=186?'Replay':match.tick?'Resume':'Play'
  $('#go').setAttribute('aria-label',label)
  $('#go').title=label
  $('#go').classList.toggle('running',playing)
  $('#go').hidden=post>=186
- $('#sound').textContent=enabled?'Sound on':'Sound off'
+ $('#sound').textContent='Battle sounds'
  $('#sound').setAttribute('aria-pressed',enabled)
  $('#voice').setAttribute('aria-pressed',voice)
  $('#skip').hidden=match.over
@@ -443,13 +491,142 @@ canvas.onclick=e=>{
  }
  toggle()
 }
+$('#back').onclick=()=>reset(match.config.seed)
 $('#replay').onclick=()=>reset(match.config.seed,true)
 $('#rematch').onclick=()=>reset(fresh(),true)
-$('#mix').onclick=()=>{let first=names[fresh()%names.length],others=names.filter(n=>n!==first);hp.fill(100);sizes.fill(54);pair=[first,others[fresh()%others.length]];reset(fresh(),true)}
-$('form').onsubmit=e=>{e.preventDefault();reset(+$('#seed').value,true)}
+$('#swap').onclick=()=>{
+ const sides=[team(0),team(1)]
+ for(const i of [0,1])put(i,0,sides[1-i][0])
+ if(mode!=='duel')queues.reverse()
+ reset(match.config.seed)
+}
+$('#mix').onclick=()=>{let first=names[fresh()%names.length],others=names.filter(n=>n!==first);hp.fill(100);sizes.fill(54);pair=[first,others[fresh()%others.length]];reset(fresh())}
+$('#seedForm').onsubmit=e=>{e.preventDefault();reset(+$('#seed').value,true)}
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
-$('#voice').onclick=()=>{voice=!voice;$('#voice').textContent=voice?'Voice on':'Voice off';if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}
+$('#voice').onclick=()=>{voice=!voice;if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
-window.onkeydown=e=>{if(dialog.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
+window.onkeydown=e=>{if(document.body.classList.contains('home')||dialog.open||picker.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
 window.speechSynthesis?.getVoices()
 reset(params.has('seed')?Number(params.get('seed')):fresh());requestAnimationFrame(frame)
+
+let stopScene
+function home(){
+ if(playing)toggle()
+ closePops()
+ window.scrollTo(0,0)
+ document.body.classList.add('home')
+ if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname)
+ stopScene=titleScene($('#intro'),[portrait('Dusk'),portrait('Zenith')])
+}
+function studioPage(){
+ stopScene?.()
+ stopScene=null
+ document.body.classList.remove('home')
+ syncURL()
+}
+$('.brand').onclick=home
+$('#create').onclick=()=>{studioPage();reset(match.config.seed)}
+$('#watch').onclick=()=>{
+ studioPage()
+ setMode('duel')
+ showMatch(fresh()%featured.length)
+}
+if(params.get('home')!=='1'&&[...params.keys()].some(key=>key!=='v'&&key!=='catalog'))studioPage()
+else home()
+
+const catalog=$('#catalog'),bio=$('#bio')
+const allOrbs=[...everyone,...bosses].sort()
+const still=matchMedia('(prefers-reduced-motion: reduce)')
+const running=new Map()
+const observer=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(isIntersecting&&!still.matches&&target.isConnected&&!running.has(target)){
+   running.set(target,idleAnimation(target))
+  }else if(!isIntersecting){
+   stopIdle(target)
+  }
+ }
+})
+function stopIdle(el){
+ running.get(el)?.forEach(animation=>animation.cancel())
+ running.delete(el)
+}
+function clearPortraits(parent){
+ for(const el of parent.querySelectorAll('.idle')){
+  observer.unobserve(el)
+  stopIdle(el)
+ }
+}
+function idlePortrait(n){
+ return `<span class="idle" data-orb="${n}" aria-hidden="true"><img alt="" src="${portrait(n)}"><i></i><i></i><i></i></span>`
+}
+function showCatalog(){
+ stopScene?.()
+ stopScene=null
+ $('#intro').hidden=true
+ catalog.hidden=false
+ if(location.protocol.startsWith('http'))history.replaceState(null,'','?catalog=1')
+ $('#findOrb').value=''
+ renderCatalog()
+ window.scrollTo(0,0)
+}
+function renderCatalog(){
+ const filter=$('#catalogTools [aria-pressed=true]').textContent
+ const results=searchOrbs(allOrbs,filter,clean($('#findOrb').value))
+ $('#total').textContent=results.length+' of '+allOrbs.length+' orbs'
+ const cards=$('#cards')
+ clearPortraits(cards)
+ cards.innerHTML=results.map(n=>`<button data-id="${n}" style="--accent:${roster[n].c}">${idlePortrait(n)}${n}<small>${roster[n].rule}</small></button>`).join('')||'<p>No matches. Try a different filter.</p>'
+ for(const el of cards.querySelectorAll('.idle'))observer.observe(el)
+}
+function leaveCatalog(){
+ clearPortraits(catalog)
+ $('#cards').replaceChildren()
+ catalog.hidden=true
+ $('#intro').hidden=false
+ window.scrollTo(0,0)
+}
+$('#findOrb').oninput=renderCatalog
+$('#catalogTools').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return
+ for(const button of $('#catalogTools').querySelectorAll('button'))button.setAttribute('aria-pressed',button===e.target)
+ renderCatalog()
+}
+$('#cards').onclick=e=>{
+ const n=e.target.closest('button')?.dataset.id
+ if(!n)return
+ const f=roster[n]
+ bio.style.setProperty('--accent',f.c)
+ $('#display').innerHTML=idlePortrait(n)
+ $('#kind').textContent=orbType(n)+'  /  '+health(n)+' HP'
+ $('#bioName').textContent=n
+ $('#story').textContent=lore[n].story
+ $('#move').textContent=f.rule
+ $('#description').textContent=f.detail+(f.ultimate?' Ultimate · '+f.ultimate+'.':'')
+ $('#destination').textContent=f.boss?'Start a long-form boss battle':'Choose a starting side'
+ for(const i of [0,1])$('#join'+i).onclick=()=>{
+  bio.close()
+  leaveCatalog()
+  if(f.boss)mode='long'
+  if(!f.boss&&!names.includes(n))rosterMode(true)
+  put(i,0,entry(n))
+  studioPage()
+  reset(match.config.seed)
+ }
+ bio.showModal()
+ bio.scrollTop=0
+ observer.observe($('#display .idle'))
+}
+$('#bioClose').onclick=()=>bio.close()
+bio.onclose=()=>clearPortraits(bio)
+still.onchange=()=>{
+ for(const el of document.querySelectorAll('.idle')){
+  stopIdle(el)
+  observer.unobserve(el)
+  observer.observe(el)
+ }
+}
+$('#browse').onclick=showCatalog
+$('#returnHome').onclick=()=>{leaveCatalog();home()}
+$('#build').onclick=()=>{leaveCatalog();$('#create').click()}
+if(params.has('catalog')&&document.body.classList.contains('home'))showCatalog()
