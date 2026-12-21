@@ -260,9 +260,7 @@ body.browsing main,body.home main,body:not(.home) #intro{display:none}
 #launch .row{justify-content:center;gap:12px}
 #launch .primary svg{width:24px;height:24px}
 #stageTab{white-space:nowrap}
-#circuit.gridStart.landscape{display:flex}
 #circuit.gridStart.landscape #startR .lane{flex-direction:column}
-#circuit.gridStart.landscape #startR .lane .choose{font-size:clamp(18px,3vw,44px)}
 #settingsButton button{white-space:nowrap}
 #circuit:not(.gridStart) #raceTools #swapR{display:none}
 
@@ -356,7 +354,7 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
 #raceActions #drive{font-size:23px}
 body.home #circuit,body.dashboard #circuit,body:not(.dashboard) #scaling,
 body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
-.racing header>nav button:not(#raceSetup,#raceStats,#goHome){display:none!important}
+.racing header>nav button:not(#raceSetup,#raceStats,#savedTab,#goHome){display:none!important}
 .brand:after{content:'';display:block;border-radius:20px;width:37px;height:20px;background:radial-gradient(circle at 10px 10px,#11142a 6px,transparent 7px),var(--lime)}
 .racing .brand:after{background:radial-gradient(circle at 27px 10px,#11142a 6px,transparent 7px),#88ffe3}
 .brand:after{margin-left:9px;scale:.9}
@@ -719,7 +717,7 @@ body.wide:not(.ready) main{row-gap:0}
  .quick label{grid-column:1/-1;justify-content:center;border:none;padding:6px 0}
 }
 </style>
-<link rel="stylesheet" href="themes.css?v=135">
+<link rel="stylesheet" href="themes.css?v=137">
 <body class="home">
 <header>
 <div class="identity">
@@ -790,7 +788,7 @@ body.wide:not(.ready) main{row-gap:0}
  </svg>
 </span><b>Orb Battle Ground</b></a>
 <button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i><span>Orb Racer</span></button></div>
-<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
+<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button><button id="savedTab">Saved</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
 <div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav></div>
@@ -809,7 +807,7 @@ body.wide:not(.ready) main{row-gap:0}
 <section id="deck"><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas></div>
 <div id="battlePlayer" class="player"><button id="go" disabled aria-label="Play">Play battle</button><small id="status" aria-live="polite"></small><button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button></div>
 <div class="transport row"><button id="back">← Setup</button><button id="rematch" title="Run the same lineup with a new seed">New seed</button><button id="replay">Restart</button><button id="skip">Skip to result</button></div>
-<button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button><small id="message" role="status"></small>
+<button id="keepBattle" hidden>Save battle</button> <button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button><small id="message" role="status"></small>
 </section></main>
 <dialog><button id="close" aria-label="Close">×</button><div class="row"><img id="avatar" alt=""><div><small id="slot"></small><h2 id="title"></h2><strong id="rule"></strong></div></div><p id="detail"></p>
 <div class="row"><button id="sample">♫ Ability</button><button id="special">♫ Ultimate</button></div>
@@ -821,6 +819,12 @@ body.wide:not(.ready) main{row-gap:0}
 <div id="filters" role="group" aria-label="Filter orbs"></div>
 <small id="count" role="status"></small><div class="list"></div>
 </dialog>
+<div id="saveNotice" role="status"></div>
+<section id="shelf" aria-labelledby="shelfTitle">
+<h1 id="shelfTitle">Saved battles</h1>
+<p>Replays are stored in this browser. Open a result to download its MP4.</p>
+<div id="savedList"></div>
+</section>
 <section id="scaling"></section>
 <section id="preferences" aria-labelledby="prefsTitle">
  <div class="prefsHeading"><div><small id="prefsSite">Orb Racer</small><h1 id="prefsTitle">Settings</h1></div><button id="donePrefs">Done <svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></button></div>
@@ -888,4 +892,4 @@ body.wide:not(.ready) main{row-gap:0}
 </div>
 </div>
 </dialog>
-<script type="module" src="source/watch.mjs?v=135"></script></html>
+<script type="module" src="source/watch.mjs?v=137"></script></html>

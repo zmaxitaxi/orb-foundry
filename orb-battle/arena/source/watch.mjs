@@ -1,10 +1,11 @@
+import {savedRuns} from './saved.mjs'
 import {crossover} from './crossover.mjs'
 import {createPicker} from './picker.mjs'
 import {backdrop} from './scenery.mjs?v=131'
 import {sortable} from './order.mjs'
 import {scalingChart} from './analysis.mjs'
 import {speedway} from './speedway.mjs?v=131'
-import {installRace} from './racestudio.mjs?v=135'
+import {installRace} from './racestudio.mjs?v=137'
 import {lore,idleAnimation} from './lore.mjs?v=121'
 import {titleScene} from './home.mjs?v=131'
 import {bosses} from './bosses.mjs'
@@ -17,6 +18,7 @@ import {haveTakes} from './hybrid.mjs'
 import {warmVoice} from './voices.mjs'
 import {sound,compress} from './audio.mjs'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),dialog=$('dialog')
+const shelf=savedRuns()
 const raceParams=new URLSearchParams(location.search)
 const everyone=Object.keys(roster).sort(),params=raceParams.get('mode')==='race'&&history.state?.battleQuery
  ?new URLSearchParams(history.state.battleQuery):raceParams
@@ -182,7 +184,7 @@ function studio(){
   if(add)add.onclick=e=>{e.stopPropagation();openPicker(i,list.length)}
  }
 }
-for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>{leaveCatalog();if(body.matches('.preferences'))studioPage();if(mode!==id)setMode(id)}
+for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>{leaveCatalog();if(body.matches('.preferences,.library'))studioPage();if(mode!==id)setMode(id)}
 $('#together').onclick=()=>{if(!together){together=true;updateMatch()}}
 $('#sequential').onclick=()=>{if(together){together=false;updateMatch()}}
 $('#fill').onclick=()=>{
@@ -345,8 +347,7 @@ function changeMode(full){
   syncURL()
  }
 }
-function syncURL(){
- if(!location.protocol.startsWith('http'))return
+function battleQuery(){
  const q=new URLSearchParams({a:pair[0],b:pair[1],seed:match.config.seed,pool:names===elite?'arsenal':'all'})
  for(const key of Object.keys(view))if(view[key]!==['hybrid','banner'].includes(key))q.set(key,Number(view[key]))
  if(mode!=='duel')q.set('mode',mode)
@@ -357,6 +358,11 @@ function syncURL(){
   if(hp[i]!==100||roster[pair[i]].boss)q.set('hp'+i,hp[i])
   if(mode!=='duel'&&queues[i].length)q.set('q'+i,queues[i].map(e=>e.name+'.'+e.hp+(e.radius!==radius(e.name)?'.'+e.radius:'')).join(','))
  }
+ return q
+}
+function syncURL(){
+ if(!location.protocol.startsWith('http'))return
+ const q=battleQuery()
  if(document.body.matches('.preferences:not(.racing)'))q.set('settings','1')
  history.replaceState(null,'','?'+q)
 }
@@ -439,6 +445,9 @@ function refresh(){
  $('#download').hidden=!match.over&&!exportJob
  const elapsed=(match.tick/HZ).toFixed(1)+'s'
  $('#status').textContent=post>=186?(run.winner<0?'Draw':(match.config.relay?'Team 0'+(run.winner+1):run.squads?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):hasStarted?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
+ shelf.bind($('#keepBattle'),false,post>=186?{
+  query:String(battleQuery()),type:mode==='long'?'Long form':mode==='relay'?'Team relay':'Duel',result:$('#status').textContent
+ }:null)
 }
 function toggle(){
  if(post>=186)return reset(match.config.seed,true)
@@ -533,7 +542,7 @@ for(const input of [$('#quickSeed'),$('#seed')]){
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
 $('#voice').onclick=()=>{voice=!voice;if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
-window.onkeydown=e=>{if(document.body.matches('.home,.browsing,.preferences')||dialog.open||picker.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
+window.onkeydown=e=>{if(document.body.matches('.home,.browsing,.preferences,.library')||dialog.open||picker.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
 window.speechSynthesis?.getVoices()
 reset(params.has('seed')?Number(params.get('seed')):fresh());requestAnimationFrame(frame)
 
@@ -543,13 +552,20 @@ const racerSite=()=>body.classList.contains('racing')
 const battleTitle=$('#intro h1').innerHTML
 let stopCrossover
 function clearScene(){
+ document.querySelector('#saveNotice').replaceChildren()
  stopCrossover?.()
  stopScene?.()
  stopScene=null
  stopChart?.()
  stopChart=null
  $('#scaling').replaceChildren()
- body.classList.remove('dashboard')
+ if(body.matches('.library')){
+  $('#savedTab').setAttribute('aria-pressed',false)
+  $('#'+(racerSite()?'raceSetup':mode)).setAttribute('aria-pressed',true)
+  $('#savedList').replaceChildren()
+  if(!racerSite())refresh()
+ }
+ body.classList.remove('dashboard','library')
  circuit.preferences(false)
  window.scrollTo(0,0)
 }
@@ -607,7 +623,7 @@ function previewBattle(){
 }
 function openPreferences(){
  if(body.matches('.preferences'))return closePreferences()
- returnTo=body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
+ returnTo=body.matches('.library')?'library':body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
  if(playing)toggle()
  circuit.pause()
  leaveCatalog()
@@ -621,6 +637,7 @@ function openPreferences(){
 function closePreferences(){
  if(returnTo==='home')home()
  else if(returnTo==='catalog')showCatalog()
+ else if(returnTo==='library')showSaved()
  else if(racerSite())toRace(returnTo==='dashboard')
  else studioPage()
  $('#settingsButton').focus({preventScroll:true})
@@ -632,7 +649,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=e=>{e.preventDefault();if(!body.matches('.home'))home()}
-$('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences'))toRace()}
+$('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences,.library'))toRace()}
 $('#makeRace').onclick=()=>{toRace();circuit.setup()}
 $('#raceStats').onclick=$('#showStats').onclick=()=>{if(!body.matches('.dashboard'))toRace(true)}
 $('#create').onclick=()=>{studioPage();reset(match.config.seed)}
@@ -745,7 +762,19 @@ $('#browse').onclick=showCatalog
 
 
 $('#stageTab').onclick=showCatalog
-const circuit=installRace({params:raceParams,pick,pause:()=>{if(playing)toggle()},restore:()=>{appearance();syncURL();studio();refresh()}})
+function showSaved(){
+ if(body.matches('.library'))return
+ if(playing)toggle()
+ circuit.pause()
+ leaveCatalog()
+ studioPage()
+ body.classList.add('library')
+ for(const button of document.querySelectorAll('header>nav button'))button.setAttribute('aria-pressed',button.id==='savedTab')
+ shelf.show(racerSite(),racerSite()?circuit.portrait:portrait)
+ if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.search+'&saved=1')
+}
+$('#savedTab').onclick=showSaved
+const circuit=installRace({params:raceParams,pick,shelf,pause:()=>{if(playing)toggle()},restore:()=>{appearance();syncURL();studio();refresh()}})
 if(raceParams.get('site')==='racer'){circuit.enter();home()}
 else if(raceParams.get('mode')==='race'){
  toRace(raceParams.has('scaling'))
@@ -755,3 +784,7 @@ else if(params.has('settings')){studioPage();openPreferences()}
 else if(params.has('catalog'))showCatalog()
 else if(params.get('home')!=='1'&&[...params.keys()].some(key=>key!=='v'&&key!=='catalog'))studioPage()
 else home()
+
+if(raceParams.has('saved'))showSaved()
+else if(raceParams.get('savedRun')==='result')$(racerSite()?'#resultR':'#skip').click()
+else if(raceParams.get('savedRun')==='replay')$(racerSite()?'#drive':'#go').click()

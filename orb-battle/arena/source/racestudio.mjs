@@ -3,7 +3,7 @@ import {race,racers,goals,raceTick,validLayers} from './race.mjs'
 import {raceDraw,raceOrb} from './raceart.mjs'
 import {raceSound,scoreLength} from './raceaudio.mjs'
 import {movie} from './movie.mjs'
-export function installRace({params,pause,restore,pick}){
+export function installRace({params,pause,restore,pick,shelf}){
  const $=q=>document.querySelector(q),body=document.body,brand=$('.brand')
  const tab=$('#racer')
  const style=document.createElement('style')
@@ -87,7 +87,7 @@ export function installRace({params,pause,restore,pick}){
  <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Synth &amp; bass"><option value="metamorphosis">METAMORPHOSIS</option><option value="countdown">The Final Countdown</option><option value="dreams">Sweet Dreams (Are Made of This)</option><option value="dust">Another One Bites the Dust</option></optgroup><optgroup label="Pop piano"><option value="runaway">Runaway</option><option value="clocks">Clocks</option><option value="blinding">Blinding Lights</option></optgroup><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
  <optgroup label="Electronic arrangements"><option value="army">Seven Nation Army · bass</option><option value="smoke">Smoke on the Water · guitar</option></optgroup>
  <optgroup label="Beats and melodies"><option value="stomp">Stadium stomp · drums</option><option value="arcade">Korobeiniki · arcade</option><option value="king">Mountain King · plucks</option><option value="fifth">Fifth · I · brass</option><option value="cancan">Can-can · reeds</option></optgroup></select>
- <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
+ <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button id="keepRace" hidden>Save race</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
  <div id="raceInfo" role="status"></div>
  <dialog id="layersR" aria-labelledby="layerTitle">
  <div class="bar"><h2 id="layerTitle">Custom layers</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
@@ -166,12 +166,16 @@ export function installRace({params,pause,restore,pick}){
  const view={night:params.get('night')==='1'}
  const original={key:window.onkeydown,text:window.render_game_to_text,advance:window.advanceTime,title:document.title,word:brand.querySelector('b').textContent}
  let animation,battleQuery,m,active=false,live=false,mute=false,last,carry,post,ac,limiter,job
- function sync(){
-  if(!active||!location.protocol.startsWith('http'))return
+ function raceQuery(){
   const q=new URLSearchParams({mode:'race',racer0:selectors[0].value,racer1:selectors[1].value,shape:shape.value,course:preset,song:song.value,raceSeed:seed.value,night:+view.night})
   if(startNote)q.set('note',startNote)
-  if(body.matches('.preferences'))q.set('settings','1')
   if(custom)q.set('layers',custom.join('.'))
+  return q
+ }
+ function sync(){
+  if(!active||!location.protocol.startsWith('http'))return
+  const q=raceQuery()
+  if(body.matches('.preferences'))q.set('settings','1')
   history.replaceState({battleQuery},'','?'+q)
  }
  $('#shuffleR').prepend($('#mix svg').cloneNode(true))
@@ -233,6 +237,10 @@ export function installRace({params,pause,restore,pick}){
   $('#abortR').hidden=!job
   $('#rSound').title=mute?'Enable preview sound':'Mute preview sound'
   if(body.matches('.preferences'))$('#trackPreview').src=canvas.toDataURL()
+  shelf.bind($('#keepRace'),true,m.over?{
+   query:String(raceQuery()),type:(custom?'Custom':preset)+' · '+m.walls.length+' layers',
+   result:(m.winner<0?'Tie':m.lanes[m.winner].name+' wins')+' · '+(m.tick/120).toFixed(2)+' s'
+  }:null)
   if(!job)info.textContent=m.over?(m.winner<0?'Tie':m.lanes[m.winner].name+' wins')+' · '+(m.tick/120).toFixed(2)+' s':live?'First across the line wins':!ready?'Paused':'Pick two racers and press play'
  }
  const rights=document.createElement('small')
@@ -443,7 +451,7 @@ export function installRace({params,pause,restore,pick}){
    pause()
 
    document.title='Orb Racer · Block race'
-   window.onkeydown=e=>{if(editor.open||$('#picker').open||body.matches('.home,.dashboard,.preferences')||e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
+   window.onkeydown=e=>{if(editor.open||$('#picker').open||body.matches('.home,.dashboard,.preferences,.library')||e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
    window.advanceTime=advance
    window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,layers:m.walls,song:song.value,startNote,notes:m.notes||0,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
    if(!m)reset();else {sync();buttons();draw()}
@@ -455,11 +463,11 @@ export function installRace({params,pause,restore,pick}){
   }
  }
  return {
-  preferences,
+  preferences,portrait,
   watch(){reset(true);toggle()},
   pause(){if(live)toggle()},
   leave(){switchMode(false)},
-  enter(){switchMode(true);sync()},
+  enter(){switchMode(true);sync();buttons()},
   setup(){switchMode(true);reset()},
   config(){return m.config},
   replay(trial){

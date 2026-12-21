@@ -260,9 +260,7 @@ body.browsing main,body.home main,body:not(.home) #intro{display:none}
 #launch .row{justify-content:center;gap:12px}
 #launch .primary svg{width:24px;height:24px}
 #stageTab{white-space:nowrap}
-#circuit.gridStart.landscape{display:flex}
 #circuit.gridStart.landscape #startR .lane{flex-direction:column}
-#circuit.gridStart.landscape #startR .lane .choose{font-size:clamp(18px,3vw,44px)}
 #settingsButton button{white-space:nowrap}
 #circuit:not(.gridStart) #raceTools #swapR{display:none}
 
@@ -356,7 +354,7 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
 #raceActions #drive{font-size:23px}
 body.home #circuit,body.dashboard #circuit,body:not(.dashboard) #scaling,
 body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
-.racing header>nav button:not(#raceSetup,#raceStats,#goHome){display:none!important}
+.racing header>nav button:not(#raceSetup,#raceStats,#savedTab,#goHome){display:none!important}
 .brand:after{content:'';display:block;border-radius:20px;width:37px;height:20px;background:radial-gradient(circle at 10px 10px,#11142a 6px,transparent 7px),var(--lime)}
 .racing .brand:after{background:radial-gradient(circle at 27px 10px,#11142a 6px,transparent 7px),#88ffe3}
 .brand:after{margin-left:9px;scale:.9}
@@ -947,6 +945,212 @@ body.racing #intro h1:after{inset:104% 5% auto}
  body:not(.racing) .identity .brand{font-size:10px}
  .identity .brand .logo{width:41px}
 }
+
+/* The controls take their natural height. Only the preview uses the remaining space. */
+body{--bar:84px;--space:clamp(8px,1.6dvh,18px)}
+body:not(.home) header{height:var(--bar);padding-block:0}
+body.ready main,#circuit.gridStart{
+ height:calc(100dvh - var(--bar));min-height:0;padding:var(--space) 0 max(6px,env(safe-area-inset-bottom));
+ gap:var(--space);align-items:center
+}
+body.ready main>*:not(#arena),#circuit.gridStart>*:not(#startR){flex-shrink:0}
+body.ready #arena,#circuit.gridStart #startR{
+ container-type:size;flex:1 1 auto;min-height:0;max-height:710px;padding:0 3%;width:100%;
+ align-content:center;align-items:center;grid-template-rows:100%;
+ --sprite:min(25vw,57cqh);--orbSize:min(27vw,63cqh)
+}
+.ready #arena .team,.gridStart #startR .lane{min-width:0;max-width:100%}
+.ready #arena .team h2{margin-bottom:clamp(2px,2cqh,12px)}
+.ready #arena .team .choose,.gridStart #startR .lane .choose{margin-top:clamp(3px,3cqh,18px);padding-block:4px;line-height:1.1}
+.ready #arena .team .choose{font-size:min(2.35vw,6.7cqh,36px)}
+.ready #arena .vs,.gridStart #startR .vs{margin:0;transform:translateY(-30%) skew(-6deg);font-size:min(7vw,14cqh,80px)}
+.ready #arena .team:has(.add){--sprite:min(22vw,42cqh)}
+.ready #arena .team:has(.add) .lineup{max-height:clamp(46px,21cqh,154px)}
+.ready #arena .team .add{padding:8px}
+.ready #arena .team .starter{padding-block:4px}
+.gridStart #startR .lane .choose{font-size:min(3.6vw,8cqh,52px);margin-top:0}
+.gridStart #startR .lane p{font-size:clamp(11px,3.4cqh,14px);line-height:1.2}
+.gridStart #startR .lane p b{margin-bottom:3px}
+.ready #arena #format{top:12px}
+body.ready #actions,#circuit.gridStart #raceActions,#circuit.gridStart #gridControls,
+body.ready #battleQuick,#circuit.gridStart #raceQuick,#circuit.gridStart #raceOptions{margin:0}
+#actions #go,#circuit.gridStart #drive{height:clamp(46px,7dvh,64px)}
+body.ready #shortcuts button,#circuit.gridStart #raceOptions button{display:block;margin:0;padding:4px 12px}
+#circuit.gridStart #gridControls>*{height:36px}
+#gridControls select,#circuit.gridStart #gridControls #editR{padding:6px 10px}
+#circuit.gridStart #musicR select{height:100%}
+#circuit.gridStart #raceOptions,body.ready #shortcuts{margin-block:-4px 2px}
+@media(max-width:1170px){
+ body{--bar:112px;--space:10px}
+ body:not(.home) header{gap:0;grid-template-rows:68px 44px}
+ header .identity .brand .logo{height:60px}
+ header>nav{max-width:100%;width:100%}
+ header>nav button{padding:9px 4px}
+}
+@media(max-width:950px){
+ .ready #arena #format{position:absolute;top:auto;bottom:8px;left:50%;transform:translateX(-50%);margin:0;grid-column:auto}
+ .ready.wide #arena .team:has(.add){padding-bottom:44px;--sprite:min(30vw,35cqh)}
+ .ready #arena .team .choose{font-size:min(3.8vw,6cqh,28px)}
+ .ready #arena .team:has(.add) .lineup{max-height:clamp(40px,18cqh,120px)}
+ body.ready #arena,#circuit.gridStart #startR{--sprite:min(35vw,56cqh);--orbSize:min(38vw,60cqh);padding-inline:1%}
+}
+@media(max-width:720px){
+ body{--bar:94px;--space:clamp(6px,1.2dvh,11px)}
+ body:not(.home) header{grid-template-rows:56px 38px}
+ header .identity .brand .logo{height:48px}
+ header>nav button{font-size:clamp(10px,2.95vw,14px);padding-inline:1px;flex:auto}
+ body.ready #actions,#circuit.gridStart #raceActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+ #actions button,#raceActions button{height:36px;padding:6px;font-size:13px}
+ #actions #go,#circuit.gridStart #drive{height:clamp(42px,6.3dvh,56px)}
+ .gridStart #startR .lane .choose{font-size:min(5.4vw,8cqh,28px)}
+ .gridStart #startR .lane p{font-size:12px}
+ .ready #arena .team .choose{font-size:min(4vw,6.5cqh,21px);letter-spacing:0}
+ .ready #arena .team:has(.add){--sprite:min(31vw,39cqh)}
+ .ready #arena .team .add{padding:5px;font-size:13px}
+ #circuit.gridStart #gridControls{grid-template-columns:1fr .9fr 1.18fr;width:100%;gap:5px}
+ #circuit.gridStart #gridControls #musicR{grid-column:auto}
+ #circuit.gridStart #gridControls select,#circuit.gridStart #gridControls #editR{padding-inline:4px;font-size:12px}
+ body.ready #battleQuick,#circuit.gridStart #raceQuick{width:100%;max-width:414px;gap:0 8px}
+ .quick button{font-size:12px;min-height:32px;justify-content:center}
+ .quick label{padding-block:2px}
+ .quick input{padding:5px 8px}
+ .ready #arena #format button{font-size:11px;padding:6px}
+}
+@media(max-height:700px) and (max-width:720px){
+ body{--bar:84px;--space:6px}
+ body:not(.home) header{grid-template-rows:48px 36px}
+ header .identity .brand .logo{height:42px}
+ .ready #arena .team .choose,.gridStart #startR .lane .choose{margin-top:2px}
+ .ready #arena .team .choose{font-size:clamp(12px,3.9vw,17px)}
+ .ready.wide #arena .team:has(.add){--sprite:min(27vw,30cqh)}
+ .ready #arena .team .starter{padding-block:2px}
+ .ready #arena .team:has(.add) .lineup{max-height:40px}
+ .ready #arena .team .add{padding:4px}
+ .quick button{padding-block:4px;min-height:28px}
+}
+@media(max-height:500px) and (min-width:540px){
+ body{--bar:52px;--space:6px}
+ body:not(.home) header{grid-template-columns:auto 1fr auto;grid-template-rows:52px;gap:6px}
+ header>nav{grid-row:1;grid-column:2}
+ header>nav button{font-size:11px;padding-inline:2px}
+ header .identity .brand b,#settingsButton span{display:none}
+ header .identity .brand .logo{height:40px;width:42px}
+ header .identity{gap:2px}
+ #racer{flex-direction:column;gap:0;padding:1px 4px;font-size:10px}
+ #settingsButton{grid-column:3;padding:7px}
+ body.ready main,#circuit.gridStart{display:grid;grid-template-columns:1fr min(40%,325px);grid-template-rows:repeat(4,auto);align-content:center;column-gap:12px;justify-items:center}
+ body.ready #arena,#circuit.gridStart #startR{grid-row:1/5;grid-column:1;height:calc(100dvh - 70px)}
+ body.ready #actions,#circuit.gridStart #raceActions{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:8px}
+ #actions button,#raceActions button{min-width:0;height:30px;font-size:11px;padding:4px;gap:3px}
+ #actions #go,#circuit.gridStart #drive{width:96%;height:38px;grid-row:1;grid-column:span 2;font-size:16px;margin:auto}
+ #circuit.gridStart #gridControls{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+ #circuit.gridStart #gridControls>*{height:30px}
+ #circuit.gridStart #gridControls #musicR{grid-column:1/-1}
+ #gridControls select,#circuit.gridStart #gridControls #editR{font-size:11px;padding:4px}
+ body.ready #battleQuick,#circuit.gridStart #raceQuick{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+ .quick button,.quick label{font-size:11px;padding:4px 0}
+ .quick label{grid-column:span 2;border:none;justify-content:center}
+ .ready #arena .team .choose,.gridStart #startR .lane .choose{font-size:min(2.6vw,6cqh);margin:0 auto;gap:4px;padding-inline:0}
+ .ready #arena .team h2{font-size:10px}
+ .ready #arena .team .add{padding:3px}
+ .ready.wide #arena .team:has(.add){--sprite:27cqh}
+}
+/* Saved simulations */
+body:not(.library) #shelf,body.library main,body.library #circuit{display:none!important}
+#shelf{width:min(94%,1024px);margin:clamp(16px,5vh,60px) auto}
+#shelf h1{font:clamp(29px,4vw,54px) var(--big);text-transform:uppercase;margin:0}
+.racing #shelf h1{transform:skew(-7deg)}
+#shelf p{color:var(--muted);font-size:14px;margin:6px 0}
+#savedList{display:grid;gap:12px;margin:24px 0}
+#savedList article,#savedList.empty{display:flex;align-items:center;gap:24px;border:1px solid var(--line);border-left:3px solid var(--action);border-radius:var(--radius);padding:20px;background:var(--panel)}
+#savedList.empty{padding:clamp(20px,6vw,62px);justify-content:center;color:var(--muted);text-align:center;line-height:1.6}
+.savedDetails{flex:1;min-width:0}
+.savedDetails small{text-transform:uppercase;letter-spacing:1.4px;font-size:11px;color:var(--pop)}
+.savedDetails h2{font-size:20px;margin:4px 0}
+.pairIcons,.savedActions{display:flex;align-items:center;gap:6px}
+.pairIcons img{width:72px;image-rendering:pixelated}
+.pairIcons img+img{transform:scaleX(-1)}
+.racing .pairIcons img{image-rendering:auto;transform:none}
+.savedActions .forget{color:var(--muted);border-color:transparent}
+#saveNotice:not(:empty){display:flex;gap:10px;align-items:center;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--flat);color:inherit;box-shadow:0 8px 32px #0007;border:1px solid var(--line);padding:12px 18px;border-radius:10px;z-index:50;font-size:14px;width:max-content;max-width:92%}
+#saveNotice button{padding:5px 10px;color:var(--pop)}
+#keepBattle,#raceTools #keepRace{color:var(--pop);border:1px solid var(--line);background:var(--panel)}
+@media(max-width:800px){
+ #savedList article{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px}
+ .pairIcons{gap:0}
+ .pairIcons img{width:clamp(40px,11vw,65px)}
+ .savedDetails h2{font-size:16px}
+ .savedDetails small{letter-spacing:.5px}
+ #savedList p{font-size:12px}
+ .savedActions{grid-column:1/-1}
+ .savedActions button{flex:1;padding:9px 4px;font-size:13px}
+}
+
+/* Anchor both starters independently of the number of reserves. */
+.ready #arena .team{align-self:start;padding-top:clamp(6px,calc(22cqh - 68px),15cqh)}
+@media(max-width:950px){
+ .ready #arena .team{padding-top:max(6px,calc(28cqh - 85px))}
+}
+@media(max-height:500px){
+ .ready #arena .team{padding-top:6px}
+}
+
+/* Reserve space for transport, selection and save actions around the player. */
+body:not(.ready) main{padding-block:8px;min-height:0;row-gap:6px}
+#circuit:not(.gridStart){margin:8px auto;row-gap:8px}
+body:not(.ready) .stage,#circuit:not(.gridStart) #track{
+ --ratio:.76056;max-width:max(120px,calc((100dvh - var(--bar) - var(--tools,185px))*var(--ratio)));
+ width:100%;justify-self:center
+}
+body.wide:not(.ready) .stage,#circuit.landscape:not(.gridStart) #track{--ratio:1.77778}
+body:not(.ready) .transport,body:not(.ready) .player{margin-block:5px}
+@media(max-width:950px){
+ body:not(.ready) main{--tools:292px}
+ body:not(.ready) .team h2{margin:0 0 4px}
+ body:not(.ready) .team .lineup{max-height:46px;margin:4px 0}
+ body:not(.ready) .team .starter,body:not(.ready) .team .add{padding-block:5px}
+ body:not(.ready) main:has(.add){--tools:334px}
+}
+@media(max-width:800px){
+ #circuit:not(.gridStart){--tools:246px}
+ #circuit.pausedRace{--tools:315px}
+ #circuit:not(.gridStart) .lane .rule{display:none}
+}
+@media(max-height:500px) and (min-width:540px){
+ body:not(.ready) main,body.wide:not(.ready) main,#circuit:not(.gridStart),#circuit.landscape:not(.gridStart){
+  grid-template-columns:48% 1fr 1fr;gap:6px;align-content:center
+ }
+ body:not(.ready) #deck{display:contents}
+ body:not(.ready) .stage,#circuit:not(.gridStart) #track{grid-area:1/1/8/2;--tools:22px}
+ body:not(.ready) .team,#circuit:not(.gridStart) .lane{grid-row:1;min-width:0}
+ body:not(.ready) #team0,#circuit:not(.gridStart) #lane0{grid-column:2}
+ body:not(.ready) #team1,#circuit:not(.gridStart) #lane1{grid-column:3}
+ body:not(.ready) .player,body:not(.ready) .transport,#circuit:not(.gridStart) :is(#racePlayer,#raceTools,#gridControls){
+  grid-column:2/4;grid-row:auto;margin:0
+ }
+ body:not(.ready) .team h2,#circuit:not(.gridStart) .lane .rule{display:none}
+ body:not(.ready) main button,#circuit:not(.gridStart) button{font-size:11px;padding:5px}
+ body:not(.ready) .team .choose img,#circuit:not(.gridStart) .lane img{width:24px}
+}
+@media(max-width:950px){
+ .ready #arena .vs{transform:translateY(-12cqh) skew(-6deg)}
+ .ready #arena .team .choose{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:365px){
+ #circuit.gridStart #gridControls select,#circuit.gridStart #gridControls #editR{font-size:11px;padding-inline:2px}
+}
+@media(max-height:500px) and (min-width:540px){
+ .ready #arena .vs{font-size:9cqh;transform:translateY(-18cqh) skew(-6deg)}
+ .gridStart #startR .lane>small{font-size:10px}
+ .gridStart #startR .lane{gap:2px}
+}
+@media(min-width:1171px){
+ #circuit:not(.gridStart){--tools:181px}
+}
+@media(max-height:500px) and (min-width:540px), (max-height:600px) and (max-width:365px){
+ #circuit.gridStart #startR .lane{--orbSize:min(35vw,50cqh);gap:2px}
+ #circuit.gridStart #startR .lane p{font-size:11px}
+}
 </style>
 <body class="home">
 <header>
@@ -1018,7 +1222,7 @@ body.racing #intro h1:after{inset:104% 5% auto}
  </svg>
 </span><b>Orb Battle Ground</b></a>
 <button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i><span>Orb Racer</span></button></div>
-<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
+<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button><button id="savedTab">Saved</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
 <div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav></div>
@@ -1037,7 +1241,7 @@ body.racing #intro h1:after{inset:104% 5% auto}
 <section id="deck"><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas></div>
 <div id="battlePlayer" class="player"><button id="go" disabled aria-label="Play">Play battle</button><small id="status" aria-live="polite"></small><button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button></div>
 <div class="transport row"><button id="back">← Setup</button><button id="rematch" title="Run the same lineup with a new seed">New seed</button><button id="replay">Restart</button><button id="skip">Skip to result</button></div>
-<button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button><small id="message" role="status"></small>
+<button id="keepBattle" hidden>Save battle</button> <button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button><small id="message" role="status"></small>
 </section></main>
 <dialog><button id="close" aria-label="Close">×</button><div class="row"><img id="avatar" alt=""><div><small id="slot"></small><h2 id="title"></h2><strong id="rule"></strong></div></div><p id="detail"></p>
 <div class="row"><button id="sample">♫ Ability</button><button id="special">♫ Ultimate</button></div>
@@ -1049,6 +1253,12 @@ body.racing #intro h1:after{inset:104% 5% auto}
 <div id="filters" role="group" aria-label="Filter orbs"></div>
 <small id="count" role="status"></small><div class="list"></div>
 </dialog>
+<div id="saveNotice" role="status"></div>
+<section id="shelf" aria-labelledby="shelfTitle">
+<h1 id="shelfTitle">Saved battles</h1>
+<p>Replays are stored in this browser. Open a result to download its MP4.</p>
+<div id="savedList"></div>
+</section>
 <section id="scaling"></section>
 <section id="preferences" aria-labelledby="prefsTitle">
  <div class="prefsHeading"><div><small id="prefsSite">Orb Racer</small><h1 id="prefsTitle">Settings</h1></div><button id="donePrefs">Done <svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></button></div>
@@ -1116,7 +1326,102 @@ body.racing #intro h1:after{inset:104% 5% auto}
 </div>
 </div>
 </dialog>
-<script type="module">const {crossover}=(()=>{// Run in screen space. The destination is already interactive underneath.
+<script type="module">const {savedRuns}=(()=>{// Store replay recipes, not video blobs. Each studio uses its own local shelf.
+function savedRuns(){
+ const $=s=>document.querySelector(s)
+ const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
+ const read=racing=>{
+  const list=JSON.parse(localStorage.getItem(key(racing))||'[]')
+  if(!Array.isArray(list))throw new Error('Invalid saved list')
+  return list.filter(row=>row&&typeof row.query==='string')
+ }
+ const write=(racing,list)=>localStorage.setItem(key(racing),JSON.stringify(list))
+ const note=$('#saveNotice')
+ function notify(text){
+  note.textContent=text
+  clearTimeout(notify.timer)
+  notify.timer=setTimeout(()=>note.replaceChildren(),5000)
+ }
+ function bind(button,racing,record){
+  button.hidden=!record
+  if(!record)return
+  const label=racing?'Save race':'Save battle'
+  const mark=saved=>{
+   button.textContent=saved?'✓ Saved':label
+   button.disabled=saved
+  }
+  try{mark(read(racing).some(item=>item.query===record.query))}
+  catch{mark(false)}
+  button.onclick=()=>{
+   try{
+    const list=read(racing).filter(item=>item.query!==record.query)
+    write(racing,[{...record,date:Date.now()},...list])
+    mark(true)
+    notify('Saved in this browser')
+   }catch{notify('Could not save. Check browser storage or download the MP4.')}
+  }
+ }
+ function show(racing,portrait){
+  const list=$('#savedList')
+  const title=racing?'races':'battles'
+  $('#shelfTitle').textContent='Saved '+title
+  list.replaceChildren()
+  let items
+  try{items=read(racing)}catch{list.textContent='Saved runs are unavailable. Check browser storage.';return}
+  if(!items.length){
+   list.className='empty'
+   list.textContent='No saved '+title+' yet. Finish a '+(racing?'race':'battle')+' and choose Save '+(racing?'race':'battle')+'.'
+   return
+  }
+  list.className=''
+  for(const item of items){
+   const q=new URLSearchParams(item.query)
+   const names=racing?[q.get('racer0'),q.get('racer1')]:[q.get('a'),q.get('b')]
+   const row=document.createElement('article')
+   row.innerHTML='<div class="pairIcons"></div><div class="savedDetails"><small></small><h2></h2><p></p></div><div class="savedActions"><button class="cta">Replay</button><button>Result</button><button class="forget">Remove</button></div>'
+   for(const name of names){
+    const img=new Image()
+    img.alt=''
+    try{img.src=portrait(name)}catch{continue}
+    row.firstChild.append(img)
+   }
+   row.querySelector('h2').textContent=names.join(' vs ')
+   row.querySelector('small').textContent=item.type+' · '+new Date(item.date).toLocaleDateString()
+   row.querySelector('p').textContent=item.result+' · Seed '+q.get(racing?'raceSeed':'seed')
+   const [play,result,forget]=row.querySelectorAll('button')
+   const open=action=>{
+    const dest=new URL(location.href)
+    dest.search=item.query
+    dest.searchParams.set('savedRun',action)
+    location.assign(dest.href)
+   }
+   play.onclick=()=>open('replay')
+   result.onclick=()=>open('result')
+   forget.onclick=()=>{
+    try{
+     write(racing,read(racing).filter(entry=>entry.query!==item.query))
+     show(racing,portrait)
+     notify('Removed from Saved')
+     const undo=document.createElement('button')
+     undo.textContent='Undo'
+     undo.onclick=()=>{
+      try{
+       write(racing,[item,...read(racing).filter(entry=>entry.query!==item.query)])
+       note.replaceChildren()
+       if(document.body.matches('.library')&&document.body.matches('.racing')===racing)show(racing,portrait)
+      }catch{notify('Could not restore. Check browser storage.')}
+     }
+     note.append(undo)
+    }catch{notify('Could not remove. Check browser storage.')}
+   }
+   list.append(row)
+  }
+ }
+ return {bind,show}
+}
+
+return {savedRuns}})()
+const {crossover}=(()=>{// Run in screen space. The destination is already interactive underneath.
 function crossover(toRace,origin,oldSwitch){
  const logo=document.querySelector('.logo'),tab=document.querySelector('#racer')
  const target=logo.getBoundingClientRect(),track=tab.querySelector('i').getBoundingClientRect()
@@ -12248,7 +12553,7 @@ const {installRace}=(()=>{
 
 
 
-function installRace({params,pause,restore,pick}){
+function installRace({params,pause,restore,pick,shelf}){
  const $=q=>document.querySelector(q),body=document.body,brand=$('.brand')
  const tab=$('#racer')
  const style=document.createElement('style')
@@ -12332,7 +12637,7 @@ function installRace({params,pause,restore,pick}){
  <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Synth &amp; bass"><option value="metamorphosis">METAMORPHOSIS</option><option value="countdown">The Final Countdown</option><option value="dreams">Sweet Dreams (Are Made of This)</option><option value="dust">Another One Bites the Dust</option></optgroup><optgroup label="Pop piano"><option value="runaway">Runaway</option><option value="clocks">Clocks</option><option value="blinding">Blinding Lights</option></optgroup><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
  <optgroup label="Electronic arrangements"><option value="army">Seven Nation Army · bass</option><option value="smoke">Smoke on the Water · guitar</option></optgroup>
  <optgroup label="Beats and melodies"><option value="stomp">Stadium stomp · drums</option><option value="arcade">Korobeiniki · arcade</option><option value="king">Mountain King · plucks</option><option value="fifth">Fifth · I · brass</option><option value="cancan">Can-can · reeds</option></optgroup></select>
- <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
+ <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button id="keepRace" hidden>Save race</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
  <div id="raceInfo" role="status"></div>
  <dialog id="layersR" aria-labelledby="layerTitle">
  <div class="bar"><h2 id="layerTitle">Custom layers</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
@@ -12411,12 +12716,16 @@ function installRace({params,pause,restore,pick}){
  const view={night:params.get('night')==='1'}
  const original={key:window.onkeydown,text:window.render_game_to_text,advance:window.advanceTime,title:document.title,word:brand.querySelector('b').textContent}
  let animation,battleQuery,m,active=false,live=false,mute=false,last,carry,post,ac,limiter,job
- function sync(){
-  if(!active||!location.protocol.startsWith('http'))return
+ function raceQuery(){
   const q=new URLSearchParams({mode:'race',racer0:selectors[0].value,racer1:selectors[1].value,shape:shape.value,course:preset,song:song.value,raceSeed:seed.value,night:+view.night})
   if(startNote)q.set('note',startNote)
-  if(body.matches('.preferences'))q.set('settings','1')
   if(custom)q.set('layers',custom.join('.'))
+  return q
+ }
+ function sync(){
+  if(!active||!location.protocol.startsWith('http'))return
+  const q=raceQuery()
+  if(body.matches('.preferences'))q.set('settings','1')
   history.replaceState({battleQuery},'','?'+q)
  }
  $('#shuffleR').prepend($('#mix svg').cloneNode(true))
@@ -12478,6 +12787,10 @@ function installRace({params,pause,restore,pick}){
   $('#abortR').hidden=!job
   $('#rSound').title=mute?'Enable preview sound':'Mute preview sound'
   if(body.matches('.preferences'))$('#trackPreview').src=canvas.toDataURL()
+  shelf.bind($('#keepRace'),true,m.over?{
+   query:String(raceQuery()),type:(custom?'Custom':preset)+' · '+m.walls.length+' layers',
+   result:(m.winner<0?'Tie':m.lanes[m.winner].name+' wins')+' · '+(m.tick/120).toFixed(2)+' s'
+  }:null)
   if(!job)info.textContent=m.over?(m.winner<0?'Tie':m.lanes[m.winner].name+' wins')+' · '+(m.tick/120).toFixed(2)+' s':live?'First across the line wins':!ready?'Paused':'Pick two racers and press play'
  }
  const rights=document.createElement('small')
@@ -12688,7 +13001,7 @@ function installRace({params,pause,restore,pick}){
    pause()
 
    document.title='Orb Racer · Block race'
-   window.onkeydown=e=>{if(editor.open||$('#picker').open||body.matches('.home,.dashboard,.preferences')||e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
+   window.onkeydown=e=>{if(editor.open||$('#picker').open||body.matches('.home,.dashboard,.preferences,.library')||e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
    window.advanceTime=advance
    window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,layers:m.walls,song:song.value,startNote,notes:m.notes||0,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
    if(!m)reset();else {sync();buttons();draw()}
@@ -12700,11 +13013,11 @@ function installRace({params,pause,restore,pick}){
   }
  }
  return {
-  preferences,
+  preferences,portrait,
   watch(){reset(true);toggle()},
   pause(){if(live)toggle()},
   leave(){switchMode(false)},
-  enter(){switchMode(true);sync()},
+  enter(){switchMode(true);sync();buttons()},
   setup(){switchMode(true);reset()},
   config(){return m.config},
   replay(trial){
@@ -12737,7 +13050,9 @@ return {installRace}})()
 
 
 
+
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),dialog=$('dialog')
+const shelf=savedRuns()
 const raceParams=new URLSearchParams(location.search)
 const everyone=Object.keys(roster).sort(),params=raceParams.get('mode')==='race'&&history.state?.battleQuery
  ?new URLSearchParams(history.state.battleQuery):raceParams
@@ -12903,7 +13218,7 @@ function studio(){
   if(add)add.onclick=e=>{e.stopPropagation();openPicker(i,list.length)}
  }
 }
-for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>{leaveCatalog();if(body.matches('.preferences'))studioPage();if(mode!==id)setMode(id)}
+for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>{leaveCatalog();if(body.matches('.preferences,.library'))studioPage();if(mode!==id)setMode(id)}
 $('#together').onclick=()=>{if(!together){together=true;updateMatch()}}
 $('#sequential').onclick=()=>{if(together){together=false;updateMatch()}}
 $('#fill').onclick=()=>{
@@ -13066,8 +13381,7 @@ function changeMode(full){
   syncURL()
  }
 }
-function syncURL(){
- if(!location.protocol.startsWith('http'))return
+function battleQuery(){
  const q=new URLSearchParams({a:pair[0],b:pair[1],seed:match.config.seed,pool:names===elite?'arsenal':'all'})
  for(const key of Object.keys(view))if(view[key]!==['hybrid','banner'].includes(key))q.set(key,Number(view[key]))
  if(mode!=='duel')q.set('mode',mode)
@@ -13078,6 +13392,11 @@ function syncURL(){
   if(hp[i]!==100||roster[pair[i]].boss)q.set('hp'+i,hp[i])
   if(mode!=='duel'&&queues[i].length)q.set('q'+i,queues[i].map(e=>e.name+'.'+e.hp+(e.radius!==radius(e.name)?'.'+e.radius:'')).join(','))
  }
+ return q
+}
+function syncURL(){
+ if(!location.protocol.startsWith('http'))return
+ const q=battleQuery()
  if(document.body.matches('.preferences:not(.racing)'))q.set('settings','1')
  history.replaceState(null,'','?'+q)
 }
@@ -13160,6 +13479,9 @@ function refresh(){
  $('#download').hidden=!match.over&&!exportJob
  const elapsed=(match.tick/HZ).toFixed(1)+'s'
  $('#status').textContent=post>=186?(run.winner<0?'Draw':(match.config.relay?'Team 0'+(run.winner+1):run.squads?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):hasStarted?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
+ shelf.bind($('#keepBattle'),false,post>=186?{
+  query:String(battleQuery()),type:mode==='long'?'Long form':mode==='relay'?'Team relay':'Duel',result:$('#status').textContent
+ }:null)
 }
 function toggle(){
  if(post>=186)return reset(match.config.seed,true)
@@ -13254,7 +13576,7 @@ for(const input of [$('#quickSeed'),$('#seed')]){
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
 $('#voice').onclick=()=>{voice=!voice;if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
-window.onkeydown=e=>{if(document.body.matches('.home,.browsing,.preferences')||dialog.open||picker.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
+window.onkeydown=e=>{if(document.body.matches('.home,.browsing,.preferences,.library')||dialog.open||picker.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyU')$('#banner').click();if(e.code==='KeyE'&&haveTakes)$('#hybrid').click();if(e.code==='KeyP')$('#plain').click()}
 window.speechSynthesis?.getVoices()
 reset(params.has('seed')?Number(params.get('seed')):fresh());requestAnimationFrame(frame)
 
@@ -13264,13 +13586,20 @@ const racerSite=()=>body.classList.contains('racing')
 const battleTitle=$('#intro h1').innerHTML
 let stopCrossover
 function clearScene(){
+ document.querySelector('#saveNotice').replaceChildren()
  stopCrossover?.()
  stopScene?.()
  stopScene=null
  stopChart?.()
  stopChart=null
  $('#scaling').replaceChildren()
- body.classList.remove('dashboard')
+ if(body.matches('.library')){
+  $('#savedTab').setAttribute('aria-pressed',false)
+  $('#'+(racerSite()?'raceSetup':mode)).setAttribute('aria-pressed',true)
+  $('#savedList').replaceChildren()
+  if(!racerSite())refresh()
+ }
+ body.classList.remove('dashboard','library')
  circuit.preferences(false)
  window.scrollTo(0,0)
 }
@@ -13328,7 +13657,7 @@ function previewBattle(){
 }
 function openPreferences(){
  if(body.matches('.preferences'))return closePreferences()
- returnTo=body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
+ returnTo=body.matches('.library')?'library':body.matches('.home')?'home':body.matches('.dashboard')?'dashboard':body.matches('.browsing')?'catalog':'setup'
  if(playing)toggle()
  circuit.pause()
  leaveCatalog()
@@ -13342,6 +13671,7 @@ function openPreferences(){
 function closePreferences(){
  if(returnTo==='home')home()
  else if(returnTo==='catalog')showCatalog()
+ else if(returnTo==='library')showSaved()
  else if(racerSite())toRace(returnTo==='dashboard')
  else studioPage()
  $('#settingsButton').focus({preventScroll:true})
@@ -13353,7 +13683,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=e=>{e.preventDefault();if(!body.matches('.home'))home()}
-$('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences'))toRace()}
+$('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences,.library'))toRace()}
 $('#makeRace').onclick=()=>{toRace();circuit.setup()}
 $('#raceStats').onclick=$('#showStats').onclick=()=>{if(!body.matches('.dashboard'))toRace(true)}
 $('#create').onclick=()=>{studioPage();reset(match.config.seed)}
@@ -13466,7 +13796,19 @@ $('#browse').onclick=showCatalog
 
 
 $('#stageTab').onclick=showCatalog
-const circuit=installRace({params:raceParams,pick,pause:()=>{if(playing)toggle()},restore:()=>{appearance();syncURL();studio();refresh()}})
+function showSaved(){
+ if(body.matches('.library'))return
+ if(playing)toggle()
+ circuit.pause()
+ leaveCatalog()
+ studioPage()
+ body.classList.add('library')
+ for(const button of document.querySelectorAll('header>nav button'))button.setAttribute('aria-pressed',button.id==='savedTab')
+ shelf.show(racerSite(),racerSite()?circuit.portrait:portrait)
+ if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.search+'&saved=1')
+}
+$('#savedTab').onclick=showSaved
+const circuit=installRace({params:raceParams,pick,shelf,pause:()=>{if(playing)toggle()},restore:()=>{appearance();syncURL();studio();refresh()}})
 if(raceParams.get('site')==='racer'){circuit.enter();home()}
 else if(raceParams.get('mode')==='race'){
  toRace(raceParams.has('scaling'))
@@ -13476,4 +13818,8 @@ else if(params.has('settings')){studioPage();openPreferences()}
 else if(params.has('catalog'))showCatalog()
 else if(params.get('home')!=='1'&&[...params.keys()].some(key=>key!=='v'&&key!=='catalog'))studioPage()
 else home()
+
+if(raceParams.has('saved'))showSaved()
+else if(raceParams.get('savedRun')==='result')$(racerSite()?'#resultR':'#skip').click()
+else if(raceParams.get('savedRun')==='replay')$(racerSite()?'#drive':'#go').click()
 </script></html>
