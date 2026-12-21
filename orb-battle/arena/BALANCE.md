@@ -67,8 +67,25 @@ Each boss faced 36 rotating lineups split evenly across all three arenas. These 
 
 | Boss | Wins / 36 | Mean knockouts | Mean seconds |
 |---|---:|---:|---:|
-| Oath | 26 | 3.58 | 38.7 |
-| Rime | 22 | 3.56 | 42.4 |
-| Sol | 27 | 3.72 | 53.3 |
-| Loom | 14 | 3.31 | 52.7 |
-| Reef | 23 | 3.61 | 47.4 |
+| Oath | 26 | 3.67 | 39.0 |
+| Rime | 24 | 3.58 | 42.2 |
+| Sol | 30 | 3.83 | 55.4 |
+| Loom | 17 | 3.42 | 51.9 |
+| Reef | 26 | 3.72 | 46.5 |
+
+## Boss duels
+
+Run `node source/duels.mjs 101` to reproduce the validation sample. Each pair ran 30 new seeds in both starting orders. These results apply to full arenas with default radii and HP. The first calibration run had Oath winning 239 of 240 fights. Bosses can now flank behind the blade during the warning when space permits. Oath still kills on an exposed hit. Ice dodges drain faster against boss ultimates, Sol can thaw ice, and Loom can ride over Reef's tide on its ultimate web.
+
+| Left | Right | Left wins / 60 | Mean seconds |
+|---|---|---:|---:|
+| Oath | Rime | 13 | 21 |
+| Oath | Sol | 39 | 22 |
+| Oath | Loom | 26 | 25 |
+| Oath | Reef | 26 | 22 |
+| Rime | Sol | 27 | 29 |
+| Rime | Loom | 38 | 31 |
+| Rime | Reef | 24 | 25 |
+| Sol | Loom | 24 | 38 |
+| Sol | Reef | 32 | 36 |
+| Loom | Reef | 40 | 36 |

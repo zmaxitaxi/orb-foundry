@@ -1,4 +1,4 @@
-import {takes} from './takes.mjs?v=116'
+import {takes} from './takes.mjs?v=119'
 const samples=new Map()
 // Relative synthesized bed and RMS over the loudest 100 ms of the finale.
 const trim={Ember:[.22,.148],Wisp:[.28,.224],Pack:[.57,.203],Nimbus:[.53,.205],
@@ -41,10 +41,14 @@ export function mixTake(e,stereo){
   level=['Halo','Doze','Chime','Buzz','Prism','Drift','Hiss','Nova'].includes(name)?.064:.096
   speed=1+(variant-14)*.003
   dry=['Rift','Crypt','Bang'].includes(name)?.35:.51
+ }else if(kind==='releaseBoss'){
+  key=name+'.release';level=.17;dry=.58
+ }else if(kind==='molten'){
+  key='Sol.phase';level=.18;dry=.43
  }else if(kind!=='ultimate')return stereo
  if(!Object.hasOwn(takes,key))return stereo
  const pcm=sample(key),len=Math.ceil(pcm.length/speed),pan=Math.max(-.52,Math.min(.52,((e.x??450)-450)/1250))
- const sweep=kind==='ultimate'&&['Ember','Toot','Buzz','Rift','Fold','Vortex'].includes(name)
+ const sweep=kind==='ultimate'&&['Ember','Toot','Buzz','Rift','Fold','Vortex','Reef','Rime','Sol'].includes(name)
  return stereo.map((ch,k)=>{
   const dst=new Float32Array(Math.max(len,ch.length))
   for(let i=0;i<dst.length;i++){

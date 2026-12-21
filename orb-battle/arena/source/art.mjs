@@ -1793,7 +1793,14 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);p.name==='Halo'?fx.point(p,m.x,m.y,20,T,1,T,'moon'):pearl(m.x,m.y,15,sun)}
   }
   for(let p of s.balls)if(p.spec.boss)bossArt(c,p,n,false)
-  for(let m of s.shots)missile(m)
+  for(let m of s.shots){
+   missile(m)
+   if(m.webbed>n||m.frosted>n)local(m.x,m.y,T*2,()=>{
+    const r=m.r+14
+    for(let i=0;i<3;i++){c.rotate(PI/3);line(-r,0,r,0,m.webbed>n?"#ffd0ff":ice,4)}
+    arc(0,0,r,white,3)
+   })
+  }
   if(s.finale){
    c.restore();spectacle(s.finale)
    const z=s.finale,hit=n-z.struck

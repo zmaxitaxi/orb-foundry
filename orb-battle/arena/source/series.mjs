@@ -11,7 +11,7 @@ export function series(config){
 function spawnPair(m){
  const {teams,seed,inset}=m.config,entries=teams.map((team,i)=>team[m.at[i]])
  const prev=m.s
- const s=setup(entries[0].name,entries[1].name,(seed+Math.imul(m.round++,2654435761))>>>0,{inset,hp:entries.map(e=>e.hp)})
+ const s=setup(entries[0].name,entries[1].name,(seed+Math.imul(m.round++,2654435761))>>>0,{inset,hp:entries.map(e=>e.hp),radius:entries.map(e=>e.radius)})
  s.upNext=teams.map((team,i)=>team[m.at[i]+1]?.name)
  for(const p of s.balls){
   const old=prev?.balls[p.i]
@@ -70,7 +70,7 @@ export function drawSeries(c,m,post,view){
    text(c,p.spec.rule,x,428,38,fg,0,370)
    c.drawImage(buffer.canvas,87+p.i*460,1400,446,65,x-196,483,392,57)
    if(!p.spec.weapon&&!p.spec.boss){c.fillStyle=base;c.fillRect(x-196,483,392,57)}
-   text(c,p.stat||p.hits+' HITS',x,595,32,p.c,6,382)
+   text(c,p.caption?.until>s.n?p.caption.title:p.stat||p.hits+' HITS',x,595,32,p.c,6,382)
    text(c,(team.length-at-Number(!p.hp))+' LEFT',x,735,30,fg)
    for(let k=1;k<=4&&team[at+k];k++){
     c.globalAlpha=.69-.11*k

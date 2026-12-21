@@ -25,7 +25,7 @@ export function setup(left,right,seed,options={}){
  const balls=[left,right].map((name,i)=>{
   const spec=roster[name],dir=i*PI+(rand()-.5)*2.3,v=455+rand()*145
   const maxHp=name==="Rime"?1:clamp(round(options.hp?.[i]||spec.health||100),1,9999)
-  return {maxHp,blinks:22,i,name,spec,c:spec.c,x:(i?680:220)+rand()*80-40,y:200+500*rand(),r:spec.radius||54,vx:v*cos(dir),vy:v*sin(dir),v,
+  return {maxHp,blinks:22,i,name,spec,c:spec.c,x:(i?680:220)+rand()*80-40,y:200+500*rand(),r:clamp(round(options.radius?.[i]||spec.radius||54),26,144),vx:v*cos(dir),vy:v*sin(dir),v,
    power:0,rank:0,readyAt:8*HZ,ultimates:0,hp:maxHp,hits:0,total:0,stolen:0,banks:0,casts:0,charge:0,stat:'',angle:rand()*tau,trail:[],next:round(40+rand()*90),hit:-500,bank:-500,cast:-500,
    stun:0,slow:0,silence:0,shield:0,reflect:0,suck:0,dash:0,last:4,contact:0,marks:[],orbit:[],side:i?-1:1}
  })
@@ -58,7 +58,11 @@ function damage(s,p,t,d,tag='',pos=p){
  if(t.hp<=0||p.hp<=0)return
  if(t.shield>s.n){if(!(t.blockedAt>s.n)){emit(s,t,'block',t);t.blockedAt=s.n+7}fx(s,t,'guard',t,.24);return}
  if(t.name==='Rime'&&t.blinks>0&&tag!=='verdict'){
-  t.blinks--;t.shield=s.n+38
+  t.shatter={x:t.x,y:t.y,n:s.n}
+  const burst=p.spec.boss&&p.spell?.ultimate
+  const crush=p.name==='Reef'?p.casts%2===0||burst:burst&&(!p.spell.hitsCharged||p.ultimates%2===0)
+  if(burst)p.spell.hitsCharged=true
+  t.blinks=max(0,t.blinks-(p.name==='Reef'&&burst&&p.ultimates%2===0?3:crush?2:1));t.shield=s.n+38
   const a=aim(p,t)+s.rand()*1.5-.75
   warp(s,t,inside(at({x:450,y:450},a,410),s.inset+t.r))
   t.vx=620*cos(a);t.vy=620*sin(a);emit(s,t,'block');return
@@ -1336,8 +1340,13 @@ export function step(s){
  for(let job of q)if(job.n<=n)job.f();else s.queue.push(job)
  for(let p of s.balls){
   if(p.form&&p.shed<=n)p.form=null
-  let t=s.balls[1-p.i];move(s,p,t)
-  if(p.spec.boss){if(p.hp)bossStep(s,p,t,{damage,emit,seg});continue}
+  let t=s.balls[1-p.i]
+  if(p.counterstep&&n<=p.counterstep.until){
+   const dest=p.counterstep
+   p.vx=(dest.x-p.x)*10;p.vy=(dest.y-p.y)*10;p.dash=n+1
+  }
+  move(s,p,t)
+  if(p.spec.boss){if(p.hp)bossStep(s,p,t,{damage,emit,seg,react,returnShot});continue}
   if(p.hp&&s.finale?.p!==p&&!s.latch&&!passive.has(p.name)&&n>=p.next&&n>=max(p.stun,p.silence)){
    p.cast=n;p.casts++;p.next=n+round(p.spec.cd*HZ/(tuning[p.name]||1)**.28*(.88+.24*s.rand()))
    emit(s,p,'cast',p,p.casts);cast(s,p,t)

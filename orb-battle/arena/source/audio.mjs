@@ -81,8 +81,8 @@ export function sound(e){
    default:throw Error(voice)
   }
  }
- if(spec.boss&&['ultimate','unleash','cast'].includes(kind)){
-  const big=kind==='ultimate',release=kind==='unleash'
+ if(spec.boss&&['ultimate','unleash','cast','molten','releaseBoss'].includes(kind)){
+  const big=kind==='ultimate',release=kind==='unleash'||kind==='releaseBoss'
   if(e.name==='Oath'){
    for(const [j,h] of [132,264,396,667,909].entries())layer(h,big?1:.41,.14,.6,.18,.75,j*.022)
    if(release){air(.36,.48);layer(56,.44,.45,4,.28)}
@@ -98,7 +98,7 @@ export function sound(e){
    for(let j=0;j<3;j++)layer(85*1.5**j,big?1:.38,.182,.63,.39,.16,.064*j)
    if(release)air(.28,.42)
   }
-  return [L,R]
+  return mixTake(e,[L,R])
  }
  switch(kind){
  case 'launch':{

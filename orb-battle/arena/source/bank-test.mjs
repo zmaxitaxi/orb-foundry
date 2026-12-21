@@ -27,5 +27,12 @@ for(const name of names){
 for(const kind of ['bank','hit','clack'])for(let i=0;i<(kind==='clack'?2:3);i++){
  check({kind,name:'Rift',x:450,n:0,i,value:3+6*i},kind+i)
 }
-if(keys.length>9)assert.equal(keys.length,116)
+if(keys.length>9){
+ assert.equal(keys.length,127)
+ for(const name of ['Reef','Rime','Oath','Sol','Loom']){
+  for(const [kind,key] of [['ultimate',name],['cast',name+'.cast'],['releaseBoss',name+'.release'],['molten',name+'.phase']]){
+   if(Object.hasOwn(takes,key))check({name,kind,n:960,i:0,x:450},key)
+  }
+ }
+}
 console.log('Verified real attack and ultimate triggers for',names.length,'fighters and three contact types with',keys.length,'local recordings')

@@ -1,6 +1,6 @@
 # Sound direction for Arsenal
 
-Open a fighter card, search a name and hover or focus its row. **Ability** plays the main gesture. **Ultimate** plays the anticipation and release with a sample hit halfway through. Real fights place that hit at the actual contact tick and omit it on a miss. The other 89 fighters retain their existing previews.
+Search a team dropdown, select a fighter and tap its portrait. **Ability** plays the main gesture. **Ultimate** plays the anticipation and release with a sample hit halfway through. Real fights place that hit at the actual contact tick and omit it on a miss. The other 89 fighters retain their existing previews.
 
 ## What changed
 
@@ -148,3 +148,7 @@ node source/bank-test.mjs
 ```
 
 Each pipe-separated row contains the sample key, WAV filename, maximum length in ms, delay in ms, high-pass Hz, low-pass Hz and playback rate. Ultimate keys use fighter names. Short keys append .cast. Shared keys use bank0–2, clack0–1 and hit0–2. The previously documented importer overwrites the bank, so keep the original nine as a separate input. The bank test also runs against the empty repository module.
+
+## Boss cues
+
+ElevenLabs generated eleven unique 48 kHz recordings. Oath rings steel before the sweeping slash. Rime uses separate ice fracture and glacier sounds. Sol has a short fire cast, a dragon roar and a separate shell rupture on transformation. Loom plucks a harp then cracks silk on release. Reef layers a leviathan call with a breaking wave. The standard boss warning lasts 92 simulation ticks. Switching off ElevenLabs FX leaves the synthesized accents. Run `node source/bank-test.mjs` to check routing and the 127-recording bank.

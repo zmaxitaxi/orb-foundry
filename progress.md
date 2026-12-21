@@ -4749,3 +4749,7 @@ Arsenal ultimates recharge every eight simulation seconds. Tied casts serialize 
 ## Battle studio and team simulation
 
 Added health, team queues, physical arena bounds, five boss fights and WebCodecs download. The 54-fighter validation results are in BALANCE.md under the arena folder. Chromium exercised both MP4 layouts, including a full Sol battle. The browser uses the included mix and custom boss synthesis. The live voice preview is excluded. Long high-HP games use more memory during final MP4 assembly.
+
+## Boss and dashboard pass
+
+Added boss portraits, timed artwork, projectile responses, flanking and a 127-clip bank with fresh ElevenLabs boss cues. Added per-member radius controls, two searchable team menus and central playback. Verified both player builds in Chromium, decoded the three local showcase exports, ran 600 held-out boss duels and 180 team challenges. Replays use Sol/Rime 15, Loom/Oath 14 in light mode and Reef vs Tether, Flare, Halo, Thorn and Pack 1.
