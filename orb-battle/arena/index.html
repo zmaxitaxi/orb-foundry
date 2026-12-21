@@ -78,18 +78,102 @@ body.light{background:#e6e6eb;color:#17172b;--line:#d8dae1}
 .light dialog :is(button,input){color:white;background:#191920}
 .light .pool button[aria-pressed=true]{background:#242433;color:white}
 </style>
-<header><div class="brand"><span class="logo"></span>Orb Battle Ground <small>Arena</small></div>
+<style>
+[hidden]{display:none!important}
+body{--panel:#15161e;--line:#30313e;--muted:#a3a5b4;--accent:#d2ff56;background:#0b0c11}
+body.light{--panel:#f8f9fc;--line:#d6d8e1;--muted:#5c6072;--accent:#426100;background:#eef0f5}
+header,main{width:min(1740px,96vw)}
+header{height:64px}
+main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1.4fr) minmax(315px,.98fr);align-items:start;gap:22px;padding:20px 0;min-height:0}
+#library,aside{max-height:calc(100dvh - 99px);overflow:auto;scrollbar-width:thin;padding:0 5px 12px;scrollbar-color:var(--line) transparent}
+#library{display:flex;flex-direction:column;gap:12px}
+#library .lead,.lead{margin-bottom:0}
+#library input{width:100%;border-radius:9px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(73px,1fr));gap:6px;overflow:auto;min-height:190px;scrollbar-width:thin}
+#tiles button{padding:3px 0 8px;font-size:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--team),transparent 85%),var(--panel) 75%);border-color:var(--line);position:relative}
+#tiles button:hover,#tiles button.active{border-color:var(--team);box-shadow:inset 0 -3px var(--team)}
+#tiles img{width:100%;display:block;image-rendering:pixelated}
+#tiles b{position:absolute;top:4px;right:4px;background:#101019;color:white;border-radius:6px;padding:3px;font-size:10px}
+.tabs{display:flex;gap:5px;background:var(--panel);padding:5px;border-radius:12px;border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;white-space:nowrap;padding:10px 4px;font-size:13px;color:var(--muted)}
+.tabs button[aria-pressed=true],.light .tabs button[aria-pressed=true]{background:#d2ff56;color:#101209;border-radius:8px}
+#profile{padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#profile p,#profile small{font-size:13px;line-height:1.45;margin:6px 0 12px}
+#profile .row{margin:0}
+#profile strong{font-size:21px}
+#profile button{padding:10px 4px}
+#profile button:hover{border-color:var(--accent)}
+#preview{min-width:0}
+.stage{width:min(100%,calc((100dvh - 316px)*.76));min-width:270px;box-shadow:0 12px 40px #0002;border:1px solid var(--line);border-radius:16px}
+#preview .row{max-width:530px;margin:14px auto 0}
+#status{text-align:center;margin:6px auto}
+#format{display:flex;justify-content:space-between;font:600 11px ui-monospace,monospace;color:var(--muted);letter-spacing:1px;margin:4px 0 12px}
+#format b{color:var(--accent)}
+#download{background:#d2ff56;color:#101209}
+.wide main{grid-template-columns:minmax(278px,.7fr) minmax(420px,1.9fr) minmax(298px,.75fr)}
+.wide .stage{width:100%;aspect-ratio:16/9}
+.wide canvas{top:0}
+aside .lead{margin:12px 0 7px}
+.pick{grid-template-columns:65px 1fr 16px;min-width:0;margin:0;padding:6px}
+.pick img{width:65px;height:65px}
+.pick strong{font-size:20px}
+.pick span{font-size:12px}
+.slot{display:grid;grid-template-columns:1fr 78px;align-items:center;gap:8px;margin:8px 0}
+.slot label{display:grid;text-align:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted)}
+.slot input{width:100%;text-align:center;padding:10px 3px;font-weight:750;font-size:16px}
+.queue{display:flex;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+.queue span{flex:1}
+.queue img{width:35px}
+.queue input{width:67px;padding:6px}
+.queue button{padding:6px 9px}
+.pool,.showcase{margin:8px 0}
+#settings{border-top:1px solid var(--line);margin-top:15px;padding-top:7px}
+#raid{width:100%;padding:10px;font-size:14px}#skip{color:var(--muted);font-size:13px}#size{padding:8px;font-size:13px}
+#modeHint{display:block;line-height:1.45;margin:9px 1px}
+#profile .lead button{color:var(--accent);font-size:12px}
+#library h2,aside h1{font-size:22px}
+#library small,#status,#modeHint{color:var(--muted)}
+#go:focus-visible,button:focus-visible{outline:2px solid #8092ff}
+@media(max-width:1090px){
+ main,.wide main{grid-template-columns:minmax(320px,1.3fr) minmax(300px,1fr)}
+ #library{grid-row:2;grid-column:1/-1;max-height:none}
+ #tiles{max-height:420px}
+ #profile{order:0}
+}
+@media(max-width:720px){
+ header{height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}
+ #fighters{display:block}
+ main,.wide main{display:flex;flex-direction:column;gap:12px}
+ main>*{width:100%}
+ aside,#library{max-height:none;overflow:visible}
+ .stage{width:min(95%,350px)}
+ .brand{font-size:18px}
+ .tools button{font-size:12px;padding:8px}
+ #library{order:3}
+}
+</style>
+<header><div class="brand"><span class="logo"></span>Orb Battle Ground <small>Battle studio</small></div>
 <div class="tools"><button id="sound" aria-pressed="true">Sound on</button><button id="voice" aria-pressed="false">Voice off</button><button id="full" title="Full screen (F)">Full screen</button></div></header>
-<main><div class="stage"><canvas width="1080" height="1920" aria-label="Live duel"></canvas></div>
-<aside><div class="lead"><h1>Matchup</h1><button id="mix">⤨ &nbsp; Shuffle pair</button></div>
-<div class="pool" role="group" aria-label="Matchmaking roster"><button id="elite">Arsenal · 54</button><button id="all">All · 143</button></div>
-<div id="fighters"><button class="pick" id="left"></button><button class="pick" id="right"></button></div>
+<main>
+<section id="library">
+<div class="lead"><h2>Fighters</h2><small id="total"></small></div>
+<div class="tabs"><button id="regular">Arsenal</button><button id="bossList">Bosses · 5</button></div>
+<input id="filter" type="search" placeholder="Search names, abilities, weapons" aria-label="Filter roster">
+<div id="profile"></div><div id="tiles"></div></section>
+<section id="preview"><div id="format"><b>● PREVIEW</b><span id="dimensions"></span></div><div class="stage"><canvas width="1080" height="1920" aria-label="Live duel"></canvas></div>
 <div class="row"><button id="go" disabled>Loading…</button><button id="replay">Replay</button><button id="rematch">New fight</button></div>
+<div class="lead"><span id="status" aria-live="polite"></span><button id="skip">Skip to result »</button></div>
+<div class="row"><button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button></div>
+<small id="message" role="status"></small></section>
+<aside><div class="tabs"><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button></div>
+<small id="modeHint"></small><select id="raid" aria-label="Boss presets" hidden><option value="">Load a boss battle…</option></select><div class="lead"><h1>Matchup</h1><button id="mix">⤨ &nbsp; Shuffle pair</button></div>
+<div class="pool" role="group" aria-label="Matchmaking roster"><button id="elite">Arsenal · 54</button><button id="all">All · 143</button></div>
+<div id="fighters"><div class="slot"><button class="pick" id="left"></button><label>HP<input type="number" min="1" max="9999" id="hp0" aria-label="Fighter 1 health"></label></div><div id="q0"></div><div class="slot"><button class="pick" id="right"></button><label>HP<input type="number" min="1" max="9999" id="hp1" aria-label="Fighter 2 health"></label></div><div id="q1"></div></div>
 <div class="showcase"><select id="featured" aria-label="Featured battles"></select><button id="next" title="Play next featured battle">Next ↗</button></div>
-<div class="view" role="group" aria-label="Battle appearance"><button id="plain" aria-pressed="false">Plain orbs</button><button id="light" aria-pressed="false">Light theme</button><button id="banner" aria-pressed="true">Ultimate popup</button><button id="hybrid" aria-pressed="true" title="Recorded attacks, ultimates, bounces and damage when available">ElevenLabs FX</button></div>
+<div id="settings" class="lead"><strong>Settings</strong><select id="size" aria-label="Arena size"><option value="120">Compact · 660</option><option value="60">Medium · 780</option><option value="0" selected>Full · 900</option></select></div><div class="view" role="group" aria-label="Battle appearance"><button id="plain" aria-pressed="false">Plain orbs</button><button id="light" aria-pressed="false">Light theme</button><button id="banner" aria-pressed="true">Ultimate popup</button><button id="hybrid" aria-pressed="true" title="Recorded attacks, ultimates, bounces and damage when available">ElevenLabs FX</button></div>
 <form><label class="eyebrow" for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" required><button>Run seed</button></form>
-<span id="status"></span><div id="moves"></div>
-<details><summary>How it works &amp; original duels</summary><p>Pick either fighter to change them. Arsenal weapons upgrade at 20 and 40 combat points. Every eight seconds each fighter readies an ultimate. If both are ready, one waits for the other to finish. Watch the warning, it can miss. The other 89 fighters keep their original rules. New fight rerolls launch angles, pace, aim and timing. Replay repeats the seed. After 35 seconds damage increases. Both sides lose 5 HP per second from 42 seconds.</p>
+<div id="moves"></div>
+<details><summary>How it works &amp; original duels</summary><p>Pick either fighter to change them. Arsenal weapons upgrade at 20 and 40 combat points. Every eight seconds each fighter readies an ultimate. If both are ready, one waits for the other to finish. Watch the warning, it can miss. The other 89 fighters keep their original rules. New fight rerolls launch angles, pace, aim and timing. Replay repeats the seed. After 35 seconds damage increases. Overtime drains at least 5 HP per second from 42 seconds. Downloads include battle sounds. Browser narration is preview only.</p>
 <p>Space pauses. F toggles full screen. L changes theme and P toggles plain orbs. U toggles the ultimate popup. E switches the mix for the next ultimate. Voice uses local browser speech when available.</p>
 <a href="/maw-halo/watch.html" target="_blank">Maw vs Halo ↗</a>
 <a href="/sword-duplicator/watch.html" target="_blank">Foil vs Pack ↗</a>

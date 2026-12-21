@@ -4745,3 +4745,7 @@ Linked the bundled player from Home and Battle Lab. The shipped bank contains 54
 ## Timed ultimates and 20 fighter redesigns
 
 Arsenal ultimates recharge every eight simulation seconds. Tied casts serialize by seed, while damage and counters still upgrade regular attacks. New seeded replays cover Drift/Anchor, Toot/Arc, Nova/Tilt and Lance/Mason. All four local exports passed full media checks. Corrected a shadowed canvas variable in the ship splash and checked the final score, splash and joust frames. Browser playback, 116 recordings, attack tests and replay checks passed. Next balance pass should expand the opponent sample for Nova, Anchor and Doodle.
+
+## Battle studio and team simulation
+
+Added health, team queues, physical arena bounds, five boss fights and WebCodecs download. The 54-fighter validation results are in BALANCE.md under the arena folder. Chromium exercised both MP4 layouts, including a full Sol battle. The browser uses the included mix and custom boss synthesis. The live voice preview is excluded. Long high-HP games use more memory during final MP4 assembly.

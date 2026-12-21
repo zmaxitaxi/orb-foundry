@@ -1,3 +1,5 @@
+import {tuning} from './tuning.mjs'
+import {bossArt} from './bosses.mjs'
 import {effects} from './effects.mjs'
 import {pixels,meter,edgeText,smoothLabel} from './hud.mjs'
 import {creature} from './creatures.mjs'
@@ -129,7 +131,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
     }
    }
    if(name==='Fury'||name==='Ember'||name==='Cinder'||name==='Zenith'){
-    let v=name==='Fury'?1-p.hp/100:.16+ready
+    let v=name==='Fury'?1-p.hp/p.maxHp:.16+ready
     for(let j=0;j<8;j++){
      let f=(T*1.84+j*.618)%1
      alpha((1-f)*v,()=>star(sin(j*9)*51,-39-76*f,6+v*7,j%2?sun:col))
@@ -810,6 +812,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   let hurt=exp(-(n-p.hit)/18),bank=exp(-(n-p.bank)/11),fire=exp(-(n-max(p.cast,p.cue??-500))/19)
   let ready=clamp(1-(p.next-n)/28)*(p.next>n&&!passives.has(p.name)?1:0),bounce=sin(T*7+p.i*2),q=clamp((post-28)/56)
   let ease=q*q*(3-2*q),x=p.x+(450-p.x)*ease,y=p.y+(404-p.y)*ease
+  if(p.spec.boss)return bossArt(c,p,n,true,x,y,portrait?39:p.r*(1+.5*ease),plain)
   let size=p.r/54*(1+.81*ease+.055*bounce+.14*fire-.067*ready)
   if(!plain&&(!spec.style||spec.style==='blade')){flourish(p,name,ready,fire);signature(p,name,ready)}
   if(p.i&&matchColor&&!portrait&&!s.done){arc(x,y,p.r+9,white,5);arc(x,y,p.r+14,ice,2)}
@@ -1745,7 +1748,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  }
  c.save();c.lineCap='round';c.lineJoin='round';c.fillStyle=light?'#e6e6eb':'#06060c';c.fillRect(0,0,1080,1920);c.translate(90,478)
  const tone=p=>p.i&&matchColor?(parseInt(A.c.slice(1,3),16)>202?ice:'#ff689a'):p.c
- for(let p of s.balls)caption(p,p.name,-63,70,tone(p),9,412)
+ for(let p of s.balls){
+  caption(p,p.name,s.upNext?.[p.i]?-99:-63,70,tone(p),9,412)
+  if(s.upNext?.[p.i])alpha(.60,()=>caption(p,'NEXT  '+s.upNext[p.i],-34,32,tone(p),4,412))
+ }
  if(banner&&s.finale&&!s.done)ultimateBanner(s.finale)
  c.save();c.beginPath();c.rect(0,0,900,900);c.clip()
  c=stage(out,false)
@@ -1786,6 +1792,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    if(p.hp)for(let w of weapons(p,n))weapon(p,w)
    for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);p.name==='Halo'?fx.point(p,m.x,m.y,20,T,1,T,'moon'):pearl(m.x,m.y,15,sun)}
   }
+  for(let p of s.balls)if(p.spec.boss)bossArt(c,p,n,false)
   for(let m of s.shots)missile(m)
   if(s.finale){
    c.restore();spectacle(s.finale)
@@ -1842,11 +1849,17 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   label(p?p.name.toUpperCase()+' WINS':'DRAW',450,p?628:450,104,p?tone(p):white,9,790)
   if(p)label(p.hp+' HP',450,723,62,white)
  })
+ if(s.inset){
+  const m=s.inset
+  c.fillStyle=light?'#e6e6eb':'#06060c'
+  for(let i=0;i<4;i++){c.fillRect(0,0,900,m);c.translate(900,0);c.rotate(PI/2)}
+  c.strokeStyle=light?ink:'#85859e';c.lineWidth=6;c.strokeRect(m,m,900-2*m,900-2*m)
+ }
  c.restore();c.lineWidth=s.finale&&!s.done?10:5;c.strokeStyle=s.finale&&!s.done?tone(s.finale.p):light?'#090718':'#55576c';c.strokeRect(0,0,900,900)
  for(let p of s.balls){
   const x=p.i?680:220
   const casting=s.finale?.p===p&&!s.done
-  if(p.spec.weapon)meter(c,plain,p,n,casting?s.finale:null,tone(p))
+  if(p.spec.weapon||p.spec.boss)meter(c,plain,p,n,casting?s.finale:p.spell?.ultimate?p.spell:null,tone(p))
   else caption(p,p.spec.rule,955,43,tone(p))
   let active=!passives.has(p.name)
   let txt=p.stat||({Nectar:p.stolen+' STOLEN',Spool:s.zones.filter(z=>z.p===p).length+' WIRES',Thorn:s.zones.filter(z=>z.p===p).length+' SPIKES',Rivet:s.zones.filter(z=>z.p===p).length+' GUNS',Halo:p.orbit.length+(p.orbit.length===1?' MOON':' MOONS'),Maw:(6+p.charge*2)+' DMG',Foil:p.reach+' REACH',Pack:s.shots.filter(m=>m.p===p).length+(s.shots.filter(m=>m.p===p).length===1?' SHARK':' SHARKS'),Puff:p.r+' PX',Drift:'0 FLAKES',Knuckle:(6+p.charge*2)+' DMG',Dart:Math.round(p.v)+' PX/S',Coil:weapons(p,n).length+' SCALES'}[p.name])||(active?p.hits+(p.hits===1?' HIT':' HITS'):p.banks+(p.banks===1?' BANK':' BANKS'))
@@ -1858,7 +1871,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    if(p.name==='Patch')txt=min(8,2+Math.floor(k/2))+' BANKS'
    if(p.name==='Stitch')txt=min(7,3+Math.floor(k/3))+' BANKS'
    if(p.name==='Tangle')txt=s.zones.filter(z=>z.p===p&&z.type==='web').length+' STRANDS'
-   if(p.name==='Fury')txt=(64+2*(100-p.hp))+' PX DEPTH'
+   if(p.name==='Fury')txt=Math.round(64+2*(100-100*p.hp/p.maxHp))+' PX DEPTH'
    if(p.name==='Gulp'&&p.form==null&&s.balls[1-p.i].name!=='Gulp')txt='COPY '+s.balls[1-p.i].name
   }
   if(p.caption?.until>n&&!s.done&&!casting&&n<p.readyAt&&!(n-p.rankedAt<106)){
@@ -1872,6 +1885,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   if(!s.done&&p.spec.weapon&&n-p.rankedAt<92&&n<p.readyAt)
    caption(p,'UPGRADE '+p.rank,1108,37,sun,6)
   if(p.spec.style==='form'&&!p.stat&&!['Mist','Ember','Pack','Halo','Thorn'].includes(p.name))txt='0 '+(growthUnit(p.name)||'PX')
+  if(p.spec.weapon&&/^[0-9]+ .*DMG$/.test(txt)){
+   const amount=Math.round(parseInt(txt)*(tuning[p.name]||1)**.72*(n>4200?1.65:1))
+   txt=txt.replace(/^[0-9]+/,amount)
+  }
   caption(p,String(txt).toUpperCase(),1038,46,tone(p),7,425)
   if(active&&!p.spec.weapon&&!s.done){
    line(x-154,1090,x+154,1090,'#2b2934',8)

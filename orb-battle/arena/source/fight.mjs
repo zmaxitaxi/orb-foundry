@@ -1,3 +1,5 @@
+import {bossStep} from './bosses.mjs'
+import {tuning} from './tuning.mjs'
 import {ordnance,stance,sight} from './action.mjs'
 import {finaleParts} from './finale.mjs'
 import {construct,pose} from './setpieces.mjs'
@@ -18,15 +20,16 @@ function seg(p,a,b){
  const x=b.x-a.x,y=b.y-a.y,u=clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1)
  return hypot(p.x-a.x-u*x,p.y-a.y-u*y)
 }
-export function setup(left,right,seed){
+export function setup(left,right,seed,options={}){
  const rand=rng(seed)
  const balls=[left,right].map((name,i)=>{
   const spec=roster[name],dir=i*PI+(rand()-.5)*2.3,v=455+rand()*145
-  return {i,name,spec,c:spec.c,x:(i?680:220)+rand()*80-40,y:200+500*rand(),r:54,vx:v*cos(dir),vy:v*sin(dir),v,
-   power:0,rank:0,readyAt:8*HZ,ultimates:0,hp:100,hits:0,total:0,stolen:0,banks:0,casts:0,charge:0,stat:'',angle:rand()*tau,trail:[],next:round(40+rand()*90),hit:-500,bank:-500,cast:-500,
+  const maxHp=name==="Rime"?1:clamp(round(options.hp?.[i]||spec.health||100),1,9999)
+  return {maxHp,blinks:22,i,name,spec,c:spec.c,x:(i?680:220)+rand()*80-40,y:200+500*rand(),r:spec.radius||54,vx:v*cos(dir),vy:v*sin(dir),v,
+   power:0,rank:0,readyAt:8*HZ,ultimates:0,hp:maxHp,hits:0,total:0,stolen:0,banks:0,casts:0,charge:0,stat:'',angle:rand()*tau,trail:[],next:round(40+rand()*90),hit:-500,bank:-500,cast:-500,
    stun:0,slow:0,silence:0,shield:0,reflect:0,suck:0,dash:0,last:4,contact:0,marks:[],orbit:[],side:i?-1:1}
  })
- const s={n:0,seed,rand,balls,shots:[],zones:[],effects:[],events:[],queue:[],done:false,winner:null,serial:0}
+ const s={inset:options.inset||0,n:0,seed,rand,balls,shots:[],zones:[],effects:[],events:[],queue:[],done:false,winner:null,serial:0}
  for(let p of balls){
   if(p.name==='Halo')for(let i=0;i<3;i++)moon(p,i*tau/3)
   if(p.name==='Pack')spawn(s,p,p,'mini',4,451,rand()*tau,12,9,24)
@@ -48,12 +51,18 @@ function fx(s,p,kind,pos,dur,extra={}){
  s.effects.push({kind,i:p.i,c:p.c,...xy(pos),born:s.n,life:round(dur*HZ),...extra})
 }
 function heal(s,p,d){
- const v=min(d,100-p.hp)
+ const v=min(d,p.maxHp-p.hp)
  if(v>0&&p.hp>0){p.hp+=v;p.stolen+=v;fx(s,p,'heal',p,.62,{v});emit(s,p,'heal',p,v)}
 }
 function damage(s,p,t,d,tag='',pos=p){
  if(t.hp<=0||p.hp<=0)return
  if(t.shield>s.n){if(!(t.blockedAt>s.n)){emit(s,t,'block',t);t.blockedAt=s.n+7}fx(s,t,'guard',t,.24);return}
+ if(t.name==='Rime'&&t.blinks>0&&tag!=='verdict'){
+  t.blinks--;t.shield=s.n+38
+  const a=aim(p,t)+s.rand()*1.5-.75
+  warp(s,t,inside(at({x:450,y:450},a,410),s.inset+t.r))
+  t.vx=620*cos(a);t.vy=620*sin(a);emit(s,t,'block');return
+ }
  if(tag==='infection'){
   t.infection=(t.infection||0)+1
   if(t.infection>=3){d+=10;t.infection=0;fx(s,p,'explode',t,.47);emit(s,p,'split',t)}
@@ -73,9 +82,14 @@ function damage(s,p,t,d,tag='',pos=p){
  }
  if(tag==='ink')zone(s,p,t,'pool',79,2,.14,1.33,'ice',{period:80})
  if(tag==='mitt')p.next=max(s.n+52,p.next-25)
+ // Weight regular hits and recovery separately. Keep ultimate damage predictable.
+ if(!p.spec.boss&&s.finale?.struck!==s.n&&d>1){
+  const exact=d*(tuning[p.name]||1)**.72+(p.rounding||0)
+  d=max(1,round(exact));p.rounding=clamp(exact-d,-.5,.5)
+ }
  const a=aim(pos,t),v=min(t.hp,max(1,round(d*(s.n>35*HZ?1.65:1))))
  if(t.name==='Ditto')t.memory=p.trail.slice(-35).reverse().map(xy)
- if(t.name==='Fury'&&t.hp>50&&t.hp-v<=50)emit(s,t,'slam',t,5)
+ if(t.name==='Fury'&&t.hp>t.maxHp/2&&t.hp-v<=t.maxHp/2)emit(s,t,'slam',t,5)
  earn(s,p,v);earn(s,t,v*.5)
  p.hits++;p.total+=min(v,t.hp);t.hp=max(0,t.hp-v);t.hit=s.n;t.last=v
  const knock=min(470,60+v*25)
@@ -118,8 +132,8 @@ function bank(s,p){
  const t=s.balls[1-p.i],b=++p.banks,n=s.n
  p.bank=n;emit(s,p,'bank');fx(s,p,'bank',p,.23)
  const wall=inside(p,0)
- if(p.x<=p.r+.1)wall.x=0;else if(p.x>=900-p.r-.1)wall.x=900
- if(p.y<=p.r+.1)wall.y=0;else if(p.y>=900-p.r-.1)wall.y=900
+ if(p.x<=s.inset+p.r+.1)wall.x=0;else if(p.x>=900-s.inset-p.r-.1)wall.x=900
+ if(p.y<=s.inset+p.r+.1)wall.y=0;else if(p.y>=900-s.inset-p.r-.1)wall.y=900
  const angle=aim(wall,p)
  wallMove(s,p,t,wall,angle,b)
  if(p.falling>n&&wall.y===900){
@@ -165,7 +179,7 @@ function unlatch(s){
  s.latch=null
 }
 function contact(s,p,t){
- if(p.spec.weapon||s.n<p.contact||p.name==='Foil')return
+ if(p.spec.boss||p.spec.weapon||s.n<p.contact||p.name==='Foil')return
  p.contact=s.n+56
  let v=3,tag=''
  switch(p.name){
@@ -180,7 +194,7 @@ function contact(s,p,t){
  case 'Maw':if(p.charge)emit(s,p,'slam',p,p.charge);if(p.charge)fx(s,p,'discharge',p,.47,{a:aim(p,t),v:p.charge});v=6+p.charge*2;p.charge=0;break
  case 'Puff':v=round(5*(p.r/54)**2);break
 
- case 'Fury':v=4+Math.floor((100-p.hp)/14);break
+ case 'Fury':v=4+Math.floor((100-100*p.hp/p.maxHp)/14);break
  case 'Ton':v=6+min(12,p.casts);break
  case 'Nibble':v=3;tag='leech';break
  case 'Coil':case 'Grind':v=7;break
@@ -306,7 +320,7 @@ function cast(s,p,t,name=p.name){
    emit(s,p,'slam',p,1)
   }});break}
  case 'Crypt':{const count=min(5,2+Math.floor(k/3));stat(count+' SKULLS');for(let i=0;i<count;i++)zone(s,p,inside(at(p,a+PI/2+i*tau/count,144),35),'skull',25,3,.18+i*.16,4,'',{fire:124})};break
- case 'Gulp':if(t.name==='Gulp')seek('drop',9,650,4,'drain',grow(22,3,49,'PX'));else{
+ case 'Gulp':if(t.spec.boss||t.name==='Gulp')seek('drop',9,650,4,'drain',grow(22,3,49,'PX'));else{
   stat(t.name);fx(s,p,'copy',t,max(.1,.44-.038*k),{target:p,other:t.name})
   if(passive.has(t.name)||t.name==='Maw'){
    later(s,max(.1,.44-.038*k),()=>{
@@ -348,9 +362,9 @@ function cast(s,p,t,name=p.name){
  case 'Bank':shot('bank',6,1030,lead,grow(4,1,12,'BANKS'),'',22,4.5);break
  case 'Sip':stat(min(730,380+k*56)+' PX');seek('tick',7,710,4.85,'straw',26);break
  case 'Fury':{
-  const depth=64+2*(100-p.hp);stat(depth+' PX')
-  for(let j=0;j<4;j++)zone(s,p,onRim(j*900,0),'pressure',0,3,.32,1.08+(100-p.hp)*.008,'',{rim:j*900,depth,once:true})
-  dash(1100+(100-p.hp)*2,5+round((100-p.hp)/12))
+  const depth=64+2*(100-100*p.hp/p.maxHp);stat(depth+' PX')
+  for(let j=0;j<4;j++)zone(s,p,onRim(j*900,0),'pressure',0,3,.32,1.08+(100-100*p.hp/p.maxHp)*.008,'',{rim:j*900,depth,once:true})
+  dash(1100+(100-100*p.hp/p.maxHp)*2,5+round((100-100*p.hp/p.maxHp)/12))
  };break
  case 'Stitch':shot('needle',8,1285,lead,min(7,3+Math.floor(k/3)),'',14,2.89);break
  case 'Mist':salvo(9,.093,j=>{let o={x:clamp(pred.x+(j-4)*min(104,30+10*k)*(k%2?1:-1),20,880),y:14};shot('drop',4,789,PI/2+.15*sin(j*.8),0,'',j%3?15:25,1.5,{gravity:500},o)});break
@@ -404,8 +418,8 @@ function move(s,p,t){
   p.x+=p.vx*dt;p.y+=p.vy*dt
  }
  let touch=false
- for(let k of ['x','y'])if(p[k]<p.r||p[k]>900-p.r){
-  p[k]=clamp(p[k],p.r,900-p.r);p['v'+k]=abs(p['v'+k])*(p[k]<450?1:-1);touch=true
+ for(let k of ['x','y'])if(p[k]<s.inset+p.r||p[k]>900-s.inset-p.r){
+  p[k]=clamp(p[k],s.inset+p.r,900-s.inset-p.r);p['v'+k]=abs(p['v'+k])*(p[k]<450?1:-1);touch=true
  }
  if(touch&&n-p.bank>12&&n>=p.stun){
   if(n-p.cast>=18)p.joust=0
@@ -628,8 +642,8 @@ function projectile(s,m){
  m.x+=m.vx/HZ;m.y+=m.vy/HZ
  if(s.n%2===0){m.trail.push(xy(m));if(m.trail.length>10)m.trail.shift()}
  let wall=false
- for(let k of ['x','y'])if(m[k]<m.r||m[k]>900-m.r){
-  m[k]=clamp(m[k],m.r,900-m.r);m['v'+k]=abs(m['v'+k])*(m[k]<450?1:-1);wall=true
+ for(let k of ['x','y'])if(m[k]<s.inset+m.r||m[k]>900-s.inset-m.r){
+  m[k]=clamp(m[k],s.inset+m.r,900-s.inset-m.r);m['v'+k]=abs(m['v'+k])*(m[k]<450?1:-1);wall=true
  }
  if(m.model){
   m.travel+=m.speed/HZ
@@ -1049,7 +1063,7 @@ function pieceContact(s,z,t){
  if(z.design==='Zip'&&z.snapped==null&&dist(t,z.center)<t.r+z.level){
   z.snapped=n;z.end=n+43;emit(s,p,'rattle',z.center,2)
  }
- if(z.design==='Pip'&&p.hp<100)for(const [i,part] of z.parts.entries()){
+ if(z.design==='Pip'&&p.hp<p.maxHp)for(const [i,part] of z.parts.entries()){
   if(!z.harvested&&part.skin==='apple'&&!z.lost?.has(i)&&dist(p,part.b)<part.w+p.r){
    z.harvested=true;heal(s,p,4);(z.lost??=new Set()).add(i);part.broken=true
   }
@@ -1259,7 +1273,7 @@ function finaleStep(s){
  if(!s.finale){
   const p=s.balls.filter(p=>p.spec.weapon&&n>=p.readyAt&&p.silence<=n&&p.stun<=n)
     .sort((a,b)=>a.readyAt-b.readyAt||((s.seed&1)?b.i-a.i:a.i-b.i))[0]
-  if(!p||s.latch)return
+  if(!p||s.latch||s.balls.some(b=>b.spell?.ultimate))return
   const t=s.balls[1-p.i]
   p.readyAt=n+8*HZ;p.ultimates++;p.cue=n
   s.finale={p,o:xy(p),x:clamp(t.x+t.vx*.32,165,735),y:clamp(t.y+t.vy*.32,165,735),born:n,start:n+44,end:n+239,parts:[]}
@@ -1304,7 +1318,7 @@ function finaleStep(s){
  if(p.name==='Pip')for(const [i,q] of z.parts.entries()){
   if(z.picked?.size>=2)break
   if(z.picked?.has(i))continue
-  if(dist(p,q.b)<p.r+q.r&&p.hp<100){heal(s,p,3);(z.picked??=new Set()).add(i)}
+  if(dist(p,q.b)<p.r+q.r&&p.hp<p.maxHp){heal(s,p,3);(z.picked??=new Set()).add(i)}
  }
  if(z.struck||t.shield>n)return
  const hit=z.parts.find((b,i)=>!z.picked?.has(i)&&b.live!==false&&seg(t,b.b,b.c)<=b.r+t.r)
@@ -1323,8 +1337,9 @@ export function step(s){
  for(let p of s.balls){
   if(p.form&&p.shed<=n)p.form=null
   let t=s.balls[1-p.i];move(s,p,t)
+  if(p.spec.boss){if(p.hp)bossStep(s,p,t,{damage,emit,seg});continue}
   if(p.hp&&s.finale?.p!==p&&!s.latch&&!passive.has(p.name)&&n>=p.next&&n>=max(p.stun,p.silence)){
-   p.cast=n;p.casts++;p.next=n+round(p.spec.cd*HZ*(.88+.24*s.rand()))
+   p.cast=n;p.casts++;p.next=n+round(p.spec.cd*HZ/(tuning[p.name]||1)**.28*(.88+.24*s.rand()))
    emit(s,p,'cast',p,p.casts);cast(s,p,t)
   }
  }
@@ -1356,7 +1371,7 @@ export function step(s){
   }
   if(s.rand()<.5){contact(s,a,b);contact(s,b,a)}else{contact(s,b,a);contact(s,a,b)}
  }
- for(let p of s.balls){Object.assign(p,inside(p,p.r));melee(s,p,s.balls[1-p.i])}
+ for(let p of s.balls){Object.assign(p,inside(p,p.r+s.inset));melee(s,p,s.balls[1-p.i])}
  const pieces=s.zones.filter(z=>z.type==='piece')
  for(const z of pieces)pose(z,n)
  for(const z of pieces){
@@ -1370,7 +1385,7 @@ export function step(s){
  s.shots=s.shots.filter(m=>!m.dead&&n<m.end)
  if(a.hp&&b.hp)finaleStep(s)
  // Overtime applies equal pressure to both sides.
- if(n>=HZ*42&&n%HZ===0)for(let p of s.balls)p.hp=max(0,p.hp-5)
+ if(n>=HZ*42&&n%HZ===0)for(let p of s.balls)p.hp=max(0,p.hp-max(5,Math.ceil(p.maxHp/35)))
  if(!a.hp||!b.hp){
   s.done=true;s.winner=a.hp?0:b.hp?1:-1
   emit(s,s.winner===1?b:a,'finish')

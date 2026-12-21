@@ -81,6 +81,25 @@ export function sound(e){
    default:throw Error(voice)
   }
  }
+ if(spec.boss&&['ultimate','unleash','cast'].includes(kind)){
+  const big=kind==='ultimate',release=kind==='unleash'
+  if(e.name==='Oath'){
+   for(const [j,h] of [132,264,396,667,909].entries())layer(h,big?1:.41,.14,.6,.18,.75,j*.022)
+   if(release){air(.36,.48);layer(56,.44,.45,4,.28)}
+  }else if(e.name==='Rime'){
+   for(let i=0;i<(big?9:5);i++)layer(740*2**(i/7),.28,.114,-.2,.09,.4,.041*i,i%2?.6:-.6)
+   if(release)layer(356,.42,.24,-.72,.32,.1)
+  }else if(e.name==='Sol'){
+   texture('fire',.45,.35)
+   for(let j=0;j<4;j++)layer(77+j*11,big?.87:.33,.131,2,.77,.36,.06*j)
+  }else if(e.name==='Loom'){
+   for(let j=0;j<6;j++)layer(196*2**(j/5),.24,.16,-.37,.04,.31,j*.053,Math.sin(j*3))
+  }else{
+   for(let j=0;j<3;j++)layer(85*1.5**j,big?1:.38,.182,.63,.39,.16,.064*j)
+   if(release)air(.28,.42)
+  }
+  return [L,R]
+ }
  switch(kind){
  case 'launch':{
   const gun=['Rivet','Scope','Pixel'].includes(e.name)

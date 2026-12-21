@@ -86,3 +86,14 @@ The included ElevenLabs bank covers all 54 Arsenal fighters, wall rebounds, body
 [Drift vs Anchor](watch.html?a=Drift&b=Anchor&seed=2&pool=arsenal&light=1&plain=1&banner=0) pairs the stag with the falling ship. [Toot vs Arc](watch.html?a=Toot&b=Arc&seed=4&pool=arsenal&light=1&plain=1&banner=0) shows rails building up before the trains arrive. [Nova vs Tilt](watch.html?a=Nova&b=Tilt&seed=12&pool=arsenal&light=1&plain=1&banner=0) pits a star grid against pinball. [Lance vs Mason](watch.html?a=Lance&b=Mason&seed=35&pool=arsenal&light=1&plain=1&banner=0) shows the mounted charge and brick hammer.
 
 Run `node source/redesign-test.mjs` to check recurring deadlines, tie order and special attack interactions.
+
+## Battle studio
+
+Choose a fighter in the gallery to inspect the move, listen to a cue and assign a starting slot. Set each HP field from 1 to 9,999. Healing stops at that fighter’s own maximum. Rime is always at one HP. The preview URL stores the seed, teams, starting health, format, size and visual settings. Preview mute and local voice are device controls.
+
+- **Duel** makes a portrait Short. **Team relay** uses the same framing with up to 12 entries per side. Click **+ Team** to append, ↑ to promote and × to remove a reserve. Up next appears below each name. Survivors keep HP, rank, upgrade points, remaining ultimate cooldown and limited boss resources. Each entry resets positions, hazards and temporary status effects.
+- **Long form** makes a 16:9 battle. Pick a boss preset or assemble both teams. The full, medium and compact options set movement and projectile bounds to 900, 780 or 660 units. Stage-wide spells can extend past those walls. Oath locks a lethal sword sweep. Rime has 22 evasions and twin frost beams. Sol enters its second phase at half HP. Loom closes a silk cage. Reef drives jaw waves through the arena with a moving escape gap.
+- **Fight** plays live. **Skip to result** simulates to completion. **Download MP4** replays the completed simulation at 60 fps with the selected visuals and sound mix. The export includes battle audio even when preview playback is muted. Browser speech stays out of the recording. Keep the tab open until the download finishes. No upload is performed.
+- Use a browser with WebCodecs H.264 and AAC encoding on localhost or HTTPS. Tested with Chromium on macOS. MP4 assembly uses the included MIT-licensed [mp4-muxer](source/mux.LICENSE). Compressed output is assembled in memory, so unusually long, high-HP relays need additional memory.
+
+Run `node source/series-test.mjs --benchmark` for team and boss checks. Run `node source/studio-test.mjs` with the local server active for Chromium selection, queue, export and mobile tests. This test needs FFprobe. Rebuild the offline player with `python3 source/bundle.py`. See [balance results](BALANCE.md).
