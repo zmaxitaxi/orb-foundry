@@ -2,7 +2,14 @@
 export function savedRuns(){
  const $=s=>document.querySelector(s)
  // Capture the OAuth callback before the studio normalizes its URL.
- const meta=name=>document.querySelector('meta[name="orb-'+name+'"]')?.content
+ // This publishable key is for the website only. Other deployments opt in via meta tags.
+ const local=location.origin==='http://127.0.0.1:8749' && ['/', '/index.html', '/watch.html'].includes(location.pathname)
+ const defaults=local?{
+  project:'https://mejuirkrhehkmpjyzeps.supabase.co',
+  'publishable-key':'sb_publishable_Rc4pqu5rjeYujpuo_Ogt1A_l7Lhk_Sn',
+  build:'arena-e901858'
+ }:{}
+ const meta=name=>document.querySelector('meta[name="orb-'+name+'"]')?.content??defaults[name]
  const project=meta('project'),publicKey=meta('publishable-key'),build=meta('build')
  const configured=window.isSecureContext&&/^https?:$/.test(location.protocol)
   &&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(project)

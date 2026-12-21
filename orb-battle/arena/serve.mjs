@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 const root=path.dirname(fileURLToPath(import.meta.url))
 http.createServer((req,res)=>{
  const url=req.url.split('?')[0].slice(1)||'index.html'
- const local=/^(?:index\.html|themes\.css|fonts\/[a-z0-9-]+\.woff2|source\/[a-z]+\.mjs|renders\/[a-z0-9-]+\.mp4)$/.test(url)
+ const local=/^(?:(?:index|watch)\.html|cloud\/(?:studio|supabase)\.mjs|themes\.css|fonts\/[a-z0-9-]+\.woff2|source\/[a-z]+\.mjs|renders\/[a-z0-9-]+\.mp4)$/.test(url)
  if(!local&&!/^(?:cast\/renders\/[a-z0-9-]+\.png|(?:maw-halo|sword-duplicator|vampire-spikey)\/(?:watch\.html|renders\/battle-[0-9]+(?:-fx)?\.mp4))$/.test(url)){res.writeHead(404);return res.end()}
  const file=path.join(root,local?'':'..',url)
  if(!fs.existsSync(file)){res.writeHead(404);return res.end()}
@@ -16,4 +16,4 @@ http.createServer((req,res)=>{
  res.writeHead(range?206:200,headers)
  if(req.method==='HEAD')return res.end()
  const stream=fs.createReadStream(file,{start,end});res.on('close',()=>stream.destroy());stream.pipe(res)
-}).listen(8748,'127.0.0.1')
+}).listen(Number(process.env.PORT || 8748),'127.0.0.1')
