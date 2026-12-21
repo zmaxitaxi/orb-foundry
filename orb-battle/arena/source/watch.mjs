@@ -1,6 +1,10 @@
-import {installRace} from './racestudio.mjs'
+import {backdrop} from './scenery.mjs'
+import {sortable} from './order.mjs'
+import {scalingChart} from './analysis.mjs'
+import {speedway} from './speedway.mjs'
+import {installRace} from './racestudio.mjs?v=125'
 import {lore,idleAnimation} from './lore.mjs?v=121'
-import {titleScene} from './home.mjs?v=121'
+import {titleScene} from './home.mjs?v=125'
 import {bosses} from './bosses.mjs'
 import {series,tick,drawSeries} from './series.mjs'
 import {movie} from './movie.mjs'
@@ -169,6 +173,8 @@ function studio(){
  for(const i of [0,1]){
   const el=$('#team'+i),list=team(i)
   const lead=list[0]
+  el.style.setProperty('--aura',roster[lead.name].c)
+  backdrop($('#arena .scenery').children[i],lead.name,roster[lead.name].c,lore[lead.name].motif,i)
   el.innerHTML=`<h2>Team 0${i+1}</h2>
    <button class="hero" aria-label="Choose team ${i+1} orb"><img alt="" src="${portrait(lead.name)}"></button>
    <button class="choose" aria-label="Change ${lead.name}">${lead.name}</button>
@@ -176,6 +182,13 @@ function studio(){
    ${mode!=='duel'&&list.length<12?'<button class="add">＋ Add orb</button>':''}`
   el.querySelector('.choose').onclick=el.querySelector('.hero').onclick=()=>openPicker(i,0)
   for(const b of el.querySelectorAll('.orb'))b.onclick=()=>inspect(i,+b.dataset.slot)
+  if(mode!=='duel'&&!simultaneous())sortable(el.querySelector('.lineup'),(from,to)=>{
+   const order=team(i)
+   order.splice(to,0,order.splice(from,1)[0])
+   order.forEach((value,j)=>put(i,j,value))
+   reset(match.config.seed)
+   el.querySelectorAll('.orb')[to].focus()
+  })
   const add=el.querySelector('.add')
   if(add)add.onclick=e=>{e.stopPropagation();closePops();openPicker(i,list.length)}
  }
@@ -512,31 +525,74 @@ window.onkeydown=e=>{if(document.body.classList.contains('home')||dialog.open||p
 window.speechSynthesis?.getVoices()
 reset(params.has('seed')?Number(params.get('seed')):fresh());requestAnimationFrame(frame)
 
-let stopScene
-function home(){
- if(playing)toggle()
- closePops()
- window.scrollTo(0,0)
- document.body.classList.add('home')
- if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname)
- stopScene=titleScene($('#intro'),[portrait('Dusk'),portrait('Zenith')])
-}
-function studioPage(){
+let stopScene,stopChart
+const body=document.body
+const racerSite=()=>body.classList.contains('racing')
+const battleTitle=$('#intro h1').innerHTML
+function clearScene(){
  stopScene?.()
  stopScene=null
- document.body.classList.remove('home')
- syncURL()
+ stopChart?.()
+ stopChart=null
+ $('#scaling').replaceChildren()
+ body.classList.remove('dashboard')
+ window.scrollTo(0,0)
 }
-$('.brand').onclick=home
+function home(){
+ clearScene()
+ if(playing)toggle()
+ circuit.pause()
+ closePops()
+ body.classList.add('home')
+ const race=racerSite()
+ if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.pathname+(race?'?site=racer':''))
+ $('#intro h1').classList.remove('fallback')
+ $('#intro h1').innerHTML=race?'<span>Orb</span> <span>Racer</span>':battleTitle
+ $('#racer').setAttribute('aria-checked',race)
+ $('#racer').title=$('.brand').title=race?'Switch to Orb Battle Ground':'Switch to Orb Racer'
+ $('.brand').setAttribute('aria-label',$('.brand').title)
+ stopScene=race?speedway($('#intro')):titleScene($('#intro'),[portrait('Dusk'),portrait('Zenith')])
+}
+function studioPage(){
+ clearScene()
+ body.classList.remove('home')
+ if(!racerSite())syncURL()
+}
+function toRace(scaling=false){
+ studioPage()
+ circuit.enter()
+ $('#raceSetup').setAttribute('aria-pressed',!scaling)
+ $('#raceStats').setAttribute('aria-pressed',scaling)
+ if(scaling){
+  circuit.pause()
+  body.classList.add('dashboard')
+  stopChart=scalingChart($('#scaling'),circuit.config(),trial=>{
+   toRace()
+   circuit.replay(trial)
+  })
+  if(location.protocol.startsWith('http'))history.replaceState(history.state,'',location.search+'&scaling=1')
+ }
+}
+function switchSite(){
+ const race=racerSite()
+ if(race)circuit.leave()
+ else circuit.enter()
+ home()
+ if(!still.matches){
+  $('#intro').animate([{clipPath:'polygon(0 0,0 0,0 100%,0 100%)'},{clipPath:'polygon(0 0,100% 0,70% 100%,0 100%)',offset:.68},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],{duration:480,easing:'ease-out'})
+  $('#wipe').animate([{transform:'translateX(-120%) skewX(-20deg)'},{transform:'translateX(115%) skewX(-20deg)'}],{duration:540,easing:'ease-in-out'})
+ }
+}
+$('#racer').onclick=$('.brand').onclick=$('#raceLaunch').onclick=switchSite
+$('#goHome').onclick=home
+$('#raceSetup').onclick=$('#makeRace').onclick=()=>{toRace();circuit.setup()}
+$('#raceStats').onclick=$('#showStats').onclick=()=>toRace(true)
 $('#create').onclick=()=>{studioPage();reset(match.config.seed)}
 $('#watch').onclick=()=>{
  studioPage()
  setMode('duel')
  showMatch(fresh()%featured.length)
 }
-if(params.get('home')!=='1'&&[...params.keys()].some(key=>key!=='v'&&key!=='catalog'))studioPage()
-else home()
-
 const catalog=$('#catalog'),bio=$('#bio')
 const allOrbs=[...everyone,...bosses].sort()
 const still=matchMedia('(prefers-reduced-motion: reduce)')
@@ -560,22 +616,31 @@ function clearPortraits(parent){
   stopIdle(el)
  }
 }
+let fromStudio=false
 function idlePortrait(n){
  return `<span class="idle" data-orb="${n}" aria-hidden="true"><img alt="" src="${portrait(n)}"><i></i><i></i><i></i></span>`
 }
 function showCatalog(){
+ fromStudio=!document.body.classList.contains('home')
+ if(fromStudio){
+  if(playing)toggle()
+  circuit.pause()
+  document.body.classList.add('home')
+ }
+ $('#returnHome').textContent=fromStudio?'← Back':'← Home'
  stopScene?.()
  stopScene=null
  $('#intro').hidden=true
  catalog.hidden=false
- if(location.protocol.startsWith('http'))history.replaceState(null,'','?catalog=1')
+ if(!fromStudio&&location.protocol.startsWith('http'))history.replaceState(null,'','?catalog=1')
  $('#findOrb').value=''
  renderCatalog()
  window.scrollTo(0,0)
 }
 function renderCatalog(){
  const filter=$('#catalogTools [aria-pressed=true]').textContent
- const results=searchOrbs(allOrbs,filter,clean($('#findOrb').value))
+ const query=clean($('#findOrb').value)
+ const results=searchOrbs(allOrbs,filter,query)
  $('#total').textContent=results.length+' of '+allOrbs.length+' orbs'
  const cards=$('#cards')
  clearPortraits(cards)
@@ -587,6 +652,7 @@ function leaveCatalog(){
  $('#cards').replaceChildren()
  catalog.hidden=true
  $('#intro').hidden=false
+ if(fromStudio)document.body.classList.remove('home')
  window.scrollTo(0,0)
 }
 $('#findOrb').oninput=renderCatalog
@@ -606,6 +672,7 @@ $('#cards').onclick=e=>{
  $('#story').textContent=lore[n].story
  $('#move').textContent=f.rule
  $('#description').textContent=f.detail+(f.ultimate?' Ultimate · '+f.ultimate+'.':'')
+ for(const i of [0,1])$('#join'+i).textContent='Join Team '+(i+1)
  $('#destination').textContent=f.boss?'Start a long-form boss battle':'Choose a starting side'
  for(const i of [0,1])$('#join'+i).onclick=()=>{
   bio.close()
@@ -630,8 +697,14 @@ still.onchange=()=>{
  }
 }
 $('#browse').onclick=showCatalog
-$('#returnHome').onclick=()=>{leaveCatalog();home()}
+$('#returnHome').onclick=()=>{leaveCatalog();if(!fromStudio)home()}
 $('#build').onclick=()=>{leaveCatalog();$('#create').click()}
-if(params.has('catalog')&&document.body.classList.contains('home'))showCatalog()
-
-installRace({params:raceParams,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})
+$('#stageTab').onclick=showCatalog
+const circuit=installRace({params:raceParams,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})
+if(raceParams.get('site')==='racer'){circuit.enter();home()}
+else if(raceParams.get('mode')==='race')toRace(raceParams.has('scaling'))
+else if(params.get('home')!=='1'&&[...params.keys()].some(key=>key!=='v'&&key!=='catalog'))studioPage()
+else{
+ home()
+ if(params.has('catalog'))showCatalog()
+}

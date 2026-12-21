@@ -275,11 +275,318 @@ body.home header,body.home main,body:not(.home) #intro{display:none}
  #cards{gap:8px}
  #cards button{font-size:16px}
 }
+#launch{top:80%;gap:20px}
+#launch .row{justify-content:center;gap:12px}
+#launch .primary{display:flex;gap:16px}
+#launch .primary button{border:none;display:flex;align-items:center;justify-content:center;text-transform:uppercase;letter-spacing:.6px;gap:12px;border-radius:15px;width:clamp(212px,22vw,300px);height:clamp(54px,8vh,76px);font:clamp(22px,2vw,29px) var(--big);color:var(--ink);white-space:nowrap}
+#raceLaunch{background:#88ffe3;box-shadow:0 5px #389b94,0 12px 32px #08071ebb}
+#raceLaunch:hover{scale:1.045;background:#b6ffec}
+#launch .primary svg{width:24px;height:24px}
+#stageTab{white-space:nowrap}
+#circuit.gridStart.landscape{display:flex}
+#circuit.gridStart.landscape #startR .lane{flex-direction:column}
+#circuit.gridStart.landscape #startR .lane select{font-size:clamp(18px,3vw,44px)}
+#raceSettings button{white-space:nowrap}
+#circuit:not(.gridStart) #raceTools #swapR{display:none}
+
+header>nav button{padding-inline:13px}
+.scenery{display:none;position:absolute;inset:0;z-index:-2;pointer-events:none}
+.ready #arena .scenery,.gridStart .scenery{display:block}
+.scenery>div{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;width:56%;clip-path:polygon(0 0,100% 0,79% 100%,0 100%)}
+.scenery>div+div{left:44%;clip-path:polygon(21% 0,100% 0,100% 100%,0 100%)}
+.scenery i{position:absolute;animation:drift 5s ease-in-out infinite;font:normal clamp(10px,1.4vw,21px) sans-serif;color:white;text-shadow:0 0 9px var(--tint);opacity:.5}
+@keyframes drift{0%,100%{translate:0 20px;opacity:.1}50%{translate:10px -20px;opacity:.8}}
+.scenery:after{content:'';position:absolute;inset:0;background:linear-gradient(#08091c88,transparent 32%,#08091c44 53%,#08091cd9 82%),linear-gradient(90deg,transparent 38%,#08091c77 50%,transparent 62%)}
+.ready #arena,.gridStart #startR{background:#0a0b20;color:#fff;--muted:#c8cde2;--blue:#adbbff;--red:#ff95b7}
+.ready #arena:after{display:none}
+.ready #arena .team h2,.gridStart .lane small{color:white;text-shadow:0 2px 6px #000}
+.ready .vs{position:relative;text-shadow:0 4px #18152c,0 0 32px #17172f}
+.ready .hero img{filter:drop-shadow(0 6px 12px #040518a6)}
+.ready .hero:before,.ready .hero:after{--team:var(--aura)}
+.ready .lineup.sortable,.ready .team:has(.sortable) .add{width:min(100%,310px)}
+.ready .team:has(.add) .choose{margin-top:16px;font-size:clamp(21px,2.5vw,36px)}
+.ready #arena:has(.add){--sprite:min(21vw,25vh,220px);padding-block:24px}
+.ready .team:has(.add) .lineup{max-height:151px}
+.ready .team .add,.ready .team .reserve,.ready .team .sortable .orb{background:#171826ef;border-color:#404159;color:#fff}
+.sortable .orb,.ready .sortable .starter{display:grid;position:relative;width:100%;border-radius:11px;padding:2px 9px 2px 34px;grid-template-columns:42px 1fr auto;margin:0;gap:1px 6px;user-select:none}
+.ready .sortable .starter strong,.ready .sortable .starter img{display:block}
+.ready .sortable .starter small{font-size:12px}
+.sortable .orb img{width:42px}
+.grip{display:grid;place-items:center;position:absolute;inset:0 auto 0 0;width:32px;cursor:grab;touch-action:none;color:#acb1ce;font-size:22px}
+.orb.dragging{background:#212338;color:white;position:fixed;z-index:30;pointer-events:none;box-shadow:0 8px 30px #0007;border-color:var(--lime);transform:rotate(-2deg);padding-left:32px}
+.orb.drop{box-shadow:inset 0 -3px var(--lime)}
+#startR{display:contents}
+#startR .vs,#gridControls,#raceActions,#raceOptions{display:none}
+#circuit.gridStart{width:min(94%,1270px);display:flex;flex-direction:column;margin:0 auto;min-height:calc(100dvh - 90px);justify-content:center;gap:20px;padding:12px 0 24px}
+.gridStart #startR{display:grid;isolation:isolate;position:relative;grid-template-columns:1fr 16% 1fr;width:100%;align-items:start;overflow:hidden;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,4vh,48px) 5%;--orbSize:min(23vw,31dvh,314px)}
+.gridStart #startR .lane{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
+.gridStart #startR small{display:block;order:-2;letter-spacing:2px;font-weight:700;font-size:12px}
+.gridStart #startR .trackIcon{display:block;order:-1;width:var(--orbSize);position:relative}
+.gridStart .trackIcon:after{content:'';position:absolute;inset:auto 12% 4%;height:6%;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 14px var(--accent),inset 0 0 12px var(--accent)}
+.gridStart #startR img{display:block;width:100%;animation:float 3s infinite ease-in-out;filter:drop-shadow(0 10px 14px #0006)}
+.gridStart #lane1 img{animation-delay:-1.4s}
+.gridStart #startR select{width:auto;max-width:100%;border-color:transparent;background:transparent;color:white;font:clamp(22px,3vw,44px) var(--big);text-transform:uppercase;padding:6px;cursor:pointer}
+.gridStart #startR select:hover{border-color:#ffffff70}
+#startR option{background:#171828;color:white}
+.gridStart #startR strong,.gridStart #startR p{display:block;font-size:14px}
+.gridStart #startR .vs{display:block;font:clamp(45px,7vw,98px)/1 var(--big);text-align:center;transform:skew(-10deg);align-self:center;margin-bottom:70px}
+.gridStart #track,.gridStart #raceInfo,.gridStart #raceTools{display:none}
+.gridStart #raceActions,.gridStart #gridControls,.gridStart #raceOptions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+#raceActions button{min-width:132px;height:50px}
+#raceActions #drive{position:static;transform:none;background:#88ffe3;box-shadow:0 5px #389b94;color:#10151b;height:64px;width:clamp(210px,22vw,300px);border:0;border-radius:15px;font:25px var(--big);text-transform:uppercase;padding:0;letter-spacing:.5px}
+#raceActions #drive:hover{background:#b6ffec}
+#raceOptions button{background:transparent;border:0;color:var(--muted);font-size:13px;padding:5px}
+#raceOptions button:hover{color:inherit}
+#raceOptions input{font-size:13px;width:115px;padding:6px}
+#raceOptions label{font-size:13px;color:var(--muted)}
+#raceSettings [aria-pressed=true]{color:var(--pop)}
+body:has(#catalog:not([hidden])) #circuit{display:none!important}
+@media(max-width:1170px){
+ header{height:auto;grid-template-columns:1fr auto;padding:14px 0;gap:12px}
+ header>nav{grid-row:2;grid-column:span 2;justify-self:center}
+ #circuit.gridStart,.ready main{min-height:calc(100dvh - 132px)}
+}
+@media(max-width:720px){
+ #launch .primary{gap:10px}
+ #launch .primary button{width:45vw;font-size:clamp(16px,4.6vw,24px);gap:6px;padding:0;height:55px}
+ #launch .primary svg{width:18px}
+ header>nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ header>nav button{padding:9px 4px}
+ #circuit.gridStart{gap:14px;min-height:auto}
+ .gridStart #startR{--orbSize:36vw;padding:30px 1%;border-radius:18px}
+ .gridStart #startR select{font-size:clamp(15px,4vw,25px);padding:4px 0}
+ .gridStart #startR strong,.gridStart #startR p{font-size:12px}
+ .gridStart #startR .vs{font-size:9vw}
+ .gridStart #raceActions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #raceActions #drive{grid-column:span 2;grid-row:1;width:100%;height:54px}
+ #gridControls select{font-size:13px;padding:10px 6px}
+ #raceOptions{gap:4px}
+ .ready #arena:has(.add){--sprite:32vw}
+ .sortable .orb,.ready .sortable .starter{padding:6px 3px 6px 29px;grid-template-columns:1fr;gap:4px}
+ .sortable .orb img,.ready .sortable .starter img,.sortable .orb svg{display:none}
+ .sortable .orb small{grid-column:1;font-size:11px}
+}
+@media(max-height:560px){#launch{gap:10px;top:82%}#launch .primary button{height:44px}}
+#cards small{line-height:1.3}
+.gridStart #startR select:focus-visible{outline-offset:0}
+@media(max-width:720px){
+ .scenery>div{background-size:cover;background-position:22% center}
+ .scenery>div+div{background-position:78% center}
+ .ready #arena:has(.sortable){padding-block:18px}
+ .ready #arena .sortable .starter small{font-size:11px}
+ .ready #arena .sortable .orb{min-height:44px}
+ .ready .team .choose{max-width:100%}
+ .gridStart #raceOptions{gap:2px}
+ .gridStart #raceOptions button{font-size:12px}
+}
+#raceActions #drive{font-size:23px}
+body.home #circuit,body.dashboard #circuit,body.dashboard #raceSettings,body:not(.dashboard) #scaling,
+.racing #launch,body:not(.racing) #raceButtons,body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
+.racing header>nav button:not(#raceSetup,#raceStats,#goHome){display:none!important}
+#intro #racer{position:absolute;top:18px;left:22px;display:flex;align-items:center;gap:10px;border:1px solid #ffffff42;border-radius:28px;background:#080b21e6;padding:9px 15px;color:#c0c9df;z-index:2}
+#racer i,.brand:after{content:'';display:block;border-radius:20px;width:37px;height:20px;background:radial-gradient(circle at 10px 10px,#11142a 6px,transparent 7px),var(--lime)}
+.racing #racer i,.racing .brand:after{background:radial-gradient(circle at 27px 10px,#11142a 6px,transparent 7px),#88ffe3}
+#racer b:first-child{color:var(--lime)}
+.racing #racer b:first-child{color:#b5bcd3}
+.racing #racer b:last-child{color:#88ffe3}
+#intro #racer:hover{border-color:white}
+.brand:after{margin-left:9px;scale:.9}
+.racing .brand b:last-child{color:#88ffe3}
+.racing #intro h1{font-size:min(16vw,18vh);top:19%;line-height:1;white-space:nowrap}
+.racing #intro h1 span:last-child{display:inline-block;color:#88ffe3;text-shadow:0 .055em #328580,0 .095em #101a38,0 .13em .25em #0007}
+.racing #intro canvas{image-rendering:auto}
+#raceButtons{position:absolute;top:81%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:18px}
+#makeRace{background:#88ffe3;color:#081628;font:26px var(--big);text-transform:uppercase;height:clamp(50px,8vh,72px);border:0;border-radius:15px;width:min(300px,78vw);box-shadow:0 5px #389b94}
+#showStats{border-radius:24px;background:#0d163a;border-color:#ffffff44}
+#raceButtons button:hover{scale:1.05;border-color:#88ffe3}
+#wipe{pointer-events:none;position:fixed;inset:-40%;background:repeating-linear-gradient(0deg,#d5ff57 0 8px,#bbf83e 9px 12px);z-index:50;transform:translateX(-120%)}
+.racing #wipe{background:repeating-linear-gradient(0deg,#88ffe3 0 7px,#5ae6dd 8px 12px)}
+.racing nav [aria-pressed=true]{background:#88ffe3;color:#081628}
+.racing .chartHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chartHead h1{font:clamp(32px,4.4vw,65px) var(--big);text-transform:uppercase;margin:6px 0 16px}
+.chartHead small{letter-spacing:1px}
+#scaling{width:min(94%,1170px);margin:28px auto 55px}
+#plot{background:#0f1322;border:1px solid #282e47;border-radius:16px;overflow:hidden}
+#plot canvas{position:static;display:block;width:100%;height:clamp(270px,39vh,460px);cursor:crosshair;touch-action:pan-y}
+#legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#legend button{display:flex;align-items:center;gap:9px;text-align:left;padding:13px;font-weight:500}
+#legend strong{margin-left:auto;font-variant-numeric:tabular-nums}
+#legend i{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+#legend [aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#scaling p{font-size:13px;color:var(--muted);line-height:1.5}
+#scrub{display:flex;align-items:center;gap:18px;margin:17px 0 22px;font-size:14px}
+#scrub input{flex:1;accent-color:#5be7ce;cursor:ew-resize;padding:0}
+#scrub output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+#gridControls #editR{color:#84edd4}
+.light #gridControls #editR{color:#126654}
+#layersR .bar button{flex:none}
+#layersR #applyWalls{background:#88ffe3;color:#07132b}
+#gridControls select{max-width:45vw}
+#gridControls select,#gridControls #editR{font-size:14px}
+#raceSettings{grid-column:3}
+@media(max-width:1170px){#raceSettings{grid-column:2;grid-row:1}}
+@media(max-width:850px){
+ #legend{grid-template-columns:repeat(3,1fr)}
+ #intro #racer{top:9px;left:10px;font-size:12px;padding:7px 10px}
+ #gridControls{gap:7px}
+}
+@media(max-width:720px){
+ #legend{grid-template-columns:repeat(2,1fr);gap:6px}
+ #legend button{padding:10px 6px;font-size:12px;gap:5px}
+ #scaling{margin:10px auto}
+ #scrub{margin:12px 0}
+ .chartHead small{font-size:10px;letter-spacing:0}
+ #compare{font-size:12px;padding:9px;white-space:nowrap}
+ .brand:after{display:none}
+ .racing .brand:after{display:block;margin-left:0}
+ #gridControls{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #circuit.gridStart #gridControls{display:grid;gap:6px}
+ #gridControls select,#gridControls #editR{font-size:12px;padding:9px}
+ header>nav{grid-template-columns:repeat(6,1fr)}
+ header>nav button{grid-column:span 2}
+ header>nav #long,header>nav #stageTab{grid-column:span 3}
+ .racing header>nav{grid-template-columns:repeat(3,1fr)}
+ .racing header>nav button{grid-column:auto}
+ .racing #intro h1{font-size:18vw;top:24%}
+ #layersR .bar button{padding:8px 6px;font-size:12px}
+ #layersR .bar{gap:5px}
+ #layersR{padding:15px}
+}
+@media(max-height:580px){
+ #intro #racer{top:5px;left:5px;font-size:11px;padding:4px 9px}
+ #raceButtons{top:83%;gap:10px}
+ #makeRace{height:43px;font-size:19px}
+ #showStats{padding:6px 12px}
+}
+#layersR .bar:has(#countR){display:grid;grid-template-columns:1.2fr 1.1fr .85fr auto;align-items:end}
+#layersR .bar input{font-size:14px;padding-inline:6px}
+#featuredR{width:127px}
+#raceOptions #featuredR{font-size:13px;padding:7px}
+#scaling .chartHead small{word-spacing:2px}
+@media(max-width:720px){
+ #raceOptions #featuredR{margin-top:6px}
+ .racing #raceOptions{max-width:350px;column-gap:8px}
+ #layersR .bar:has(#countR){grid-template-columns:1fr 1fr .75fr auto}
+ #layersR .bar label{font-size:11px}
+ .brand:after{display:block;margin-left:2px;scale:.78}
+}
+#scaling{width:min(94%,1280px);--aqua:#88ffe3;--rule:#292e41;--sub:#adb6cf;--surface:#10131f;color:#f6f8ff;margin-top:15px}
+body.dashboard{background:#080a12}
+body.dashboard.light{--panel:#161a27;--flat:#191e2d;--line:#373e55;--muted:#adb6cf;--pop:#88ffe3;color:white}
+#scaling small{color:var(--sub);font-size:11px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase}
+#scaling h1{font-size:clamp(36px,4vw,56px);margin:4px 0 0}
+#scaling .chartHead{margin:0 0 20px;flex-wrap:wrap}
+#scaling button,#scaling select,#scaling input{font-size:13px;font-variant-numeric:tabular-nums}
+#scaling button:hover{border-color:var(--aqua)}
+#scaling .experiments,#scaling .labRow,#scaling .experiments label,#scaling .duelChoice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#scaling .experiments label{font-size:12px;color:var(--sub);padding:0 12px;background:var(--panel);border:1px solid var(--rule);border-radius:11px}
+#sampleSeed{width:98px;border:0;color:white;padding-inline:0}
+#scaling #randomize{background:var(--aqua);color:#0e1720}
+#findings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+#findings button{display:flex;align-items:center;gap:10px;background:var(--surface);padding:12px 18px;border-radius:16px;text-align:left}
+#findings button img{width:54px}
+#findings button b{display:block;font-size:18px;margin-top:4px}
+#findings button strong{margin-left:auto;font-size:clamp(18px,2vw,28px);letter-spacing:-.04em}
+.labPanel{border:1px solid var(--rule);background:var(--surface);border-radius:18px;padding:20px;min-width:0}
+#scaling .labRow{justify-content:space-between;margin-bottom:16px}
+#graphs{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:22px}
+#scaling #legend{display:flex;flex-direction:column;gap:1px}
+#legend button{background:transparent;border-color:transparent;border-radius:7px;gap:9px;min-height:32px;padding:1px 7px;flex:1}
+#legend button:hover{background:#ffffff0b}
+#legend img{width:25px}
+#legend i{height:3px;width:15px;border-radius:1px}
+#plot{position:relative;background:#0a0d18}
+#plot canvas{height:clamp(330px,42vh,500px)}
+#chartTip{position:absolute;top:8px;background:#141827ef;border:1px solid var(--rule);border-radius:10px;pointer-events:none;padding:11px 14px;min-width:180px;font-size:13px;line-height:1.7}
+#chartTip b{float:right;margin-left:16px}
+#scaling #scrub{margin:12px 0 0}
+#tracePlay{padding:5px 10px;min-width:37px}
+#axisHint{margin:12px 0 0}
+#scaling .trialsHead{margin:38px 0 4px}
+#scaling h2{font-size:clamp(24px,3vw,36px);margin:4px 0;letter-spacing:-1px}
+#scaling h3{font-size:19px;letter-spacing:-.4px;margin:0}
+#runProgress{color:var(--sub);font-size:13px;margin:10px 0 18px}
+.trialGrid{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}
+#matrix{display:grid;grid-template-columns:90px repeat(var(--racerCount),minmax(31px,1fr));gap:3px;align-items:center;min-width:560px}
+#matrix img{width:30px;justify-self:center}
+#matrix span{font-size:12px}
+#matrix button{padding:0;border:1px solid transparent;height:26px;font-size:11px;border-radius:5px}
+#matrix .picked,#matrix button:focus-visible{outline:2px solid white;z-index:1}
+#scaling .ramp{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-top:14px}
+.ramp i{width:150px;height:8px;border-radius:4px;background:linear-gradient(90deg,#fa709b,#27273b,#67fcd6)}
+.trialGrid>section:first-child{overflow:auto}
+#scaling .duelChoice{flex-wrap:nowrap;letter-spacing:1px;font-size:12px;color:var(--sub);gap:8px}
+.duelChoice select{width:45%;flex:1;color:white}
+.pairStats,.splitBar{display:flex;align-items:center;justify-content:space-between;margin:25px 0 12px}
+.pairStats img{width:17%}
+.pairStats b{font-size:clamp(20px,2.2vw,32px);letter-spacing:-1px}
+.pairStats b:first-of-type{color:#67fcd6}
+.pairStats b:last-of-type{color:#fa89af}
+.splitBar{height:12px;border-radius:8px;overflow:hidden;background:#576278;margin:0}
+.splitBar i{height:100%;background:#67fcd6}
+.splitBar i+i{background:#fa709b}
+.finish{border-top:1px solid var(--rule);margin-top:23px;padding-top:23px}
+.finish strong{display:block;font-size:24px;margin:10px 0}
+#replayTrial{background:#88ffe3;color:#121829;width:100%}
+#distribution,#scaling details{margin-top:12px}
+#ranges button,#ranges small{display:grid;grid-template-columns:120px 1fr 85px 85px;gap:12px;width:100%;align-items:center;text-align:right;padding:10px;background:none;border:1px solid transparent}
+#ranges span:first-child{text-align:left}
+#ranges i{position:relative;background:#202536;height:9px;border-radius:4px}
+#ranges b,#ranges em{position:absolute;top:0;height:100%;min-width:2px;border-radius:5px}
+#ranges em{background:white;height:17px;top:-4px;box-shadow:0 0 4px #121827}
+#scaling summary{background:none;border:none;padding:0}
+#scaling summary:after{display:block;content:'+'}
+#scaling details[open] summary:after{content:'−'}
+@media(max-width:1050px){
+ .trialGrid{grid-template-columns:1fr}
+ #findings button{padding:9px;gap:6px}
+ #findings button img{width:38px}
+ #findings button b{font-size:14px}
+ #graphs{grid-template-columns:1fr}
+ #scaling #legend{display:grid;grid-template-columns:repeat(3,1fr)}
+ #legend img{display:none}
+}
+@media(max-width:720px){
+ #scaling{margin:14px auto 40px}
+ #scaling .chartHead{margin-bottom:12px}
+ #scaling .experiments{gap:5px}
+ #scaling .experiments label{padding-inline:5px}
+ #sampleSeed{width:76px}
+ #scaling select,#scaling button{font-size:12px;padding:9px 7px}
+ #scaling #sampleSeed{font-size:11px;padding-block:9px}
+ #scaling #findings{gap:5px}
+ #findings button{display:grid;justify-items:center;text-align:center;padding:10px 1px;gap:4px;border-radius:10px}
+ #findings button img{display:none}
+ #findings button strong{margin:auto;font-size:17px}
+ #findings button b{font-size:12px}
+ #findings small{font-size:9px;letter-spacing:0}
+ #scaling .labPanel{padding:10px}
+ #measures{width:100%}
+ #measures button{flex:auto;padding:8px 4px}
+ #scaling #legend{grid-template-columns:1fr 1fr;gap:2px}
+ #scaling #legend button{font-size:11px;padding:2px;gap:4px}
+ #legend i{width:8px}
+ #scaling #plot canvas{height:265px}
+ #graphs{gap:10px}
+ #scaling #matrix button{padding:0;font-size:11px}
+ #scaling #ranges>*{grid-template-columns:75px 1fr 48px 48px;gap:4px;padding:9px 2px;font-size:11px;letter-spacing:0}
+ #scaling #ranges small{font-size:9px}
+ #matrix span{position:sticky;left:0;background:var(--surface);z-index:2;padding-block:6px}
+}
+#passes:not(:empty){display:flex;align-items:center;gap:7px;overflow:auto;padding-top:10px}
+#passes>*{white-space:nowrap}
+#passes button{padding:6px 10px}
+@media(max-width:360px){.racing .chartHead .experiments{flex-wrap:wrap}#scaling #legend{grid-template-columns:1fr}}
+#scaling.expandedRoster #legend{overflow:auto;max-height:445px;scrollbar-width:thin}
+#scaling.expandedRoster .trialGrid>section:first-child{max-height:610px}
+#scaling.expandedRoster #matrix img{position:sticky;top:0;z-index:2;background:var(--surface)}
+#scaling.expandedRoster #matrix span{position:sticky;left:0;z-index:2;background:var(--surface)}
+@media(max-width:1050px){#scaling.expandedRoster #legend{max-height:230px}}
 </style>
 <body class="home">
 <header>
-<button class="brand" aria-label="Orb Battle Ground home" title="Home"><span class="logo"></span><b>Orb</b> <b>Battle</b> <b>Ground</b></button>
-<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button></nav>
+<button class="brand" aria-label="Switch to Orb Racer" title="Switch to Orb Racer"><span class="logo"></span><b>Orb</b> <b>Battle</b> <b>Ground</b></button>
+<nav><button id="goHome">Home</button><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race setup</button><button id="raceStats">Scaling</button></nav>
 <details id="settings"><summary aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg>Settings</summary>
 <div class="pop">
 <h3>Appearance</h3>
@@ -297,7 +604,7 @@ body.home header,body.home main,body:not(.home) #intro{display:none}
 <div class="note">Use the same seed and lineup to repeat a battle.</div>
 </div></details></header>
 <main>
-<div id="arena"><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section></div>
+<div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section></div>
 <div id="actions">
 <button id="mix"><svg viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-3-3 3 3-3 3M3 19h2q3 0 5-4m4-6q2-4 5-4h2m-3-3 3 3-3 3"/></svg>Shuffle</button>
 <button id="swap"><svg viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Swap sides</button>
@@ -317,12 +624,17 @@ body.home header,body.home main,body:not(.home) #intro{display:none}
 <div id="filters" role="group" aria-label="Filter orbs"></div>
 <small id="count" role="status"></small><div class="list"></div>
 </dialog>
+<div id="wipe"></div>
+<section id="scaling"></section>
 <section id="intro" aria-label="Home">
+<button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><b>Battle</b><i></i><b>Racer</b></button>
 <h1><span>Orb</span> <span>Battle</span> <span>Ground</span></h1>
 <div id="launch">
-<button class="cta" id="create">Create battle <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+<div class="primary"><button class="cta" id="create">Create battle <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+<button id="raceLaunch">Orb Racer <svg viewBox="0 0 24 24"><path d="M4 21V3l16 3v11L4 14M4 8l16 3M9 4v11m6-10v11"/></svg></button></div>
 <div class="row"><button id="browse">Orb catalog</button><button id="watch">Watch a fight</button></div>
 </div>
+<div id="raceButtons"><button id="makeRace">Create race →</button><button id="showStats">Power scaling</button></div>
 <button id="motion" aria-label="Pause animation"></button>
 </section>
 <section id="catalog" hidden>
@@ -347,4 +659,4 @@ body.home header,body.home main,body:not(.home) #intro{display:none}
 </div>
 </div>
 </dialog>
-<script type="module" src="source/watch.mjs?v=121"></script></html>
+<script type="module" src="source/watch.mjs?v=125"></script></html>

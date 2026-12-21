@@ -1,21 +1,19 @@
+import {backdrop} from './scenery.mjs'
 import {race,racers,goals,raceTick,validLayers} from './race.mjs'
 import {raceDraw,raceOrb} from './raceart.mjs'
 import {raceSound} from './raceaudio.mjs'
 import {movie} from './movie.mjs'
 export function installRace({params,pause,restore}){
- const $=q=>document.querySelector(q),body=document.body,nav=$('header>nav'),brand=$('.brand')
- const tab=document.createElement('button')
- tab.textContent='Orb Racer';tab.id='racer';nav.append(tab)
+ const $=q=>document.querySelector(q),body=document.body,brand=$('.brand')
+ const tab=$('#racer')
  const style=document.createElement('style')
  style.textContent=`
  body.racing main,body.racing #settings,body:not(.racing) #raceSettings,body:not(.racing) #circuit{display:none!important}
  #raceSettings{justify-self:end;display:flex;gap:6px}
  .racing .brand b:last-child{color:#66cbb5}body.light.racing .brand b:last-child{color:#216658}
- .racing #racer{background:#a2ddcd;color:#10151b}
  .racing .logo{background:#52edc2;box-shadow:inset 0 -4px #16ae91;transform:rotate(15deg)}
  .racing .logo:before{left:6px;top:8px;width:20px;height:9px;box-shadow:none;border-radius:2px 2px 10px 10px;background:linear-gradient(110deg,#161830 36%,white 37% 44%,#161830 45%)}
  .racing .logo:after{content:'';position:absolute;width:20px;height:3px;top:14px;left:-16px;background:currentColor;box-shadow:4px -6px currentColor,7px 6px currentColor}
- #racer{white-space:nowrap}
  #circuit{width:min(95%,1150px);margin:12px auto 22px;display:grid;grid-template-columns:1fr minmax(290px,min(42vw,calc((100dvh - 208px)*.5625))) 1fr;align-items:center;gap:16px 3vw}
  #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:9/16;border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
  #track canvas{top:0;width:100%;height:100%;left:0}
@@ -37,7 +35,6 @@ export function installRace({params,pause,restore}){
  #circuit.landscape .lane small{display:none}
  #raceTools{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}
  #raceTools>*{padding:9px 11px;font-size:14px}
- #featuredR{width:120px}
  #raceTools input{width:113px}
  #layersR{width:min(470px,94vw);max-height:92dvh;padding:22px}
  #layersR h2{margin:0;font-size:24px}
@@ -52,7 +49,7 @@ export function installRace({params,pause,restore}){
  #wallRows button{padding:8px}
  #layerError{color:#eb7459;min-height:17px;font-size:13px}
  #raceInfo{color:var(--muted);text-align:center;grid-column:1/-1;font-size:13px}
- #raceLaunch{margin-top:-8px;width:100%;padding:8px}#launch:has(#raceLaunch){top:78%;gap:12px}
+
  @media(max-width:1050px){header>nav button{padding:10px 11px}}
  @media(max-width:800px){
  #circuit{grid-template-columns:1fr 1fr;gap:10px}
@@ -65,23 +62,24 @@ export function installRace({params,pause,restore}){
  }
  @media(max-width:390px){header>nav button{font-size:11px;padding:9px 5px}}
  `
- document.head.append(style)
+ document.head.prepend(style)
  $('header').insertAdjacentHTML('beforeend','<div id="raceSettings"><button id="rSound">Sound</button><button id="rLight">Night</button></div>')
  const section=document.createElement('section')
  section.id='circuit'
  const options=Object.keys(racers).map(n=>'<option>'+n+'</option>').join('')
- section.innerHTML=[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><select aria-label="Racer ${i+1}">${options}</select><button class="trackIcon" aria-label="Next racer in lane ${i+1}"><img alt=""></button><strong></strong><p></p></div>`).join('')+`
+ section.innerHTML='<div id="gridControls"></div><div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><select aria-label="Racer ${i+1}">${options}</select><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><strong></strong><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
+ <div id="raceActions"></div><div id="raceOptions"><label for="rSeed">Seed</label></div>
  <div id="track"><canvas width="1080" height="1920" aria-label="Block race"></canvas><button id="drive"></button></div>
  <div id="raceTools"><select id="shape" aria-label="Video format"><option value="short">Shorts · 9:16</option><option value="wide">Long form · 16:9</option></select><select id="course" aria-label="Goal"><option value="Sprint">Sprint · 1K</option><option value="Classic">Classic · 1M</option><option value="Marathon">Marathon · 1T</option></select>
+ <select id="featuredR" aria-label="Featured races"><option value="">Highlights…</option></select>
+ <button id="setupR">← Setup</button><button id="swapR">Swap lanes</button><button id="shuffleR">Shuffle</button><button id="again">Replay</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="editR">Layers</button>
  <select id="songR" aria-label="Bounce piano"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup></select>
- <select id="featuredR" aria-label="Featured races"><option value="">Highlights…</option></select>
- <button id="shuffleR">Shuffle</button><button id="again">Replay</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="resultR">Skip to finish</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
  <div id="raceInfo" role="status"></div>
  <dialog id="layersR" aria-labelledby="layerTitle">
- <div class="bar"><h2 id="layerTitle">Layer strength</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
- <p>Both lanes share the same layers. Edit any value or generate a sequence up to 1 trillion HP.</p>
+ <div class="bar"><h2 id="layerTitle">Custom layers</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
+ <p>Set the HP of each layer for both lanes. Higher values take more damage to break.</p>
  <div class="bar"><label>First HP<input type="number" id="firstR" min="1" value="10"></label><label>Multiply by<input type="number" id="growthR" min="1" step=".1" value="3"></label><label>Layers<input type="number" id="countR" min="1" max="32" value="10"></label><button id="generateR">Fill</button></div>
  <div id="wallRows"></div><div id="layerError" role="alert"></div>
  <div class="bar"><button id="addWall">＋ Layer</button><button id="defaultWalls">Reset</button><button class="cta" id="applyWalls">Apply</button></div>
@@ -98,7 +96,7 @@ export function installRace({params,pause,restore}){
  const incoming=params.get('layers')?.split('.').map(Number)
  let custom=validLayers(incoming)?incoming:null
  function markLayers(){
-  $('#editR').textContent=custom?'Layers · '+custom.length:'Layers'
+  $('#editR').textContent=custom?'Edit '+custom.length+' layers':'Custom layers'
   course.options[3].hidden=!custom
   if(custom)course.value='Custom'
  }
@@ -157,7 +155,21 @@ export function installRace({params,pause,restore}){
   history.replaceState({battleQuery},'','?'+q)
  }
  function buttons(){
-  drive.textContent=live?'Ⅱ':m.over?'↻':'▶'
+  const ready=!live&&!m.tick
+  section.classList.toggle('gridStart',ready)
+  if(ready!==($('#drive').parentElement.id==='raceActions')){
+   if(ready){
+    $('#gridControls').append(shape,course,$('#editR'),song)
+    $('#raceActions').append($('#shuffleR'),drive,$('#swapR'))
+    $('#raceOptions').append(seed,$('#newR'),$('#resultR'),featured)
+   }else{
+    $('#track').append(drive)
+    $('#raceTools').prepend($('#setupR'),shape,course,$('#editR'),song,featured,$('#shuffleR'),$('#swapR'),seed,$('#newR'),$('#resultR'))
+   }
+  }
+  $('#rSound').setAttribute('aria-pressed',!mute)
+  $('#rLight').setAttribute('aria-pressed',view.night)
+  drive.textContent=ready?'▶  Start race':live?'Ⅱ':m.over?'↻':'▶'
   drive.classList.toggle('live',live)
   drive.setAttribute('aria-label',live?'Pause race':m.over?'Replay race':m.tick?'Resume race':'Start race')
   drive.hidden=m.over
@@ -180,6 +192,8 @@ export function installRace({params,pause,restore}){
    icon.width=icon.height=360
    raceOrb(icon.getContext('2d'),l.name,180,165,111)
    lane.querySelector('img').src=icon.toDataURL()
+   lane.style.setProperty('--accent',racers[l.name][0])
+   backdrop($('#startR .scenery').children[l.i],l.name,racers[l.name][0],({fib:'∞',phi:'φ',die:'⚄',orbit:'◎',sun:'☀',bolt:'ϟ',drill:'▼',pack:'∴',grow:'✳'})[racers[l.name][4]]||racers[l.name][4],l.i)
    lane.querySelector('strong').textContent=l.rule
    lane.querySelector('p').textContent=l.detail
   }
@@ -217,7 +231,15 @@ export function installRace({params,pause,restore}){
  }
  for(const [i,el] of selectors.entries()){
   el.onchange=reset
-  $('#lane'+i+' button').onclick=()=>{el.selectedIndex=(el.selectedIndex+1)%el.length;reset()}
+  $('#lane'+i+' button').onclick=()=>{if(el.showPicker)el.showPicker();else el.focus()}
+ }
+ $('#setupR').onclick=reset
+ $('#swapR').onclick=()=>{
+  const [a,b]=selectors
+  const value=a.value
+  a.value=b.value
+  b.value=value
+  reset()
  }
  course.onchange=()=>{if(course.value==='Custom')return;custom=null;preset=course.value;markLayers();reset()}
  const featured=$('#featuredR')
@@ -273,7 +295,9 @@ export function installRace({params,pause,restore}){
   active=on
   body.classList.toggle('racing',on)
   if(on)$('main').before(section);else body.append(section)
-  tab.setAttribute('aria-pressed',on)
+  tab.setAttribute('aria-checked',on)
+  brand.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
+  brand.setAttribute('aria-label',brand.title)
   brand.innerHTML=on?'<span class="logo"></span><b>Orb</b> <b>Racer</b>':original.word
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    brand.querySelector('.logo').animate([{transform:'translateX(-12px) rotate(-280deg) scale(.6)'},{transform:'translateX(9px) rotate(30deg) scale(1.16)',offset:.72},{}],{duration:550,easing:'ease-out'})
@@ -282,9 +306,9 @@ export function installRace({params,pause,restore}){
   if(on){
    battleQuery=location.search
    pause()
-   for(const btn of nav.querySelectorAll('button:not(#racer)'))btn.setAttribute('aria-pressed','false')
+
    document.title='Orb Racer · Block race'
-   window.onkeydown=e=>{if(editor.open)return;if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
+   window.onkeydown=e=>{if(editor.open||body.matches('.home,.dashboard')||e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
    window.advanceTime=advance
    window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,layers:m.walls,song:song.value,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
    if(!m)reset();else {sync();buttons();draw()}
@@ -295,12 +319,19 @@ export function installRace({params,pause,restore}){
    restore()
   }
  }
- tab.onclick=()=>switchMode(true)
- for(const btn of nav.querySelectorAll('button:not(#racer)'))btn.addEventListener('click',()=>switchMode(false),true)
- brand.addEventListener('click',()=>switchMode(false),true)
- if($('#launch')){
-  $('#launch').insertAdjacentHTML('beforeend','<button id="raceLaunch">Orb Racer ↗</button>')
-  $('#raceLaunch').onclick=()=>{$('#create').click();switchMode(true)}
+ return {
+  pause(){if(live)toggle()},
+  leave(){switchMode(false)},
+  enter(){switchMode(true);sync()},
+  setup(){switchMode(true);reset()},
+  config(){return m.config},
+  replay(trial){
+   selectors.forEach((el,i)=>el.value=trial.names[i])
+   seed.value=trial.seed
+   preset=course.value=trial.course
+   custom=trial.layers
+   markLayers()
+   reset();toggle()
+  }
  }
- if(params.get('mode')==='race')switchMode(true)
 }

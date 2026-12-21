@@ -75,16 +75,84 @@ export function titleScene(host, portraits) {
   const mid = w/2, y = h*.50
   const distance = Math.min(w*.255,h*.46)
   const dx = distance*(1-rush)+size*.43*rush
-  ctx.drawImage(sky,0,0)
+  // Exchange alternating volleys before crossing blades, then recoil into a beam lock.
+  const bolt=(x1,y1,x2,y2,color,width,offset)=>{
+   ctx.beginPath()
+   ctx.moveTo(x1,y1)
+   for(let j=1;j<15;j++){
+    const t=j/15
+    ctx.lineTo(x1+(x2-x1)*t,y1+(y2-y1)*t+sin(t*PI)*sin(j*43+offset)*width)
+   }
+   ctx.lineTo(x2,y2)
+   ctx.strokeStyle=color
+   ctx.lineWidth=width*.46
+   ctx.stroke()
+   ctx.strokeStyle='#fff'
+   ctx.lineWidth=Math.max(1,width*.13)
+   ctx.stroke()
+  }
+  const lock=Math.max(0,1-Math.abs(phase-4.12)/.69)
+  const focus=mid+sin(time*13)*distance*.22*lock
+  const power=Math.max(0,1-Math.abs(impact)*3.4)
+  const shake=sin(impact*98)*power*size*.036
+  ctx.save()
+  ctx.translate(shake,shake*.65)
+  ctx.drawImage(sky,-5,-5,w+10,h+10)
   for(const [u,v,k,m] of stars){
    const x = Math.round(w*u), sy = Math.round(h*(v*.67))
    ctx.fillStyle = 'rgba(255,255,255,'+(.47+.4*sin(time*2+40*k))+')'
    ctx.fillRect(x,sy,1,1)
    if(m>.95){ctx.fillRect(x-2,sy,5,1);ctx.fillRect(x,sy-2,1,5)}
   }
+  const bob=sin(time*2.51)*size*.08*(1-rush)
+  for(const [i,dir] of [-1,1].entries()){
+   const color=i?'#ff457f':'#48baff'
+   const from=mid+dir*dx,cy=y+dir*bob
+   for(let j=0;j<3;j++){
+    const t=(phase-.16-i*.45-j*.17)/.74
+    if(t<0||t>1)continue
+    const x=from-dir*distance*2*t
+    const py=cy-dir*(2*t*bob+size*(.19+j*.075)*sin(t*PI))
+    const r=size*(.038+j*.009)
+    glow(ctx,x,py,r*4,color)
+    ctx.fillStyle=color
+    ctx.beginPath()
+    ctx.moveTo(x+dir*r*6,py-r*.65)
+    ctx.lineTo(x,py-r)
+    ctx.lineTo(x,py+r)
+    ctx.fill()
+    ctx.fillStyle='#fffbc8'
+    ctx.beginPath()
+    ctx.arc(x,py,r*.72,0,2*PI)
+    ctx.fill()
+   }
+   if(lock){
+    const beamY=y-size*.1
+    glow(ctx,from,cy,size*.6*lock,color)
+    bolt(from,cy,focus,beamY,color,size*lock*.14,time*54)
+    bolt(from,cy,focus,beamY,color,size*lock*.065,-time*37)
+    glow(ctx,focus,beamY,size*.42*lock,'#fff6d2')
+   }
+   if(rush>.02){
+    ctx.save()
+    ctx.translate(from,cy)
+    ctx.scale(-dir,1)
+    ctx.rotate((impact+.15)*3.5)
+    ctx.beginPath()
+    ctx.arc(0,0,size*.57,-2.1,.25)
+    ctx.arc(0,0,size*(.57-.11*rush),.25,-2.1,true)
+    ctx.closePath()
+    ctx.fillStyle=color
+    ctx.fill()
+    ctx.strokeStyle='#fff'
+    ctx.lineWidth=1.6
+    ctx.stroke()
+    ctx.restore()
+   }
+  }
   for(const [i,dir] of [-1,1].entries()){
    const x = mid+dir*dx
-   const cy = y+dir*sin(time*2.51)*size*.08*(1-rush)
+   const cy = y+dir*bob
    const color = i?'#ff457f':'#48baff'
    glow(ctx,x,cy,size*.82,color+'b0')
    ctx.save()
@@ -97,9 +165,16 @@ export function titleScene(host, portraits) {
     ctx.fillRect(-size*(.05+t*.88),size*(v-.5)*(.58+t*.36),2+size*rush*.35,1+k*2)
    }
    ctx.globalAlpha = 1
-   ctx.rotate(.055*cos(time*2.51)-rush*.12)
+   ctx.rotate(.055*cos(time*2.51)+rush*.32-.27*lock)
    const img = fighters[i]
-   if(img.naturalWidth)ctx.drawImage(img,-size/2,-size/2,size,size)
+   if(img.naturalWidth){
+    for(let j=3;j>0&&rush>.1;j--){
+     ctx.globalAlpha=rush*(.4-j*.08)
+     ctx.drawImage(img,-size*(.5+j*.22),-size/2,size,size)
+    }
+    ctx.globalAlpha=1
+    ctx.drawImage(img,-size/2,-size/2,size,size)
+   }
    ctx.restore()
   }
   if(impact>=0 && impact<.96){
@@ -120,6 +195,7 @@ export function titleScene(host, portraits) {
    ctx.stroke()
    ctx.restore()
   }
+  ctx.restore()
  }
  function animate(now){
   if(last && !paused)elapsed += Math.min(50,now-last)/1000
