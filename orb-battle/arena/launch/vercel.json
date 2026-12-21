@@ -51,7 +51,7 @@
       ]
     },
     {
-      "source": "/((?!admin(?:[.]html)?/?$).*)",
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -62,14 +62,6 @@
     {
       "source": "/admin",
       "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; style-src https://accounts.google.com 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src https://accounts.google.com https://www.googleapis.com https://youtubeanalytics.googleapis.com 'self' https://mejuirkrhehkmpjyzeps.supabase.co blob: data:; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
         {
           "key": "Cache-Control",
           "value": "private, no-store"

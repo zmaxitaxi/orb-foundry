@@ -55,11 +55,11 @@ Run node launch/check-creators.mjs against the public site for read-only checks 
 
 ## Insights and Watch
 
-Apply migrations in order through 00700. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
+Apply migrations in order through 00900. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
 
 For referral reporting add src=youtube and a short campaign code to a normal site or matchup URL. No video title or user identities are needed. First-party session measurement is separate from Vercel diagnostics. Return measurement requires opting in under Settings. Skips also reach the result screen.
 
-The YouTube tab uses the separate Orb Studio Reports Google web client, in testing with one owner. The production origin must be allowed and the Analytics and Data APIs enabled. Tokens are temporary and browser-only. Do not use credentials from publishing. The channel selector is independent of website login.
+The YouTube tab uses the Orb Reports Server web client in the independent Orb Studio Reports project. Register the exact production /admin callback. Set ORB_REPORTS_CLIENT_SECRET and ORB_REPORTS_KEY (32 random bytes encoded as hex) as production secrets. Changing the encryption key requires reconnecting. The server validates the Supabase owner on each request, checks the channel name on first authorization and pins its ID on future reads. Disconnect clears the encrypted grant. Google authorization can be revoked separately. Do not use credentials from publishing. The channel selector is independent of website login.
 
 The Watch feed at /watch and /watch?mode=race reads published portrait recipes. For You mixes equally liked posts within each trending page. Following uses the existing creator graph. The feed runs one local simulation. No movie storage or automated publishing is involved.
 

@@ -40,13 +40,16 @@ try{
   if(path.endsWith('/orb_insights'))return r.fulfill({json:data})
   return r.fulfill({json:[]})
  })
- await page.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'application/javascript',body:'window.google={accounts:{oauth2:{initTokenClient:opts=>({requestAccessToken:()=>opts.callback({access_token:"temporary",expires_in:60})})}}}'}))
- await page.route('https://*.googleapis.com/**',r=>{
-  const req=r.request(),url=new URL(req.url())
-  assert.equal(req.headers().authorization,'Bearer temporary')
-  const dim=url.searchParams.get('dimensions')
-  return r.fulfill({json:dim?{rows:[[dim==='day'?'2026-12-18':'key',10,4,24,3,2]]}:{items:[{id:'key',snippet:{title:'Report fixture'}}]}})
+ let connected=false
+ await page.route('**/api/youtube',r=>{
+  const req=r.request(),{action}=req.postDataJSON()
+  assert.equal(req.headers().authorization,'Bearer test')
+  if(action==='start')return r.fulfill({json:{url:'https://accounts.google.com/o/oauth2/v2/auth?test=true'}})
+  if(action==='complete')connected=true
+  if(action==='forget')connected=false
+  return r.fulfill({json:connected?{channel:{items:[{snippet:{title:'Report fixture'}}]},daily:{rows:[]},query:{},top:{rows:[]},videos:[]}:{connected:false}})
  })
+ await page.route('https://accounts.google.com/**',r=>r.fulfill({contentType:'text/html',body:'Consent fixture'}))
  for(const race of [false,true]){
   await page.goto(root+(race?'?mode=race&src=youtube':'?a=Dusk&b=Zenith&src=youtube'))
   await page.waitForSelector('#studioAccount',{state:'attached'})
@@ -76,7 +79,12 @@ try{
  assert.equal(await page.locator('#report img').count(),0)
  await page.click('text=YouTube')
  await page.click('text=Connect YouTube')
+ await page.waitForURL('https://accounts.google.com/**')
+ await page.goto(root+'admin?state=test&code=test')
  await page.waitForSelector('text=Top videos')
+ await page.reload()
+ await page.waitForSelector('text=Top videos')
+ page.once('dialog',dialog=>dialog.accept())
  await page.click('text=Disconnect')
  await page.waitForSelector('text=Connect YouTube')
  assert.deepEqual(errors,[])

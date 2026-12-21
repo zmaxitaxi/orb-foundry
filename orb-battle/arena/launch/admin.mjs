@@ -3,7 +3,10 @@ const $=s=>document.querySelector(s)
 const meta=n=>$('meta[name=orb-'+n+']').content
 const db=createClient(meta('project'),meta('publishable-key'),{auth:{flowType:'pkce',detectSessionInUrl:false}})
 const root=$('#report'),game=$('#game'),days=$('#days')
-let page=0,revision=0,token,expiry,googleClient
+const params=new URLSearchParams(location.search)
+let callback=params.has('state')?{code:params.get('code'),state:params.get('state')}:null
+if(callback)history.replaceState(null,'','/admin#youtube')
+let page=location.hash==='#youtube'?3:0,revision=0
 const num=n=>n==null?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:1})
 const pct=(a,b)=>b?num(100*a/b)+'%':'—'
 function el(tag,value,host=root,cls=''){
@@ -94,55 +97,56 @@ function studio(d){
  el('p','Returns use opt-in browsers first seen in the period. Today’s cohort data is provisional. Studio picks are excluded from community posts.')
  table('Recorded actions',['Event','Count'],Object.entries(e).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k==='export'?'export requests':k,n]))
 }
-function disconnect(){
- token=null
- clearTimeout(expiry)
- if(page===3)load()
+async function reportApi(action,extra={}){
+ const {data}=await db.auth.getSession()
+ if(!data.session)throw Error('Sign in again to view reports.')
+ const response=await fetch('/api/youtube',{method:'POST',cache:'no-store',headers:{
+  Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'
+ },body:JSON.stringify({action,days:+days.value,...extra})})
+ return response.json()
 }
-function connect(){
+function connect(message){
  el('h2','YouTube channel reports')
- el('p','Choose the channel you manage. Read-only access covers channel details and performance. Reports stay in this tab and expire when you close it or the grant ends.')
- const b=action('Connect YouTube',()=>googleClient.requestAccessToken({prompt:'select_account'}))
- b.disabled=!googleClient
- if(!googleClient){
-  const script=el('script','')
-  script.referrerPolicy='strict-origin-when-cross-origin'
-  script.onload=()=>{
-   const denied=()=>{if(page===3)el('p','Connection cancelled or blocked. Allow pop-ups and select a channel with both read permissions.')}
-   googleClient=google.accounts.oauth2.initTokenClient({
-    client_id:'1097870337625-87dbf57mghmmt1m516vbb8u9ln16duej.apps.googleusercontent.com',
-    scope:'https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/youtube.readonly',
-    include_granted_scopes:false,error_callback:denied,
-    callback:response=>{
-     if(!response.access_token)return denied()
-     token=response.access_token
-     expiry=setTimeout(disconnect,response.expires_in*1000)
-     if(page===3)load()
-    }
-   })
-   b.disabled=false
-  }
-  script.onerror=()=>el('p','Google could not load. Check your browser settings and refresh.')
-  script.src='https://accounts.google.com/gsi/client'
- }
+ el('p',message||'Choose OrbBattlegroundsSimulator and allow both read permissions. Your connection stays available across sessions until you disconnect or Google expires the grant.')
+ const button=action('Connect YouTube',async()=>{
+  button.disabled=true
+  try{
+   const {url}=await reportApi('start')
+   if(!url?.startsWith('https://accounts.google.com/o/oauth2/v2/auth?'))throw Error()
+   location.assign(url)
+  }catch{button.disabled=false;el('p','Could not start Google sign-in. Please retry.')}
+ })
+}
+async function disconnect(){
+ if(!confirm('Remove the saved YouTube connection from Orb Studio? This only disconnects reports.'))return
+ const id=++revision
+ root.textContent='Disconnecting…'
+ try{
+  const result=await reportApi('forget')
+  if(result.connected!==false)throw Error()
+  if(id===revision)load()
+ }catch{if(id===revision){root.textContent='Could not confirm disconnection.';action('Retry',disconnect)}}
 }
 async function youtube(id){
- if(!token)return connect()
- action('Disconnect',disconnect)
  el('p','Reading the latest available channel data…')
- const request=async(path,args)=>{
-  const url=(path==='reports'?'https://youtubeanalytics.googleapis.com/v2/':'https://www.googleapis.com/youtube/v3/')+path
-  const res=await fetch(url+'?'+new URLSearchParams(args),{headers:{Authorization:'Bearer '+token},cache:'no-store'})
-  if(!res.ok)throw Error('YouTube returned '+res.status+'. Check channel permissions or disconnect and reconnect.')
-  return res.json()
- }
- const query={ids:'channel==MINE',startDate:day(+days.value),endDate:day(1),metrics:'views,estimatedMinutesWatched,averageViewDuration,likes,subscribersGained'}
- const [channel,daily,top]=await Promise.all([request('channels',{part:'snippet',mine:true}),request('reports',{...query,dimensions:'day',sort:'day'}),request('reports',{...query,dimensions:'video',sort:'-views',maxResults:10})])
- if(id!==revision)return
- const ids=top.rows?.map(row=>row[0])||[]
- const videos=ids.length?(await request('videos',{part:'snippet',id:ids.join(',')})).items:[]
+ const pending=callback
+ callback=null
+ const result=await reportApi(pending?'complete':'read',pending||{})
  if(id!==revision)return
  root.replaceChildren()
+ const messages={
+  expired:'The connection expired. Sign in to YouTube again.',
+  channel:'That account does not match OrbBattlegroundsSimulator. Choose the channel owner.',
+  consent:'Allow both read-only permissions to keep reports connected.'
+ }
+ if(result.connected===false||messages[result.error])return connect(messages[result.error])
+ if(result.error){
+  el('p','Reports are temporarily unavailable. Retry without reconnecting.')
+  action('Retry',load)
+  action('Disconnect',disconnect)
+  return
+ }
+ const {channel,daily,top,videos,query}=result
  action('Disconnect',disconnect)
  el('h2',channel.items?.[0]?.snippet.title||'YouTube channel')
  const rows=daily.rows||[],sum=i=>rows.reduce((n,row)=>n+row[i],0)
@@ -181,15 +185,18 @@ async function load(){
   root.replaceChildren()
   if(page===3)await youtube(id)
   else studio(data)
- }catch(e){if(id===revision){root.textContent=e.message;if(page===3&&token)action('Disconnect',disconnect);action('Retry',load)}}
+ }catch(e){if(id===revision){root.textContent=e.message;action('Retry',load)}}
 }
-$('#tabs').querySelectorAll('button').forEach((b,i,all)=>b.onclick=()=>{
+const tabs=$('#tabs').querySelectorAll('button')
+tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===page))
+tabs.forEach((b,i,all)=>b.onclick=()=>{
  page=i
+ history.replaceState(null,'',page===3?'/admin#youtube':'/admin')
  all.forEach(t=>t.setAttribute('aria-pressed',t===b))
  load()
 })
 game.onchange=days.onchange=$('#reload').onclick=load
 db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()})
-addEventListener('pagehide',()=>{token=null;root.replaceChildren()})
+addEventListener('pagehide',()=>{root.replaceChildren()})
 addEventListener('pageshow',e=>{if(e.persisted)load()})
 load()
