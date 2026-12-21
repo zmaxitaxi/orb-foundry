@@ -1,6 +1,14 @@
 // Store replay recipes, not video blobs. Each studio uses its own local shelf.
 export function savedRuns(){
  const $=s=>document.querySelector(s)
+ // Capture the OAuth callback before the studio normalizes its URL.
+ const meta=name=>document.querySelector('meta[name="orb-'+name+'"]')?.content
+ const project=meta('project'),publicKey=meta('publishable-key'),build=meta('build')
+ const configured=window.isSecureContext&&/^https?:$/.test(location.protocol)
+  &&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(project)
+  &&publicKey?.startsWith('sb_publishable_')&&/^[a-zA-Z0-9._-]{1,80}$/.test(build||'')
+ const callback=configured&&new URL(location.href).searchParams.get('code')
+ let cloud
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
  const read=racing=>{
   const list=JSON.parse(localStorage.getItem(key(racing))||'[]')
@@ -34,15 +42,39 @@ export function savedRuns(){
   }
  }
  function show(racing,portrait){
+  render(racing,portrait)
+  if(!configured)return
+  const current=$('#cloudShelf')
+  const panel=document.createElement('section')
+  panel.id='cloudShelf'
+  panel.setAttribute('aria-label','Replay backup')
+  if(current)current.replaceWith(panel)
+  else $('#savedList').before(panel)
+  const active=()=>panel.isConnected&&document.body.matches('.library')
+  const local=()=>read(racing)
+  const display=(items,remove)=>{
+   if(active())render(racing,portrait,items,remove)
+  }
+  const moduleURL=new URL('cloud/studio.mjs',location.href)
+  cloud??=import(moduleURL.href).then(m=>m.studioCloud({project,publicKey,build,callback}))
+  cloud.then(client=>{
+   if(active())client.mount({panel,active,racing,local,display,notify})
+  }).catch(()=>{
+   cloud=null
+   if(active())panel.textContent='Cloud backup unavailable. Browser saves still work.'
+  })
+ }
+ function render(racing,portrait,remote,remove){
   const list=$('#savedList')
   const title=racing?'races':'battles'
   $('#shelfTitle').textContent='Saved '+title
+  $('#shelf>p').textContent=remote?'Private cloud copies. Open a result to download its MP4.':'Replays are stored in this browser. Open a result to download its MP4.'
   list.replaceChildren()
   let items
-  try{items=read(racing)}catch{list.textContent='Saved runs are unavailable. Check browser storage.';return}
+  try{items=remote||read(racing)}catch{list.textContent='Saved runs are unavailable. Check browser storage.';return}
   if(!items.length){
    list.className='empty'
-   list.textContent='No saved '+title+' yet. Finish a '+(racing?'race':'battle')+' and choose Save '+(racing?'race':'battle')+'.'
+   list.textContent=remote?'No cloud copies for this version. Back up your browser saves to see them here.':'No saved '+title+' yet. Finish a '+(racing?'race':'battle')+' and choose Save '+(racing?'race':'battle')+'.'
    return
   }
   list.className=''
@@ -50,7 +82,7 @@ export function savedRuns(){
    const q=new URLSearchParams(item.query)
    const names=racing?[q.get('racer0'),q.get('racer1')]:[q.get('a'),q.get('b')]
    const row=document.createElement('article')
-   row.innerHTML='<div class="pairIcons"></div><div class="savedDetails"><small></small><h2></h2><p></p></div><div class="savedActions"><button class="cta">Replay</button><button>Result</button><button class="forget">Remove</button></div>'
+   row.innerHTML='<div class="pairIcons"></div><div class="savedDetails"><small></small><h2></h2><p></p></div><div class="savedActions"><button class="cta">Replay</button><button>Result</button><button class="copyLink">Copy link</button><button class="forget">Remove</button></div>'
    for(const name of names){
     const img=new Image()
     img.alt=''
@@ -60,16 +92,30 @@ export function savedRuns(){
    row.querySelector('h2').textContent=names.join(' vs ')
    row.querySelector('small').textContent=item.type+' · '+new Date(item.date).toLocaleDateString()
    row.querySelector('p').textContent=item.result+' · Seed '+q.get(racing?'raceSeed':'seed')
-   const [play,result,forget]=row.querySelectorAll('button')
-   const open=action=>{
+   const [play,result,copy,forget]=row.querySelectorAll('button')
+   const link=action=>{
     const dest=new URL(location.href)
+    dest.hash=''
     dest.search=item.query
-    dest.searchParams.set('savedRun',action)
-    location.assign(dest.href)
+    if(action)dest.searchParams.set('savedRun',action)
+    return dest.href
    }
-   play.onclick=()=>open('replay')
-   result.onclick=()=>open('result')
+   play.onclick=()=>location.assign(link('replay'))
+   result.onclick=()=>location.assign(link('result'))
+   copy.hidden=!/^https?:$/.test(location.protocol)
+   copy.setAttribute('aria-label','Copy link to '+names.join(' vs '))
+   copy.onclick=async()=>{
+    const url=link()
+    try{
+     await navigator.clipboard.writeText(url)
+     if(copy.isConnected)notify('Replay link copied')
+    }catch{
+     if(copy.isConnected)window.prompt('Copy this replay link',url)
+    }
+   }
+   if(remote)forget.setAttribute('aria-label','Remove cloud copy of '+names.join(' vs '))
    forget.onclick=()=>{
+    if(remote)return remove(item)
     try{
      write(racing,read(racing).filter(entry=>entry.query!==item.query))
      show(racing,portrait)

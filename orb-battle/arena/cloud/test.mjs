@@ -1,0 +1,98 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const base=process.argv[2]||'http://127.0.0.1:8795/'
+const host='https://orbtest.supabase.co'
+const user={id:'11111111-1111-4111-a111-111111111111',email:'pilot@example.com',aud:'authenticated',role:'authenticated',user_metadata:{full_name:'Test pilot'}}
+const session={user,access_token:'fake-session',token_type:'bearer',refresh_token:'mock',expires_in:3600}
+const browser=await chromium.launch()
+try{
+ const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:320,height:720}})
+ page.setDefaultTimeout(7000)
+ let callbackURL,injected=false,seenCloud=false,denied=false,profile=null,rows=[]
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url())
+  if(url.origin===new URL(base).origin){
+   if(url.pathname.includes('/cloud/'))seenCloud=true
+   if(!injected||!req.isNavigationRequest())return route.continue()
+   const response=await route.fetch()
+   return route.fulfill({response,body:(await response.text()).replace('<title>',`<meta name="orb-project" content="${host}"><meta name="orb-publishable-key" content="sb_publishable_mock"><meta name="orb-build" content="test"><title>`)})
+  }
+  if(url.origin!==host)return route.abort()
+  const respond=(json,status=200)=>route.fulfill({json,status,headers:{'access-control-allow-origin':'*'}})
+  if(url.pathname.endsWith('/authorize')){
+   assert.equal(url.searchParams.get('provider'),'google')
+   assert(url.searchParams.has('code_challenge'))
+   const dest=new URL(url.searchParams.get('redirect_to'))
+   assert.equal(dest.origin,new URL(base).origin)
+   dest.searchParams.set('code','mock-code')
+   callbackURL=dest.href;return route.fulfill({contentType:"text/html",body:"<p>Mock consent</p>"})
+  }
+  if(url.pathname.endsWith('/token'))return respond(session)
+  if(url.pathname.endsWith('/user'))return respond(user)
+  if(url.pathname.endsWith('/logout'))return respond({})
+  if(url.pathname.endsWith('/orb_profiles')){
+   if(req.method()!=='GET')profile=req.postDataJSON()
+   return respond(profile?[profile]:[])
+  }
+  if(url.pathname.endsWith('/orb_replays')){
+   if(denied)return respond({message:'Offline'},403)
+   if(req.method()==='POST'){
+    const payload=req.postDataJSON()
+    for(const row of payload)rows.push({...row,id:String(rows.length+1),created_at:new Date().toISOString()})
+    return respond([])
+   }
+   if(req.method()==='DELETE')rows=rows.filter(r=>'eq.'+r.id!==url.searchParams.get('id'))
+   return respond(rows.filter(r=>'eq.'+r.game===url.searchParams.get('game')))
+  }
+  errors.push(url.pathname)
+  return route.abort()
+ })
+ const click=text=>page.locator('#cloudShelf button').filter({hasText:text}).first().click()
+ await page.goto(base+'?saved=1')
+ await page.waitForSelector('#savedList.empty')
+ assert(!seenCloud)
+ injected=true
+ for(const race of [false,true]){
+  await page.goto(base+(race?'?mode=race&raceSeed=601':'?light=1&seed=303'))
+  await page.click(race?'#resultR':'#skip')
+  await page.click(race?'#keepRace':'#keepBattle')
+  await page.click('#savedTab')
+  if(!race){
+   await click('Continue with Google')
+   await page.waitForURL(host+"/auth/v1/authorize**")
+   await page.goto(callbackURL)
+   await page.waitForSelector('.profileName')
+   page.once('dialog',dialog=>dialog.accept('Gladiator'))
+   await click('Test pilot')
+   await page.waitForSelector('.profileName:text("Gladiator")')
+  }
+  await click('Back up 1')
+  await page.waitForSelector('#cloudShelf button:text("This browser")')
+  assert.equal(rows.length,race?2:1)
+  assert.equal(rows.at(-1).game,race?'race':'battle')
+  assert.equal(rows.at(-1).user_id,user.id)
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.reload()
+  await page.waitForSelector('.profileName:text("Gladiator")')
+  assert.equal(await page.locator('#cloudShelf button:text("Back up")').count(),0)
+  if(race){
+   await click('Cloud (1)')
+   page.once('dialog',d=>d.accept())
+   await page.click('#savedList .forget')
+   await page.waitForSelector('#cloudShelf button:text("Back up 1")')
+   assert.equal(rows.length,1)
+   denied=true
+   await click('Back up 1')
+   await page.waitForSelector('#cloudShelf button:text("Retry")')
+   denied=false
+   await click('Retry')
+   await click('Sign out')
+   await page.waitForSelector('#cloudShelf button:text("Continue with Google")')
+   assert.equal(await page.locator('#savedList article').count(),1)
+  }
+ }
+ assert.deepEqual(errors,[])
+ console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry and guest preservation with intercepted requests.')
+}finally{await browser.close()}
