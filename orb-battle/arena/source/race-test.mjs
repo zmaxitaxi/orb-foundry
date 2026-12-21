@@ -4,7 +4,7 @@ import {raceSound,scoreLength,songIds} from './raceaudio.mjs'
 const names=Object.keys(racers)
 function run(a,b,seed,course){
  const m=race({names:[a,b],course,seed})
- while(!m.over&&m.tick<12000)raceTick(m)
+ while(!m.over&&m.tick<21600)raceTick(m)
  assert(m.over)
  assert(m.lanes.some(l=>l.crossed&&l.level===m.walls.length))
  assert(m.lanes.every(l=>l.hp>=0&&l.balls.every(b=>Number.isFinite(b.power+b.x+b.y))))
@@ -114,7 +114,7 @@ for(const config of [
  const notes=m.events.filter(e=>e.note!=null)
  assert.equal(m.frame,Math.ceil(m.tick*.75))
  if(config.song==='joy'){
-  assert.equal(m.frame,2562)
+  assert(m.frame>3000) // Fuse now builds power in three-strike bursts.
   assert.equal(notes[0].n,69)
   assert.equal(notes[1].n,199)
   assert.equal(notes[2].n,201) // two ticks apart, both must play
@@ -171,4 +171,20 @@ for(const song of songIds){
   assert.equal(raceSound({...e,layerBounce:false})[0].length,0)
  }
  console.log(song,total,'layer beats across all 24 racers')
+}
+
+// Preserve distinct pacing without requiring any particular win-rate band.
+const classicPair=names=>finish({names,seed:44,course:'Classic',song:'metamorphosis'})
+const quick=classicPair(['Square','Double'])
+const slow=classicPair(['Tempo','Echo'])
+const musical=classicPair(['Portal','Halo'])
+assert(slow.tick>quick.tick*1.6&&slow.notes>quick.notes*1.8)
+assert(musical.notes>=scoreLength('metamorphosis'))
+const lucky=classicPair(['Echo','Dice'])
+assert(lucky.tick>28*120)
+const dieBeats=lucky.events.filter(e=>e.i===1&&e.layerBounce)
+assert(dieBeats.some(e=>e.kind==='charge'))
+for(let j=1;j<dieBeats.length;j++){
+ const prev=dieBeats[j-1]
+ assert.equal(dieBeats[j].kind==='charge',prev.kind!=='charge'&&prev.roll===3)
 }

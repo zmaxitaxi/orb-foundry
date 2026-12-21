@@ -4783,3 +4783,7 @@ Keep note advancement inside `floorContact` in `source/race.mjs`. Do not schedul
 ## Orb Racer Shorts spacing and synth arrangements
 
 Shorts now have a 104 px center gap at 1080 px and more vertical space between layers. Preview and export retain the same simulation. Long form is unchanged. Added four Synth & bass selections with one shared note per layer bounce. The full 18-track sweep passed across all 24 racers. Verified 224 notes in four decoded Classic MP4s against the layer events for Fibonacci and Golden Ratio, seed 44.
+
+## Racer pace and ability growth
+
+Classic solo medians now span 27.0–54.7 s across eight seeds and both lanes. Use source/race-pacing.mjs for the table. The picker supports Fast, Steady, Slow and Variable. Keep the spread, exact sequences, shared gravity and one note per layer bounce. All 9,936 simulated races, 864 paired analysis comparisons, all 18 melody checks, picker tests and saved replay tests passed. Classic seed 44 with METAMORPHOSIS gave 146 notes for Portal vs Halo and 56 for Echo vs Dice, verified against decoded MP4 audio. Replaying an older setup uses new balance.

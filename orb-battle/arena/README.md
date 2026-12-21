@@ -114,6 +114,48 @@ Choose **Orb Racer** from home or the studio tabs. [Fibonacci vs Golden Ratio](w
 
 Press Play, then tap the race to pause or resume. Replay keeps the seed, New seed changes launch conditions, and Skip to finish runs the simulation to completion. Download MP4 encodes 60 fps H.264 with stereo AAC locally in a WebCodecs-capable browser. Sound off mutes preview only. The first racer through the checkered line wins. Crossing on the same simulation tick produces a tie.
 
+### Choosing a race length
+
+Search **Fast**, **Steady**, **Slow** or **Variable** in the racer picker. These labels describe Classic pace. A race ends at the first finish, so choose two slow racers for a longer melody. Portal vs Halo plays all 133 notes of METAMORPHOSIS at seed 44 on Classic. Echo vs Tempo gives a slower pulse. Square vs Double is a quick power race.
+
+Math racers follow their sequences. Ability racers can gain power through secondary contacts, resources or movement. Only physical layer bounces play the melody. Power and launch heights are independent of the opponent and the song. Large leads are expected. Avoid tuning to a common win rate.
+
+<details>
+<summary>Median solo times and note counts across eight seeds in both lanes</summary>
+
+Run `node source/race-pacing.mjs` to reproduce these measurements. Times exclude the celebration. In a duel both lanes contribute notes until the first finish.
+
+Racer | Sprint s | Classic s | Marathon s | Classic solo beats
+---|---:|---:|---:|---:
+Fibonacci | 17.8 | 33.9 | 67.0 | 30
+Golden Ratio | 15.7 | 30.8 | 62.2 | 29
+Double | 13.6 | 27.6 | 54.7 | 26
+Square | 13.7 | 27.0 | 53.4 | 25
+Factorial | 15.4 | 28.4 | 54.4 | 27
+Dice | 19.8 | 37.5 | 71.9 | 33.5
+Bolt | 14.1 | 27.9 | 55.8 | 25
+Halo | 21.4 | 44.7 | 91.4 | 43
+Drill | 15.4 | 31.9 | 68.1 | 40
+Pack | 15.9 | 38.4 | 91.9 | 125.5
+Flare | 16.7 | 30.6 | 55.4 | 26
+Grow | 22.0 | 41.1 | 76.0 | 37
+Tempo | 26.8 | 54.7 | 102.5 | 64
+Fuse | 19.2 | 38.8 | 80.2 | 36
+Echo | 23.5 | 54.1 | 115.3 | 55
+Magnet | 23.4 | 46.3 | 93.2 | 43
+Carry | 20.2 | 40.8 | 82.2 | 38
+Saw | 21.4 | 40.1 | 80.0 | 45
+Comet | 21.2 | 40.8 | 80.0 | 37
+Portal | 21.7 | 45.6 | 92.8 | 108
+Frost | 22.5 | 46.5 | 93.5 | 45
+Pascal | 16.7 | 30.5 | 58.0 | 27
+Prism | 14.8 | 33.3 | 73.5 | 31
+Pendulum | 24.5 | 53.2 | 114.5 | 50.5
+
+</details>
+
+### Simulation and tests
+
 - Race tuning, ability progression, wall health and fixed-step physics are in `source/race.mjs`. Gravity is shared at 3,500 lane pixels/s². Solve wall and floor contact within each 120 Hz step. Rebound energy depends on incident speed, surface breakage, spring height and seeded elasticity. There is no position-based boost. Never use battle tuning for racers.
 - `source/raceart.mjs` draws both aspect ratios. `source/raceaudio.mjs` synthesizes contact, wall, ability, break and finish cues. Preview and export consume the same events.
 - Run `node source/race-test.mjs` for the 9,936-race sweep, replay and sound checks. Run `node source/race-ui-test.mjs` with the local server active for the control and tab tests.
@@ -141,7 +183,7 @@ The monophonic classical reductions select one pitch per onset from Mutopia edit
 | Double | Doubles on every strike and charges after four strikes. |
 | Square | Nested frames rotate a quarter turn as the base doubles. |
 | Factorial | A ticking dial counts the factors on increasingly heavy jumps. |
-| Dice | Each throw shows the multiplier for the next impact. |
+| Dice | Each throw shows the multiplier. A triple takes a charge bounce. |
 | Bolt | Wall contact doubles charge and lengthens the lightning wake. |
 | Halo | Its satellite gains reach and orbital speed. |
 | Drill | The drill gets extra taps at 100 and 10,000 power. |

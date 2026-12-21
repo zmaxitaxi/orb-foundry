@@ -358,6 +358,10 @@ export function installRace({params,pause,restore,pick,shelf}){
   }
   return portraits.get(name)
  }
+ // Broad Classic pace labels, not predictions of the selected seed.
+ const pace=n=>['Echo','Tempo','Pendulum','Magnet','Halo','Frost','Portal'].includes(n)?'Slow':
+  ['Double','Square','Factorial','Bolt','Golden Ratio','Pascal','Flare','Drill'].includes(n)?'Fast':
+  n==='Dice'?'Variable':'Steady'
  const group=n=>['Fibonacci','Golden Ratio','Double','Square','Factorial','Pascal'].includes(n)?'Sequences':
   ['Pack','Drill','Halo','Flare','Echo'].includes(n)?'Multi-hit':'Special'
  for(const [i,el] of selectors.entries()){
@@ -366,10 +370,10 @@ export function installRace({params,pause,restore,pick,shelf}){
    if(live)toggle()
    pick({
     title:'Choose an orb · Lane '+(i+1),filters:['All','Sequences','Multi-hit','Special'],
-    current:el.value,total:names.length,plural:'racers',placeholder:'Search racers or abilities',
-    portrait,rule:n=>racers[n][1],
+    current:el.value,total:names.length,plural:'racers',placeholder:'Search racers, abilities or pace',
+    portrait,rule:n=>pace(n)+' · '+racers[n][1],
     search:(filter,q)=>names.filter(n=>(filter==='All'||filter===group(n))&&
-     [n,...racers[n].slice(1,3)].join(' ').toLowerCase().includes(q.trim().toLowerCase())),
+     [n,pace(n),...racers[n].slice(1,3)].join(' ').toLowerCase().includes(q.trim().toLowerCase())),
     choose:name=>{el.value=name;updateRace();lane.querySelector('.choose').focus({preventScroll:true})}
    })
   }

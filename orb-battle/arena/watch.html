@@ -10973,30 +10973,30 @@ async function primingSamples(config){
 return {movie}})()
 const {racers,goals,race,raceTick,validLayers,impactPower}=(()=>{// Race-only simulation. Distances are portrait pixels, clock is 120 Hz.
 const racers={
- Fibonacci:['#61b6a4','Add the last two','1, 1, 2, 3, 5, 8…',96,'fib'],
- 'Golden Ratio':['#e3ad60','Multiply by φ','×1.618… • rounded on impact',103,'phi'],
- Double:['#df7775','Double each hit','Charge after every four hits',157,'×2'],
- Square:['#9b95cf','Double the base, then square','1², 2², 4², 8²…',190,'x²'],
- Factorial:['#d48b65','Multiply by the hit count','1!, 2!, 3!, 4!, 5!…',141,'n!'],
- Dice:['#c98fac','Roll a multiplier','×1, ×2 or ×3 each hit',195,'die'],
- Bolt:['#e3bf60','Double on wall hits','Every side bounce charges ×2',122,'bolt'],
- Halo:['#80adce','Orbiting striker','×1.5 each bounce + satellite hit',70,'orbit'],
- Drill:['#d58166','Drill 3–5 times','×1.48 per landing • extra taps at 100 and 10K',138,'drill'],
- Pack:['#8e9ed3','Split at layers 3 and 7','Three at layer 3 • four at 7 • ×1.5 each',101,'pack'],
- Flare:['#da7560','Fire on the descent','Beam and bounce • ×1.7 per jump',146,'sun'],
- Grow:['#a1bd78','Bigger on every hit','×1.8 damage • growing radius',185,'grow'],
- Tempo:['#59b6cd','Lower bounce, faster hits','Each bounce shortens the next jump • ×1.5',87,'tempo'],
- Fuse:['#ef845e','Every third hit explodes','Two sparks arm a fivefold blast',132,'fuse'],
- Echo:['#ac91cb','Repeat the last hit','A delayed echo can strike the next layer',114,'echo'],
- Magnet:['#db7079','Collect iron on the way up','Each captured shard adds 25% to your landing',135,'magnet'],
+ Fibonacci:['#61b6a4','Add the last two','1, 1, 2, 3, 5, 8…',166,'fib'],
+ 'Golden Ratio':['#e3ad60','Multiply by φ','×1.618… • rounded on impact',123,'phi'],
+ Double:['#df7775','Double each hit','Charge after every four hits',122,'×2'],
+ Square:['#9b95cf','Double the base, then square','1², 2², 4², 8²…',127,'x²'],
+ Factorial:['#d48b65','Multiply by the hit count','1!, 2!, 3!, 4!, 5!…',120,'n!'],
+ Dice:['#c98fac','Roll a multiplier','×1, ×2 or ×3 • triples take a charge bounce',156,'die'],
+ Bolt:['#e3bf60','Double on wall hits','Every side bounce charges ×2',142,'bolt'],
+ Halo:['#80adce','Orbiting striker','+20% per bounce • +20% per orbit hit',112,'orbit'],
+ Drill:['#d58166','Drill 3–5 times','+20% on landing • +5% per tap',96,'drill'],
+ Pack:['#8e9ed3','Split at layers 3 and 7','Three at layer 3 • four at 7 • less growth per copy',112,'pack'],
+ Flare:['#da7560','Fire on the descent','Beam and bounce • heat builds with each layer',146,'sun'],
+ Grow:['#a1bd78','Bigger on every hit','Growth accelerates with radius',151,'grow'],
+ Tempo:['#59b6cd','Lower bounce, faster hits','Shorter jumps • +22% power per hit',120,'tempo'],
+ Fuse:['#ef845e','Every third hit explodes','×5 blast • triple power after each blast',132,'fuse'],
+ Echo:['#ac91cb','Repeat the last hit','Each delayed hit adds 25% power',106,'echo'],
+ Magnet:['#db7079','Collect iron on the way up','+25% impact and +4% growth per shard',135,'magnet'],
  Carry:['#7ab17a','Keep leftover damage','Overkill goes straight into the next bounce',132,'carry'],
- Saw:['#91a2b5','Cut while rolling','Longer runs and sharper teeth • cut every 42 px',181,'saw'],
- Comet:['#ed9e60','Rain rocks from the apex','One more fragment every four jumps, up to five',121,'comet'],
- Portal:['#8e8bd4','Warp to the ceiling','Return to the top with more speed',115,'portal'],
- Frost:['#65badd','Freeze at half HP','The next hit shatters a frozen layer',120,'frost'],
- Pascal:['#549c90','Center of Pascal’s triangle','1, 2, 6, 20, 70, 252…',138,'pascal'],
- Prism:['#cf87b4','Split light on wall hits','Each side bounce banks another light ray',118,'prism'],
- Pendulum:['#bd975e','Swing a heavier weight','The weight strikes first and gains mass',121,'pendulum']
+ Saw:['#91a2b5','Cut while rolling','Longer runs and sharper teeth • cut every 42 px',116,'saw'],
+ Comet:['#ed9e60','Rain rocks from the apex','Each falling stone adds 5% power',121,'comet'],
+ Portal:['#8e8bd4','Warp to the ceiling','Faster drops • double every six warps',115,'portal'],
+ Frost:['#65badd','Freeze at half HP','Shattering ice doubles power',120,'frost'],
+ Pascal:['#549c90','Center of Pascal’s triangle','1, 2, 6, 20, 70, 252…',165,'pascal'],
+ Prism:['#cf87b4','Split light on wall hits','Bank rays • +32% growth per ray',118,'prism'],
+ Pendulum:['#bd975e','Swing a heavier weight','+25% power when the weight strikes',121,'pendulum']
 }
 const goals={Sprint:1000,Classic:1e6,Marathon:1e12}
 const phi=(1+Math.sqrt(5))/2
@@ -11040,10 +11040,15 @@ function layerBeat(m,e){
  e.duration=72
  m.lastNote=e
 }
+const contactGrowth={orbit:1.2,tap:1.05,echo:1.25,stone:1.05,weight:1.25,cut:1.06}
 function hit(m,l,b,x,value,kind){
  if(!l.hp)return
  const n=m.frame,level=l.level
  l.hp=Math.max(0,l.hp-value);l.damage=value;l.last=n
+ // Secondary contacts earn growth only when they actually deal damage.
+ // Their damage was set at launch. They never trigger a melody note.
+ const gain=contactGrowth[kind]
+ if(gain)b.power=Math.min(1e14,b.power*gain)
  const broken=!l.hp
  l.impacts.push({x,level,n,value,broken,kind})
  const event=cue(m,l,broken?'break':kind,b,value)
@@ -11059,7 +11064,7 @@ function hit(m,l,b,x,value,kind){
  }
  return event
 }
-function upgrade(l,b){
+function upgrade(l,b,wasChilled){
  const v=b.power
  b.hits++
  switch(l.name){
@@ -11068,23 +11073,28 @@ function upgrade(l,b){
  case 'Double':b.power*=2;break
  case 'Square':b.power=(2**b.hits)**2;break
  case 'Factorial':b.power*=b.hits+1;break
- case 'Dice':b.roll=1+Math.floor(l.rand()*3);b.power*=b.roll;break
- case 'Grow':b.power*=1.8;b.r=Math.min(132,b.r+4);b.y=950+(l.level-Number(l.impacts.at(-1).broken))*170-b.r;break
- case 'Flare':b.power*=1.7;break
- case 'Pack':case 'Halo':b.power*=1.5;break
- case 'Drill':b.power*=1.48;break
- case 'Tempo':b.power*=1.50;break
- case 'Fuse':b.power*=1.68;break
- case 'Echo':b.power*=1.64;break
- case 'Magnet':b.power*=1.67;break
- case 'Carry':b.power*=1.68;break
- case 'Saw':b.power*=1.58;break
- case 'Comet':b.power*=1.66;break
- case 'Portal':b.power*=1.215;break
- case 'Frost':b.power*=1.65;break
  case 'Pascal':b.power=Math.round(v*(4-2/b.hits));break
- case 'Prism':b.power*=1.64;break
- case 'Pendulum':b.power*=1.64;break
+ case 'Dice':b.roll=1+Math.floor(l.rand()*3);b.power*=b.roll;break
+ // Ability racers trade raw exponential growth for their own secondary hits,
+ // stored resources, changing geometry and movement. No opponent-dependent boosts.
+ case 'Grow':
+  b.r=Math.min(132,b.r+4)
+  b.power*=1+b.r/240
+  b.y=950+(l.level-Number(l.impacts.at(-1).broken))*170-b.r
+  break
+ case 'Flare':b.power*=1.4+.055*Math.min(10,l.level);break
+ case 'Pack':b.power*=1+.52/Math.sqrt(l.balls.length);break
+ case 'Halo':case 'Drill':b.power*=1.2;break
+ case 'Tempo':b.power*=1.22;break
+ case 'Fuse':if(b.hits%3===0)b.power*=3;break
+ case 'Magnet':b.power*=1.14+.04*(b.iron||0);b.iron=0;break
+ case 'Carry':b.power*=b.spare?1.8:1.3;break
+ case 'Saw':b.power*=1.17;break
+ case 'Comet':b.power*=1.15;break
+ case 'Portal':if(b.hits%6===0)b.power*=2;break
+ case 'Frost':b.power*=wasChilled?2:1.18;break
+ case 'Prism':b.power*=1.26+.32*(b.rays||0);b.rays=0;break
+ case 'Pendulum':b.power*=1.14;break
  }
 }
 // World units are lane pixels and seconds. Powered tiles supply a fixed amount
@@ -11110,14 +11120,14 @@ function floorContact(m,l,b){
   launch(l,b,false)
   return
  }
- const value=impactPower(l,b)
+ const value=impactPower(l,b),wasChilled=l.chilled
  layerBeat(m,hit(m,l,b,b.x,value,'hit'))
  landed(m,l,b,value,oldHP,landing)
  if(l.name==='Drill'&&l.hp&&l.level===landing){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
- upgrade(l,b)
+ upgrade(l,b,wasChilled)
  b.power=Math.min(1e14,b.power)
  if(l.name==='Dice')m.events.at(-1).roll=b.roll
- if(['Square','Pascal','Factorial'].includes(l.name)||(l.name==='Double'&&b.hits%4===0))b.charging=true
+ if(b.roll===3||['Square','Pascal','Factorial'].includes(l.name)||(l.name==='Double'&&b.hits%4===0))b.charging=true
  b.beam=b.orbit=0
  b.x=Math.max(b.r,Math.min(500-b.r,b.x))
  if(!l.hp)return
@@ -11328,7 +11338,6 @@ function landed(m,l,b,value,oldHP,landing){
  case 'echo':b.echo={x:b.x,at:n+35,value,start:n};break
  case 'fuse':if(b.hits%3===2)b.blast={x:b.x,n,level:landing};break
  case 'magnet':
-  b.iron=0
   b.shards=Array.from({length:Math.min(6,2+Math.floor(b.hits/4))},(_,j)=>({
    x:25+(j*167+b.hits*83)%450,y:b.y-110-(j*73)%193
   }))
@@ -11347,7 +11356,6 @@ function landed(m,l,b,value,oldHP,landing){
   break
  case 'prism':
   b.flash={n,x:b.x,level:landing,count:b.rays||0}
-  b.rays=0
   break
  case 'pendulum':b.swung=false;break
  }
@@ -12908,6 +12916,10 @@ function installRace({params,pause,restore,pick,shelf}){
   }
   return portraits.get(name)
  }
+ // Broad Classic pace labels, not predictions of the selected seed.
+ const pace=n=>['Echo','Tempo','Pendulum','Magnet','Halo','Frost','Portal'].includes(n)?'Slow':
+  ['Double','Square','Factorial','Bolt','Golden Ratio','Pascal','Flare','Drill'].includes(n)?'Fast':
+  n==='Dice'?'Variable':'Steady'
  const group=n=>['Fibonacci','Golden Ratio','Double','Square','Factorial','Pascal'].includes(n)?'Sequences':
   ['Pack','Drill','Halo','Flare','Echo'].includes(n)?'Multi-hit':'Special'
  for(const [i,el] of selectors.entries()){
@@ -12916,10 +12928,10 @@ function installRace({params,pause,restore,pick,shelf}){
    if(live)toggle()
    pick({
     title:'Choose an orb · Lane '+(i+1),filters:['All','Sequences','Multi-hit','Special'],
-    current:el.value,total:names.length,plural:'racers',placeholder:'Search racers or abilities',
-    portrait,rule:n=>racers[n][1],
+    current:el.value,total:names.length,plural:'racers',placeholder:'Search racers, abilities or pace',
+    portrait,rule:n=>pace(n)+' · '+racers[n][1],
     search:(filter,q)=>names.filter(n=>(filter==='All'||filter===group(n))&&
-     [n,...racers[n].slice(1,3)].join(' ').toLowerCase().includes(q.trim().toLowerCase())),
+     [n,pace(n),...racers[n].slice(1,3)].join(' ').toLowerCase().includes(q.trim().toLowerCase())),
     choose:name=>{el.value=name;updateRace();lane.querySelector('.choose').focus({preventScroll:true})}
    })
   }
