@@ -1,3 +1,5 @@
+import {releases} from './releases.mjs'
+import {recommendations} from './recommend.mjs'
 import {savedRuns} from '/__BASE__source/saved.mjs'
 const $=s=>document.querySelector(s)
 const racing=new URLSearchParams(location.search).get('mode')==='race'
@@ -10,15 +12,13 @@ document.title=(racing?'Orb Racer':'Orb Battle')+' · Watch'
 const shelf=savedRuns(),canvas=$('canvas'),ctx=canvas.getContext('2d'),log=window.orbLog
 let client,user,make,tick,draw,wave,model,view,post,carry,last,playing=false
 let ac,bus,note,sorted='trending',index=0,items=[],offset=0,more=true,version=0,loading
+const taste=recommendations(game)
+let frontier=-1
 let watched=0,reported=false,official=[]
 async function loadVideos(){
- const meta=n=>$('meta[name=orb-'+n+']').content
  try{
-  const r=await fetch(meta('project')+'/rest/v1/rpc/orb_videos',{method:'POST',headers:{apikey:meta('publishable-key'),'Content-Type':'application/json'},body:'{}'})
-  if(r.ok){
-   official=(await r.json()).filter(v=>v.game===game&&v.config.mode!=='long')
-   if(items[index])showOriginal(items[index])
-  }
+  official=(await releases()).filter(v=>v.game===game&&v.config.mode!=='long')
+  if(items[index])showOriginal(items[index])
  }catch{}
 }
 loadVideos()
@@ -112,6 +112,7 @@ function frame(now){
   if(ac)audio(model.events.slice(from))
   draw(ctx,model,post,view)
   if(post>=186){
+   taste.record(items[index],'finish')
    playing=false;sync();end();log('finish',items[index].config)
   }
  }
@@ -134,6 +135,13 @@ function show(i,replay=false,swiped=false){
  clearTimeout(tap);tap=null
  const direction=i<index?-1:1
  end()
+ if(i>frontier){
+  if(sorted==='trending'){
+   const chosen=i+taste.pick(items.slice(i),items.slice(Math.max(0,i-3),i).reverse())
+   if(chosen!==i)items.splice(i,0,items.splice(chosen,1)[0])
+  }
+  frontier=i
+ }
  const item=items[i],c=item.config
  const next=make(c)
  index=i;model=next;carry=post=watched=0;reported=false
@@ -190,7 +198,7 @@ async function channel(sort){
  if(sort==='following'&&!user)return login()
  end();playing=false;model=null;sync();sorted=sort
  const v=++version
- index=offset=0;items=[];more=true;loading=null
+ frontier=-1;index=offset=0;items=[];more=true;loading=null
  ctx.clearRect(0,0,1080,1920)
  for(const key of ['following','trending'])$('#'+key).setAttribute('aria-pressed',key===sort)
  for(const el of ['#actions','#info','#steps'])$(el).hidden=true
@@ -217,12 +225,15 @@ function failure(){
  $('#loading').append(b)
 }
 async function move(delta){
- if(!model||$('dialog').open||index+delta<0)return
+ if(!model||$('dialog[open]')||index+delta<0)return
  const v=version,target=index+delta
  try{
   if(target>=items.length&&more)await fetchMore()
-  if(v!==version)return
-  if(items[target])show(target,false,true)
+  if(v!==version||target!==index+delta||$('dialog[open]'))return
+  if(items[target]){
+   if(delta>0&&!reported)taste.record(items[index],watched<2500?'skip':'seen')
+   show(target,false,true)
+  }
   else shelf.notify('You’ve reached the last matchup.')
  }catch{shelf.notify('Could not open the next matchup. Try again.')}
 }
@@ -232,6 +243,41 @@ function toggle(){
  else{playing=!playing;sync()}
 }
 let resume=false
+const tuning=$('#tuning')
+function updateTuning(){
+ $('#tuneGame').textContent=racing?'Orb Racer':'Orb Battle'
+ $('#personalize').checked=taste.active()
+ $('#personalize').disabled=taste.blocked
+ $('#tuneInfo').textContent=taste.blocked?'Privacy settings are on. You’ll see trending matchups.':
+  taste.active()?'Starting with trending picks, we mix in orbs and formats based on what you finish, skip, like, save or remix in this tab. Turning this off clears that history.':
+  'You’ll see trending matchups. Turn this on to tailor upcoming picks to what you watch in this tab.'
+ $('#less').hidden=!taste.active()||!model
+ $('#clearTaste').hidden=!taste.active()
+ $('#clearTaste').disabled=!taste.hasHistory()
+ $('#clearTaste').textContent='Clear feed history'
+}
+function tune(){
+ clearTimeout(tap);tap=null
+ resume=playing;playing=false;sync();updateTuning();tuning.showModal()
+}
+$('#personalize').onchange=e=>{taste.enable(e.target.checked);updateTuning()}
+$('#clearTaste').onclick=()=>{
+ taste.clear();updateTuning()
+ $('#clearTaste').textContent='Feed history cleared'
+}
+$('#less').onclick=()=>{
+ taste.record(items[index],'less')
+ tuning.returnValue='next'
+ tuning.close()
+}
+$('#doneTuning').onclick=()=>tuning.close()
+tuning.onclose=()=>{
+ playing=resume;sync()
+ if(tuning.returnValue==='next'){
+  tuning.returnValue=''
+  move(1)
+ }
+}
 function login(){
  resume=playing;playing=false;sync();$('dialog').showModal()
 }
@@ -248,6 +294,7 @@ $('#like').onclick=async()=>{
  try{
   item.likes=await client.react(item.id,item.liked?'unlike':'like')
   item.liked=!item.liked
+  taste.record(item,item.liked?'like':'unlike')
   if(item.liked)log('like',item.config)
  }catch{shelf.notify('Like failed. Please retry.')}
  finally{item.busy=false;if(item===items[index])heart(item)}
@@ -267,16 +314,16 @@ function markSaved(){
 $('#keep').onclick=()=>{
  save.click()
  markSaved()
- if(save.disabled)log('save',items[index].config)
+ if(save.disabled){taste.record(items[index],'save');log('save',items[index].config)}
 }
-$('#edit').onclick=()=>log('remix',items[index].config)
+$('#edit').onclick=()=>{taste.record(items[index],'remix');log('remix',items[index].config)}
 $('#pause').onclick=toggle
 $('#previous').onclick=()=>move(-1)
 $('#next').onclick=()=>move(1)
 document.addEventListener('visibilitychange',sync)
 addEventListener('pagehide',end)
 addEventListener('keydown',e=>{
- if($('dialog').open||e.repeat)return
+ if($('dialog[open]')||e.repeat)return
  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(e.key==='ArrowDown'?1:-1)}
  if(e.target.matches('body,canvas')&&[' ','Enter'].includes(e.key)){e.preventDefault();toggle()}
 })
@@ -306,7 +353,7 @@ addEventListener('wheel',e=>{
 try{
  ;[client]=await Promise.all([shelf.connect(),engine()])
  user=await client.user()
- for(const key of ['following','trending'])$('#'+key).onclick=()=>{if(sorted!==key)channel(key)}
+ for(const key of ['following','trending'])$('#'+key).onclick=()=>{if(sorted!==key)channel(key);else if(key==='trending')tune()}
  await channel(sorted)
  requestAnimationFrame(frame)
 }catch{failure()}

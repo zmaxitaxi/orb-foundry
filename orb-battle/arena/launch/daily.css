@@ -1,0 +1,44 @@
+#orbDaily{--gold:#ffd696;--display:Cinzel,serif;--wash:#452a18;width:min(408px,94vw);padding:clamp(15px,5vw,28px);max-height:94dvh;text-align:center;border:1px solid color-mix(in srgb,var(--gold) 42%,#19191e);border-top:3px solid var(--gold);background:radial-gradient(ellipse at top,var(--wash),transparent 75%),#171419;color:#fff;box-sizing:border-box;overflow:auto}
+.racing #orbDaily{--gold:#ff846e;--wash:#502021;--display:Grid,sans-serif;background-color:#10131a}
+#orbDaily small,#orbDaily b{color:var(--gold);text-transform:uppercase;font:800 11px system-ui;letter-spacing:.16em}
+#orbDaily h2{font:900 clamp(21px,6.5vw,30px)/1.15 var(--display);color:white;margin:9px 0;text-transform:uppercase}
+.racing #orbDaily h2{font-size:36px;font-style:italic}
+#orbDaily p{margin:0 auto 18px;color:#e1dbdb;font:500 14px/1.5 system-ui;max-width:34ch}
+#orbDaily button,#orbDaily a{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;font:750 15px system-ui;color:white;text-transform:none;letter-spacing:normal;text-decoration:none}
+#orbDaily a{color:#181519;background:var(--gold);border-radius:var(--radius)}
+#dailyDismiss,#dailyReturn{background:none;border:0;box-shadow:none}
+#orbDaily #dailyDismiss{position:absolute;right:1px;top:1px;width:44px;font-size:24px}
+#dailyReturn{width:100%}
+#dailyPicks{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#dailyPicks button{flex-direction:column;gap:4px;white-space:normal;height:100%;padding:10px 2px;border:1px solid #fff4;background:#fff1;transition:transform .2s,border-color .2s}
+#dailyPicks button:hover,#orbDaily :focus-visible{border-color:var(--gold);transform:translateY(-2px)}
+#dailyPicks img{height:clamp(50px,13dvh,90px);width:90%;object-fit:contain}
+#dailyStats{margin-top:18px;border-top:1px solid #fff2;padding-top:14px;font:500 12px system-ui;color:#bfbac2}
+#dailyStats strong{color:var(--gold);font-size:15px}
+#dailyWeek{display:grid;grid-template-columns:repeat(7,1fr);margin:12px auto 14px}
+#dailyWeek i{margin:4px auto 0;border-radius:50%;background:#fff1;font:700 12px/28px system-ui;width:28px;display:block;color:white}
+#dailyWeek span:last-child i{outline:1px solid var(--gold)}
+#dailyWeek .earned i{background:var(--gold);color:#19151a}
+@media(prefers-reduced-motion:reduce){#orbDaily,#orbDaily *{transition:none!important;animation:none!important;transform:none!important}}
+#orbDaily #dailyDismiss:focus-visible{outline:2px solid var(--gold);outline-offset:-7px;transform:none}
+
+#launch .studioLinks{display:flex;align-items:center;justify-content:center;width:100%;margin-block:-8px;gap:0}
+.studioLinks a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;color:#ffdaa5;font:700 14px system-ui;text-decoration:none;text-shadow:0 2px 5px #000}
+.studioLinks a:nth-child(odd)::before{content:"✦";font-size:18px}
+.studioLinks a:nth-child(even)::before{content:"";height:14px;border-left:1px solid #ffffff4a;position:relative;left:-8px}
+body.racing .studioLinks a{color:#f8faff}
+body:not(.racing) .studioLinks a:nth-child(n+3), body.racing .studioLinks a:nth-child(-n+2){display:none}
+#launch .studioLinks a:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-underline-offset:4px}
+@media(max-height:650px){body #launch{gap:10px;bottom:3%}#launch .studioLinks a{min-height:33px;font-size:13px}}
+@media (orientation:landscape) and (max-height:480px) and (min-width:540px){
+ body.home #intro{min-height:320px}
+ body.home #intro h1{font-size:min(6vw,10dvh);top:23%;white-space:nowrap}
+ body.home #intro h1 span:last-child{display:inline-block}
+ body.home #launch{width:min(96%,850px);grid-template-columns:1fr 1.35fr 1.3fr;align-items:center;bottom:4%;gap:6px}
+ body.home #launch .primary button{height:39px;font-size:clamp(12px,2.3vw,18px);gap:4px;padding:0}
+ body.home #launch .row{gap:5px}
+ body.home #launch .row button{font-size:clamp(10px,1.7vw,13px);height:40px;gap:3px}
+ body.home #launch .studioLinks a{font-size:clamp(10px,1.7vw,13px);padding:0 6px;min-height:37px}
+ body.home #launch .studioLinks a:before,body.home #launch .row svg{display:none}
+}
+body.home main{display:none!important}

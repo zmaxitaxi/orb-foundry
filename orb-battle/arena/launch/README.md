@@ -55,17 +55,19 @@ Run node launch/check-creators.mjs against the public site for read-only checks 
 
 ## Insights and Watch
 
-Apply migrations in order through 01000. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
+Apply migrations in order through 01200. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
 
 For referral reporting add src=youtube and a short campaign code to a normal site or matchup URL. No video title or user identities are needed. First-party session measurement is separate from Vercel diagnostics. Return measurement requires opting in under Settings. Skips also reach the result screen.
 
 The YouTube tab uses the Orb Reports Server web client in the independent Orb Studio Reports project. Register the exact production /admin callback. Set ORB_REPORTS_CLIENT_SECRET and ORB_REPORTS_KEY (32 random bytes encoded as hex) as production secrets. Changing the encryption key requires reconnecting. The server validates the Supabase owner on each request, checks the channel name on first authorization and pins its ID on future reads. Disconnect clears the encrypted grant. Google authorization can be revoked separately. Do not use credentials from publishing. The channel selector is independent of website login.
 
-The Watch feed at /watch and /watch?mode=race reads published portrait recipes. For You mixes equally liked posts within each trending page. Following uses the existing creator graph. The feed runs one local simulation. No movie storage or automated publishing is involved.
+The Watch feed at /watch and /watch?mode=race reads published portrait recipes. For You ranks upcoming posts in this tab using recent reactions, skips, completions and matchup variety. Select For You again to tune or disable it. Following uses the existing creator graph. The feed runs one local simulation. No movie storage or automated publishing is involved.
 
 With the staged site served at a root URL supporting clean URLs, run node launch/check-insights.mjs and node launch/check-shorts.mjs with that URL as the first argument. The former uses test fixtures for authentication and reports. The latter reads the public feed and uses isolated browser storage.
 
 ## YouTube matchup discovery
+
+Set ORB_PUBLIC_VIDEO_KEY in production to a separate server key restricted to YouTube Data API v3. Play and Watch request /api/releases on demand. The endpoint caches the latest 50 public channel entries for up to ten minutes and requires no owner session. On errors the browser uses the last dashboard snapshot. Matching a public video in Watch links the Studio post to its original. Importing new posts into Community remains a separate owner dashboard operation.
 
 Apply migration 01000 after the owner dashboard. Opening or refreshing /admin#youtube checks the newest 50 uploads with the reporting client's read-only grant. Only public releases with a supported Arena tag, two known opponents, matching rules and one seed that reproduces the published duration are listed. Ambiguous matches and legacy formats are skipped. No upload workspace or publisher secret is needed. The index expires after 28 days without a successful refresh. A new Studio recipe stays in Community if a video ages out. Refreshes preserve likes. Update the versioned recipe resolver and tests if production rules change.
 
@@ -74,3 +76,11 @@ Use /play?src=youtube&campaign=profile as the channel profile destination. The p
 The dashboard counts sessions that arrive via a tagged link or recognized YouTube referrer. A profile visit and a subsequent video selection share one session. Their source rows overlap. Plays, results (including skips) and saves are counts of sessions with those events, scoped to the selected date range. They do not identify unique channel viewers. These website counts use UTC while channel reports use Pacific dates and may lag.
 
 Run node launch/check-video-links.mjs against a staged or deployed clean-URL site with the two initial YouTube matchups synced. This test intercepts event writes, checks signed-out setup, and exercises a Racer fixture without publishing it. Run node launch/check-youtube.mjs for the isolated credential tests.
+
+## Daily challenges and creator rankings
+
+Migration 01100 stores private daily completion dates. The guest streak uses local storage. /?daily=1 and /?daily=1&mode=race rotate through 45 curated setups per game at midnight UTC. Finishing without a skip earns one mark regardless of the prediction. Marks are self-reported and carry no public rewards.
+
+Migration 01200 computes per-game public standings on /rank and /rank?mode=race. Only listed creators with published posts appear. Each of the first five posts earns 5 XP, each external like earns 5 XP and each distinct external supporter earns 10 XP. Each 50 XP adds a level. Unpublishing or removing likes can lower a score.
+
+Run node launch/check-rank.mjs and node launch/check-recommend.mjs offline. Run node launch/check-daily.mjs and node launch/check-shorts.mjs with a staged or production URL ending in a slash.

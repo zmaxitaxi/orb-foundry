@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="/rank.css">
+<header><a id="back" href="/">← Orb Studio</a>
+<nav aria-label="Game"><a id="battle" href="/rank">Orb Battle</a><a id="race" href="/rank?mode=race">Orb Racer</a></nav></header>
+<main>
+<small id="series">Orb Studio</small>
+<h1>Creator rankings</h1>
+<section id="progress" aria-labelledby="goal">
+ <div id="crest" aria-hidden="true"><i></i><div></div></div>
+ <div class="summary">
+  <small>My progress</small><h2 id="goal">Checking standings…</h2>
+  <progress hidden max="50" aria-label="Progress to next level"></progress>
+  <p id="hint"></p>
+ </div>
+ <a hidden class="accent" id="profile">My profile ↗</a>
+</section>
+<section class="standings">
+ <div class="heading"><h2>All-time leaders</h2><a id="community" href="/?discover=1">Community →</a></div>
+ <details><summary>How is XP calculated?</summary>
+  <p>Earn 5 XP for each of your first five published matchups. Each like adds 5 XP, plus 10 XP for each distinct person who likes your work. Your own likes never count.</p>
+  <p>Every 50 XP adds one level. Each game has separate standings based on current posts and likes, so removing either can lower your score. Only public creator profiles compete. Equal scores share a rank. Up to 50 creators appear, with ties ordered by handle.</p>
+ </details>
+ <div id="status" role="status">Loading rankings…</div>
+ <ol id="leaders" aria-label="Ranked creators"></ol>
+</section>
+<footer><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+</main>

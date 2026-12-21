@@ -27,6 +27,10 @@ for file in files:
 (public/'cloud').mkdir()
 for module in ['studio.mjs','supabase.mjs']:
     shutil.copy('cloud/'+module, public/'cloud')
+studio = public/'cloud/studio.mjs'
+hook = 'return {mount,save,signIn,poll,observe,user,'
+assert hook in studio.read_text()
+studio.write_text(studio.read_text().replace(hook, 'if(window.orbDailyActive)window.orbDailyClient={user,daily:args=>call("orb_daily",args)}; '+hook))
 shutil.copy('launch/client.js',public)
 page = Path('index.html').read_text().replace('href="themes.css','href="/'+base+'themes.css').replace('src="source/watch','src="/'+base+'source/watch')
 preloads = ''.join(f'<link rel="modulepreload" href="/{base}source/{name}">' for name in [
@@ -36,9 +40,15 @@ page = page.replace('<title>',preloads+'''<meta name="orb-project" content="http
 <meta name="orb-build" content="arena-e901858">
 <meta name="description" content="Create your own orb battles and races. Choose opponents, run a simulation and save or share your favorite replays.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffb950'/%3E%3Cpath d='M7 11l7 3v5l-7-3zm18 0-7 3v5l7-3z'/%3E%3C/svg%3E">
-<script src="/signals.js"></script><script src="/client.js"></script><title>''')
+<link rel="stylesheet" href="/daily.css"><script src="/daily.js"></script><script src="/signals.js"></script><script src="/client.js"></script><title>''')
 page = page.replace('<body class="home">','''<body class="home">
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
+links = '''<nav class="studioLinks" aria-label="Challenges and creators">
+<a href="/?daily=1">Daily challenge</a><a href="/rank">Rankings</a>
+<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a></nav>'''
+anchor = '</div></div>\n</section>\n<section id="catalog"'
+assert anchor in page
+page = page.replace(anchor, '</div>'+links+anchor[6:])
 (public/'index.html').write_text(page.replace('Watch a fight','Watch feed').replace('Watch a race','Watch feed'))
 for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
     content = Path('launch/'+slug+'.html').read_text()
@@ -48,14 +58,14 @@ for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
 <footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/zmaxitaxi/orb-foundry/issues">Contact the team</a><p>Issues are public. Please leave out personal information.</p></footer></html>''')
 print(tag,len(modules))
 meta = ''.join(re.findall('<meta name="orb-[^>]+>',page))
-for slug,title in [('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
+for slug,title in [('rank','Creator rankings'),('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
     body=Path(f'launch/{slug}.html').read_text()
     (public/f'{slug}.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{meta}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex"><title>{title} · Orb Studio</title>
 <link rel="stylesheet" href="/studio.css"></head><body class="{slug}">{body}
 <script type="module" src="/{slug}.mjs"></script></body></html>''')
-for name in ['studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
+for name in ['daily.js','daily.css','recommend.mjs','recommend.css','rank.mjs','rank.css','releases.mjs','studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
     (public/name).write_text(Path('launch',name).read_text().replace('__BASE__',base))
 
 # Include just the unmodified simulation imports needed to check published durations.

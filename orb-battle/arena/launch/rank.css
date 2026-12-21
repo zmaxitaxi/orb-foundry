@@ -1,0 +1,54 @@
+.rank main{max-width:960px;margin:auto;padding:clamp(24px,5vw,56px) 4vw}
+.rank h1{font-size:clamp(26px,5vw,54px);margin:6px 0 26px}
+.racing.rank h1{text-transform:uppercase;font-size:clamp(36px,6vw,66px);font-style:italic}
+.rank #progress,.rank .heading,.rank #leaders a{display:flex;align-items:center;gap:clamp(12px,3vw,28px)}
+.rank #progress{
+ border-radius:20px;padding:clamp(18px,3vw,32px);position:relative;isolation:isolate;
+ border:1px solid color-mix(in srgb,var(--gold) 38%,transparent);
+ background:radial-gradient(ellipse at 0 100%,var(--wash),transparent 75%),linear-gradient(100deg,#24222a,#13131d);
+ overflow:hidden
+}
+.rank #progress:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 0 100%,transparent 0 26px,var(--gold) 27px 28px);opacity:.06;mask-image:linear-gradient(90deg,#000,transparent 70%)}
+.rank.racing #progress:before{background:repeating-linear-gradient(115deg,var(--gold) 0 14px,transparent 14px 22px)}
+.rank #crest{display:grid;place-items:center;position:relative;flex:none;width:clamp(76px,11vw,114px);aspect-ratio:1;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 50% 30%,var(--wash),#11111d);box-shadow:0 0 36px var(--wash)}
+#crest i{position:absolute;inset:-7px;border-radius:50%;border:2px dashed var(--gold);opacity:.46}
+#crest div{font:34px var(--display);color:var(--gold);width:100%;display:grid;place-items:center}
+#crest img{width:106%;height:auto;position:absolute;filter:drop-shadow(0 4px 6px #0009)}
+@media(prefers-reduced-motion:no-preference){#crest img{animation:drift 3s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-5%) rotate(4deg)}}}
+.rank .summary{flex:1}
+.rank #goal{font-size:clamp(18px,2.8vw,26px);margin:3px 0 5px;line-height:1.25}
+.rank progress{accent-color:var(--gold);width:100%;height:12px}
+.rank #profile{display:block;padding:11px 18px;text-decoration:none;font-weight:750;border-radius:11px;text-align:center}
+.rank #profile:hover{filter:brightness(1.12)}
+.rank .heading{justify-content:space-between;margin:36px 0 6px}
+.rank .heading a,.rank #status a{color:var(--gold);font-size:14px;font-weight:650}
+.rank summary{cursor:pointer;color:var(--mute);font-size:14px;max-width:max-content}
+.rank summary:hover{color:var(--gold)}
+.rank details p{margin:12px 0;max-width:72ch}
+.rank #status:not(:empty){padding:36px 18px;margin-top:18px;text-align:center;border:1px dashed var(--line);border-radius:16px}
+.rank #status p{margin:6px 0 14px}
+#leaders{list-style:none;padding:0;font-variant-numeric:tabular-nums;margin-top:18px}
+#leaders a{border-top:1px solid var(--line);text-decoration:none;padding:16px 12px;transition:background .16s}
+#leaders a:hover,#leaders .mine{background:#ffffff08}
+#leaders b{min-width:44px;font:700 19px system-ui;color:var(--mute);text-align:center}
+#leaders li:first-child b,#leaders strong:last-child,#leaders a>div:last-child{color:var(--gold)}
+#leaders span{flex:none;border-radius:50%;background:#ffffff09;width:52px;aspect-ratio:1;display:grid;place-items:center}
+#leaders img{width:100%}
+#leaders a>div{min-width:0;overflow-wrap:anywhere}
+#leaders a>div:last-child{margin-left:auto;text-align:right;flex:none}
+#leaders strong{font-size:17px}
+#leaders p{font-size:13px}
+@media(max-width:650px){
+ .rank header{height:62px;font-size:13px}
+ .rank nav a{font-size:12px;padding:10px 8px}
+ .rank #progress{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 16px}
+ .rank #profile{grid-column:1/-1}
+ .rank #crest{width:64px}
+ .rank #hint{font-size:13px}
+ .rank .heading h2{font-size:17px}
+ .rank #leaders a{gap:7px;padding:14px 0}
+ #leaders b{font-size:14px;min-width:28px}
+ #leaders span{width:36px}
+ #leaders strong{font-size:14px}
+ #leaders p{font-size:12px}
+}

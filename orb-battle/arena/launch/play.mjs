@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s)
 const params=new URLSearchParams(location.search),search=$('input'),list=$('#releases'),status=$('#notice')
-const meta=n=>$('meta[name=orb-'+n+']').content
+import {releases} from './releases.mjs'
 let game=params.get('mode')==='race'?'race':'all',videos=[]
 const origin=params.get('src')==='youtube'||/(^|\.)youtube\.com$/.test(document.referrer&&new URL(document.referrer).hostname)
 function link(video){
@@ -49,9 +49,7 @@ function filter(mode){
  show()
 }
 try{
- const response=await fetch(meta('project')+'/rest/v1/rpc/orb_videos',{method:'POST',headers:{apikey:meta('publishable-key'),'Content-Type':'application/json'},body:'{}'})
- if(!response.ok)throw Error()
- videos=await response.json()
+ videos=await releases()
  const requested=params.get('v')
  const video=videos.find(v=>v.id===requested)
  if(video)location.replace(link(video))

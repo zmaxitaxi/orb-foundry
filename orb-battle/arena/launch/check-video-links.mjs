@@ -29,6 +29,7 @@ try{
   }
  })
  let fake=false
+ await page.route('**/api/releases',r=>fake?r.abort():r.continue())
  await page.route('**/*.supabase.co/**',r=>r.request().url().endsWith('/orb_videos')?(fake?r.fulfill({json:fixtures}):r.continue()):r.abort())
  await page.goto(root+'play?src=youtube&campaign=profile')
  await page.waitForSelector('.release')

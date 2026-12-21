@@ -1,0 +1,14 @@
+#channels #trending svg{width:14px;height:14px;stroke-width:2.5}
+#channels #trending[aria-pressed=false] svg{visibility:hidden}
+#tuning{padding:22px;width:min(92vw,380px);max-height:90dvh;color:white}
+#tuning h2{font:700 22px/1.2 system-ui;margin:0}
+#tuning p{font-size:14px;color:var(--mute);line-height:1.5}
+#tuning #tuneGame{font-size:11px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;font-weight:800;margin:0 0 4px}
+#tuning label{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--line);padding:14px 0;font-weight:650;cursor:pointer}
+#tuning input{accent-color:var(--gold);height:19px;width:19px;margin:0}
+#tuning button{font-size:14px}
+#tuning button:disabled{opacity:.45;cursor:default}
+#tuning #less{border:1px solid var(--line);margin:15px 0 0}
+#tuning #doneTuning{color:#101014;background:var(--gold);margin-top:6px}
+#tuning #doneTuning:hover{filter:brightness(1.1)}
+@media(max-width:360px){#channels{gap:14px}}
