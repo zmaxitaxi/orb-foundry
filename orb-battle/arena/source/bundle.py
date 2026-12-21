@@ -1,0 +1,13 @@
+from pathlib import Path
+import re
+def module(file,args,names):
+ body=Path('source/'+file+'.mjs').read_text()
+ body=re.sub(r'^import .*$', '',body,flags=re.M).replace('export ','')
+ if file=='watch':return body
+ return 'const {'+names+'}=(()=>{'+body+'\nreturn {'+names+'}})()\n'
+page=Path('index.html').read_text()
+code=''.join(module(k,None,v) for k,v in [
+ ('roster','roster'),('setpieces','construct,pose'),('finale','finaleParts'),('fight','HZ,CAPTURE,setup,step,rng,dist,weapons,extension'),('armory','equipment'),('art','paint,loadArt'),('audio','sound,compress'),('watch','')])
+page=page.replace('<script type="module" src="source/watch.mjs"></script>','<script type="module">'+code+'</script>')
+page=page.replace('/cast/renders/','../cast/renders/').replace('href="/','href="../')
+Path('watch.html').write_text(page)

@@ -1,0 +1,7071 @@
+{
+  "sword": {
+    "foundry_classic": {
+      "id": "sword",
+      "name": "SWORD",
+      "color": "#d8c9a7",
+      "accent": "#fff7df",
+      "ability": "SWORD",
+      "power": "SWING 5 · EXTENDED POKE 3",
+      "statLabel": "DAMAGE",
+      "weapon": {
+        "length": 56,
+        "width": 12,
+        "damage": 5,
+        "angularSpeed": 2.25,
+        "hitCooldown": 0.46,
+        "orbitRadiusOffset": -5,
+        "hitboxStartOffset": -5,
+        "collisionReachScale": 1.35,
+        "collisionWidthScale": 0.72,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1.24,
+        "spriteAngleOffset": 2.356194490192345
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "sword",
+        "interval": 1.8,
+        "swingDamage": 5,
+        "pokeDamage": 3,
+        "attackRange": 4.4
+      }
+    },
+    "arena_classic": {
+      "id": "sword",
+      "name": "SWORD",
+      "color": "#d8c9a7",
+      "accent": "#fff7df",
+      "ability": "SWORD",
+      "power": "SWING 5 · EXTENDED POKE 3",
+      "statLabel": "DAMAGE",
+      "weapon": {
+        "length": 56,
+        "width": 12,
+        "damage": 5,
+        "angularSpeed": 2.25,
+        "hitCooldown": 0.46,
+        "orbitRadiusOffset": -5,
+        "hitboxStartOffset": -5,
+        "collisionReachScale": 1.35,
+        "collisionWidthScale": 0.72,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1.24,
+        "spriteAngleOffset": 2.356194490192345
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "sword",
+        "interval": 1.8,
+        "swingDamage": 5,
+        "pokeDamage": 3,
+        "attackRange": 4.4
+      }
+    }
+  },
+  "duplicator": {
+    "foundry_classic": {
+      "id": "duplicator",
+      "name": "DUPLICATOR",
+      "color": "#f13bc1",
+      "accent": "#ffd8f6",
+      "ability": "DUPLICATOR",
+      "power": "DUPLICATES EVERY 10 WALL BOUNCES",
+      "statLabel": "DUPLICATES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {}
+    },
+    "foundry_race": {
+      "id": "duplicator",
+      "name": "DUPLICATOR",
+      "color": "#ff2bd6",
+      "accent": "#ffd21a",
+      "symbol": "D",
+      "statLabel": "DUPES",
+      "duplicateEvery": 12,
+      "palette": [
+        "#ff2bd6",
+        "#ffd21a"
+      ]
+    },
+    "arena_classic": {
+      "id": "duplicator",
+      "name": "DUPLICATOR",
+      "color": "#f13bc1",
+      "accent": "#ffd8f6",
+      "ability": "DUPLICATOR",
+      "power": "DUPLICATES EVERY 10 WALL BOUNCES",
+      "statLabel": "DUPLICATES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {}
+    },
+    "arena_race": {
+      "id": "duplicator",
+      "name": "DUPLICATOR",
+      "color": "#ff2bd6",
+      "accent": "#ffd21a",
+      "symbol": "D",
+      "statLabel": "DUPES",
+      "duplicateEvery": 12,
+      "palette": [
+        "#ff2bd6",
+        "#ffd21a"
+      ]
+    }
+  },
+  "orbital": {
+    "foundry_classic": {
+      "id": "orbital",
+      "name": "ORBITAL",
+      "color": "#123b72",
+      "accent": "#7aa9e6",
+      "ability": "ORBITAL",
+      "power": "+1 ORBITER PER WALL BOUNCE · ORBITERS BREAK ON HIT",
+      "statLabel": "ORBS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {}
+    },
+    "foundry_race": {
+      "id": "orbital",
+      "name": "ORBITAL",
+      "color": "#00d8e8",
+      "accent": "#8ef0ff",
+      "symbol": "O",
+      "statLabel": "ORBITERS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00d8e8",
+        "#8ef0ff"
+      ]
+    },
+    "foundry_combo": {
+      "id": "orbital",
+      "label": "ORBITAL",
+      "description": "line-touching orbiters",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    },
+    "arena_classic": {
+      "id": "orbital",
+      "name": "ORBITAL",
+      "color": "#123b72",
+      "accent": "#7aa9e6",
+      "ability": "ORBITAL",
+      "power": "+1 SATELLITE PER WALL BOUNCE · 2 DAMAGE PER SATELLITE",
+      "statLabel": "ORBS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "satelliteDamage": 2
+      }
+    },
+    "arena_race": {
+      "id": "orbital",
+      "name": "ORBITAL",
+      "color": "#00d8e8",
+      "accent": "#8ef0ff",
+      "symbol": "O",
+      "statLabel": "ORBITERS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00d8e8",
+        "#8ef0ff"
+      ]
+    },
+    "arena_combo": {
+      "id": "orbital",
+      "label": "ORBITAL",
+      "description": "line-touching orbiters",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    }
+  },
+  "unarmed": {
+    "foundry_classic": {
+      "id": "unarmed",
+      "name": "UNARMED",
+      "color": "#9da3aa",
+      "accent": "#f4f6f8",
+      "ability": "UNARMED",
+      "power": "+1 DAMAGE PER WALL BOUNCE",
+      "statLabel": "DAMAGE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {}
+    },
+    "foundry_race": {
+      "id": "unarmed",
+      "name": "UNARMED",
+      "color": "#808080",
+      "accent": "#d1d5db",
+      "symbol": "",
+      "statLabel": "DAMAGE + SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#808080",
+        "#d1d5db"
+      ]
+    },
+    "arena_classic": {
+      "id": "unarmed",
+      "name": "UNARMED",
+      "color": "#9da3aa",
+      "accent": "#f4f6f8",
+      "ability": "UNARMED",
+      "power": "+1 DAMAGE PER WALL BOUNCE",
+      "statLabel": "DAMAGE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {}
+    },
+    "arena_race": {
+      "id": "unarmed",
+      "name": "UNARMED",
+      "color": "#808080",
+      "accent": "#d1d5db",
+      "symbol": "",
+      "statLabel": "DAMAGE + SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#808080",
+        "#d1d5db"
+      ]
+    }
+  },
+  "slammy": {
+    "foundry_classic": {
+      "id": "slammy",
+      "name": "SLAMMY",
+      "color": "#ff8a24",
+      "accent": "#ffe1c2",
+      "ability": "SLAMMY",
+      "power": "+1 DAMAGE PER WALL BOUNCE",
+      "statLabel": "DAMAGE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {}
+    },
+    "foundry_race": {
+      "id": "slammy",
+      "name": "SLAMMY",
+      "color": "#ef4444",
+      "accent": "#fca5a5",
+      "symbol": "SL",
+      "statLabel": "SLAM DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ef4444",
+        "#fca5a5"
+      ]
+    },
+    "foundry_combo": {
+      "id": "slammy",
+      "label": "SLAMMY",
+      "description": "extra damage ramp",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    },
+    "arena_classic": {
+      "id": "slammy",
+      "name": "SLAMMY",
+      "color": "#ff8a24",
+      "accent": "#ffe1c2",
+      "ability": "SLAMMY",
+      "power": "+1 DAMAGE PER WALL BOUNCE",
+      "statLabel": "DAMAGE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {}
+    },
+    "arena_race": {
+      "id": "slammy",
+      "name": "SLAMMY",
+      "color": "#ef4444",
+      "accent": "#fca5a5",
+      "symbol": "SL",
+      "statLabel": "SLAM DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ef4444",
+        "#fca5a5"
+      ]
+    },
+    "arena_combo": {
+      "id": "slammy",
+      "label": "SLAMMY",
+      "description": "extra damage ramp",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    }
+  },
+  "vampire": {
+    "foundry_classic": {
+      "id": "vampire",
+      "name": "VAMPIRE",
+      "color": "#7d1538",
+      "accent": "#ffffff",
+      "ability": "VAMPIRE",
+      "power": "DIRECTIONAL TEETH LATCH · 3 HP/SEC FOR 5S",
+      "statLabel": "LATCH",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "vampire",
+        "duration": 5,
+        "dps": 3,
+        "heal": 3,
+        "tickInterval": 1,
+        "teethLength": 1.55,
+        "latchGap": 0
+      }
+    },
+    "foundry_race": {
+      "id": "vampire",
+      "name": "VAMPIRE",
+      "color": "#7d0c19",
+      "accent": "#ff6577",
+      "symbol": "☻",
+      "statLabel": "DAMAGE STEAL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7d0c19",
+        "#ff6577"
+      ]
+    },
+    "arena_classic": {
+      "id": "vampire",
+      "name": "VAMPIRE",
+      "color": "#7d1538",
+      "accent": "#ffffff",
+      "ability": "VAMPIRE",
+      "power": "DIRECTIONAL TEETH LATCH · 3 HP/SEC FOR 5S",
+      "statLabel": "LATCH",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "vampire",
+        "duration": 5,
+        "dps": 3,
+        "heal": 3,
+        "tickInterval": 1,
+        "teethLength": 1.55,
+        "latchGap": 0
+      }
+    },
+    "arena_race": {
+      "id": "vampire",
+      "name": "VAMPIRE",
+      "color": "#7d0c19",
+      "accent": "#ff6577",
+      "symbol": "☻",
+      "statLabel": "DAMAGE STEAL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7d0c19",
+        "#ff6577"
+      ]
+    }
+  },
+  "turret": {
+    "foundry_classic": {
+      "id": "turret",
+      "name": "TURRET",
+      "color": "#ff7900",
+      "accent": "#ffd3a8",
+      "ability": "TURRET",
+      "power": "SPAWNS ONE PERMANENT PHYSICAL TURRET · 3 DAMAGE/BALL · EVERY 4 SECONDS",
+      "statLabel": "TURRETS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "turret",
+        "interval": 1,
+        "spawnInterval": 4,
+        "damage": 3,
+        "projectileSpeed": 330
+      }
+    },
+    "foundry_race": {
+      "id": "turret",
+      "name": "TURRET",
+      "color": "#ff7a00",
+      "accent": "#ff7a00",
+      "symbol": "",
+      "statLabel": "TURRET TIME",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff7a00",
+        "#ff7a00"
+      ]
+    },
+    "arena_classic": {
+      "id": "turret",
+      "name": "TURRET",
+      "color": "#ff7900",
+      "accent": "#ffd3a8",
+      "ability": "TURRET",
+      "power": "SPAWNS ONE PERMANENT PHYSICAL TURRET · 3 DAMAGE/BALL · EVERY 4 SECONDS",
+      "statLabel": "TURRETS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "turret",
+        "interval": 1,
+        "spawnInterval": 4,
+        "damage": 3,
+        "projectileSpeed": 330
+      }
+    },
+    "arena_race": {
+      "id": "turret",
+      "name": "TURRET",
+      "color": "#ff7a00",
+      "accent": "#ff7a00",
+      "symbol": "",
+      "statLabel": "TURRET TIME",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff7a00",
+        "#ff7a00"
+      ]
+    }
+  },
+  "flash": {
+    "foundry_classic": {
+      "id": "flash",
+      "name": "FLASH",
+      "color": "#f6e21d",
+      "accent": "#fffbd0",
+      "ability": "FLASH",
+      "power": "PERIODIC SPEED BURST",
+      "statLabel": "BURSTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {
+        "kind": "flash",
+        "interval": 5,
+        "duration": 0.5
+      }
+    },
+    "foundry_race": {
+      "id": "flash",
+      "name": "FLASH",
+      "color": "#ff3c2f",
+      "accent": "#ffe45c",
+      "symbol": "⚡",
+      "statLabel": "SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3c2f",
+        "#ffe45c"
+      ]
+    },
+    "arena_classic": {
+      "id": "flash",
+      "name": "FLASH",
+      "color": "#f6e21d",
+      "accent": "#fffbd0",
+      "ability": "FLASH",
+      "power": "PERIODIC SPEED BURST",
+      "statLabel": "BURSTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "flash",
+        "interval": 5,
+        "duration": 0.5
+      }
+    },
+    "arena_race": {
+      "id": "flash",
+      "name": "FLASH",
+      "color": "#ff3c2f",
+      "accent": "#ffe45c",
+      "symbol": "⚡",
+      "statLabel": "SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3c2f",
+        "#ffe45c"
+      ]
+    }
+  },
+  "reactor": {
+    "foundry_classic": {
+      "id": "reactor",
+      "name": "REACTOR",
+      "color": "#168cff",
+      "accent": "#9de9ff",
+      "ability": "REACTOR",
+      "power": "7 DAMAGE HALF-MAP CORE EXPLOSION",
+      "statLabel": "BLASTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "reactor",
+        "interval": 6,
+        "damage": 7,
+        "radiusScale": 0.25
+      }
+    },
+    "foundry_race": {
+      "id": "reactor",
+      "name": "REACTOR",
+      "color": "#168cff",
+      "accent": "#9de9ff",
+      "symbol": "",
+      "statLabel": "REACTOR",
+      "duplicateEvery": 0,
+      "palette": [
+        "#168cff",
+        "#9de9ff"
+      ]
+    },
+    "arena_classic": {
+      "id": "reactor",
+      "name": "REACTOR",
+      "color": "#168cff",
+      "accent": "#9de9ff",
+      "ability": "REACTOR",
+      "power": "7 DAMAGE HALF-MAP CORE EXPLOSION",
+      "statLabel": "BLASTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "reactor",
+        "interval": 6,
+        "damage": 7,
+        "radiusScale": 0.25
+      }
+    },
+    "arena_race": {
+      "id": "reactor",
+      "name": "REACTOR",
+      "color": "#168cff",
+      "accent": "#9de9ff",
+      "symbol": "",
+      "statLabel": "REACTOR",
+      "duplicateEvery": 0,
+      "palette": [
+        "#168cff",
+        "#9de9ff"
+      ]
+    }
+  },
+  "sniper": {
+    "foundry_classic": {
+      "id": "sniper",
+      "name": "SNIPER",
+      "color": "#53606e",
+      "accent": "#e6edf5",
+      "ability": "SNIPER",
+      "power": "AIMED BOUNCING 8 DAMAGE SHOT",
+      "statLabel": "SHOTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 3,
+        "damage": 8,
+        "projectileSpeed": 560,
+        "count": 1
+      }
+    },
+    "foundry_race": {
+      "id": "sniper",
+      "name": "SNIPER",
+      "color": "#6ea23a",
+      "accent": "#d7ff8a",
+      "symbol": "⌖",
+      "statLabel": "SHOT DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#6ea23a",
+        "#d7ff8a"
+      ]
+    },
+    "arena_classic": {
+      "id": "sniper",
+      "name": "SNIPER",
+      "color": "#53606e",
+      "accent": "#e6edf5",
+      "ability": "SNIPER",
+      "power": "AIMED BOUNCING 8 DAMAGE SHOT",
+      "statLabel": "SHOTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 3,
+        "damage": 8,
+        "projectileSpeed": 560,
+        "count": 1
+      }
+    },
+    "arena_race": {
+      "id": "sniper",
+      "name": "SNIPER",
+      "color": "#6ea23a",
+      "accent": "#d7ff8a",
+      "symbol": "⌖",
+      "statLabel": "SHOT DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#6ea23a",
+        "#d7ff8a"
+      ]
+    }
+  },
+  "draftmaster": {
+    "foundry_classic": {
+      "id": "draftmaster",
+      "name": "DRAFTMASTER",
+      "color": "#485f73",
+      "accent": "#d5e8f8",
+      "ability": "DRAFTMASTER",
+      "power": "GUNS 3–8 · PROXIMITY SWORD 5–8",
+      "statLabel": "ATTACKS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "draftmaster",
+        "interval": 2.4,
+        "projectileSpeed": 470
+      }
+    },
+    "foundry_race": {
+      "id": "draftmaster",
+      "name": "DRAFTMASTER",
+      "color": "#3556a8",
+      "accent": "#d6b85a",
+      "symbol": "DM",
+      "statLabel": "UPGRADES",
+      "duplicateEvery": 0,
+      "palette": [
+        "#3556a8",
+        "#d6b85a"
+      ]
+    },
+    "arena_classic": {
+      "id": "draftmaster",
+      "name": "DRAFTMASTER",
+      "color": "#485f73",
+      "accent": "#d5e8f8",
+      "ability": "DRAFTMASTER",
+      "power": "GUNS 3–8 · PROXIMITY SWORD 5–8",
+      "statLabel": "ATTACKS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "draftmaster",
+        "interval": 2.4,
+        "projectileSpeed": 470
+      }
+    },
+    "arena_race": {
+      "id": "draftmaster",
+      "name": "DRAFTMASTER",
+      "color": "#3556a8",
+      "accent": "#d6b85a",
+      "symbol": "DM",
+      "statLabel": "UPGRADES",
+      "duplicateEvery": 0,
+      "palette": [
+        "#3556a8",
+        "#d6b85a"
+      ]
+    }
+  },
+  "blue-sun": {
+    "foundry_classic": {
+      "id": "blue-sun",
+      "name": "BLUE SUN",
+      "color": "#0a59d6",
+      "accent": "#8dc7ff",
+      "ability": "BLUE SUN",
+      "power": "RANDOM 8 LASERS · 1 DAMAGE/0.5 SEC",
+      "statLabel": "LASERS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "beam",
+        "interval": 4,
+        "duration": 2,
+        "dps": 2,
+        "tickInterval": 0.5,
+        "laserCount": 8
+      }
+    },
+    "foundry_race": {
+      "id": "blue-sun",
+      "name": "BLUE SUN",
+      "color": "#050505",
+      "accent": "#00eaff",
+      "symbol": "",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050505",
+        "#00eaff"
+      ]
+    },
+    "arena_classic": {
+      "id": "blue-sun",
+      "name": "BLUE SUN",
+      "color": "#0a59d6",
+      "accent": "#8dc7ff",
+      "ability": "BLUE SUN",
+      "power": "RANDOM 8 LASERS · 1 DAMAGE/0.5 SEC",
+      "statLabel": "LASERS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "beam",
+        "interval": 4,
+        "duration": 2,
+        "dps": 2,
+        "tickInterval": 0.5,
+        "laserCount": 8
+      }
+    },
+    "arena_race": {
+      "id": "blue-sun",
+      "name": "BLUE SUN",
+      "color": "#050505",
+      "accent": "#00eaff",
+      "symbol": "",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050505",
+        "#00eaff"
+      ]
+    }
+  },
+  "black-hole": {
+    "foundry_classic": {
+      "id": "black-hole",
+      "name": "BLACK HOLE",
+      "color": "#19142a",
+      "accent": "#be8cff",
+      "ability": "BLACK HOLE",
+      "power": "CENTER PULL · 25 TOTAL DAMAGE",
+      "statLabel": "PULLS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "black-hole",
+        "interval": 12,
+        "duration": 5,
+        "damage": 25
+      }
+    },
+    "foundry_race": {
+      "id": "black-hole",
+      "name": "BLACK HOLE",
+      "color": "#090617",
+      "accent": "#d45cff",
+      "symbol": "",
+      "statLabel": "POWER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#090617",
+        "#d45cff"
+      ]
+    },
+    "arena_classic": {
+      "id": "black-hole",
+      "name": "BLACK HOLE",
+      "color": "#19142a",
+      "accent": "#be8cff",
+      "ability": "BLACK HOLE",
+      "power": "CENTER PULL · 25 TOTAL DAMAGE",
+      "statLabel": "PULLS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "black-hole",
+        "interval": 12,
+        "duration": 5,
+        "damage": 25
+      }
+    },
+    "arena_race": {
+      "id": "black-hole",
+      "name": "BLACK HOLE",
+      "color": "#090617",
+      "accent": "#d45cff",
+      "symbol": "",
+      "statLabel": "POWER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#090617",
+        "#d45cff"
+      ]
+    }
+  },
+  "tripwire": {
+    "foundry_classic": {
+      "id": "tripwire",
+      "name": "TRIPWIRE",
+      "color": "#f7f7f7",
+      "accent": "#cfd6df",
+      "ability": "TRIPWIRE",
+      "power": "PERMANENT WALL WIRES · 1 DAMAGE/SEC",
+      "statLabel": "WIRES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "tripwire",
+        "dps": 1,
+        "tickInterval": 1,
+        "permanent": true
+      }
+    },
+    "arena_classic": {
+      "id": "tripwire",
+      "name": "TRIPWIRE",
+      "color": "#f7f7f7",
+      "accent": "#cfd6df",
+      "ability": "TRIPWIRE",
+      "power": "PERMANENT WALL WIRES · 1 DAMAGE/SEC",
+      "statLabel": "WIRES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "tripwire",
+        "dps": 1,
+        "tickInterval": 1,
+        "permanent": true
+      }
+    }
+  },
+  "hydrogen-bomb": {
+    "foundry_classic": {
+      "id": "hydrogen-bomb",
+      "name": "HYDROGEN BOMB",
+      "color": "#d62323",
+      "accent": "#ffe3a2",
+      "ability": "HYDROGEN BOMB",
+      "power": "DETONATES AFTER 60 SECONDS",
+      "statLabel": "COUNTDOWN",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "hydrogen",
+        "duration": 60
+      }
+    },
+    "foundry_race": {
+      "id": "hydrogen-bomb",
+      "name": "HYDROGEN BOMB",
+      "color": "#ffd400",
+      "accent": "#242024",
+      "symbol": "☢",
+      "statLabel": "COUNTDOWN",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd400",
+        "#242024"
+      ]
+    },
+    "arena_classic": {
+      "id": "hydrogen-bomb",
+      "name": "HYDROGEN BOMB",
+      "color": "#d62323",
+      "accent": "#ffe3a2",
+      "ability": "HYDROGEN BOMB",
+      "power": "DETONATES AFTER 60 SECONDS",
+      "statLabel": "COUNTDOWN",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "hydrogen",
+        "duration": 60
+      }
+    },
+    "arena_race": {
+      "id": "hydrogen-bomb",
+      "name": "HYDROGEN BOMB",
+      "color": "#ffd400",
+      "accent": "#242024",
+      "symbol": "☢",
+      "statLabel": "COUNTDOWN",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd400",
+        "#242024"
+      ]
+    }
+  },
+  "necromancer": {
+    "foundry_classic": {
+      "id": "necromancer",
+      "name": "NECROMANCER",
+      "color": "#4b384f",
+      "accent": "#d7d0da",
+      "ability": "NECROMANCER",
+      "power": "SKULL LIFT · CHARGE · TWO 1 HP SOLDIERS · 3 DAMAGE/ARROW",
+      "statLabel": "SOLDIERS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "summon",
+        "interval": 6,
+        "count": 2,
+        "minionHealth": 1,
+        "damage": 3,
+        "liftDuration": 0.35,
+        "chargeDuration": 0.65,
+        "summonDuration": 0.35
+      }
+    },
+    "arena_classic": {
+      "id": "necromancer",
+      "name": "NECROMANCER",
+      "color": "#4b384f",
+      "accent": "#d7d0da",
+      "ability": "NECROMANCER",
+      "power": "SKULL LIFT · CHARGE · TWO 1 HP SOLDIERS · 3 DAMAGE/ARROW",
+      "statLabel": "SOLDIERS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "summon",
+        "interval": 6,
+        "count": 2,
+        "minionHealth": 1,
+        "damage": 3,
+        "liftDuration": 0.35,
+        "chargeDuration": 0.65,
+        "summonDuration": 0.35
+      }
+    }
+  },
+  "poison": {
+    "foundry_classic": {
+      "id": "poison",
+      "name": "POISON",
+      "color": "#8e36b8",
+      "accent": "#eecfff",
+      "ability": "POISON",
+      "power": "CONTACT POISON · 1 DAMAGE/SEC FOR 5S",
+      "statLabel": "POISON",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "contact-dot",
+        "duration": 5,
+        "dps": 1
+      }
+    },
+    "foundry_race": {
+      "id": "poison",
+      "name": "POISON",
+      "color": "#8b5cf6",
+      "accent": "#d8b4fe",
+      "symbol": "",
+      "statLabel": "POISON",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8b5cf6",
+        "#d8b4fe"
+      ]
+    },
+    "foundry_combo": {
+      "id": "poison",
+      "label": "POISON",
+      "description": "ramping poison damage",
+      "audioEvents": [
+        "race-poison-tick"
+      ]
+    },
+    "arena_classic": {
+      "id": "poison",
+      "name": "POISON",
+      "color": "#8e36b8",
+      "accent": "#eecfff",
+      "ability": "POISON",
+      "power": "CONTACT POISON · 1 DAMAGE/SEC FOR 5S",
+      "statLabel": "POISON",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "contact-dot",
+        "duration": 5,
+        "dps": 1
+      }
+    },
+    "arena_race": {
+      "id": "poison",
+      "name": "POISON",
+      "color": "#8b5cf6",
+      "accent": "#d8b4fe",
+      "symbol": "",
+      "statLabel": "POISON",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8b5cf6",
+        "#d8b4fe"
+      ]
+    },
+    "arena_combo": {
+      "id": "poison",
+      "label": "POISON",
+      "description": "ramping poison damage",
+      "audioEvents": [
+        "race-poison-tick"
+      ]
+    }
+  },
+  "spikey": {
+    "foundry_classic": {
+      "id": "spikey",
+      "name": "SPIKEY",
+      "color": "#bb2f3b",
+      "accent": "#ffd5d9",
+      "ability": "SPIKEY",
+      "power": "PERMANENT 3 DAMAGE WALL SPIKES",
+      "statLabel": "SPIKES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "spike",
+        "damage": 3,
+        "permanent": true
+      }
+    },
+    "arena_classic": {
+      "id": "spikey",
+      "name": "SPIKEY",
+      "color": "#bb2f3b",
+      "accent": "#ffd5d9",
+      "ability": "SPIKEY",
+      "power": "PERMANENT 3 DAMAGE WALL SPIKES",
+      "statLabel": "SPIKES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "spike",
+        "damage": 3,
+        "permanent": true
+      }
+    }
+  },
+  "snake": {
+    "foundry_classic": {
+      "id": "snake",
+      "name": "SNAKE",
+      "color": "#319b48",
+      "accent": "#9bf0a9",
+      "ability": "SNAKE",
+      "power": "3 DAMAGE HEAD/TAIL · GROWS EVERY 3 BOUNCES",
+      "statLabel": "TAIL",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 3,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {
+        "kind": "snake",
+        "damage": 3
+      }
+    },
+    "foundry_race": {
+      "id": "snake",
+      "name": "SNAKE",
+      "color": "#164b2b",
+      "accent": "#8aff8a",
+      "symbol": "S",
+      "statLabel": "TAIL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#164b2b",
+        "#8aff8a"
+      ]
+    },
+    "arena_classic": {
+      "id": "snake",
+      "name": "SNAKE",
+      "color": "#319b48",
+      "accent": "#9bf0a9",
+      "ability": "SNAKE",
+      "power": "3 DAMAGE HEAD/TAIL · GROWS EVERY 3 BOUNCES",
+      "statLabel": "TAIL",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 3,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "snake",
+        "damage": 3
+      }
+    },
+    "arena_race": {
+      "id": "snake",
+      "name": "SNAKE",
+      "color": "#164b2b",
+      "accent": "#8aff8a",
+      "symbol": "S",
+      "statLabel": "TAIL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#164b2b",
+        "#8aff8a"
+      ]
+    }
+  },
+  "virus": {
+    "foundry_classic": {
+      "id": "virus",
+      "name": "VIRUS",
+      "color": "#39ff5a",
+      "accent": "#d7ffdd",
+      "ability": "VIRUS",
+      "power": "CONTACT VIRUS · STACKING 1→2→… DAMAGE/SEC · 5S WINDOWS",
+      "statLabel": "VIRUS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "contact-dot",
+        "duration": 5,
+        "dps": 1,
+        "stacking": true
+      }
+    },
+    "arena_classic": {
+      "id": "virus",
+      "name": "VIRUS",
+      "color": "#39ff5a",
+      "accent": "#d7ffdd",
+      "ability": "VIRUS",
+      "power": "CONTACT VIRUS · STACKING 1→2→… DAMAGE/SEC · 5S WINDOWS",
+      "statLabel": "VIRUS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "contact-dot",
+        "duration": 5,
+        "dps": 1,
+        "stacking": true
+      }
+    }
+  },
+  "shrapnel": {
+    "foundry_classic": {
+      "id": "shrapnel",
+      "name": "SHRAPNEL",
+      "color": "#7b858e",
+      "accent": "#e5ebef",
+      "ability": "SHRAPNEL",
+      "power": "3 DAMAGE FRAGMENTS ON WALL HIT",
+      "statLabel": "FRAGMENTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "shrapnel",
+        "spawn": "bounce",
+        "damage": 3,
+        "count": 4
+      }
+    },
+    "foundry_race": {
+      "id": "shrapnel",
+      "name": "SHRAPNEL",
+      "color": "#ff7a00",
+      "accent": "#d7d9de",
+      "symbol": "",
+      "statLabel": "FRAGMENTS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff7a00",
+        "#d7d9de"
+      ]
+    },
+    "arena_classic": {
+      "id": "shrapnel",
+      "name": "SHRAPNEL",
+      "color": "#7b858e",
+      "accent": "#e5ebef",
+      "ability": "SHRAPNEL",
+      "power": "3 DAMAGE FRAGMENTS ON WALL HIT",
+      "statLabel": "FRAGMENTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "shrapnel",
+        "spawn": "bounce",
+        "damage": 3,
+        "count": 4
+      }
+    },
+    "arena_race": {
+      "id": "shrapnel",
+      "name": "SHRAPNEL",
+      "color": "#ff7a00",
+      "accent": "#d7d9de",
+      "symbol": "",
+      "statLabel": "FRAGMENTS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff7a00",
+        "#d7d9de"
+      ]
+    }
+  },
+  "cobwebs": {
+    "foundry_classic": {
+      "id": "cobwebs",
+      "name": "COBWEBS",
+      "color": "#f4f4f1",
+      "accent": "#bdc4c9",
+      "ability": "COBWEBS",
+      "power": "PERSISTENT ORB-TO-WALL CONNECTORS · 1 DAMAGE/SEC",
+      "statLabel": "WEBS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "cobweb",
+        "dps": 1,
+        "tickInterval": 1,
+        "permanent": true
+      }
+    },
+    "arena_classic": {
+      "id": "cobwebs",
+      "name": "COBWEBS",
+      "color": "#f4f4f1",
+      "accent": "#bdc4c9",
+      "ability": "COBWEBS",
+      "power": "PERSISTENT ORB-TO-WALL CONNECTORS · 1 DAMAGE/SEC",
+      "statLabel": "WEBS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "cobweb",
+        "dps": 1,
+        "tickInterval": 1,
+        "permanent": true
+      }
+    }
+  },
+  "apple": {
+    "foundry_classic": {
+      "id": "apple",
+      "name": "APPLE",
+      "color": "#d8322e",
+      "accent": "#75cc43",
+      "ability": "APPLE",
+      "power": "THROWS EVERY 2S · OWNER +3 HP · OPPONENT -5 HP",
+      "statLabel": "APPLES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "apple",
+        "interval": 2
+      }
+    },
+    "arena_classic": {
+      "id": "apple",
+      "name": "APPLE",
+      "color": "#d8322e",
+      "accent": "#75cc43",
+      "ability": "APPLE",
+      "power": "THROWS EVERY 2S · OWNER +3 HP · OPPONENT -5 HP",
+      "statLabel": "APPLES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "apple",
+        "interval": 2
+      }
+    }
+  },
+  "absorber": {
+    "foundry_classic": {
+      "id": "absorber",
+      "name": "ABSORBER",
+      "color": "#7050c8",
+      "accent": "#ded4ff",
+      "ability": "ABSORBER",
+      "power": "ABSORBS A SEEDED OPPONENT ABILITY",
+      "statLabel": "ABSORBED",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "absorber",
+        "interval": 8
+      }
+    },
+    "arena_classic": {
+      "id": "absorber",
+      "name": "ABSORBER",
+      "color": "#7050c8",
+      "accent": "#ded4ff",
+      "ability": "ABSORBER",
+      "power": "ABSORBS A SEEDED OPPONENT ABILITY",
+      "statLabel": "ABSORBED",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "absorber",
+        "interval": 8
+      }
+    }
+  },
+  "batman": {
+    "foundry_classic": {
+      "id": "batman",
+      "name": "BATMAN",
+      "color": "#f0d329",
+      "accent": "#171717",
+      "ability": "BATMAN",
+      "power": "BOUNCING BATARANGS",
+      "statLabel": "BATARANGS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2.5,
+        "damage": 3,
+        "projectileSpeed": 430,
+        "count": 2
+      }
+    },
+    "foundry_race": {
+      "id": "batman",
+      "name": "BATMAN",
+      "color": "#ffd21a",
+      "accent": "#080808",
+      "symbol": "BAT",
+      "statLabel": "BATARANGS",
+      "duplicateEvery": 5,
+      "palette": [
+        "#ffd21a",
+        "#080808"
+      ]
+    },
+    "arena_classic": {
+      "id": "batman",
+      "name": "BATMAN",
+      "color": "#f0d329",
+      "accent": "#171717",
+      "ability": "BATMAN",
+      "power": "BOUNCING BATARANGS",
+      "statLabel": "BATARANGS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2.5,
+        "damage": 3,
+        "projectileSpeed": 430,
+        "count": 2
+      }
+    },
+    "arena_race": {
+      "id": "batman",
+      "name": "BATMAN",
+      "color": "#ffd21a",
+      "accent": "#080808",
+      "symbol": "BAT",
+      "statLabel": "BATARANGS",
+      "duplicateEvery": 5,
+      "palette": [
+        "#ffd21a",
+        "#080808"
+      ]
+    }
+  },
+  "ying-yang": {
+    "foundry_classic": {
+      "id": "ying-yang",
+      "name": "YING YANG",
+      "color": "#f4f4f4",
+      "accent": "#111111",
+      "ability": "YING YANG",
+      "power": "ALTERNATES DAMAGE AND SPEED EVERY 5S",
+      "statLabel": "PHASE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {
+        "kind": "ying-yang",
+        "interval": 5
+      }
+    },
+    "foundry_race": {
+      "id": "ying-yang",
+      "name": "YING YANG",
+      "color": "#090909",
+      "accent": "#ffffff",
+      "symbol": "☯",
+      "statLabel": "MODE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#090909",
+        "#ffffff"
+      ]
+    },
+    "arena_classic": {
+      "id": "ying-yang",
+      "name": "YING YANG",
+      "color": "#f4f4f4",
+      "accent": "#111111",
+      "ability": "YING YANG",
+      "power": "ALTERNATES DAMAGE AND SPEED EVERY 5S",
+      "statLabel": "PHASE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "ying-yang",
+        "interval": 5
+      }
+    },
+    "arena_race": {
+      "id": "ying-yang",
+      "name": "YING YANG",
+      "color": "#090909",
+      "accent": "#ffffff",
+      "symbol": "☯",
+      "statLabel": "MODE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#090909",
+        "#ffffff"
+      ]
+    }
+  },
+  "trapper": {
+    "foundry_classic": {
+      "id": "trapper",
+      "name": "COWBOY",
+      "color": "#9b5c2e",
+      "accent": "#f0c190",
+      "ability": "COWBOY",
+      "power": "THREE LASSOS · 4 DAMAGE/SEC",
+      "statLabel": "TRAPS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "trapper",
+        "interval": 5,
+        "duration": 8,
+        "dps": 4,
+        "tickInterval": 1,
+        "count": 3
+      }
+    },
+    "arena_classic": {
+      "id": "trapper",
+      "name": "COWBOY",
+      "color": "#9b5c2e",
+      "accent": "#f0c190",
+      "ability": "COWBOY",
+      "power": "THREE LASSOS · 4 DAMAGE/SEC",
+      "statLabel": "TRAPS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "trapper",
+        "interval": 5,
+        "duration": 8,
+        "dps": 4,
+        "tickInterval": 1,
+        "count": 3
+      }
+    }
+  },
+  "hive-ball": {
+    "foundry_classic": {
+      "id": "hive-ball",
+      "name": "HIVE BALL",
+      "color": "#d9a91a",
+      "accent": "#fff0a8",
+      "ability": "HIVE BALL",
+      "power": "TRACKING BEES · -3 DAMAGE PER HIT",
+      "statLabel": "BEES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "hive",
+        "interval": 3,
+        "damage": 3
+      }
+    },
+    "arena_classic": {
+      "id": "hive-ball",
+      "name": "HIVE BALL",
+      "color": "#d9a91a",
+      "accent": "#fff0a8",
+      "ability": "HIVE BALL",
+      "power": "TRACKING BEES · -3 DAMAGE PER HIT",
+      "statLabel": "BEES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "hive",
+        "interval": 3,
+        "damage": 3
+      }
+    }
+  },
+  "zeus": {
+    "foundry_classic": {
+      "id": "zeus",
+      "name": "ZEUS",
+      "color": "#75c9ff",
+      "accent": "#f1e3a0",
+      "ability": "ZEUS",
+      "power": "RANDOM-ORIENTATION TRIANGLE LIGHTNING · 10 DAMAGE/SEC",
+      "statLabel": "STORMS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "zeus",
+        "interval": 3,
+        "duration": 3,
+        "dps": 10,
+        "tickInterval": 1,
+        "radiusScale": 1.5,
+        "nodeRadiusScale": 1.7,
+        "randomNodes": true,
+        "formation": "triangle"
+      }
+    },
+    "arena_classic": {
+      "id": "zeus",
+      "name": "ZEUS",
+      "color": "#75c9ff",
+      "accent": "#f1e3a0",
+      "ability": "ZEUS",
+      "power": "RANDOM-ORIENTATION TRIANGLE LIGHTNING · 10 DAMAGE/SEC",
+      "statLabel": "STORMS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "zeus",
+        "interval": 3,
+        "duration": 3,
+        "dps": 10,
+        "tickInterval": 1,
+        "radiusScale": 1.5,
+        "nodeRadiusScale": 1.7,
+        "randomNodes": true,
+        "formation": "triangle"
+      }
+    }
+  },
+  "glass-ball": {
+    "foundry_classic": {
+      "id": "glass-ball",
+      "name": "GLASS BALL",
+      "color": "#bcecff",
+      "accent": "#ffffff",
+      "ability": "GLASS BALL",
+      "power": "LEAVES 3–5 WHITE GLASS SHARDS · 2 DAMAGE",
+      "statLabel": "SHARDS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "glass",
+        "damage": 2,
+        "permanent": true,
+        "shardCountMin": 3,
+        "shardCountMax": 5
+      }
+    },
+    "arena_classic": {
+      "id": "glass-ball",
+      "name": "GLASS BALL",
+      "color": "#bcecff",
+      "accent": "#ffffff",
+      "ability": "GLASS BALL",
+      "power": "LEAVES 3–5 WHITE GLASS SHARDS · 2 DAMAGE",
+      "statLabel": "SHARDS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "glass",
+        "damage": 2,
+        "permanent": true,
+        "shardCountMin": 3,
+        "shardCountMax": 5
+      }
+    }
+  },
+  "pistol": {
+    "foundry_classic": {
+      "id": "pistol",
+      "name": "PISTOL",
+      "color": "#464a50",
+      "accent": "#bfc4ca",
+      "ability": "PISTOL",
+      "power": "TWO CONSECUTIVE PISTOL SHOTS · 5 DAMAGE",
+      "statLabel": "AMMO",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2,
+        "damage": 5,
+        "projectileSpeed": 500,
+        "count": 2,
+        "consecutiveShots": 2,
+        "consecutivePause": 0.1
+      }
+    },
+    "arena_classic": {
+      "id": "pistol",
+      "name": "PISTOL",
+      "color": "#464a50",
+      "accent": "#bfc4ca",
+      "ability": "PISTOL",
+      "power": "TWO CONSECUTIVE PISTOL SHOTS · 5 DAMAGE",
+      "statLabel": "AMMO",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2,
+        "damage": 5,
+        "projectileSpeed": 500,
+        "count": 2,
+        "consecutiveShots": 2,
+        "consecutivePause": 0.1
+      }
+    }
+  },
+  "shotgun": {
+    "foundry_classic": {
+      "id": "shotgun",
+      "name": "SHOTGUN",
+      "color": "#34383d",
+      "accent": "#c5a56d",
+      "ability": "SHOTGUN",
+      "power": "WIDE SHOTGUN SPREAD · 4 DAMAGE",
+      "statLabel": "SHELLS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 3,
+        "damage": 4,
+        "projectileSpeed": 430,
+        "count": 7,
+        "spread": 0.16
+      }
+    },
+    "arena_classic": {
+      "id": "shotgun",
+      "name": "SHOTGUN",
+      "color": "#34383d",
+      "accent": "#c5a56d",
+      "ability": "SHOTGUN",
+      "power": "WIDE SHOTGUN SPREAD · 4 DAMAGE",
+      "statLabel": "SHELLS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 3,
+        "damage": 4,
+        "projectileSpeed": 430,
+        "count": 7,
+        "spread": 0.16
+      }
+    }
+  },
+  "rifle": {
+    "foundry_classic": {
+      "id": "rifle",
+      "name": "RIFLE",
+      "color": "#596068",
+      "accent": "#cdd2d6",
+      "ability": "RIFLE",
+      "power": "FIVE RIFLE ROUNDS · TWO WALL RICOCHETS",
+      "statLabel": "AMMO",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2.6,
+        "damage": 5,
+        "projectileSpeed": 570,
+        "count": 5,
+        "maxWallBounces": 2
+      }
+    },
+    "arena_classic": {
+      "id": "rifle",
+      "name": "RIFLE",
+      "color": "#596068",
+      "accent": "#cdd2d6",
+      "ability": "RIFLE",
+      "power": "FIVE RIFLE ROUNDS · TWO WALL RICOCHETS",
+      "statLabel": "AMMO",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2.6,
+        "damage": 5,
+        "projectileSpeed": 570,
+        "count": 5,
+        "maxWallBounces": 2
+      }
+    }
+  },
+  "sawball": {
+    "foundry_classic": {
+      "id": "sawball",
+      "name": "SAWBALL",
+      "color": "#42a94f",
+      "accent": "#dbffe0",
+      "ability": "SAWBALL",
+      "power": "TWIN ROTATING SAWS · 5 DAMAGE",
+      "statLabel": "SAWS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "saw",
+        "damage": 5
+      }
+    },
+    "arena_classic": {
+      "id": "sawball",
+      "name": "SAWBALL",
+      "color": "#42a94f",
+      "accent": "#dbffe0",
+      "ability": "SAWBALL",
+      "power": "TWIN ROTATING SAWS · 5 DAMAGE",
+      "statLabel": "SAWS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "saw",
+        "damage": 5
+      }
+    }
+  },
+  "cutter": {
+    "foundry_classic": {
+      "id": "cutter",
+      "name": "CUTTER",
+      "color": "#d62626",
+      "accent": "#ffb6b6",
+      "ability": "CUTTER",
+      "power": "8S RED AREAS · 2 DAMAGE/0.5 SEC IN RED ZONE",
+      "statLabel": "CUTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "cutter",
+        "spawn": "bounce",
+        "hazard": "cutter-zone",
+        "geometry": "wall-to-wall-half-plane",
+        "zoneBelow": true,
+        "zoneMode": "smallest-half-plane",
+        "zoneFill": "#9f123944",
+        "lineColor": "#ff2738",
+        "lineWidth": 2,
+        "dps": 4,
+        "tickInterval": 0.5,
+        "areaLifetime": 8,
+        "permanent": true
+      }
+    },
+    "arena_classic": {
+      "id": "cutter",
+      "name": "CUTTER",
+      "color": "#d62626",
+      "accent": "#ffb6b6",
+      "ability": "CUTTER",
+      "power": "8S RED AREAS · 2 DAMAGE/0.5 SEC IN RED ZONE",
+      "statLabel": "CUTS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "cutter",
+        "spawn": "bounce",
+        "hazard": "cutter-zone",
+        "geometry": "wall-to-wall-half-plane",
+        "zoneBelow": true,
+        "zoneMode": "smallest-half-plane",
+        "zoneFill": "#9f123944",
+        "lineColor": "#ff2738",
+        "lineWidth": 2,
+        "dps": 4,
+        "tickInterval": 0.5,
+        "areaLifetime": 8,
+        "permanent": true
+      }
+    }
+  },
+  "trident": {
+    "foundry_classic": {
+      "id": "trident",
+      "name": "TRIDENT",
+      "color": "#33cbd0",
+      "accent": "#c9ffff",
+      "ability": "TRIDENT",
+      "power": "20 DAMAGE THROW · 3S WALL/ORB STICK",
+      "statLabel": "THROWS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 4,
+        "damage": 20,
+        "callbackDamage": 20,
+        "projectileSpeed": 420,
+        "count": 1,
+        "stickDuration": 3
+      }
+    },
+    "arena_classic": {
+      "id": "trident",
+      "name": "TRIDENT",
+      "color": "#33cbd0",
+      "accent": "#c9ffff",
+      "ability": "TRIDENT",
+      "power": "20 DAMAGE THROW · 3S WALL/ORB STICK",
+      "statLabel": "THROWS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 4,
+        "damage": 20,
+        "callbackDamage": 20,
+        "projectileSpeed": 420,
+        "count": 1,
+        "stickDuration": 3
+      }
+    }
+  },
+  "lazer": {
+    "foundry_classic": {
+      "id": "lazer",
+      "name": "LAZER",
+      "color": "#ff325d",
+      "accent": "#ffc1cf",
+      "ability": "LAZER",
+      "power": "WALL-TO-WALL LASER · 2 DAMAGE/SEC",
+      "statLabel": "LASERS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "laser",
+        "damage": 0,
+        "dps": 2,
+        "tickInterval": 1,
+        "lineWidth": 8,
+        "hitWidth": 8,
+        "lineColor": "#ff325d",
+        "permanent": true
+      }
+    },
+    "foundry_race": {
+      "id": "lazer",
+      "name": "LAZER",
+      "color": "#ff2d73",
+      "accent": "#ff9bc0",
+      "symbol": "L",
+      "statLabel": "BEAM",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff2d73",
+        "#ff9bc0"
+      ]
+    },
+    "foundry_combo": {
+      "id": "lazer",
+      "label": "LAZER",
+      "description": "rotating damage beam",
+      "audioEvents": [
+        "race-laser-hit"
+      ]
+    },
+    "arena_classic": {
+      "id": "lazer",
+      "name": "LAZER",
+      "color": "#ff325d",
+      "accent": "#ffc1cf",
+      "ability": "LAZER",
+      "power": "WALL-TO-WALL LASER · 2 DAMAGE/SEC",
+      "statLabel": "LASERS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "wall-hazard",
+        "spawn": "bounce",
+        "hazard": "laser",
+        "damage": 0,
+        "dps": 2,
+        "tickInterval": 1,
+        "lineWidth": 8,
+        "hitWidth": 8,
+        "lineColor": "#ff325d",
+        "permanent": true
+      }
+    },
+    "arena_race": {
+      "id": "lazer",
+      "name": "LAZER",
+      "color": "#ff2d73",
+      "accent": "#ff9bc0",
+      "symbol": "L",
+      "statLabel": "BEAM",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff2d73",
+        "#ff9bc0"
+      ]
+    },
+    "arena_combo": {
+      "id": "lazer",
+      "label": "LAZER",
+      "description": "rotating damage beam",
+      "audioEvents": [
+        "race-laser-hit"
+      ]
+    }
+  },
+  "charger": {
+    "foundry_classic": {
+      "id": "charger",
+      "name": "CHARGER",
+      "color": "#f18b20",
+      "accent": "#ffe0ad",
+      "ability": "CHARGER",
+      "power": "CHARGE / TELEPORT SLAM · 5 DAMAGE",
+      "statLabel": "CHARGES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "charger",
+        "interval": 5,
+        "damage": 5,
+        "chargeDuration": 0.75,
+        "teleportDuration": 0.35
+      }
+    },
+    "foundry_race": {
+      "id": "charger",
+      "name": "CHARGER",
+      "color": "#0b5d32",
+      "accent": "#5dff9a",
+      "symbol": "C",
+      "statLabel": "CHARGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#0b5d32",
+        "#5dff9a"
+      ]
+    },
+    "arena_classic": {
+      "id": "charger",
+      "name": "CHARGER",
+      "color": "#f18b20",
+      "accent": "#ffe0ad",
+      "ability": "CHARGER",
+      "power": "CHARGE / TELEPORT SLAM · 5 DAMAGE",
+      "statLabel": "CHARGES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "charger",
+        "interval": 5,
+        "damage": 5,
+        "chargeDuration": 0.75,
+        "teleportDuration": 0.35
+      }
+    },
+    "arena_race": {
+      "id": "charger",
+      "name": "CHARGER",
+      "color": "#0b5d32",
+      "accent": "#5dff9a",
+      "symbol": "C",
+      "statLabel": "CHARGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#0b5d32",
+        "#5dff9a"
+      ]
+    }
+  },
+  "parasites": {
+    "foundry_classic": {
+      "id": "parasites",
+      "name": "PARASITES",
+      "color": "#778d3d",
+      "accent": "#d6e8a6",
+      "ability": "PARASITES",
+      "power": "STATIONARY PHYSICAL LATCH · 2 DAMAGE/SEC",
+      "statLabel": "LATCHES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "parasite",
+        "interval": 4,
+        "dps": 2,
+        "tickInterval": 1
+      }
+    },
+    "arena_classic": {
+      "id": "parasites",
+      "name": "PARASITES",
+      "color": "#778d3d",
+      "accent": "#d6e8a6",
+      "ability": "PARASITES",
+      "power": "STATIONARY PHYSICAL LATCH · 2 DAMAGE/SEC",
+      "statLabel": "LATCHES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "parasite",
+        "interval": 4,
+        "dps": 2,
+        "tickInterval": 1
+      }
+    }
+  },
+  "grappler": {
+    "foundry_classic": {
+      "id": "grappler",
+      "name": "GRAPPLER",
+      "color": "#78523c",
+      "accent": "#e5c5ae",
+      "ability": "GRAPPLER",
+      "power": "5 WEAPON + 5 COLLISION DAMAGE",
+      "statLabel": "HOOKS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 5,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 3,
+        "damage": 5,
+        "projectileSpeed": 500,
+        "count": 1
+      }
+    },
+    "foundry_race": {
+      "id": "grappler",
+      "name": "GRAPPLER",
+      "color": "#0f766e",
+      "accent": "#99f6e4",
+      "symbol": "G",
+      "statLabel": "GRAPPLE DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#0f766e",
+        "#99f6e4"
+      ]
+    },
+    "arena_classic": {
+      "id": "grappler",
+      "name": "GRAPPLER",
+      "color": "#78523c",
+      "accent": "#e5c5ae",
+      "ability": "GRAPPLER",
+      "power": "5 WEAPON + 5 COLLISION DAMAGE",
+      "statLabel": "HOOKS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 5,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 3,
+        "damage": 5,
+        "projectileSpeed": 500,
+        "count": 1
+      }
+    },
+    "arena_race": {
+      "id": "grappler",
+      "name": "GRAPPLER",
+      "color": "#0f766e",
+      "accent": "#99f6e4",
+      "symbol": "G",
+      "statLabel": "GRAPPLE DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#0f766e",
+        "#99f6e4"
+      ]
+    }
+  },
+  "train": {
+    "foundry_classic": {
+      "id": "train",
+      "name": "TRAIN",
+      "color": "#3e4c58",
+      "accent": "#d6a63f",
+      "ability": "TRAIN",
+      "power": "TRAIN AFTER THREE WALL BOUNCES · 10 DAMAGE",
+      "statLabel": "TRACKS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "train",
+        "damage": 10
+      }
+    },
+    "arena_classic": {
+      "id": "train",
+      "name": "TRAIN",
+      "color": "#3e4c58",
+      "accent": "#d6a63f",
+      "ability": "TRAIN",
+      "power": "TRAIN AFTER THREE WALL BOUNCES · 10 DAMAGE",
+      "statLabel": "TRACKS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "train",
+        "damage": 10
+      }
+    }
+  },
+  "frost-ball": {
+    "foundry_classic": {
+      "id": "frost-ball",
+      "name": "SNOWBALL",
+      "color": "#eafcff",
+      "accent": "#70d9ff",
+      "ability": "SNOWBALL",
+      "power": "FADING FROST TRAIL · -3 ON ENTRY · FREEZES ORBS",
+      "statLabel": "FROST",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "frost",
+        "interval": 0.25,
+        "duration": 4,
+        "damage": 3,
+        "dps": 0,
+        "tickInterval": 0,
+        "fadeDelay": 3,
+        "fadeDuration": 1,
+        "slowFactor": 0.5,
+        "cooldownScale": 2,
+        "freeze": true
+      }
+    },
+    "arena_classic": {
+      "id": "frost-ball",
+      "name": "SNOWBALL",
+      "color": "#eafcff",
+      "accent": "#70d9ff",
+      "ability": "SNOWBALL",
+      "power": "AVALANCHE EVERY THREE WALL BOUNCES · RICOCHETING ICE SHARDS",
+      "statLabel": "AVALANCHE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "avalanche",
+        "bounces": 3,
+        "damage": 4
+      }
+    }
+  },
+  "jackpot": {
+    "foundry_classic": {
+      "id": "jackpot",
+      "name": "JACKPOT",
+      "color": "#e0b51a",
+      "accent": "#fff0a0",
+      "ability": "JACKPOT",
+      "power": "SEEDED SPIN · 100+ GUARANTEED BY SPIN 7",
+      "statLabel": "SPINS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {
+        "kind": "jackpot",
+        "interval": 4
+      }
+    },
+    "foundry_race": {
+      "id": "jackpot",
+      "name": "JACKPOT",
+      "color": "#ffd400",
+      "accent": "#ff3b30",
+      "symbol": "",
+      "statLabel": "SLOT MACHINE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd400",
+        "#ff3b30"
+      ]
+    },
+    "arena_classic": {
+      "id": "jackpot",
+      "name": "JACKPOT",
+      "color": "#e0b51a",
+      "accent": "#fff0a0",
+      "ability": "JACKPOT",
+      "power": "SEEDED SPIN · 100+ GUARANTEED BY SPIN 7",
+      "statLabel": "SPINS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "jackpot",
+        "interval": 4
+      }
+    },
+    "arena_race": {
+      "id": "jackpot",
+      "name": "JACKPOT",
+      "color": "#ffd400",
+      "accent": "#ff3b30",
+      "symbol": "",
+      "statLabel": "SLOT MACHINE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd400",
+        "#ff3b30"
+      ]
+    }
+  },
+  "boxer": {
+    "foundry_classic": {
+      "id": "boxer",
+      "name": "BOXER",
+      "color": "#c83a32",
+      "accent": "#ffd0ca",
+      "ability": "BOXER",
+      "power": "DIRECT SEEK · RETRACT / EXTEND / IMPACT / RECOVER",
+      "statLabel": "PUNCHES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "boxer",
+        "interval": 1.5,
+        "damage": 5,
+        "phaseDurations": {
+          "retract": 0.12,
+          "extend": 0.16,
+          "impact": 0.1,
+          "recover": 0.18
+        }
+      }
+    },
+    "arena_classic": {
+      "id": "boxer",
+      "name": "BOXER",
+      "color": "#c83a32",
+      "accent": "#ffd0ca",
+      "ability": "BOXER",
+      "power": "DIRECT SEEK · RETRACT / EXTEND / IMPACT / RECOVER",
+      "statLabel": "PUNCHES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "boxer",
+        "interval": 1.5,
+        "damage": 5,
+        "phaseDurations": {
+          "retract": 0.12,
+          "extend": 0.16,
+          "impact": 0.1,
+          "recover": 0.18
+        }
+      }
+    }
+  },
+  "artist": {
+    "foundry_classic": {
+      "id": "artist",
+      "name": "ARTIST",
+      "color": "#e870ba",
+      "accent": "#fff0fa",
+      "ability": "ARTIST",
+      "power": "SUMMONS MONSTER, FAIRY, OR SOLDIER",
+      "statLabel": "PAINTINGS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "artist",
+        "interval": 5
+      }
+    },
+    "arena_classic": {
+      "id": "artist",
+      "name": "ARTIST",
+      "color": "#e870ba",
+      "accent": "#fff0fa",
+      "ability": "ARTIST",
+      "power": "SUMMONS MONSTER, FAIRY, OR SOLDIER",
+      "statLabel": "PAINTINGS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "artist",
+        "interval": 5
+      }
+    }
+  },
+  "monster": {
+    "foundry_classic": {
+      "id": "monster",
+      "name": "MONSTER",
+      "color": "#397f4b",
+      "accent": "#9fd3a9",
+      "ability": "MONSTER",
+      "power": "MONSTER FISTS · 5 DAMAGE",
+      "statLabel": "PUNCHES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "classicAbility": {
+        "kind": "boxer",
+        "interval": 1.5,
+        "damage": 5,
+        "phaseDurations": {
+          "retract": 0.12,
+          "extend": 0.16,
+          "impact": 0.1,
+          "recover": 0.18
+        }
+      }
+    },
+    "arena_classic": {
+      "id": "monster",
+      "name": "MONSTER",
+      "color": "#397f4b",
+      "accent": "#9fd3a9",
+      "ability": "MONSTER",
+      "power": "MONSTER FISTS · 5 DAMAGE",
+      "statLabel": "PUNCHES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 1,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "boxer",
+        "interval": 1.5,
+        "damage": 5,
+        "phaseDurations": {
+          "retract": 0.12,
+          "extend": 0.16,
+          "impact": 0.1,
+          "recover": 0.18
+        }
+      }
+    }
+  },
+  "fairy": {
+    "foundry_classic": {
+      "id": "fairy",
+      "name": "FAIRY",
+      "color": "#e594ff",
+      "accent": "#fff0ff",
+      "ability": "FAIRY",
+      "power": "TRACKING WAND MAGIC",
+      "statLabel": "MAGIC",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2,
+        "damage": 3,
+        "projectileSpeed": 440,
+        "count": 1
+      }
+    },
+    "arena_classic": {
+      "id": "fairy",
+      "name": "FAIRY",
+      "color": "#e594ff",
+      "accent": "#fff0ff",
+      "ability": "FAIRY",
+      "power": "TRACKING WAND MAGIC",
+      "statLabel": "MAGIC",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "gun",
+        "interval": 2,
+        "damage": 3,
+        "projectileSpeed": 440,
+        "count": 1
+      }
+    }
+  },
+  "commander": {
+    "foundry_classic": {
+      "id": "commander",
+      "name": "COMMANDER",
+      "color": "#36527f",
+      "accent": "#d6e5ff",
+      "ability": "COMMANDER",
+      "power": "TRACKING DRONES · 2/5 DAMAGE RAIN",
+      "statLabel": "DRONES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "classicAbility": {
+        "kind": "commander",
+        "interval": 2
+      }
+    },
+    "foundry_race": {
+      "id": "commander",
+      "name": "COMMANDER",
+      "color": "#243b7a",
+      "accent": "#ffd24a",
+      "symbol": "",
+      "statLabel": "DRONES",
+      "duplicateEvery": 0,
+      "palette": [
+        "#243b7a",
+        "#ffd24a"
+      ]
+    },
+    "arena_classic": {
+      "id": "commander",
+      "name": "COMMANDER",
+      "color": "#36527f",
+      "accent": "#d6e5ff",
+      "ability": "COMMANDER",
+      "power": "TRACKING DRONES · 2/5 DAMAGE RAIN",
+      "statLabel": "DRONES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 100,
+      "classicAbility": {
+        "kind": "commander",
+        "interval": 2
+      }
+    },
+    "arena_race": {
+      "id": "commander",
+      "name": "COMMANDER",
+      "color": "#243b7a",
+      "accent": "#ffd24a",
+      "symbol": "",
+      "statLabel": "DRONES",
+      "duplicateEvery": 0,
+      "palette": [
+        "#243b7a",
+        "#ffd24a"
+      ]
+    }
+  },
+  "speed": {
+    "foundry_race": {
+      "id": "speed",
+      "name": "SPEEDSTER",
+      "color": "#168cff",
+      "accent": "#8ef0ff",
+      "symbol": "S",
+      "statLabel": "SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#168cff",
+        "#8ef0ff"
+      ]
+    },
+    "foundry_combo": {
+      "id": "speed",
+      "label": "SPEEDSTER",
+      "description": "+speed ramp",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    },
+    "arena_race": {
+      "id": "speed",
+      "name": "SPEEDSTER",
+      "color": "#168cff",
+      "accent": "#8ef0ff",
+      "symbol": "S",
+      "statLabel": "SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#168cff",
+        "#8ef0ff"
+      ]
+    },
+    "arena_combo": {
+      "id": "speed",
+      "label": "SPEEDSTER",
+      "description": "+speed ramp",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    }
+  },
+  "drill": {
+    "foundry_race": {
+      "id": "drill",
+      "name": "DRILL",
+      "color": "#35e866",
+      "accent": "#0f7a31",
+      "symbol": "DR",
+      "statLabel": "DRAG",
+      "duplicateEvery": 3,
+      "palette": [
+        "#35e866",
+        "#0f7a31"
+      ]
+    },
+    "foundry_combo": {
+      "id": "drill",
+      "label": "DRILL",
+      "description": "piercing drill projectiles",
+      "audioEvents": [
+        "race-drill"
+      ]
+    },
+    "arena_race": {
+      "id": "drill",
+      "name": "DRILL",
+      "color": "#35e866",
+      "accent": "#0f7a31",
+      "symbol": "DR",
+      "statLabel": "DRAG",
+      "duplicateEvery": 3,
+      "palette": [
+        "#35e866",
+        "#0f7a31"
+      ]
+    },
+    "arena_combo": {
+      "id": "drill",
+      "label": "DRILL",
+      "description": "piercing drill projectiles",
+      "audioEvents": [
+        "race-drill"
+      ]
+    }
+  },
+  "x-squared": {
+    "foundry_race": {
+      "id": "x-squared",
+      "name": "X²",
+      "color": "#ff3654",
+      "accent": "#ffe26b",
+      "symbol": "X²",
+      "statLabel": "SQUARE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3654",
+        "#ffe26b"
+      ]
+    },
+    "arena_race": {
+      "id": "x-squared",
+      "name": "X²",
+      "color": "#ff3654",
+      "accent": "#ffe26b",
+      "symbol": "X²",
+      "statLabel": "SQUARE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3654",
+        "#ffe26b"
+      ]
+    }
+  },
+  "fibonacci": {
+    "foundry_race": {
+      "id": "fibonacci",
+      "name": "FIBONACCI",
+      "color": "#25ed73",
+      "accent": "#d8ff5c",
+      "symbol": "F",
+      "statLabel": "FIB",
+      "duplicateEvery": 0,
+      "palette": [
+        "#25ed73",
+        "#d8ff5c"
+      ]
+    },
+    "foundry_combo": {
+      "id": "fibonacci",
+      "label": "FIBONACCI",
+      "description": "Fibonacci damage",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    },
+    "arena_race": {
+      "id": "fibonacci",
+      "name": "FIBONACCI",
+      "color": "#25ed73",
+      "accent": "#d8ff5c",
+      "symbol": "F",
+      "statLabel": "FIB",
+      "duplicateEvery": 0,
+      "palette": [
+        "#25ed73",
+        "#d8ff5c"
+      ]
+    },
+    "arena_combo": {
+      "id": "fibonacci",
+      "label": "FIBONACCI",
+      "description": "Fibonacci damage",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    }
+  },
+  "sylvester": {
+    "foundry_race": {
+      "id": "sylvester",
+      "name": "SYLVESTER",
+      "color": "#74111c",
+      "accent": "#ff7a86",
+      "symbol": "sₙ₊₁",
+      "statLabel": "SYLVESTER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#74111c",
+        "#ff7a86"
+      ]
+    },
+    "arena_race": {
+      "id": "sylvester",
+      "name": "SYLVESTER",
+      "color": "#74111c",
+      "accent": "#ff7a86",
+      "symbol": "sₙ₊₁",
+      "statLabel": "SYLVESTER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#74111c",
+        "#ff7a86"
+      ]
+    }
+  },
+  "lucas": {
+    "foundry_race": {
+      "id": "lucas",
+      "name": "LUCAS SEQUENCE",
+      "color": "#14532d",
+      "accent": "#86efac",
+      "symbol": "Lₙ",
+      "statLabel": "LUCAS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#14532d",
+        "#86efac"
+      ]
+    },
+    "arena_race": {
+      "id": "lucas",
+      "name": "LUCAS SEQUENCE",
+      "color": "#14532d",
+      "accent": "#86efac",
+      "symbol": "Lₙ",
+      "statLabel": "LUCAS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#14532d",
+        "#86efac"
+      ]
+    }
+  },
+  "tetration": {
+    "foundry_race": {
+      "id": "tetration",
+      "name": "TETRATION",
+      "color": "#5d2b82",
+      "accent": "#e7c6ff",
+      "symbol": "a^^b",
+      "statLabel": "TETRATION",
+      "duplicateEvery": 0,
+      "palette": [
+        "#5d2b82",
+        "#e7c6ff"
+      ]
+    },
+    "arena_race": {
+      "id": "tetration",
+      "name": "TETRATION",
+      "color": "#5d2b82",
+      "accent": "#e7c6ff",
+      "symbol": "a^^b",
+      "statLabel": "TETRATION",
+      "duplicateEvery": 0,
+      "palette": [
+        "#5d2b82",
+        "#e7c6ff"
+      ]
+    }
+  },
+  "professor": {
+    "foundry_race": {
+      "id": "professor",
+      "name": "PROFESSOR",
+      "color": "#f0f0f0",
+      "accent": "#ffd21a",
+      "symbol": "P",
+      "statLabel": "MATH FORM",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f0f0f0",
+        "#ffd21a"
+      ]
+    },
+    "arena_race": {
+      "id": "professor",
+      "name": "PROFESSOR",
+      "color": "#f0f0f0",
+      "accent": "#ffd21a",
+      "symbol": "P",
+      "statLabel": "MATH FORM",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f0f0f0",
+        "#ffd21a"
+      ]
+    }
+  },
+  "trifecta": {
+    "foundry_race": {
+      "id": "trifecta",
+      "name": "TRIFECTA",
+      "color": "#f59e0b",
+      "accent": "#fff3a3",
+      "symbol": "△",
+      "statLabel": "SHOCKWAVE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f59e0b",
+        "#fff3a3"
+      ]
+    },
+    "arena_race": {
+      "id": "trifecta",
+      "name": "TRIFECTA",
+      "color": "#f59e0b",
+      "accent": "#fff3a3",
+      "symbol": "△",
+      "statLabel": "SHOCKWAVE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f59e0b",
+        "#fff3a3"
+      ]
+    }
+  },
+  "gravitator": {
+    "foundry_race": {
+      "id": "gravitator",
+      "name": "GRAVITATOR",
+      "color": "#4c1d95",
+      "accent": "#c4b5fd",
+      "symbol": "G",
+      "statLabel": "GRAVITY PULL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#4c1d95",
+        "#c4b5fd"
+      ]
+    },
+    "arena_race": {
+      "id": "gravitator",
+      "name": "GRAVITATOR",
+      "color": "#4c1d95",
+      "accent": "#c4b5fd",
+      "symbol": "G",
+      "statLabel": "GRAVITY PULL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#4c1d95",
+        "#c4b5fd"
+      ]
+    }
+  },
+  "grower": {
+    "foundry_race": {
+      "id": "grower",
+      "name": "GROWER",
+      "color": "#a7f52f",
+      "accent": "#eaff94",
+      "symbol": "G",
+      "statLabel": "SIZE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a7f52f",
+        "#eaff94"
+      ]
+    },
+    "foundry_combo": {
+      "id": "grower",
+      "label": "GROWER",
+      "description": "size ramp",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    },
+    "arena_race": {
+      "id": "grower",
+      "name": "GROWER",
+      "color": "#a7f52f",
+      "accent": "#eaff94",
+      "symbol": "G",
+      "statLabel": "SIZE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a7f52f",
+        "#eaff94"
+      ]
+    },
+    "arena_combo": {
+      "id": "grower",
+      "label": "GROWER",
+      "description": "size ramp",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    }
+  },
+  "sticky": {
+    "foundry_race": {
+      "id": "sticky",
+      "name": "STICKY",
+      "color": "#ff8b20",
+      "accent": "#ffe092",
+      "symbol": "ST",
+      "statLabel": "STICK",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff8b20",
+        "#ffe092"
+      ]
+    },
+    "foundry_combo": {
+      "id": "sticky",
+      "label": "STICKY",
+      "description": "timed ground damage",
+      "audioEvents": [
+        "race-sticky-tick"
+      ]
+    },
+    "arena_race": {
+      "id": "sticky",
+      "name": "STICKY",
+      "color": "#ff8b20",
+      "accent": "#ffe092",
+      "symbol": "ST",
+      "statLabel": "STICK",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff8b20",
+        "#ffe092"
+      ]
+    },
+    "arena_combo": {
+      "id": "sticky",
+      "label": "STICKY",
+      "description": "timed ground damage",
+      "audioEvents": [
+        "race-sticky-tick"
+      ]
+    }
+  },
+  "super-slammy": {
+    "foundry_race": {
+      "id": "super-slammy",
+      "name": "SUPER SLAMMY",
+      "color": "#7f1d1d",
+      "accent": "#f87171",
+      "symbol": "SS",
+      "statLabel": "SLAM +5 DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7f1d1d",
+        "#f87171"
+      ]
+    },
+    "arena_race": {
+      "id": "super-slammy",
+      "name": "SUPER SLAMMY",
+      "color": "#7f1d1d",
+      "accent": "#f87171",
+      "symbol": "SS",
+      "statLabel": "SLAM +5 DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7f1d1d",
+        "#f87171"
+      ]
+    }
+  },
+  "piercer": {
+    "foundry_race": {
+      "id": "piercer",
+      "name": "PIERCER",
+      "color": "#374151",
+      "accent": "#d1d5db",
+      "symbol": "P",
+      "statLabel": "PIERCE ALL LAYERS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#374151",
+        "#d1d5db"
+      ]
+    },
+    "arena_race": {
+      "id": "piercer",
+      "name": "PIERCER",
+      "color": "#374151",
+      "accent": "#d1d5db",
+      "symbol": "P",
+      "statLabel": "PIERCE ALL LAYERS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#374151",
+        "#d1d5db"
+      ]
+    }
+  },
+  "antimatter-bomb": {
+    "foundry_race": {
+      "id": "antimatter-bomb",
+      "name": "ANTIMATTER BOMB",
+      "color": "#17131f",
+      "accent": "#ff5d8f",
+      "symbol": "A",
+      "statLabel": "15S → 5S DETONATION",
+      "duplicateEvery": 0,
+      "palette": [
+        "#17131f",
+        "#ff5d8f"
+      ]
+    },
+    "arena_race": {
+      "id": "antimatter-bomb",
+      "name": "ANTIMATTER BOMB",
+      "color": "#17131f",
+      "accent": "#ff5d8f",
+      "symbol": "A",
+      "statLabel": "15S → 5S DETONATION",
+      "duplicateEvery": 0,
+      "palette": [
+        "#17131f",
+        "#ff5d8f"
+      ]
+    }
+  },
+  "time-bomb": {
+    "foundry_race": {
+      "id": "time-bomb",
+      "name": "TIME BOMB",
+      "color": "#17202b",
+      "accent": "#ffcf5a",
+      "symbol": "◷",
+      "statLabel": "MIDNIGHT FREEZE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#17202b",
+        "#ffcf5a"
+      ]
+    },
+    "arena_race": {
+      "id": "time-bomb",
+      "name": "TIME BOMB",
+      "color": "#17202b",
+      "accent": "#ffcf5a",
+      "symbol": "◷",
+      "statLabel": "MIDNIGHT FREEZE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#17202b",
+        "#ffcf5a"
+      ]
+    }
+  },
+  "reality-bomb": {
+    "foundry_race": {
+      "id": "reality-bomb",
+      "name": "REALITY BOMB",
+      "color": "#8f1426",
+      "accent": "#ff9b9b",
+      "symbol": "R",
+      "statLabel": "REALITY SHIFT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8f1426",
+        "#ff9b9b"
+      ]
+    },
+    "arena_race": {
+      "id": "reality-bomb",
+      "name": "REALITY BOMB",
+      "color": "#8f1426",
+      "accent": "#ff9b9b",
+      "symbol": "R",
+      "statLabel": "REALITY SHIFT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8f1426",
+        "#ff9b9b"
+      ]
+    }
+  },
+  "tsar-bomb": {
+    "foundry_race": {
+      "id": "tsar-bomb",
+      "name": "TSAR BOMB",
+      "color": "#090909",
+      "accent": "#ff3b30",
+      "symbol": "☢",
+      "statLabel": "90S + REACTOR",
+      "duplicateEvery": 0,
+      "palette": [
+        "#090909",
+        "#ff3b30"
+      ]
+    },
+    "arena_race": {
+      "id": "tsar-bomb",
+      "name": "TSAR BOMB",
+      "color": "#090909",
+      "accent": "#ff3b30",
+      "symbol": "☢",
+      "statLabel": "90S + REACTOR",
+      "duplicateEvery": 0,
+      "palette": [
+        "#090909",
+        "#ff3b30"
+      ]
+    }
+  },
+  "all-in-one": {
+    "foundry_race": {
+      "id": "all-in-one",
+      "name": "ALL IN ONE",
+      "color": "#080808",
+      "accent": "#ffffff",
+      "symbol": "∞",
+      "statLabel": "ALL ABILITIES",
+      "duplicateEvery": 0,
+      "palette": [
+        "#080808",
+        "#ffffff"
+      ]
+    },
+    "arena_race": {
+      "id": "all-in-one",
+      "name": "ALL IN ONE",
+      "color": "#080808",
+      "accent": "#ffffff",
+      "symbol": "∞",
+      "statLabel": "ALL ABILITIES",
+      "duplicateEvery": 0,
+      "palette": [
+        "#080808",
+        "#ffffff"
+      ]
+    }
+  },
+  "breaker": {
+    "foundry_race": {
+      "id": "breaker",
+      "name": "BREAKER",
+      "color": "#8f1d2c",
+      "accent": "#ff7183",
+      "symbol": "!",
+      "statLabel": "CRIT CHANCE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8f1d2c",
+        "#ff7183"
+      ]
+    },
+    "arena_race": {
+      "id": "breaker",
+      "name": "BREAKER",
+      "color": "#8f1d2c",
+      "accent": "#ff7183",
+      "symbol": "!",
+      "statLabel": "CRIT CHANCE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8f1d2c",
+        "#ff7183"
+      ]
+    }
+  },
+  "square-root": {
+    "foundry_race": {
+      "id": "square-root",
+      "name": "SQUARE ROOT",
+      "color": "#ffffff",
+      "accent": "#222222",
+      "symbol": "√",
+      "statLabel": "ROOT DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffffff",
+        "#222222"
+      ]
+    },
+    "arena_race": {
+      "id": "square-root",
+      "name": "SQUARE ROOT",
+      "color": "#ffffff",
+      "accent": "#222222",
+      "symbol": "√",
+      "statLabel": "ROOT DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffffff",
+        "#222222"
+      ]
+    }
+  },
+  "progressive": {
+    "foundry_race": {
+      "id": "progressive",
+      "name": "PROGRESSIVE",
+      "color": "#2367c8",
+      "accent": "#9fd4ff",
+      "symbol": "P",
+      "statLabel": "DAMAGE TIMER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#2367c8",
+        "#9fd4ff"
+      ]
+    },
+    "arena_race": {
+      "id": "progressive",
+      "name": "PROGRESSIVE",
+      "color": "#2367c8",
+      "accent": "#9fd4ff",
+      "symbol": "P",
+      "statLabel": "DAMAGE TIMER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#2367c8",
+        "#9fd4ff"
+      ]
+    }
+  },
+  "random": {
+    "foundry_race": {
+      "id": "random",
+      "name": "RANDOM",
+      "color": "#7c3aed",
+      "accent": "#f0abfc",
+      "symbol": "?",
+      "statLabel": "RANDOM DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7c3aed",
+        "#f0abfc"
+      ]
+    },
+    "arena_race": {
+      "id": "random",
+      "name": "RANDOM",
+      "color": "#7c3aed",
+      "accent": "#f0abfc",
+      "symbol": "?",
+      "statLabel": "RANDOM DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7c3aed",
+        "#f0abfc"
+      ]
+    }
+  },
+  "lag": {
+    "foundry_race": {
+      "id": "lag",
+      "name": "LAG",
+      "color": "#050805",
+      "accent": "#39ff14",
+      "symbol": "L",
+      "statLabel": "GLITCH",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050805",
+        "#39ff14"
+      ]
+    },
+    "arena_race": {
+      "id": "lag",
+      "name": "LAG",
+      "color": "#050805",
+      "accent": "#39ff14",
+      "symbol": "L",
+      "statLabel": "GLITCH",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050805",
+        "#39ff14"
+      ]
+    }
+  },
+  "twins": {
+    "foundry_race": {
+      "id": "twins",
+      "name": "TWINS",
+      "color": "#168cff",
+      "accent": "#8ef0ff",
+      "symbol": "2",
+      "statLabel": "TWIN DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#168cff",
+        "#8ef0ff"
+      ]
+    },
+    "arena_race": {
+      "id": "twins",
+      "name": "TWINS",
+      "color": "#168cff",
+      "accent": "#8ef0ff",
+      "symbol": "2",
+      "statLabel": "TWIN DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#168cff",
+        "#8ef0ff"
+      ]
+    }
+  },
+  "scissor": {
+    "foundry_race": {
+      "id": "scissor",
+      "name": "SCISSOR",
+      "color": "#7d8793",
+      "accent": "#e9eef5",
+      "symbol": "✂",
+      "statLabel": "SPLIT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7d8793",
+        "#e9eef5"
+      ]
+    },
+    "arena_race": {
+      "id": "scissor",
+      "name": "SCISSOR",
+      "color": "#7d8793",
+      "accent": "#e9eef5",
+      "symbol": "✂",
+      "statLabel": "SPLIT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7d8793",
+        "#e9eef5"
+      ]
+    }
+  },
+  "whirlwind": {
+    "foundry_race": {
+      "id": "whirlwind",
+      "name": "WHIRLWIND",
+      "color": "#a7e8f2",
+      "accent": "#94a3b8",
+      "symbol": "W",
+      "statLabel": "WHIRL SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a7e8f2",
+        "#94a3b8"
+      ]
+    },
+    "arena_race": {
+      "id": "whirlwind",
+      "name": "WHIRLWIND",
+      "color": "#a7e8f2",
+      "accent": "#94a3b8",
+      "symbol": "W",
+      "statLabel": "WHIRL SPEED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a7e8f2",
+        "#94a3b8"
+      ]
+    }
+  },
+  "rgb": {
+    "foundry_race": {
+      "id": "rgb",
+      "name": "RGB",
+      "color": "#ff3b8d",
+      "accent": "#ffffff",
+      "symbol": "RGB",
+      "statLabel": "COLOR MODE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3b8d",
+        "#ffffff"
+      ]
+    },
+    "arena_race": {
+      "id": "rgb",
+      "name": "RGB",
+      "color": "#ff3b8d",
+      "accent": "#ffffff",
+      "symbol": "RGB",
+      "statLabel": "COLOR MODE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3b8d",
+        "#ffffff"
+      ]
+    }
+  },
+  "x-power": {
+    "foundry_race": {
+      "id": "x-power",
+      "name": "Xˣ",
+      "color": "#a64dff",
+      "accent": "#f1b6ff",
+      "symbol": "Xˣ",
+      "statLabel": "POWER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a64dff",
+        "#f1b6ff"
+      ]
+    },
+    "arena_race": {
+      "id": "x-power",
+      "name": "Xˣ",
+      "color": "#a64dff",
+      "accent": "#f1b6ff",
+      "symbol": "Xˣ",
+      "statLabel": "POWER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a64dff",
+        "#f1b6ff"
+      ]
+    }
+  },
+  "super-x-power": {
+    "foundry_race": {
+      "id": "super-x-power",
+      "name": "SUPER X^X",
+      "color": "#15151b",
+      "accent": "#b98cff",
+      "symbol": "Xˣ",
+      "statLabel": "SUPER POWER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#15151b",
+        "#b98cff"
+      ]
+    },
+    "arena_race": {
+      "id": "super-x-power",
+      "name": "SUPER X^X",
+      "color": "#15151b",
+      "accent": "#b98cff",
+      "symbol": "Xˣ",
+      "statLabel": "SUPER POWER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#15151b",
+        "#b98cff"
+      ]
+    }
+  },
+  "phi": {
+    "foundry_race": {
+      "id": "phi",
+      "name": "GOLDEN RATIO",
+      "color": "#ffd326",
+      "accent": "#fff39b",
+      "symbol": "φ",
+      "statLabel": "PHI",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd326",
+        "#fff39b"
+      ]
+    },
+    "arena_race": {
+      "id": "phi",
+      "name": "GOLDEN RATIO",
+      "color": "#ffd326",
+      "accent": "#fff39b",
+      "symbol": "φ",
+      "statLabel": "PHI",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd326",
+        "#fff39b"
+      ]
+    }
+  },
+  "factorial": {
+    "foundry_race": {
+      "id": "factorial",
+      "name": "FACTORIAL",
+      "color": "#ff6b35",
+      "accent": "#ffe2b8",
+      "symbol": "n!",
+      "statLabel": "FACTORIAL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff6b35",
+        "#ffe2b8"
+      ]
+    },
+    "arena_race": {
+      "id": "factorial",
+      "name": "FACTORIAL",
+      "color": "#ff6b35",
+      "accent": "#ffe2b8",
+      "symbol": "n!",
+      "statLabel": "FACTORIAL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff6b35",
+        "#ffe2b8"
+      ]
+    }
+  },
+  "prime": {
+    "foundry_race": {
+      "id": "prime",
+      "name": "PRIME",
+      "color": "#00b894",
+      "accent": "#b8ffe8",
+      "symbol": "P",
+      "statLabel": "PRIME HITS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00b894",
+        "#b8ffe8"
+      ]
+    },
+    "arena_race": {
+      "id": "prime",
+      "name": "PRIME",
+      "color": "#00b894",
+      "accent": "#b8ffe8",
+      "symbol": "P",
+      "statLabel": "PRIME HITS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00b894",
+        "#b8ffe8"
+      ]
+    }
+  },
+  "integral": {
+    "foundry_race": {
+      "id": "integral",
+      "name": "INTEGRAL",
+      "color": "#7b61ff",
+      "accent": "#d8d0ff",
+      "symbol": "∫",
+      "statLabel": "AREA",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7b61ff",
+        "#d8d0ff"
+      ]
+    },
+    "arena_race": {
+      "id": "integral",
+      "name": "INTEGRAL",
+      "color": "#7b61ff",
+      "accent": "#d8d0ff",
+      "symbol": "∫",
+      "statLabel": "AREA",
+      "duplicateEvery": 0,
+      "palette": [
+        "#7b61ff",
+        "#d8d0ff"
+      ]
+    }
+  },
+  "quadratic": {
+    "foundry_race": {
+      "id": "quadratic",
+      "name": "QUADRATIC",
+      "color": "#00b7ff",
+      "accent": "#b7f1ff",
+      "symbol": "x¹",
+      "statLabel": "EXPONENT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00b7ff",
+        "#b7f1ff"
+      ]
+    },
+    "arena_race": {
+      "id": "quadratic",
+      "name": "QUADRATIC",
+      "color": "#00b7ff",
+      "accent": "#b7f1ff",
+      "symbol": "x¹",
+      "statLabel": "EXPONENT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00b7ff",
+        "#b7f1ff"
+      ]
+    }
+  },
+  "pi": {
+    "foundry_race": {
+      "id": "pi",
+      "name": "PI",
+      "color": "#ff4f9a",
+      "accent": "#ffd2e6",
+      "symbol": "π",
+      "statLabel": "PI DIGIT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff4f9a",
+        "#ffd2e6"
+      ]
+    },
+    "arena_race": {
+      "id": "pi",
+      "name": "PI",
+      "color": "#ff4f9a",
+      "accent": "#ffd2e6",
+      "symbol": "π",
+      "statLabel": "PI DIGIT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff4f9a",
+        "#ffd2e6"
+      ]
+    }
+  },
+  "boomerang": {
+    "foundry_race": {
+      "id": "boomerang",
+      "name": "BOOMERANG",
+      "color": "#00c9ff",
+      "accent": "#fff06a",
+      "symbol": "",
+      "statLabel": "BOOMERANGS",
+      "duplicateEvery": 5,
+      "palette": [
+        "#00c9ff",
+        "#fff06a"
+      ]
+    },
+    "arena_race": {
+      "id": "boomerang",
+      "name": "BOOMERANG",
+      "color": "#00c9ff",
+      "accent": "#fff06a",
+      "symbol": "",
+      "statLabel": "BOOMERANGS",
+      "duplicateEvery": 5,
+      "palette": [
+        "#00c9ff",
+        "#fff06a"
+      ]
+    }
+  },
+  "magnet": {
+    "foundry_race": {
+      "id": "magnet",
+      "name": "MAGNET",
+      "color": "#ff3fa4",
+      "accent": "#7df9ff",
+      "symbol": "",
+      "statLabel": "PULL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3fa4",
+        "#7df9ff"
+      ]
+    },
+    "arena_race": {
+      "id": "magnet",
+      "name": "MAGNET",
+      "color": "#ff3fa4",
+      "accent": "#7df9ff",
+      "symbol": "",
+      "statLabel": "PULL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3fa4",
+        "#7df9ff"
+      ]
+    }
+  },
+  "mines": {
+    "foundry_race": {
+      "id": "mines",
+      "name": "SPLODEY",
+      "color": "#ff701f",
+      "accent": "#ffe45c",
+      "symbol": "",
+      "statLabel": "BOMBS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff701f",
+        "#ffe45c"
+      ]
+    },
+    "foundry_combo": {
+      "id": "mines",
+      "label": "SPLODEY",
+      "description": "ramping bomb volleys",
+      "audioEvents": [
+        "race-mine-drop",
+        "race-mine-explosion"
+      ]
+    },
+    "arena_race": {
+      "id": "mines",
+      "name": "SPLODEY",
+      "color": "#ff701f",
+      "accent": "#ffe45c",
+      "symbol": "",
+      "statLabel": "BOMBS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff701f",
+        "#ffe45c"
+      ]
+    },
+    "arena_combo": {
+      "id": "mines",
+      "label": "SPLODEY",
+      "description": "ramping bomb volleys",
+      "audioEvents": [
+        "race-mine-drop",
+        "race-mine-explosion"
+      ]
+    }
+  },
+  "gravity": {
+    "foundry_race": {
+      "id": "gravity",
+      "name": "GRAVITY",
+      "color": "#7d4dff",
+      "accent": "#9cf7ff",
+      "symbol": "",
+      "statLabel": "GRAVITY LEVEL",
+      "duplicateEvery": 1,
+      "palette": [
+        "#7d4dff",
+        "#9cf7ff"
+      ]
+    },
+    "foundry_combo": {
+      "id": "gravity",
+      "label": "GRAVITY",
+      "description": "increasing gravity",
+      "audioEvents": [
+        "race-gravity-change"
+      ]
+    },
+    "arena_race": {
+      "id": "gravity",
+      "name": "GRAVITY",
+      "color": "#7d4dff",
+      "accent": "#9cf7ff",
+      "symbol": "",
+      "statLabel": "GRAVITY LEVEL",
+      "duplicateEvery": 1,
+      "palette": [
+        "#7d4dff",
+        "#9cf7ff"
+      ]
+    },
+    "arena_combo": {
+      "id": "gravity",
+      "label": "GRAVITY",
+      "description": "increasing gravity",
+      "audioEvents": [
+        "race-gravity-change"
+      ]
+    }
+  },
+  "speed-impact": {
+    "foundry_race": {
+      "id": "speed-impact",
+      "name": "SLOW",
+      "color": "#8b949e",
+      "accent": "#d8dee4",
+      "symbol": "",
+      "statLabel": "IMPACT DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8b949e",
+        "#d8dee4"
+      ]
+    },
+    "arena_race": {
+      "id": "speed-impact",
+      "name": "SLOW",
+      "color": "#8b949e",
+      "accent": "#d8dee4",
+      "symbol": "",
+      "statLabel": "IMPACT DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8b949e",
+        "#d8dee4"
+      ]
+    }
+  },
+  "ricochet": {
+    "foundry_race": {
+      "id": "ricochet",
+      "name": "RICOCHET CANNON",
+      "color": "#19d3ff",
+      "accent": "#d8fbff",
+      "symbol": "",
+      "statLabel": "CANNON DAMAGE",
+      "duplicateEvery": 3,
+      "palette": [
+        "#19d3ff",
+        "#d8fbff"
+      ]
+    },
+    "arena_race": {
+      "id": "ricochet",
+      "name": "RICOCHET CANNON",
+      "color": "#19d3ff",
+      "accent": "#d8fbff",
+      "symbol": "",
+      "statLabel": "CANNON DAMAGE",
+      "duplicateEvery": 3,
+      "palette": [
+        "#19d3ff",
+        "#d8fbff"
+      ]
+    }
+  },
+  "roulette": {
+    "foundry_race": {
+      "id": "roulette",
+      "name": "ABSORBER",
+      "color": "#ff2aa6",
+      "accent": "#ffd1ed",
+      "symbol": "",
+      "statLabel": "ABSORBED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff2aa6",
+        "#ffd1ed"
+      ]
+    },
+    "arena_race": {
+      "id": "roulette",
+      "name": "ABSORBER",
+      "color": "#ff2aa6",
+      "accent": "#ffd1ed",
+      "symbol": "",
+      "statLabel": "ABSORBED",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff2aa6",
+        "#ffd1ed"
+      ]
+    }
+  },
+  "architect": {
+    "foundry_race": {
+      "id": "architect",
+      "name": "ARCHITECT",
+      "color": "#ffd21a",
+      "accent": "#334155",
+      "symbol": "",
+      "statLabel": "BUILDS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd21a",
+        "#334155"
+      ]
+    },
+    "arena_race": {
+      "id": "architect",
+      "name": "ARCHITECT",
+      "color": "#ffd21a",
+      "accent": "#334155",
+      "symbol": "",
+      "statLabel": "BUILDS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd21a",
+        "#334155"
+      ]
+    }
+  },
+  "sawblade": {
+    "foundry_race": {
+      "id": "sawblade",
+      "name": "SAWBLADE",
+      "color": "#ff9f1c",
+      "accent": "#fff0bd",
+      "symbol": "",
+      "statLabel": "SAWBLADE SHOTS",
+      "duplicateEvery": 4,
+      "palette": [
+        "#ff9f1c",
+        "#fff0bd"
+      ]
+    },
+    "arena_race": {
+      "id": "sawblade",
+      "name": "SAWBLADE",
+      "color": "#ff9f1c",
+      "accent": "#fff0bd",
+      "symbol": "",
+      "statLabel": "SAWBLADE SHOTS",
+      "duplicateEvery": 4,
+      "palette": [
+        "#ff9f1c",
+        "#fff0bd"
+      ]
+    }
+  },
+  "meteor": {
+    "foundry_race": {
+      "id": "meteor",
+      "name": "METEOR",
+      "color": "#191919",
+      "accent": "#ff4a1f",
+      "symbol": "",
+      "statLabel": "METEORS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#191919",
+        "#ff4a1f"
+      ]
+    },
+    "arena_race": {
+      "id": "meteor",
+      "name": "METEOR",
+      "color": "#191919",
+      "accent": "#ff4a1f",
+      "symbol": "",
+      "statLabel": "METEORS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#191919",
+        "#ff4a1f"
+      ]
+    }
+  },
+  "godzilla": {
+    "foundry_race": {
+      "id": "godzilla",
+      "name": "GODZILLA",
+      "color": "#171c22",
+      "accent": "#19c7ff",
+      "symbol": "",
+      "statLabel": "STOMP",
+      "duplicateEvery": 0,
+      "palette": [
+        "#171c22",
+        "#19c7ff"
+      ]
+    },
+    "arena_race": {
+      "id": "godzilla",
+      "name": "GODZILLA",
+      "color": "#171c22",
+      "accent": "#19c7ff",
+      "symbol": "",
+      "statLabel": "STOMP",
+      "duplicateEvery": 0,
+      "palette": [
+        "#171c22",
+        "#19c7ff"
+      ]
+    }
+  },
+  "centy": {
+    "foundry_race": {
+      "id": "centy",
+      "name": "CENTY",
+      "color": "#ffffff",
+      "accent": "#202020",
+      "symbol": "%",
+      "statLabel": "PERCENT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffffff",
+        "#202020"
+      ]
+    },
+    "arena_race": {
+      "id": "centy",
+      "name": "CENTY",
+      "color": "#ffffff",
+      "accent": "#202020",
+      "symbol": "%",
+      "statLabel": "PERCENT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffffff",
+        "#202020"
+      ]
+    }
+  },
+  "infinity": {
+    "foundry_race": {
+      "id": "infinity",
+      "name": "INFINITY",
+      "color": "#050505",
+      "accent": "#ffffff",
+      "symbol": "∞",
+      "statLabel": "DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050505",
+        "#ffffff"
+      ]
+    },
+    "arena_race": {
+      "id": "infinity",
+      "name": "INFINITY",
+      "color": "#050505",
+      "accent": "#ffffff",
+      "symbol": "∞",
+      "statLabel": "DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050505",
+        "#ffffff"
+      ]
+    }
+  },
+  "bouncer": {
+    "foundry_race": {
+      "id": "bouncer",
+      "name": "BOUNCER",
+      "color": "#ff4fb8",
+      "accent": "#ffd1eb",
+      "symbol": "B",
+      "statLabel": "MINI ORBS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff4fb8",
+        "#ffd1eb"
+      ]
+    },
+    "arena_race": {
+      "id": "bouncer",
+      "name": "BOUNCER",
+      "color": "#ff4fb8",
+      "accent": "#ffd1eb",
+      "symbol": "B",
+      "statLabel": "MINI ORBS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff4fb8",
+        "#ffd1eb"
+      ]
+    }
+  },
+  "purple-sun": {
+    "foundry_race": {
+      "id": "purple-sun",
+      "name": "PURPLE SUN",
+      "color": "#a855f7",
+      "accent": "#f0abfc",
+      "symbol": "",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a855f7",
+        "#f0abfc"
+      ]
+    },
+    "arena_race": {
+      "id": "purple-sun",
+      "name": "PURPLE SUN",
+      "color": "#a855f7",
+      "accent": "#f0abfc",
+      "symbol": "",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#a855f7",
+        "#f0abfc"
+      ]
+    }
+  },
+  "phase-three-sun": {
+    "foundry_race": {
+      "id": "phase-three-sun",
+      "name": "THE SUN",
+      "color": "#d8a800",
+      "accent": "#fff36b",
+      "symbol": "III",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#d8a800",
+        "#fff36b"
+      ]
+    },
+    "arena_race": {
+      "id": "phase-three-sun",
+      "name": "THE SUN",
+      "color": "#d8a800",
+      "accent": "#fff36b",
+      "symbol": "III",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#d8a800",
+        "#fff36b"
+      ]
+    }
+  },
+  "phase-two-sun": {
+    "foundry_race": {
+      "id": "phase-two-sun",
+      "name": "PHASE TWO SUN",
+      "color": "#f97316",
+      "accent": "#ffd166",
+      "symbol": "II",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f97316",
+        "#ffd166"
+      ]
+    },
+    "arena_race": {
+      "id": "phase-two-sun",
+      "name": "PHASE TWO SUN",
+      "color": "#f97316",
+      "accent": "#ffd166",
+      "symbol": "II",
+      "statLabel": "POWER LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f97316",
+        "#ffd166"
+      ]
+    }
+  },
+  "cubed": {
+    "foundry_race": {
+      "id": "cubed",
+      "name": "CUBED",
+      "color": "#8854ff",
+      "accent": "#dac7ff",
+      "symbol": "x³",
+      "statLabel": "CUBE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8854ff",
+        "#dac7ff"
+      ]
+    },
+    "arena_race": {
+      "id": "cubed",
+      "name": "CUBED",
+      "color": "#8854ff",
+      "accent": "#dac7ff",
+      "symbol": "x³",
+      "statLabel": "CUBE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#8854ff",
+        "#dac7ff"
+      ]
+    }
+  },
+  "double": {
+    "foundry_race": {
+      "id": "double",
+      "name": "DOUBLE",
+      "color": "#00a8ff",
+      "accent": "#b8ebff",
+      "symbol": "×2",
+      "statLabel": "DOUBLE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00a8ff",
+        "#b8ebff"
+      ]
+    },
+    "arena_race": {
+      "id": "double",
+      "name": "DOUBLE",
+      "color": "#00a8ff",
+      "accent": "#b8ebff",
+      "symbol": "×2",
+      "statLabel": "DOUBLE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#00a8ff",
+        "#b8ebff"
+      ]
+    }
+  },
+  "tripler": {
+    "foundry_race": {
+      "id": "tripler",
+      "name": "TRIPLER",
+      "color": "#ff8a00",
+      "accent": "#ffe0a6",
+      "symbol": "×3",
+      "statLabel": "TRIPLE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff8a00",
+        "#ffe0a6"
+      ]
+    },
+    "foundry_combo": {
+      "id": "tripler",
+      "label": "TRIPLER",
+      "description": "triples damage every bounce",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    },
+    "arena_race": {
+      "id": "tripler",
+      "name": "TRIPLER",
+      "color": "#ff8a00",
+      "accent": "#ffe0a6",
+      "symbol": "×3",
+      "statLabel": "TRIPLE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff8a00",
+        "#ffe0a6"
+      ]
+    },
+    "arena_combo": {
+      "id": "tripler",
+      "label": "TRIPLER",
+      "description": "triples damage every bounce",
+      "audioEvents": [
+        "race-bounce"
+      ]
+    }
+  },
+  "leech": {
+    "foundry_race": {
+      "id": "leech",
+      "name": "LEECH",
+      "color": "#155d27",
+      "accent": "#77d66a",
+      "symbol": "",
+      "statLabel": "LEECH LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#155d27",
+        "#77d66a"
+      ]
+    },
+    "arena_race": {
+      "id": "leech",
+      "name": "LEECH",
+      "color": "#155d27",
+      "accent": "#77d66a",
+      "symbol": "",
+      "statLabel": "LEECH LEVEL",
+      "duplicateEvery": 0,
+      "palette": [
+        "#155d27",
+        "#77d66a"
+      ]
+    }
+  },
+  "crusher": {
+    "foundry_race": {
+      "id": "crusher",
+      "name": "CRUSHER",
+      "color": "#515860",
+      "accent": "#b8c0c8",
+      "symbol": "",
+      "statLabel": "WEIGHT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#515860",
+        "#b8c0c8"
+      ]
+    },
+    "arena_race": {
+      "id": "crusher",
+      "name": "CRUSHER",
+      "color": "#515860",
+      "accent": "#b8c0c8",
+      "symbol": "",
+      "statLabel": "WEIGHT",
+      "duplicateEvery": 0,
+      "palette": [
+        "#515860",
+        "#b8c0c8"
+      ]
+    }
+  },
+  "berserker": {
+    "foundry_race": {
+      "id": "berserker",
+      "name": "BERSERKER",
+      "color": "#e11d2e",
+      "accent": "#ff9a6b",
+      "symbol": "",
+      "statLabel": "RAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#e11d2e",
+        "#ff9a6b"
+      ]
+    },
+    "arena_race": {
+      "id": "berserker",
+      "name": "BERSERKER",
+      "color": "#e11d2e",
+      "accent": "#ff9a6b",
+      "symbol": "",
+      "statLabel": "RAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#e11d2e",
+        "#ff9a6b"
+      ]
+    }
+  },
+  "parasite": {
+    "foundry_race": {
+      "id": "parasite",
+      "name": "PARASITE",
+      "color": "#6b4f2a",
+      "accent": "#79a83b",
+      "symbol": "",
+      "statLabel": "SPAWN",
+      "duplicateEvery": 0,
+      "palette": [
+        "#6b4f2a",
+        "#79a83b"
+      ]
+    },
+    "arena_race": {
+      "id": "parasite",
+      "name": "PARASITE",
+      "color": "#6b4f2a",
+      "accent": "#79a83b",
+      "symbol": "",
+      "statLabel": "SPAWN",
+      "duplicateEvery": 0,
+      "palette": [
+        "#6b4f2a",
+        "#79a83b"
+      ]
+    }
+  },
+  "needle": {
+    "foundry_race": {
+      "id": "needle",
+      "name": "NEEDLE",
+      "color": "#f7f7f7",
+      "accent": "#424242",
+      "symbol": "⌁",
+      "statLabel": "PIERCE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f7f7f7",
+        "#424242"
+      ]
+    },
+    "arena_race": {
+      "id": "needle",
+      "name": "NEEDLE",
+      "color": "#f7f7f7",
+      "accent": "#424242",
+      "symbol": "⌁",
+      "statLabel": "PIERCE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f7f7f7",
+        "#424242"
+      ]
+    }
+  },
+  "multiplier": {
+    "foundry_race": {
+      "id": "multiplier",
+      "name": "MULTIPLIER",
+      "color": "#15d67f",
+      "accent": "#baffdd",
+      "symbol": "×",
+      "statLabel": "MULTIPLIER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#15d67f",
+        "#baffdd"
+      ]
+    },
+    "arena_race": {
+      "id": "multiplier",
+      "name": "MULTIPLIER",
+      "color": "#15d67f",
+      "accent": "#baffdd",
+      "symbol": "×",
+      "statLabel": "MULTIPLIER",
+      "duplicateEvery": 0,
+      "palette": [
+        "#15d67f",
+        "#baffdd"
+      ]
+    }
+  },
+  "snowball": {
+    "foundry_race": {
+      "id": "snowball",
+      "name": "SNOWBALL",
+      "color": "#eafcff",
+      "accent": "#70d9ff",
+      "symbol": "❄",
+      "statLabel": "SIZE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#eafcff",
+        "#70d9ff"
+      ]
+    },
+    "arena_race": {
+      "id": "snowball",
+      "name": "SNOWBALL",
+      "color": "#eafcff",
+      "accent": "#70d9ff",
+      "symbol": "❄",
+      "statLabel": "SIZE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#eafcff",
+        "#70d9ff"
+      ]
+    }
+  },
+  "countdown": {
+    "foundry_race": {
+      "id": "countdown",
+      "name": "COUNTDOWN",
+      "color": "#ff3b30",
+      "accent": "#ffd24a",
+      "symbol": "10",
+      "statLabel": "COUNTDOWN",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3b30",
+        "#ffd24a"
+      ]
+    },
+    "arena_race": {
+      "id": "countdown",
+      "name": "COUNTDOWN",
+      "color": "#ff3b30",
+      "accent": "#ffd24a",
+      "symbol": "10",
+      "statLabel": "COUNTDOWN",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff3b30",
+        "#ffd24a"
+      ]
+    }
+  },
+  "copycat": {
+    "foundry_race": {
+      "id": "copycat",
+      "name": "COPYCAT",
+      "color": "#ff74c8",
+      "accent": "#7ee8ff",
+      "symbol": "C",
+      "statLabel": "COPIED DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff74c8",
+        "#7ee8ff"
+      ]
+    },
+    "arena_race": {
+      "id": "copycat",
+      "name": "COPYCAT",
+      "color": "#ff74c8",
+      "accent": "#7ee8ff",
+      "symbol": "C",
+      "statLabel": "COPIED DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ff74c8",
+        "#7ee8ff"
+      ]
+    }
+  },
+  "critical": {
+    "foundry_race": {
+      "id": "critical",
+      "name": "CRITICAL",
+      "color": "#ffd21a",
+      "accent": "#ff4b2b",
+      "symbol": "!",
+      "statLabel": "CRIT CHANCE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd21a",
+        "#ff4b2b"
+      ]
+    },
+    "arena_race": {
+      "id": "critical",
+      "name": "CRITICAL",
+      "color": "#ffd21a",
+      "accent": "#ff4b2b",
+      "symbol": "!",
+      "statLabel": "CRIT CHANCE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#ffd21a",
+        "#ff4b2b"
+      ]
+    }
+  },
+  "100x": {
+    "foundry_race": {
+      "id": "100x",
+      "name": "100X",
+      "color": "#f43f5e",
+      "accent": "#fecdd3",
+      "symbol": "100×",
+      "statLabel": "100X DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f43f5e",
+        "#fecdd3"
+      ]
+    },
+    "arena_race": {
+      "id": "100x",
+      "name": "100X",
+      "color": "#f43f5e",
+      "accent": "#fecdd3",
+      "symbol": "100×",
+      "statLabel": "100X DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f43f5e",
+        "#fecdd3"
+      ]
+    }
+  },
+  "artists": {
+    "foundry_race": {
+      "id": "artists",
+      "name": "ARTIST",
+      "color": "#f97316",
+      "accent": "#fef08a",
+      "symbol": "✎",
+      "statLabel": "PAINTING",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f97316",
+        "#fef08a"
+      ]
+    },
+    "arena_race": {
+      "id": "artists",
+      "name": "ARTIST",
+      "color": "#f97316",
+      "accent": "#fef08a",
+      "symbol": "✎",
+      "statLabel": "PAINTING",
+      "duplicateEvery": 0,
+      "palette": [
+        "#f97316",
+        "#fef08a"
+      ]
+    }
+  },
+  "pancake": {
+    "foundry_race": {
+      "id": "pancake",
+      "name": "PANCAKE",
+      "color": "#d6a15d",
+      "accent": "#fff1bd",
+      "symbol": "🥞",
+      "statLabel": "FLIPS + STACK",
+      "duplicateEvery": 0,
+      "palette": [
+        "#d6a15d",
+        "#fff1bd"
+      ]
+    },
+    "arena_race": {
+      "id": "pancake",
+      "name": "PANCAKE",
+      "color": "#d6a15d",
+      "accent": "#fff1bd",
+      "symbol": "🥞",
+      "statLabel": "FLIPS + STACK",
+      "duplicateEvery": 0,
+      "palette": [
+        "#d6a15d",
+        "#fff1bd"
+      ]
+    }
+  },
+  "tree": {
+    "foundry_race": {
+      "id": "tree",
+      "name": "TREE",
+      "color": "#16a34a",
+      "accent": "#bbf7d0",
+      "symbol": "🌳",
+      "statLabel": "ROOTS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#16a34a",
+        "#bbf7d0"
+      ]
+    },
+    "arena_race": {
+      "id": "tree",
+      "name": "TREE",
+      "color": "#16a34a",
+      "accent": "#bbf7d0",
+      "symbol": "🌳",
+      "statLabel": "ROOTS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#16a34a",
+        "#bbf7d0"
+      ]
+    }
+  },
+  "rain": {
+    "foundry_race": {
+      "id": "rain",
+      "name": "RAIN",
+      "color": "#345b82",
+      "accent": "#b9efff",
+      "symbol": "☔",
+      "statLabel": "RAIN DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#345b82",
+        "#b9efff"
+      ]
+    },
+    "arena_race": {
+      "id": "rain",
+      "name": "RAIN",
+      "color": "#345b82",
+      "accent": "#b9efff",
+      "symbol": "☔",
+      "statLabel": "RAIN DAMAGE",
+      "duplicateEvery": 0,
+      "palette": [
+        "#345b82",
+        "#b9efff"
+      ]
+    }
+  },
+  "hacker": {
+    "foundry_race": {
+      "id": "hacker",
+      "name": "HACKER",
+      "color": "#050905",
+      "accent": "#39ff14",
+      "symbol": "⌨",
+      "statLabel": "HACKS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050905",
+        "#39ff14"
+      ]
+    },
+    "arena_race": {
+      "id": "hacker",
+      "name": "HACKER",
+      "color": "#050905",
+      "accent": "#39ff14",
+      "symbol": "⌨",
+      "statLabel": "HACKS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#050905",
+        "#39ff14"
+      ]
+    }
+  },
+  "miner": {
+    "foundry_race": {
+      "id": "miner",
+      "name": "MINER",
+      "color": "#78502e",
+      "accent": "#f4d35e",
+      "symbol": "⛏",
+      "statLabel": "DRILL PROGRESS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#78502e",
+        "#f4d35e"
+      ]
+    },
+    "arena_race": {
+      "id": "miner",
+      "name": "MINER",
+      "color": "#78502e",
+      "accent": "#f4d35e",
+      "symbol": "⛏",
+      "statLabel": "DRILL PROGRESS",
+      "duplicateEvery": 0,
+      "palette": [
+        "#78502e",
+        "#f4d35e"
+      ]
+    }
+  },
+  "wdc": {
+    "arena_classic": {
+      "id": "wdc",
+      "name": "WDC",
+      "color": "#2356e3",
+      "accent": "#7494ff",
+      "ability": "WDC",
+      "power": "PORTAL SUMMONS · UNARMED, DISINTEGRATOR, EMERALD",
+      "statLabel": "SUMMON",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 2,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": true,
+      "defaultHealth": 90,
+      "classicAbility": {
+        "kind": "wdc",
+        "interval": 7.4,
+        "damage": 32
+      }
+    }
+  },
+  "one-punch-man": {
+    "arena_classic": {
+      "id": "one-punch-man",
+      "name": "ONE PUNCH MAN",
+      "color": "#efd05d",
+      "accent": "#fff0a0",
+      "ability": "ONE PUNCH MAN",
+      "power": "1 HP · UNLIMITED DODGES · SERIOUS SERIES",
+      "statLabel": "SERIOUS SERIES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 1,
+      "classicAbility": {
+        "kind": "boxer",
+        "interval": 1.35,
+        "damage": 100,
+        "normalDamage": 18,
+        "barrageDamage": 15,
+        "shockwaveDamage": 44,
+        "seriousInterval": 5.4,
+        "phaseDurations": {
+          "retract": 0.11,
+          "extend": 0.11,
+          "impact": 0.12,
+          "recover": 0.21
+        }
+      }
+    }
+  },
+  "gojo": {
+    "arena_classic": {
+      "id": "gojo",
+      "name": "GOJO",
+      "color": "#eef2ff",
+      "accent": "#c6d7ff",
+      "ability": "GOJO",
+      "power": "LIMITLESS GUARD · RED AND BLUE MERGE INTO HOLLOW PURPLE",
+      "statLabel": "LIMITLESS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 180,
+      "classicAbility": {
+        "kind": "gojo",
+        "interval": 5.8,
+        "damage": 48
+      }
+    }
+  },
+  "john-rod": {
+    "arena_classic": {
+      "id": "john-rod",
+      "name": "JOHN ROD",
+      "color": "#eeeeee",
+      "accent": "#ddddff",
+      "ability": "JOHN ROD",
+      "power": "ROD CYCLE · COLLAPSING FINAL WRAP",
+      "statLabel": "FINAL WRAP",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 170,
+      "classicAbility": {
+        "kind": "john-rod",
+        "interval": 4.8,
+        "damage": 42
+      }
+    }
+  },
+  "one-above-all": {
+    "arena_classic": {
+      "id": "one-above-all",
+      "name": "ONE ABOVE ALL",
+      "color": "#fffdf7",
+      "accent": "#ece7d8",
+      "ability": "ONE ABOVE ALL",
+      "power": "PEARL ORBITS · CONVERGENCE RING",
+      "statLabel": "CONVERGENCE RING",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 250,
+      "classicAbility": {
+        "kind": "one-above-all",
+        "interval": 7.6,
+        "damage": 62
+      }
+    }
+  },
+  "knight": {
+    "arena_classic": {
+      "id": "knight",
+      "name": "KNIGHT",
+      "color": "#587dec",
+      "accent": "#b4c8ff",
+      "ability": "KNIGHT",
+      "power": "ROTATING STEEL BLADE · SHIELD BASH",
+      "statLabel": "SHIELD BASH",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 200,
+      "classicAbility": {
+        "kind": "knight",
+        "interval": 3.9,
+        "damage": 26,
+        "swordDamage": 9
+      }
+    }
+  },
+  "ben-10": {
+    "arena_classic": {
+      "id": "ben-10",
+      "name": "BEN 10",
+      "color": "#53d23c",
+      "accent": "#d3ff81",
+      "ability": "BEN 10",
+      "power": "OMNITRIX · FIVE ALIENS WITH DISTINCT ATTACKS",
+      "statLabel": "OMNITRIX",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 155,
+      "classicAbility": {
+        "kind": "ben-10",
+        "interval": 5.1
+      }
+    }
+  },
+  "darth-vader": {
+    "arena_classic": {
+      "id": "darth-vader",
+      "name": "DARTH VADER",
+      "color": "#c52d46",
+      "accent": "#ff7889",
+      "ability": "DARTH VADER",
+      "power": "STUNNING FORCE CHOKE · RETURNING SABER THROW · 34 DAMAGE HEAVY STRIKE",
+      "statLabel": "FORCE CHOKE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 170,
+      "classicAbility": {
+        "kind": "darth-vader",
+        "interval": 1.25
+      }
+    }
+  },
+  "luke-skywalker": {
+    "arena_classic": {
+      "id": "luke-skywalker",
+      "name": "LUKE SKYWALKER",
+      "color": "#45ba5d",
+      "accent": "#baff8d",
+      "ability": "LUKE SKYWALKER",
+      "power": "FORCE VAULT · SABER LUNGE · TWO-HIT SABER COMBO",
+      "statLabel": "SABER COMBO",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 155,
+      "classicAbility": {
+        "kind": "luke-skywalker",
+        "interval": 0.72
+      }
+    }
+  },
+  "magneto": {
+    "arena_classic": {
+      "id": "magneto",
+      "name": "MAGNETO",
+      "color": "#96364f",
+      "accent": "#f3a0ff",
+      "ability": "MAGNETO",
+      "power": "IRON HALO GUARD & SHARD FAN · TELEGRAPHED RAIL SPEARS",
+      "statLabel": "MAGNETISM",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 185,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "kratos": {
+    "arena_classic": {
+      "id": "kratos",
+      "name": "KRATOS",
+      "color": "#b9aba0",
+      "accent": "#ff9c64",
+      "ability": "KRATOS",
+      "power": "CHAINED BLADES · PULL & SLAM · RETURNING LEVIATHAN AXE",
+      "statLabel": "CHAOS BLADES",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 195,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "doctor-strange": {
+    "arena_classic": {
+      "id": "doctor-strange",
+      "name": "DOCTOR STRANGE",
+      "color": "#244987",
+      "accent": "#ffc56b",
+      "ability": "DOCTOR STRANGE",
+      "power": "REAL PORTAL REDIRECTS · ARCANE VOLLEY · MIRROR MANDALA",
+      "statLabel": "SLING RING",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 170,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "gambit": {
+    "arena_classic": {
+      "id": "gambit",
+      "name": "GAMBIT",
+      "color": "#653849",
+      "accent": "#ff82e4",
+      "ability": "GAMBIT",
+      "power": "STICKING EXPLOSIVE CARDS · ROYAL FLUSH · BO STAFF COMBO",
+      "statLabel": "CHARGED CARDS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 160,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "rubber": {
+    "arena_classic": {
+      "id": "rubber",
+      "name": "RUBBER",
+      "color": "#dd7351",
+      "accent": "#ffe0ac",
+      "ability": "RUBBER",
+      "power": "WALL ANCHORED SLINGSHOT · EXTENDING TWO PASS FIST",
+      "statLabel": "ELASTICITY",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 180,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "pinball": {
+    "arena_classic": {
+      "id": "pinball",
+      "name": "PINBALL",
+      "color": "#5f76a4",
+      "accent": "#9effe4",
+      "ability": "PINBALL",
+      "power": "PHYSICAL BUMPERS · BANKED MOMENTUM · JACKPOT CONTACT",
+      "statLabel": "BANK COMBO",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 175,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "origami": {
+    "arena_classic": {
+      "id": "origami",
+      "name": "ORIGAMI",
+      "color": "#dacbb0",
+      "accent": "#fff0ce",
+      "ability": "ORIGAMI",
+      "power": "PIERCING PAPER PLANE · RETURNING BOOMERANG · CRANE FLIGHT",
+      "statLabel": "PAPER FOLDS",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 155,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "sand-pharaoh": {
+    "arena_classic": {
+      "id": "sand-pharaoh",
+      "name": "SAND PHARAOH",
+      "color": "#bc9251",
+      "accent": "#ffda7b",
+      "ability": "SAND PHARAOH",
+      "power": "SAND DECOY · MARKED REFORMATION STRIKE · HOMING SCARABS",
+      "statLabel": "MIRAGE",
+      "weapon": {
+        "length": 0,
+        "width": 0,
+        "damage": 0,
+        "angularSpeed": 0,
+        "hitCooldown": 999,
+        "orbitRadiusOffset": 0,
+        "hitboxStartOffset": 1,
+        "collisionReachScale": 1,
+        "collisionWidthScale": 1,
+        "collisionAngleOffset": 0,
+        "collisionCentered": false,
+        "renderScale": 1,
+        "spriteAngleOffset": 0
+      },
+      "collision": {
+        "damage": 0,
+        "hitCooldown": 0.42
+      },
+      "defaultCollisionDamage": false,
+      "defaultHealth": 185,
+      "classicAbility": {
+        "kind": "showcase",
+        "interval": 2.2,
+        "firstMove": 1.15
+      }
+    }
+  },
+  "xlr8": {
+    "arena_alien": {
+      "name": "XLR8",
+      "move": "TORNADO RUN",
+      "color": "#25caff",
+      "accent": "#cefbff"
+    }
+  },
+  "heatblast": {
+    "arena_alien": {
+      "name": "HEATBLAST",
+      "move": "FLAME BLAST",
+      "color": "#f96427",
+      "accent": "#ffe266"
+    }
+  },
+  "diamondhead": {
+    "arena_alien": {
+      "name": "DIAMONDHEAD",
+      "move": "CRYSTAL CHARGE",
+      "color": "#56e7b6",
+      "accent": "#d3ffec"
+    }
+  },
+  "four-arms": {
+    "arena_alien": {
+      "name": "FOUR ARMS",
+      "move": "GRAB & THROW",
+      "color": "#f04452",
+      "accent": "#ffb0a0"
+    }
+  },
+  "cannonbolt": {
+    "arena_alien": {
+      "name": "CANNONBOLT",
+      "move": "WALL WRAP",
+      "color": "#f4c74c",
+      "accent": "#fff3b0"
+    }
+  }
+}

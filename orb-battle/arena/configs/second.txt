@@ -1,0 +1,54 @@
+Melty|Meltdown|A radioactive trefoil spins wider every meltdown.
+Scope|Crosshairs|The targeting brackets close in from farther away each shot.
+Hiss|Sidewinder|The serpent grows another section each time it crosses the board.
+Toad|Lily leap|Another lily pad joins the crossing. A frog lands on each one.
+Achoo|Pollen cloud|Each sneeze spreads the cloud into another row of spores.
+Pip|Apple tree|An extra fruit grows on the tree and drops from the canopy.
+Buzz|Honey hive|Each swarm builds another hexagonal cell. Avoid the golden edges.
+Chime|Wind chimes|Each new hanging bell plays a higher note as it swings.
+Snip|Haircut|A comb travels across the board with more cutting teeth each pass.
+Brine|Ocean trident|A trident rises from the seabed. Each cast adds a pair of prongs.
+Lux|Light tunnel|Another reflecting panel joins the zigzag light tunnel.
+Anchor|Drag the anchor|A heavier anchor scrapes a wider path across the floor.
+Floe|Icebergs|One extra iceberg drifts in from alternating sides.
+Mitt|Catch and pitch|A catching mitt sweeps through a wider arc and bats shots away.
+Daub|Paint roller|A widening roller paints a wet stripe across the board.
+Wisp|Constellation|Every cast adds a star to the constellation drawn in the sky.
+Scout|Flight formation|Two more aircraft join the V formation on each flyby.
+Dart|Bullseye|More darts fly inward from the edges toward the same bullseye.
+Sprout|Fiddlehead|A fern unfurls another pair of leaves every cast.
+Bloom|Flower power|A flower grows a new petal on every bloom.
+Seedling|Dandelion|The seed head releases more parachutes each time.
+Stack|Domino run|Another domino joins the chain reaction each cast.
+Triad|Three corners|Three interlocking triangles grow farther apart as they rotate.
+Quake|Seismograph|A traveling tremor adds another peak to the fault line.
+Lance|Joust|A longer striped lance rides across the board with every charge.
+Doze|Counting sheep|One more sheep jumps the fence each time Doze falls asleep.
+Rift|Torn space|The two halves of a jagged rift drift farther apart.
+Twirl|Ribbon dance|The ribbon gains another flowing bend with each performance.
+Pixel|Pixel invader|A pixel alien descends with larger and larger pixels.
+Amp|Amplifier|Two speakers send out increasingly tall sound waves.
+Curl|Curling stones|A new curling stone slides into the house every round.
+Arc|Rainbow bridge|One more color joins a rainbow that arches across the board.
+Crust|Pizza slicer|Each turn adds a slice to a spinning pizza. The missing slice is safe.
+Drop|Drip ceiling|Another stalactite grows overhead before the ceiling drops.
+Crash|Head on|Two cars collide in the middle and scatter more debris each time.
+Mason|Brickwork|Build a staggered brick wall from the floor up, one row taller each time.
+Buzzcut|Lawn mower|A wider mower cuts a path across the arena.
+Penny|Coin fountain|Another spinning coin joins the fountain every toss.
+Knot|Clover knot|Add a lobe to a continuous knot that spins around the rival.
+Pogo|Springboard|A trampoline bounces higher every round.
+Nova|Supernova|The star explodes into more fragments that fall back into its core.
+Dawn|Sunrise|A wider sun rises from below the horizon.
+Ton|Heavy lift|Add another pair of weight plates to a falling barbell.
+Nibble|Bite marks|A longer row of little jaws snaps shut in sequence.
+Times|Times tables|Multiplication signs split into one more column every turn.
+Tick|Time bomb|A countdown ends with a longer cross-shaped explosion.
+Ditto|Mirror dance|Another mirrored copy repeats the rival’s position around the center.
+Butter|Breakfast tower|Another pancake joins the wobbling tower every breakfast.
+Grove|Bamboo forest|Each spring adds a bamboo shoot to the forest.
+Nacre|Pearl fan|A scallop opens to reveal another pearl on its rim.
+Bastion|Drawbridge|A longer drawbridge falls into place in front of the castle.
+Flush|House of cards|Each deal adds a pair of cards to the collapsing roof.
+Fold|Origami flock|A paper crane unfolds into a larger flock every flight.
+Dune|Sandstorm|A new rolling dune joins the desert every pass.

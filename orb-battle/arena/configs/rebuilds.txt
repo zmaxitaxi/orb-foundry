@@ -1,0 +1,58 @@
+Zip|Zip shut|A zipper climbs through the rival’s lane. Each pass adds interlocking teeth.
+Cling|Sucker trap|More suckers spiral in each cast. They drain health on contact.
+Doodle|One line drawing|A pencil closes a growing polygon. Each new corner adds another live edge.
+Bruise|Crusher|Two padded jaws slam together. The grip gets taller every squeeze.
+Atlas|Raise the roof|Grow a colonnade out of the floor, one pillar at a time.
+Taffy|Pull and fold|A candy ribbon stretches across the arena. Add one fold every pull.
+Duo|Split kick|Two boots scissor through a wider angle each kick.
+Skitter|Spider legs|An extra leg reaches in from outside the board with each ambush.
+Dusk|Nightfall|A band of night sweeps across the board, growing wider each pass.
+Vault|Rainbow arches|Raise one more arch from the floor with each vault.
+Plummet|Drop weight|A hanging weight falls straight down. Every drop adds 15 kg and widens the weight.
+Poles|Magnetic field|Opposite poles draw another field line every cast. Polarity alternates.
+Undertow|Breaker|A curling wave sweeps from side to side. The curl gets bigger each crossing.
+Rush|Oncoming traffic|Rows of arrows race in opposite directions. Add a lane each pass.
+Vortex|Spiral drain|Add a quarter turn to a spinning drain that draws fighters and shots inward.
+Tecton|Shifting plates|A broken shelf rolls across the board. Another plate splits off each time.
+Crack|Shatter|A fracture forks from the predicted impact. Each strike adds another branch.
+Flint|Strike sparks|A new spark joins each strike. The shower falls back down and burns.
+Auger|Corkscrew|A drill grows another helical tooth as it bores through the arena.
+Drift|Snowfall|A new snowflake joins each flurry. Flames melt flakes on contact.
+Radish|Harvest|An extra radish pops out of the ground every harvest.
+Zenith|Total eclipse|A dark moon crosses the target. Its shadow grows on every transit.
+Flare|Sun wheel|One more tongue of fire unfurls from the rotating sun each cast.
+Slice|Scissors|The scissors open farther before each snip.
+Surge|High voltage|Each surge raises the voltage and moves the electrodes farther apart.
+Solo|Solo notes|Music notes jump between staff lines. Add a beat each phrase.
+Filings|Iron crown|A ring of compass needles closes in. Three more needles join per cast.
+Pop|Popcorn|A row of kernels bursts into the air. Each batch has one more kernel.
+Buck|Antler rack|Grow a new tine on each antler every time the rack unfolds.
+Dealer|Fan the deck|Another card joins the spinning hand each deal.
+Skip|Skip stones|One stone makes more skips across the board on every throw.
+Flak|Flying armor|Armor plates orbit, then fly apart. Grow one more plate each cast.
+Lucky|Sevens|One more reel drops into the row each spin. Watch for the sevens to line up.
+Toot|All aboard|A train crosses on a winding track. One more car joins every trip.
+Cinder|Meteor shower|One extra meteor falls from above with each shower.
+Cubit|Ice snake|A chain of ice cubes undulates across the arena. Add one cube each wave.
+Tether|Wrecking balls|One more spiked pendulum swings from the ceiling each cast.
+Tilt|Pinball table|A tipping plank bats shots away. One new peg joins the board each turn.
+Rollo|Runaway wheel|A giant tire rolls across the target’s lane. It gets taller each pass.
+Trio|Three jaws|Three jaws snap shut from different sides. Each cast lengthens the blades.
+Centurion|Marching ranks|A shield wall marches across the board. Add a soldier each march.
+Thud|Hammer rhythm|A mallet packs one extra beat into every slam.
+Hitch|Drawstring|A rope cinches around the rival. Each loop gains another knot.
+Boom|Chain reaction|Add one more bomb to a spiral fuse. Each explosion lights the next.
+Inky|Ink spill|A spreading ink stain gains another blot per spill. Touching it slows movement.
+Blink|Eyes open|Eyes open in sequence. An extra eye wakes up every cast.
+Echo|Echo train|More copies follow the same path a fraction of a second apart.
+Spot|Spotlight|A searchlight sweeps across the board. The beam opens three degrees wider every pass.
+Facet|Crystal cut|A shrinking crystal reflects shots. It gains a new face each cast.
+Prism|Refraction|One beam enters. One more color fans out on each split.
+Bang|Piano roll|Piano keys rise from the floor in sequence. Each bar adds a key.
+Spin|Prize wheel|A spinning wheel slows to a stop. One more paddle joins the next spin.
+Chalk|Staircase|Draw a moving staircase across the arena, one more step each lesson.
+Molt|Shed skins|Each molt leaves another skin along the recent path. The shells converge on the rival.
+Gum|Sticky strings|Stretch gum from the arena to the moving body. Each cast adds a strand.
+Jitter|Blink relay|A flash jumps between decoys. Each cast adds a new stop.
+Loop|Traveling spring|A traveling spring gains a loop each sweep and rebounds shots.
+Knuckle|Uppercut|A giant brass fist punches through the floor. Add a cuff ring and widen the fist each time.
