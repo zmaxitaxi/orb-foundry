@@ -17,7 +17,7 @@ export function bossStep(s,p,t,{emit,damage,seg,react,returnShot}){
   p.phase=2;p.readyAt=Math.min(p.readyAt,n+90);p.shield=n+78;emit(s,p,'molten');p.burst=n;p.spell=null;p.next=n+135
  }
  if(p.name==='Rime'&&hypot(t.x-p.x,t.y-p.y)<320){p.vx-=cos(angle)*22;p.vy-=sin(angle)*22}
- const ready=n>=p.readyAt&&!s.finale&&!t.spell?.ultimate
+ const ready=n>=p.readyAt&&!s.finale&&!s.balls.some(b=>b!==p&&b.spell?.ultimate)
  if(!p.spell&&(ready||p.name!=='Oath'&&n>=p.next)&&n>=p.stun&&n>=p.silence){
   const wind=ready?92:p.name==="Rime"?24:38,duration=ready?210:104
   const dir=p.y<450?1:-1,from={x:p.x,y:p.y}
@@ -85,7 +85,7 @@ export function bossStep(s,p,t,{emit,damage,seg,react,returnShot}){
  }
  // Projectiles touch the same moving edges as fighters. A shot can react only once per spell.
  for(const m of s.shots){
-  if(m.p===p||m.turned||m.dead||m.frozen>n||m.bossTouch===z.origin)continue
+  if(m.p.team===p.team||m.turned||m.dead||m.frozen>n||m.bossTouch===z.origin)continue
   const lane=z.lanes.find(l=>l.live&&seg(m,l.a,l.b)<l.w+m.r)
   if(!lane)continue
   m.bossTouch=z.origin
@@ -98,6 +98,7 @@ export function bossStep(s,p,t,{emit,damage,seg,react,returnShot}){
   if(p.name==='Rime'){m.frozen=n+51;m.end+=51;m.frosted=m.frozen;react(s,p,m,'FROZEN','arc',p)}
   if(p.name==='Sol'&&p.phase){m.dead=true;react(s,p,m,'MELT')}
  }
+ for(const t of s.balls)if(t.hp&&t.team!==p.team)
  for(const l of z.lanes)if(l.live&&seg(t,l.a,l.b)<l.w+t.r&&!(z.hits[t.i]>n)){
   z.hits[t.i]=n+(l.type==='sword'?240:big?62:150)
   if(l.type==='jaw'&&t.name==='Loom'&&t.spell?.ultimate&&t.spell?.lanes.some(l=>l.live)){

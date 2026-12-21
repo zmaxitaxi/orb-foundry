@@ -5,7 +5,10 @@ import {pixels,smoothLabel} from './hud.mjs'
 
 export function series(config){
  const m={config:structuredClone(config),at:[0,0],tick:0,round:0,events:[],history:[],post:0,over:false}
- spawnPair(m)
+ if(config.wide&&config.together&&config.teams.some(team=>team.length>1)){
+  m.round=1
+  m.s=setup(null,null,config.seed,{inset:config.inset,squads:config.teams})
+ }else spawnPair(m)
  return m
 }
 function spawnPair(m){
@@ -35,6 +38,11 @@ export function tick(m){
  step(s)
  for(const e of s.events.slice(start))m.events.push({...e,n:m.tick})
  if(!s.done)return
+ if(s.squads){
+  m.over=true
+  m.history.push(s.balls.map(p=>[p.name,p.hp]))
+  return
+ }
  m.next=m.at.map((a,i)=>a+Number(!s.balls[i].hp))
  const out=m.next.map((a,i)=>a>=m.config.teams[i].length)
  m.over=out.some(Boolean)
@@ -53,13 +61,14 @@ export function drawSeries(c,m,post,view){
   }
   buffer=frames.get(c)
  }
- paint(buffer,s,delay,false,view)
+ paint(buffer,s,s.squads?0:delay,false,view)
  const text=view.plain?smoothLabel:pixels
  if(wide){
   const base=view.light?'#e6e6eb':'#080812',fg=view.light?'#202034':'#faf8ff'
   c.fillStyle=base;c.fillRect(0,0,1920,1080)
   c.drawImage(buffer.canvas,82,470,916,916,444,24,1032,1032)
-  for(const p of s.balls){
+  if(s.squads)teamPanels(c,s,text,fg,view.light)
+  else for(const p of s.balls){
    const x=p.i?1697:223,team=config.teams[p.i],at=m.at[p.i]
    c.save()
    text(c,'TEAM 0'+(p.i+1),x,118,33,fg)
@@ -88,6 +97,32 @@ export function drawSeries(c,m,post,view){
   text(c,'ENTER  '+incoming.join(' + '),mid,wide?540:928,67,'#fff',11,740)
  }
  if(m.over&&post>64&&config.teams.some(t=>t.length>1)){
-  text(c,s.winner<0?'DRAW':'TEAM 0'+(s.winner+1)+' WINS',mid,wide?235:720,68,'#ffe875',12,790)
+  text(c,s.winner<0?'DRAW':'TEAM 0'+(s.winner+1)+' WINS',mid,s.squads?540:wide?235:720,68,'#ffe875',12,790)
+ }
+}
+
+function teamPanels(c,s,text,fg,light){
+ for(const team of [0,1]){
+  const members=s.balls.filter(p=>p.team===team),x=team?1697:223
+  const color=team?(light?'#b72d2c':'#ff7067'):(light?'#006988':'#45dcff')
+  const stride=Math.min(235,880/members.length)
+  const size=Math.min(62,stride*.36)
+  text(c,'TEAM 0'+(team+1),x,67,50,color,0,388)
+  text(c,members.filter(p=>p.hp).length+' / '+members.length+' LEFT',x,124,31,fg)
+  for(const p of members){
+   const y=590+(p.slot-(members.length-1)/2)*stride
+   c.save()
+   if(!p.hp)c.globalAlpha=.35
+   text(c,p.name,x-66,y-size*.43,size,p.c,Math.ceil(size/10),238)
+   text(c,p.hp?p.hp+' HP':'OUT',x+124,y-size*.43,size*.69,fg,0,120)
+   const bar=(offset,h,pct,col)=>{
+    c.fillStyle=light?'#c7c7d0':'#333347';c.fillRect(x-182,y+offset,364,h)
+    c.fillStyle=col;c.fillRect(x-182,y+offset,364*pct,h)
+   }
+   bar(size*.33,size*.35,p.hp/p.maxHp,color)
+   if(p.hp&&(p.spec.weapon||p.spec.boss))bar(size*.82,size*.16,Math.max(0,Math.min(1,1-(p.readyAt-s.n)/960)),'#ffc43b')
+   if(stride>150&&p.hp)text(c,p.caption?.until>s.n?p.caption.title:p.spec.rule,x,y+size*1.56,28,fg,0,362)
+   c.restore()
+  }
  }
 }

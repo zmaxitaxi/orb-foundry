@@ -73,6 +73,8 @@ canvas:fullscreen{top:0;width:100%;height:100%;object-fit:contain;background:#07
 #go.running{top:auto;bottom:7px;transform:translateX(-50%);opacity:0;width:46px}
 .stage:hover #go.running,#go.running:focus-visible{opacity:.85}
 #go.running:before{margin:0;clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+#format{width:fit-content;margin:0 auto 12px}
+#format button{font-size:13px;padding:8px 12px}
 #deck{min-width:0;text-align:center}
 .transport{justify-content:center;margin:12px 0 5px;flex-wrap:wrap;gap:4px}
 .transport button{background:transparent;border-color:transparent;padding:7px 10px;font-size:13px;color:var(--muted)}
@@ -107,7 +109,7 @@ dialog .row+.row{margin-top:10px}
 <div class="note">Space pauses. F opens full screen. P toggles plain orbs. L switches theme. Exports include battle sounds. Voice is preview only.</div>
 </div></details></header>
 <main><section class="team" id="team0"></section>
-<section id="deck"><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas><button id="go" disabled aria-label="Play"></button></div>
+<section id="deck"><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas><button id="go" disabled aria-label="Play"></button></div>
 <div class="transport row"><button id="mix">⇄ Shuffle</button><button id="rematch">New seed</button><button id="replay">↻ Replay</button><button id="skip">Skip to result »</button><button id="full">⛶ Full screen</button></div>
 <small id="status" aria-live="polite"></small><button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button><small id="message" role="status"></small>
 </section><section class="team" id="team1"></section></main>

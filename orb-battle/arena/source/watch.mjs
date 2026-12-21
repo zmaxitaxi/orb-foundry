@@ -27,6 +27,9 @@ let run,playing=false,post=0,carry=0,prev=performance.now(),ac,bus,enabled=true,
 const elite=everyone.filter(n=>roster[n].weapon)
 let names,featured
 let mode=['relay','long'].includes(params.get('mode'))?params.get('mode'):'duel'
+// Earlier links with reserves always described a relay.
+let together=params.has('format')?params.get('format')==='teams':!(mode==='long'&&(params.has('q0')||params.has('q1')))
+const simultaneous=()=>mode==='long'&&together
 let match,exportJob,slotIndex=0,focusName='',sampleAC
 const health=(name,v)=>name==='Rime'?1:Math.max(1,Math.min(9999,Math.round(+v||roster[name].health||100)))
 const radius=(name,v)=>Math.min(144,Math.max(26,Math.round(+v||roster[name].radius||54)))
@@ -38,7 +41,7 @@ const queues=[0,1].map(i=>(params.get('q'+i)||'').split(',').slice(0,11).map(ite
 if(['60','120'].includes(params.get('size')))$('#size').value=params.get('size')
 const team=i=>[entry(pair[i],hp[i],sizes[i]),...mode==='duel'?[]:queues[i]]
 function settings(seed){
- return {wide:mode==='long',seed,inset:mode==='long'?+$('#size').value:0,teams:[team(0),team(1)]}
+ return {together:simultaneous(),wide:mode==='long',seed,inset:mode==='long'?+$('#size').value:0,teams:[team(0),team(1)]}
 }
 function put(i,j,v){
  if(j)queues[i][j-1]=v
@@ -60,7 +63,7 @@ function inspect(i,j){
  $('#avatar').src=portrait(v.name)
  $('#title').textContent=v.name
  $('#rule').textContent=f.rule
- $('#slot').textContent='TEAM 0'+(i+1)+'  /  '+(j?'RESERVE '+j:'STARTER')
+ $('#slot').textContent='TEAM 0'+(i+1)+'  /  '+(simultaneous()?'FIGHTER '+(j+1):j?'RESERVE '+j:'STARTER')
  $('#detail').textContent=f.detail+(f.ultimate?' Ultimate · '+f.ultimate+'.':'')
  $('#hp').value=v.hp;$('#radius').value=v.radius
  $('#hp').disabled=v.name==='Rime'
@@ -104,13 +107,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops()})
 function studio(){
  document.body.classList.toggle('wide',mode==='long')
  for(const id of ['duel','relay','long'])$('#'+id).setAttribute('aria-pressed',mode===id)
+ $('#format').hidden=mode!=='long'
+ $('#together').setAttribute('aria-pressed',together)
+ $('#sequential').setAttribute('aria-pressed',!together)
+ $('#fill').hidden=!together||queues.some(q=>q.length>1)||queues.every(q=>q.length)
  $('#raid').hidden=$('#size').hidden=mode!=='long'
  for(const i of [0,1]){
   const el=$('#team'+i),list=team(i)
   el.innerHTML=`<h2><span>Team 0${i+1}</span><small>${list.length} orb${list.length>1?'s':''}</small></h2>
    <details><summary>${list[0].name}</summary>
    <div class="pop"><div class="row"><input type="search" aria-label="Search team ${i+1}" placeholder="Search fighters or abilities"><button aria-label="Close picker">×</button></div><div class="list"></div></div></details>
-   <div class="lineup">${list.map(({name,hp,radius},j)=>`<button id="${j?'slot'+i+'-'+j:i?'right':'left'}" class="orb ${j?'reserve':''}" style="--orb:${roster[name].c}" title="View ability and edit ${name}" data-slot="${j}"><img alt="" src="${portrait(name)}"><strong>${name}</strong><small>${hp} HP · ${radius} px</small><em>⋯</em></button>`).join('')}</div>
+   <div class="lineup">${list.map(({name,hp,radius},j)=>`<button id="${j?'slot'+i+'-'+j:i?'right':'left'}" class="orb ${(simultaneous()?list.length>2:j)?'reserve':''}" style="--orb:${roster[name].c}" title="View ability and edit ${name}" data-slot="${j}"><img alt="" src="${portrait(name)}"><strong>${name}</strong><small>${hp} HP · ${radius} px</small><em>⋯</em></button>`).join('')}</div>
    ${mode!=='duel'&&list.length<12?'<button class="add">＋ Add orb</button>':''}`
   const picker=el.querySelector('details'),input=el.querySelector('input'),grid=el.querySelector('.list')
   picker.querySelector('summary').onclick=e=>{
@@ -137,6 +144,15 @@ function studio(){
  }
 }
 for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>setMode(id)
+$('#together').onclick=()=>{together=true;reset(match.config.seed)}
+$('#sequential').onclick=()=>{together=false;reset(match.config.seed)}
+$('#fill').onclick=()=>{
+ for(const i of [0,1])if(!queues[i].length){
+  const n=['Foil','Ember','Arc','Halo','Drift'].find(name=>!pair.includes(name)&&!queues.flat().some(v=>v.name===name))
+  queues[i].push(entry(n))
+ }
+ reset(match.config.seed)
+}
 $('#size').onchange=()=>reset(match.config.seed)
 const raids=[
  ['Lance','Anchor','Foil','Dusk','Drift'],
@@ -166,7 +182,7 @@ $('#download').onclick=async()=>{
  try{
   const blob=await movie(m,{...view},v=>btn.textContent='Rendering '+v+'%',job.signal)
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(blob);a.download=m.config.teams.map(q=>q[0].name).join('-vs-')+'-'+m.config.seed+'.mp4'
+  a.href=URL.createObjectURL(blob);a.download=m.config.teams.map(q=>m.s.squads?q.map(v=>v.name).join('-'):q[0].name).join('-vs-')+'-'+m.config.seed+'.mp4'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   $('#message').textContent='MP4 ready · '+(blob.size/1e6).toFixed(1)+' MB'
  }catch(e){$('#message').textContent=e.message}
@@ -292,6 +308,7 @@ function syncURL(){
  const q=new URLSearchParams({a:pair[0],b:pair[1],seed:match.config.seed,pool:names===elite?'arsenal':'all'})
  for(const key of Object.keys(view))if(view[key]!==['hybrid','banner'].includes(key))q.set(key,Number(view[key]))
  if(mode!=='duel')q.set('mode',mode)
+ if(mode==='long')q.set('format',together?'teams':'relay')
  if(mode==='long')q.set('size',$('#size').value)
  for(const i of [0,1]){
   if(sizes[i]!==radius(pair[i]))q.set('r'+i,sizes[i])
@@ -346,7 +363,7 @@ function play(e){
 function speak(){
  window.speechSynthesis?.cancel();let v=window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('en'))
  if(!v){voice=false;$('#voice').textContent='Voice unavailable';return}
- const phrase=new SpeechSynthesisUtterance(pair.join(' versus '));phrase.voice=v;phrase.rate=1.08;speechSynthesis.speak(phrase)
+ const phrase=new SpeechSynthesisUtterance(match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '));phrase.voice=v;phrase.rate=1.08;speechSynthesis.speak(phrase)
 }
 function refresh(){
  const label=playing?'Pause':post>=186?'Replay':match.tick?'Resume':'Play'
@@ -360,7 +377,7 @@ function refresh(){
  $('#skip').hidden=match.over
  $('#download').hidden=!match.over&&!exportJob
  const elapsed=(match.tick/HZ).toFixed(1)+'s'
- $('#status').textContent=post>=186?(run.winner<0?'Draw':(match.round>1?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?'Live simulation · Round '+match.round:match.tick?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
+ $('#status').textContent=post>=186?(run.winner<0?'Draw':(run.squads||match.round>1?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):match.tick?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
 }
 function toggle(){
  closePops()
@@ -375,7 +392,7 @@ function reset(seed,start=false){
  if(voice)window.speechSynthesis?.cancel()
  playing=false;post=carry=0;match=series(settings(seed>>>0));run=match.s
  canvas.width=match.config.wide?1920:1080;canvas.height=match.config.wide?1080:1920
- $('#message').textContent=''
+ $('#message').textContent=run.squads&&run.balls.some(p=>p.r!==match.config.teams[p.team][p.slot].radius)?'Fighters scaled to fit the starting formation.':''
  studio()
  const current=run
  const warm=k=>{
@@ -387,7 +404,7 @@ function reset(seed,start=false){
  menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&match.config.seed===seed)
  $('#seed').value=match.config.seed
  syncURL()
- canvas.setAttribute('aria-label',pair.join(' versus '))
+ canvas.setAttribute('aria-label',match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '))
  drawSeries(ctx,match,0,view);refresh()
  if(start)toggle()
 }
@@ -406,7 +423,7 @@ function frame(t){
  advance(ms);requestAnimationFrame(frame)
 }
 window.advanceTime=advance
-window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate||run.balls.find(p=>p.spell?.ultimate)?.spec.ultimate,playing,seed:match.config.seed,tick:run.n,post,winner:run.balls[run.winner]?.name||null,done:match.over,round:match.round,mode,upNext:run.upNext,elapsed:match.tick,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,radius:p.r,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,ultimateSeconds:Math.max(0,p.readyAt-run.n)/HZ,ultimates:p.ultimates,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
+window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate||run.balls.find(p=>p.spell?.ultimate)?.spec.ultimate,playing,seed:match.config.seed,tick:run.n,post,together:match.config.together,winner:run.squads&&run.winner>=0&&run.done?"Team "+(run.winner+1):run.balls[run.winner]?.name||null,done:match.over,round:match.round,mode,upNext:run.upNext,elapsed:match.tick,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({team:p.team,slot:p.slot,name:p.name,x:p.x,y:p.y,radius:p.r,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,ultimateSeconds:Math.max(0,p.readyAt-run.n)/HZ,ultimates:p.ultimates,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
 await loadArt(async svg=>{let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img})
 $('#go').disabled=false
 
@@ -422,7 +439,7 @@ canvas.onclick=e=>{
   const x=((e.clientX-rect.left)*canvas.width/rect.width-(wide?444:90))*scale-(wide?8:0)
   const y=((e.clientY-rect.top)*canvas.height/rect.height-(wide?24:478))*scale-(wide?8:0)
   const p=run.balls.find(v=>Math.hypot(v.x-x,v.y-y)<=v.r+10)
-  if(p)return inspect(p.i,0)
+  if(p)return inspect(p.team,p.slot)
  }
  toggle()
 }

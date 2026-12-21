@@ -97,3 +97,11 @@ Choose a starter from each team dropdown. Set a radius from 26 to 144 pixels for
 - Use a browser with WebCodecs H.264 and AAC encoding on localhost or HTTPS. Tested with Chromium on macOS. MP4 assembly uses the included MIT-licensed [mp4-muxer](source/mux.LICENSE). Compressed output is assembled in memory, so unusually long, high-HP relays need additional memory.
 
 Run `node source/series-test.mjs --benchmark` for team and boss checks. Run `node source/studio-test.mjs` with the local server active for Chromium selection, queue, export and mobile tests. This test needs FFprobe. Rebuild the offline player with `python3 source/bundle.py`. See [balance results](BALANCE.md).
+
+### Long form team battles
+
+Select **Long form → Fight together**. Use **＋ 2 vs 2** for an instant matchup, or **Add orb** on either side for uneven teams, including bosses. Tap a fighter to edit health or size. Teams have up to 12 fighters each. The preview scales a team's radii down proportionally if needed to fit its starting formation. For readable action, start with two or three per side.
+
+Cyan and coral rings mark teammates. Allies bounce off one another without friendly fire. Each fighter targets live opponents independently. The side panels track health, ultimate charge in gold and eliminations. The last team standing wins. Choose **Relay** to fight one at a time with the same lineup. Older links with reserves still open as relays.
+
+Run `node source/teams-test.mjs` for simultaneous battle coverage. [Play Foil and Drift vs Arc and Ember](watch.html?mode=long&format=teams&a=Foil&b=Arc&q0=Drift.100&q1=Ember.100&seed=15).

@@ -7,7 +7,7 @@ def module(file,args,names):
  return 'const {'+names+'}=(()=>{'+body+'\nreturn {'+names+'}})()\n'
 page=Path('index.html').read_text()
 code=''.join(module(k,None,v) for k,v in [
- ('roster','roster'),('tuning','tuning'),('bosses','bosses,bossStep,bossArt'),('setpieces','construct,pose,growthUnit'),('finale','finaleParts'),('action','ordnance,stance,sight'),('fight','HZ,CAPTURE,setup,step,rng,dist,weapons,extension'),('armory','equipment'),('regalia','relic'),('creatures','creature'),('hud','pixels,meter,edgeText,smoothLabel'),('effects','effects'),('art','paint,loadArt'),('voices','signature,warmVoice'),('takes','takes'),('hybrid','mixTake,haveTakes'),('audio','sound,compress'),('series','series,tick,drawSeries'),('mux','muxLibrary'),('movie','movie'),('watch','')])
+ ('roster','roster'),('tuning','tuning'),('bosses','bosses,bossStep,bossArt'),('setpieces','construct,pose,growthUnit'),('finale','finaleParts'),('action','ordnance,stance,sight'),('fight','HZ,CAPTURE,enemy,setup,step,rng,dist,weapons,extension'),('armory','equipment'),('regalia','relic'),('creatures','creature'),('hud','pixels,meter,edgeText,smoothLabel'),('effects','effects'),('art','paint,loadArt'),('voices','signature,warmVoice'),('takes','takes'),('hybrid','mixTake,haveTakes'),('audio','sound,compress'),('series','series,tick,drawSeries'),('mux','muxLibrary'),('movie','movie'),('watch','')])
 page=page.replace('<script type="module" src="source/watch.mjs"></script>','<script type="module">'+code+'</script>')
 page=page.replace('/cast/renders/','../cast/renders/').replace('href="/','href="../')
 Path('watch.html').write_text(page)

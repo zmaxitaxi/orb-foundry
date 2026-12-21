@@ -6,7 +6,7 @@ import {creature} from './creatures.mjs'
 import {relic} from './regalia.mjs'
 import {stance} from './action.mjs'
 import {roster} from './roster.mjs'
-import {weapons,HZ,dist,extension,CAPTURE} from './fight.mjs'
+import {enemy,weapons,HZ,dist,extension,CAPTURE} from './fight.mjs'
 const {PI,sin,cos,min,max,abs,exp,hypot,atan2}=Math,TAU=PI*2
 const ink='#171126',white='#fffdf4',sun='#ffdc32',pink='#ff5268',ice='#3cdeff',mint='#76ffba'
 const clamp=v=>max(0,min(1,v))
@@ -58,7 +58,7 @@ export async function loadArt(load,names=Object.keys(roster)){
 }
 export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=true}={}){
  const [A,B]=s.balls,n=s.n+post,T=n/HZ
- const matchColor=[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
+ const matchColor=!s.squads&&[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
  const line=(x,y,u,v,col,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
  function local(x,y,a,fn){c.save();c.translate(x,y);if(a)c.rotate(a);fn();c.restore()}
  function alpha(a,fn){c.save();c.globalAlpha*=clamp(a);fn();c.restore()}
@@ -113,7 +113,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  function flourish(p,name,ready,fire){
   const col=roster[name].c,age=(n-p.cast)/HZ,spec=roster[name],u=spec.action
   const q=clamp(age/.48),amt=sin(PI*q),r=p.r+14
-  const rival=s.balls[1-p.i],aim=atan2(rival.y-p.y,rival.x-p.x)
+  const rival=enemy(s,p),aim=atan2(rival.y-p.y,rival.x-p.x)
   if(s.done)return
   local(p.x,p.y,0,()=>{
    if(p.name==='Halo'){
@@ -173,7 +173,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   let span=clamp((elapsed+4)/51),body=p.r
   let q=ready>0?-ready:span,force=ready>0?ready:1-span**2
   if(force<=.001||s.done)return
-  let t=s.balls[1-p.i],a=atan2(t.y-p.y,t.x-p.x),b=body+15,w=max(0,q),r=b+23*sin(PI*w)+12*(1-force)
+  let t=enemy(s,p),a=atan2(t.y-p.y,t.x-p.x),b=body+15,w=max(0,q),r=b+23*sin(PI*w)+12*(1-force)
   const each=(n,fn)=>{for(let j=0;j<n;j++)fn(j)}
   function radial(n,angle,fn){each(n,j=>local(0,0,angle+TAU*j/n,()=>fn(j)))}
   const petal=(at,wide,reach,tone)=>path([[at,-wide],[at+reach,0],[at,wide],[at-8,0]],tone,ink,2)
@@ -297,7 +297,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   }
  }
  function grip(p){
-  const other=s.balls[1-p.i],w=stance(p,other,n),id=p.name
+  const other=enemy(s,p),w=stance(p,other,n),id=p.name
   if(id==='Knuckle'){
    for(let j of [-1,1]){
     const reach=w.active&&j===Math.sign(cos(w.angle))?w.length-17:78
@@ -808,7 +808,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  }
  function hero(p){
   if(!p.hp)return
-  const other=s.balls[1-p.i],name=p.form||p.name,spec=roster[name],col=spec.c
+  const other=enemy(s,p),name=p.form||p.name,spec=roster[name],col=spec.c
   let hurt=exp(-(n-p.hit)/18),bank=exp(-(n-p.bank)/11),fire=exp(-(n-max(p.cast,p.cue??-500))/19)
   let ready=clamp(1-(p.next-n)/28)*(p.next>n&&!passives.has(p.name)?1:0),bounce=sin(T*7+p.i*2),q=clamp((post-28)/56)
   let ease=q*q*(3-2*q),x=p.x+(450-p.x)*ease,y=p.y+(404-p.y)*ease
@@ -1269,7 +1269,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
     case 'sun2':glow(0,0,r*1.46,sun);dot(0,0,r,sun);for(let i=1;i<=5;i++){let v=i*r/6,w=Math.sqrt(r*r-v*v);line(-w,v,w,v,pink,6+i)}break
     case 'teeth':dot(0,0,r,h);dot(0,0,r*.82,ink,10+25*abs(sin(T*10+b.x)));for(let j of [-1,1])for(let i=-1;i<=1;i++)path([[i*21-9,j*22],[i*21+9,j*22],[i*21,j*6]],white);break
     case 'timer':dot(0,0,r,ink);arc(0,0,r,h,8);label(max(0,3-Math.floor(age*5.46)),0,0,83,white);break
-    case 'double':{let who=s.balls[1-z.p.i].name;art(who,0,0,0,105);art(who,1,0,0,98);arc(0,0,r,h,6);break}
+    case 'double':{let who=(s.balls[z.victim]||enemy(s,z.p)).name;art(who,0,0,0,105);art(who,1,0,0,98);arc(0,0,r,h,6);break}
     case 'cake2':dot(0,0,51,'#b86320',29);dot(0,-10,51,'#ffcf78',22)
      if(part===z.parts.at(-1)){dot(0,-14,33,'#bd5928',12);line(22,-9,22,14,'#bd5928',9);box(-15,-32-12*abs(sin(age*14)),32,16,sun,white,2)}break
     case 'pearl2':pearl(0,0,r,'#ffe0eb');arc(0,0,r,h,5);break
@@ -1442,7 +1442,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   }
   if(k==='wheel'){
    roller(x,y,r,T*z.dir*14,col)
-   if(age>.68){const t=s.balls[1-p.i];alpha((age-.68)*1.5,()=>{line(x,y,t.x,t.y,col,4);star(x,y,r*1.6,white,4,.11,T*7)})}
+   if(age>.68){const t=enemy(s,p);alpha((age-.68)*1.5,()=>{line(x,y,t.x,t.y,col,4);star(x,y,r*1.6,white,4,.11,T*7)})}
    return
   }
   if(k==='bubble'){
@@ -1536,7 +1536,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    });return
   }
   if(z.fire){
-   let u=s.balls[1-p.i]
+   let u=enemy(s,p)
    let kick=exp(-(n-(z.fired??-500))/10)
    local(x,y+sin(n*.13)*3,atan2(u.y-y,u.x-x),()=>{
     if(p.name==='Crypt'||p.name==='Rivet'){
@@ -1703,7 +1703,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
      local(x,y,u,()=>{line(54,0,r,0,col,7*g);star(r,0,17*g,k==='discharge'?sun:white)})
     }
    }else if(k==='number'||k==='heal'){
-    const body=s.balls[k==='heal'?e.i:1-e.i],side=e.slot===0?-1:1
+    const body=s.balls[k==='heal'?e.i:e.victim??(1-e.i)],side=e.slot===0?-1:1
     let tx=clamp((x+side*(81+34*f))/900)*804+48,ty=max(34,min(868,y+(y<150?1:-1)*(62+88*f)))
     if(hypot(tx-body.x,ty-body.y)<body.r+33||s.balls.some(b=>hypot(tx-b.x,ty-b.y)<b.r+24))return
     label(k==='heal'?'+'+v:'−'+v,tx,ty,(v>8?51:38)*(1+.33*g**6),k==='heal'?mint:v>8?sun:white,7)
@@ -1749,6 +1749,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  c.save();c.lineCap='round';c.lineJoin='round';c.fillStyle=light?'#e6e6eb':'#06060c';c.fillRect(0,0,1080,1920);c.translate(90,478)
  const tone=p=>p.i&&matchColor?(parseInt(A.c.slice(1,3),16)>202?ice:'#ff689a'):p.c
  for(let p of s.balls){
+  if(s.squads)continue
   caption(p,p.name,s.upNext?.[p.i]?-99:-63,70,tone(p),9,412)
   if(s.upNext?.[p.i])alpha(.60,()=>caption(p,'NEXT  '+s.upNext[p.i],-34,32,tone(p),4,412))
  }
@@ -1792,7 +1793,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    if(p.hp)for(let w of weapons(p,n))weapon(p,w)
    for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);p.name==='Halo'?fx.point(p,m.x,m.y,20,T,1,T,'moon'):pearl(m.x,m.y,15,sun)}
   }
-  for(let p of s.balls)if(p.spec.boss)bossArt(c,p,n,false)
+  for(let p of s.balls)if(p.hp&&p.spec.boss)bossArt(c,p,n,false)
   for(let m of s.shots){
    missile(m)
    if(m.webbed>n||m.frosted>n)local(m.x,m.y,T*2,()=>{
@@ -1805,7 +1806,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    c.restore();spectacle(s.finale)
    const z=s.finale,hit=n-z.struck
    if(hit>=0&&hit<31){
-    const t=s.balls[1-z.p.i],q=hit/31
+    const t=(s.balls[z.victim]||enemy(s,z.p)),q=hit/31
     alpha(1-q,()=>{arc(t.x,t.y,75+q*248,white,11-8*q);star(t.x,t.y,219*(1-q),z.p.c,8,.2,.18)})
    }
   }
@@ -1813,6 +1814,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  for(let e of s.effects)if(e.kind!=='number')effect(e)
  if(!s.done)for(const p of s.balls)if(p.hp&&['strike','fire','focus'].includes(p.spec.style))grip(p)
  for(let p of s.balls)hero(p)
+ if(s.squads)for(const p of s.balls)if(p.hp){
+  arc(p.x,p.y,p.r+6,ink,11)
+  arc(p.x,p.y,p.r+6,p.team?'#ff7067':'#45dcff',6)
+ }
  out.imageSmoothingEnabled=false
  if(light&&!s.finale){
   // One logical pixel of ink under the transparent sprite layer keeps ice,
@@ -1843,7 +1848,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   for(let e of s.effects)if(e.kind==='number')effect(e)
   for(let p of s.balls){
    if(plain||!p.hp)continue
-   let other=s.balls[1-p.i],dy=p.y+p.r+65>900?-1:1
+   let other=enemy(s,p),dy=p.y+p.r+65>900?-1:1
    if(abs(p.x-other.x)<129&&(other.y-p.y)*dy>0&&dist(p,other)<225&&p.y>p.r+66&&p.y<834-p.r)dy*=-1
    const dir=p.name==='Foil'?p.angle:p.spec.style&&p.spec.style!=='form'?stance(p,other,n).angle:0
    if(sin(dir)*dy>.72&&p.y-dy*96>34&&p.y-dy*96<866)dy*=-1
@@ -1863,6 +1868,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   c.strokeStyle=light?ink:'#85859e';c.lineWidth=6;c.strokeRect(m,m,900-2*m,900-2*m)
  }
  c.restore();c.lineWidth=s.finale&&!s.done?10:5;c.strokeStyle=s.finale&&!s.done?tone(s.finale.p):light?'#090718':'#55576c';c.strokeRect(0,0,900,900)
+ if(s.squads){c.restore();return}
  for(let p of s.balls){
   const x=p.i?680:220
   const casting=s.finale?.p===p&&!s.done
@@ -1879,7 +1885,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
    if(p.name==='Stitch')txt=min(7,3+Math.floor(k/3))+' BANKS'
    if(p.name==='Tangle')txt=s.zones.filter(z=>z.p===p&&z.type==='web').length+' STRANDS'
    if(p.name==='Fury')txt=Math.round(64+2*(100-100*p.hp/p.maxHp))+' PX DEPTH'
-   if(p.name==='Gulp'&&p.form==null&&s.balls[1-p.i].name!=='Gulp')txt='COPY '+s.balls[1-p.i].name
+   if(p.name==='Gulp'&&p.form==null&&enemy(s,p).name!=='Gulp')txt='COPY '+enemy(s,p).name
   }
   if(p.caption?.until>n&&!s.done&&!casting&&n<p.readyAt&&!(n-p.rankedAt<106)){
    const f=clamp((p.caption.until-n)/92)

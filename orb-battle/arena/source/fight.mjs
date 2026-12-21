@@ -20,16 +20,43 @@ function seg(p,a,b){
  const x=b.x-a.x,y=b.y-a.y,u=clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1)
  return hypot(p.x-a.x-u*x,p.y-a.y-u*y)
 }
+export function enemy(s,p,origin=p){
+ if(!s.squads)return s.balls[1-p.i]
+ let target,best=Infinity
+ for(const t of s.balls)if(t.team!==p.team){
+  const gap=t.hp?dist(origin,t)-t.r:Infinity
+  if(!target||gap<best){target=t;best=gap}
+ }
+ return target
+}
+function formation(s,teams){
+ const width=900-2*s.inset
+ for(const [team,list] of teams.entries()){
+  const cols=Math.ceil(list.length/4),rows=Math.ceil(list.length/cols)
+  const dx=width/(2*cols),dy=width/rows
+  const members=s.balls.filter(p=>p.team===team)
+  const fit=min(1,(min(dx,dy)-6)/(2*max(...members.map(p=>p.r))))
+  for(const p of members){
+   const col=Math.floor(p.slot/rows),count=min(rows,list.length-col*rows)
+   p.r=Math.floor(p.r*fit)
+   p.x=450+(team?1:-1)*(col+.5)*dx
+   p.y=450+(p.slot%rows-(count-1)/2)*dy
+  }
+ }
+}
 export function setup(left,right,seed,options={}){
  const rand=rng(seed)
- const balls=[left,right].map((name,i)=>{
-  const spec=roster[name],dir=i*PI+(rand()-.5)*2.3,v=455+rand()*145
-  const maxHp=name==="Rime"?1:clamp(round(options.hp?.[i]||spec.health||100),1,9999)
-  return {maxHp,blinks:22,i,name,spec,c:spec.c,x:(i?680:220)+rand()*80-40,y:200+500*rand(),r:clamp(round(options.radius?.[i]||spec.radius||54),26,144),vx:v*cos(dir),vy:v*sin(dir),v,
+ const entries=options.squads?.flatMap((list,team)=>list.map((e,slot)=>({...e,team,slot})))
+ const balls=(entries?.map(e=>e.name)||[left,right]).map((name,i)=>{
+  const {team,slot,hp,radius}=entries?.[i]||{team:i,slot:0}
+  const spec=roster[name],dir=team*PI+(rand()-.5)*2.3,v=455+rand()*145
+  const maxHp=name==="Rime"?1:clamp(round(hp||options.hp?.[i]||spec.health||100),1,9999)
+  return {team,slot,maxHp,blinks:22,i,name,spec,c:spec.c,x:(i?680:220)+rand()*80-40,y:200+500*rand(),r:clamp(round(radius||options.radius?.[i]||spec.radius||54),26,144),vx:v*cos(dir),vy:v*sin(dir),v,
    power:0,rank:0,readyAt:8*HZ,ultimates:0,hp:maxHp,hits:0,total:0,stolen:0,banks:0,casts:0,charge:0,stat:'',angle:rand()*tau,trail:[],next:round(40+rand()*90),hit:-500,bank:-500,cast:-500,
-   stun:0,slow:0,silence:0,shield:0,reflect:0,suck:0,dash:0,last:4,contact:0,marks:[],orbit:[],side:i?-1:1}
+   stun:0,slow:0,silence:0,shield:0,reflect:0,suck:0,dash:0,last:4,contact:0,marks:[],orbit:[],side:team?-1:1}
  })
- const s={inset:options.inset||0,n:0,seed,rand,balls,shots:[],zones:[],effects:[],events:[],queue:[],done:false,winner:null,serial:0}
+ const s={squads:!!entries,inset:options.inset||0,n:0,seed,rand,balls,shots:[],zones:[],effects:[],events:[],queue:[],done:false,winner:null,serial:0}
+ if(entries)formation(s,options.squads)
  for(let p of balls){
   if(p.name==='Halo')for(let i=0;i<3;i++)moon(p,i*tau/3)
   if(p.name==='Pack')spawn(s,p,p,'mini',4,451,rand()*tau,12,9,24)
@@ -55,7 +82,7 @@ function heal(s,p,d){
  if(v>0&&p.hp>0){p.hp+=v;p.stolen+=v;fx(s,p,'heal',p,.62,{v});emit(s,p,'heal',p,v)}
 }
 function damage(s,p,t,d,tag='',pos=p){
- if(t.hp<=0||p.hp<=0)return
+ if(t.hp<=0||p.hp<=0||p.team===t.team)return
  if(t.shield>s.n){if(!(t.blockedAt>s.n)){emit(s,t,'block',t);t.blockedAt=s.n+7}fx(s,t,'guard',t,.24);return}
  if(t.name==='Rime'&&t.blinks>0&&tag!=='verdict'){
   t.shatter={x:t.x,y:t.y,n:s.n}
@@ -99,10 +126,10 @@ function damage(s,p,t,d,tag='',pos=p){
  const knock=min(470,60+v*25)
  t.vx+=cos(a)*knock;t.vy+=sin(a)*knock
  emit(s,p,'hit',t,v);fx(s,p,'hit',at(t,a,-t.r*.65),.32,{a,v})
- const last=s.effects.findLast(e=>e.kind==='number'&&e.i===p.i)
+ const last=s.effects.findLast(e=>e.kind==='number'&&e.i===p.i&&e.victim===t.i)
  if(last&&s.n-last.born<14&&dist(last,t)<131){
   last.v+=v;last.life=s.n-last.born+47
- }else fx(s,p,'number',t,.41,{a,v,slot:t.x<450?2:0})
+ }else fx(s,p,'number',t,.41,{a,v,victim:t.i,slot:t.x<450?2:0})
  if(tag==='drain'){heal(s,p,min(4,Math.ceil(v/2)));fx(s,p,'heart',t,.45,{target:p})}
  if(tag==='ice'||tag==='web')t.slow=max(t.slow,s.n+100)
  if(tag==='stun')t.stun=max(t.stun,s.n+36)
@@ -133,7 +160,7 @@ function drive(s,p,a,v,d,time=.27,tag=''){
  fx(s,p,'dash',p,time,{a,target:p})
 }
 function bank(s,p){
- const t=s.balls[1-p.i],b=++p.banks,n=s.n
+ const t=enemy(s,p),b=++p.banks,n=s.n
  p.bank=n;emit(s,p,'bank');fx(s,p,'bank',p,.23)
  const wall=inside(p,0)
  if(p.x<=s.inset+p.r+.1)wall.x=0;else if(p.x>=900-s.inset-p.r-.1)wall.x=900
@@ -272,7 +299,7 @@ function strike(s,p,t){
   if(p.name==='Lance'){t.vx+=cos(w.angle)*340;t.vy+=sin(w.angle)*340}
  }
  if(['Rift','Slice','Zenith','Dusk'].includes(p.name))for(const m of s.shots){
-  if(m.p!==p&&!m.dead&&seg(m,from,to)<w.r+m.r&&!(m.immune>s.n)){
+  if(m.p.team!==p.team&&!m.dead&&seg(m,from,to)<w.r+m.r&&!(m.immune>s.n)){
    m.dead=true;emit(s,p,'cut',m,1);fx(s,p,'cleave',m,.24,{a:w.angle})
   }
  }
@@ -451,7 +478,7 @@ function melee(s,p,t){
  if(p.spec.style==='strike')strike(s,p,t)
  for(let w of weapons(p,n)){
   const near=o=>w.type==='blade'?seg(o,p,w):dist(w,o)
-  for(let m of s.shots)if(m.p!==p&&!m.dead&&near(m)<w.r+m.r){
+  for(let m of s.shots)if(m.p.team!==p.team&&!m.dead&&near(m)<w.r+m.r){
    if(w.type==='scale'){
     if(!(m.coiled||m.frozen>n)){m.frozen=n+30;m.coiled=true;m.end+=30;react(s,p,m,'COILED','arc',w)}
     continue
@@ -464,12 +491,12 @@ function melee(s,p,t){
    if(p.reach)p.reach=min(419+44*p.rank,p.reach+14)
   }
   if(w.type!=='scale')for(const z of s.zones){
-   if(z.p!==p&&z.type==='drawing'&&!z.broken&&n>=z.start&&z.points.some((o,j)=>j&&seg(w,z.points[j-1],o)<w.r+z.r)){
+   if(z.p.team!==p.team&&z.type==='drawing'&&!z.broken&&n>=z.start&&z.points.some((o,j)=>j&&seg(w,z.points[j-1],o)<w.r+z.r)){
     z.broken=true;z.end=n;react(s,p,w,'CUT THROUGH')
     if(p.reach)p.reach=min(419+44*p.rank,p.reach+13)
     continue
    }
-   if(z.p===p||z.broken||z.start>n)continue
+   if(z.p.team===p.team||z.broken||z.start>n)continue
    if((z.fire||scenery.has(z.type))&&near(z)<w.r+z.r){
     if(z.type==='mine'||z.type==='decoy')detonate(s,z)
     else breakZone(s,p,z,'CARVED')
@@ -478,6 +505,7 @@ function melee(s,p,t){
     z.end=n;z.broken=true;react(s,p,w,'SEVERED')
    }
   }
+  if(s.squads)t=s.balls.find(b=>b.hp&&b.team!==p.team&&near(b)<w.r+b.r)||t
   if(near(t)<w.r+t.r&&!(p.cool>n)){
    damage(s,p,t,p.reach?11:w.type==='scale'?10:7,'',w);p.cool=n+(p.name==='Coil'?43:55)
    if(p.reach){
@@ -494,6 +522,7 @@ function melee(s,p,t){
   }
  }
  for(let m of p.orbit){
+  if(s.squads)t=enemy(s,p,m)
   let r=hypot(m.u,m.v)||1,x=m.u/r,y=m.v/r,u=x*m.dx+y*m.dy,v=x*m.dy-y*m.dx
   let radial=(146+min(74,p.banks*5)+p.rank*18-r)*95-u*12-v*v/max(84,r),tan=(482-v)*6
   let g=(t.pull||0)*8200/(1+(dist(t,m)/290)**2),a=aim(m,t)
@@ -508,7 +537,7 @@ function melee(s,p,t){
   }
   m.x=p.x+m.u;m.y=p.y+m.v
   if(n%2===0){m.trail.push(xy(m));if(m.trail.length>10)m.trail.shift()}
-  for(const shot of s.shots)if(!shot.dead&&shot.p!==p&&dist(shot,m)<shot.r+15){
+  for(const shot of s.shots)if(!shot.dead&&shot.p.team!==p.team&&dist(shot,m)<shot.r+15){
    if(shot.type==='hook'&&!shot.turned){m.dead=shot.dead=true;spawn(s,t,m,'pearl',7,812,aim(m,p),1.35,1,18);react(s,t,m,'MOON THEFT','turn')}
    else{m.dead=shot.dead=true;react(s,p,m,'ECLIPSE')}
    break
@@ -613,7 +642,7 @@ function leaveMark(s,m,t,wall){
 
 function projectile(s,m){
  if(m.dead||s.n<m.frozen)return
- let p=m.p,t=s.balls[1-p.i],age=s.n-m.born,home=m.back&&age>m.back
+ let p=m.p,t=enemy(s,p,m),age=s.n-m.born,home=m.back&&age>m.back
  if(m.type==='mini'&&p.name==='Pack'){
   // Circle to alternate flanks before each short feeding rush.
   let dir=aim(m,t),v=hypot(m.vx,m.vy)||1
@@ -635,7 +664,7 @@ function projectile(s,m){
  }
  if(m.type==='boomer'&&p.name==='Fold'&&home){m.type='crane';m.back=0;m.turn=6;m.d+=1;m.end=s.n+128;home=false;emit(s,p,'split',m)}
  if(m.type==='bee'&&dist(m,t)<186&&!m.dive){m.dive=true;m.speed*=1.52}
- if(m.type==='saw')for(let u of s.shots)if(!u.dead&&u.p!==p&&dist(u,m)<u.r+m.r){
+ if(m.type==='saw')for(let u of s.shots)if(!u.dead&&u.p.team!==p.team&&dist(u,m)<u.r+m.r){
   if(u.immune>s.n||reroll(s,u))continue
   u.dead=true;emit(s,p,'cut',m,1);fx(s,p,'cleave',m,.31,{a:aim(m,u)})
  }
@@ -735,7 +764,7 @@ function react(s,p,o,title,mode='break',to=null){
   earn(s,p,3);emit(s,p,'counter',o,title);s.events.at(-1).mode=mode;p.sounded=n+19
  }
  if(!(p.caption?.until>n+37))p.caption={title,until:n+92}
- fx(s,p,'reaction',o,.42,{mode,to,other:s.balls[1-p.i].c})
+ fx(s,p,'reaction',o,.42,{mode,to,other:enemy(s,p).c})
 }
 function returnShot(s,p,m,title,from=m){
  if(m.dead||m.turned)return
@@ -751,7 +780,7 @@ function collideShots(s){
   if(m.dead)continue
   for(let j=i+1;j<s.shots.length;j++){
    const u=s.shots[j]
-   if(u.dead||u.p===m.p||dist(m,u)>m.r+u.r)continue
+   if(u.dead||u.p.team===m.p.team||dist(m,u)>m.r+u.r)continue
    if(hot(m)&&wet(u)||hot(u)&&wet(m)){
     const cold=hot(m)?u:m,fire=cold===u?m:u
     m.dead=u.dead=true
@@ -802,7 +831,7 @@ function breakZone(s,p,z,title,mode='break'){
  z.broken=true;z.end=s.n;fx(s,p,'explode',z,.28);react(s,p,z,title,mode)
 }
 function intercept(s,z){
- const {type:k,p}=z,n=s.n,t=s.balls[1-p.i]
+ const {type:k,p}=z,n=s.n,t=enemy(s,p,z)
  const blade=edges.has(k),bat=k==='fist'||k==='hammer'||k==='hand'||k==='wave'||k==='eight'||k==='gold'||k==='bumper'
  const electric=k==='triangle'||k==='discharge'
  if(k==='ray'&&!z.bounced&&t.reflect>n&&reaches(z,t,n)){
@@ -813,7 +842,7 @@ function intercept(s,z){
  }
  if(blade||breakers.has(k)||electric||k==='ray'||k==='wave'||k==='hand'||k==='chain'){
   for(const u of s.zones){
-   if(u.p===p||u.broken||u.start>n||u.end<=n)continue
+   if(u.p.team===p.team||u.broken||u.start>n||u.end<=n)continue
    if(cords.has(u.type)||u.type==='pool'){
     if(u.charged||!electric&&k!=='ray'&&!blade&&k!=='hand')continue
     for(let j=0;j<=12;j++){
@@ -839,7 +868,7 @@ function intercept(s,z){
   }
  }
  for(const m of s.shots){
-  if(m.p===p||m.dead||m.frozen>n||m.immune>n)continue
+  if(m.p.team===p.team||m.dead||m.frozen>n||m.immune>n)continue
   if(k==='well'&&z.force&&p.name!=='Poles'){
    const d=dist(m,z)
    if(d>z.r+m.r)continue
@@ -930,7 +959,7 @@ function drawing(s,z,t){
   return false
  }
  if(!z.used)for(const m of s.shots){
-  if(m.p===p||m.dead||m.turned||!touches(m))continue
+  if(m.p.team===p.team||m.dead||m.turned||!touches(m))continue
   if(style==='spring'||style==='mirror'||style==='slot'){returnShot(s,p,m,'REBOUND')}
   else if(style==='vine'||style==='snow'||style==='honey'){
    if(hot(m)){breakZone(s,m.p,z,'MELT','steam');return}
@@ -998,7 +1027,7 @@ function wallMove(s,p,t,w,a,b){
 }
 function reroll(s,m){
  if(m.type!=='die'||m.rerolled)return false
- const v=7-m.label,a=aim(m,s.balls[1-m.p.i])
+ const v=7-m.label,a=aim(m,enemy(s,m.p,m))
  Object.assign(m,{rerolled:true,label:v,d:v*3,vx:cos(a)*955,vy:sin(a)*955,immune:s.n+18,banks:1,end:s.n+169})
  m.p.stat=v;react(s,m.p,m,'FLIP TO '+v,'turn')
  return true
@@ -1056,7 +1085,7 @@ function pieceContact(s,z,t){
  if(z.design==='Vortex'){
   const b=z.parts[0].b
   for(const obj of [t,...s.shots]){
-   if(obj.dead||obj.p===p||dist(obj,b)>310)continue
+   if(obj.dead||obj.p?.team===p.team||dist(obj,b)>310)continue
    const a=aim(obj,b),f=(1-dist(obj,b)/400)*42
    obj.vx+=cos(a)*f;obj.vy+=sin(a)*f
   }
@@ -1088,7 +1117,7 @@ function pieceContact(s,z,t){
  if(mode==='magnet'||mode==='drag'){
   const force=(mode==='magnet'?z.sign:1)*1250/HZ
   for(let o of [t,...s.shots]){
-   if(o.p===p||o.dead||dist(o,z.center)>406)continue
+   if(o.p?.team===p.team||o.dead||dist(o,z.center)>406)continue
    const a=aim(o,z.center)
    o.vx+=cos(a)*force;o.vy+=sin(a)*force
   }
@@ -1108,7 +1137,7 @@ function pieceContact(s,z,t){
    if(w){sever(w,'SEVERED');continue}
   }
   for(let m of s.shots){
-   if(m.p===p||m.dead||m.frozen>n||m.turned||!within(q,m))continue
+   if(m.p.team===p.team||m.dead||m.frozen>n||m.turned||!within(q,m))continue
    if(isFragile&&hot(m)){sever(m,'MELT');m.dead=true;break}
    if(z.spent>=min(4,1+floorLevel(p)))continue
    if(mode==='cut'||mode==='smash'||mode==='armor'||mode==='shade'){
@@ -1118,6 +1147,8 @@ function pieceContact(s,z,t){
    else continue
    z.spent++
   }
+  // A distant segment can hit someone other than the original aim target.
+  if(s.squads&&!z.next&&!q.broken)t=s.balls.find(b=>b.team!==p.team&&b.hp&&b.shield<=n&&within(q,b))||t
   if(!q.broken&&!z.next&&within(q,t)&&t.shield<=n){
    const tag=({snare:'web',freeze:'ice',burn:'burn',stun:'stun',drain:'drain'})[mode]||''
    const impact=dist(q.b,t)<dist(q.c,t)?q.b:q.c
@@ -1140,7 +1171,7 @@ function pieceContact(s,z,t){
 function floorLevel(p){return Math.floor(p.casts/4)}
 
 function field(s,z){
- const p=z.p,t=s.balls[1-p.i],n=s.n
+ const p=z.p,t=enemy(s,p,z),n=s.n
  if(z.broken)return
  if(z.type==='piece')return
  if(z.type==='drawing'){
@@ -1191,14 +1222,10 @@ function field(s,z){
   }
   return
  }
- let d=dist(t,z),hit=d<t.r+z.r
- if(z.force&&d<z.r+90){
-  let f=z.force/HZ,a=aim(t,z);t.vx+=f*cos(a);t.vy+=f*sin(a)
- }
  if(z.type==='gate')return
  if(z.type==='seam'||z.type==='brick'||z.p.name==='Poles'&&z.force){
   for(let m of s.shots){
-   if(m.dead||m.p===p||m.immune>n)continue
+   if(m.dead||m.p.team===p.team||m.immune>n)continue
    if(z.type==='well'){
     let a=aim(m,z),f=z.force/(HZ*(1+(dist(z,m)/250)**2))
     m.vx+=f*cos(a);m.vy+=f*sin(a)
@@ -1207,6 +1234,19 @@ function field(s,z){
     if(z.type==='brick'&&++z.blocked>=3){z.end=n;fx(s,p,'explode',z,.31);break}
    }
   }
+ }
+ // Advance the field once, then test its footprint against each opponent.
+ if(!s.squads)return touchField(s,z,t)
+ for(const target of s.balls)if(target.hp&&target.team!==p.team){
+  touchField(s,z,target)
+  if(z.end<=n||z.broken)break
+ }
+}
+function touchField(s,z,t){
+ const p=z.p,n=s.n
+ let d=dist(t,z),hit=d<t.r+z.r
+ if(z.force&&d<z.r+90){
+  let f=z.force/HZ,a=aim(t,z);t.vx+=f*cos(a);t.vy+=f*sin(a)
  }
  if(z.next>n||!z.d||z.broken)return
  if(z.type==='vault'&&n-z.start>40&&dist(z,p)<p.r+z.r){
@@ -1230,7 +1270,7 @@ function field(s,z){
  if(z.type==='spike'){
   const tip=at(z,z.a,z.r*.91)
   if(dist(t,tip)<t.r+10&&!(t.quill>n)){
-   if(s.latch)unlatch(s)
+   if(s.latch&&(s.latch.p===t||s.latch.t===t))unlatch(s)
    let u=aim(tip,t)
    t.vx=cos(u)*780;t.vy=sin(u)*780
    t.quill=n+38;z.flex=n;z.next=n+68;damage(s,p,t,z.d,'',tip)
@@ -1275,10 +1315,10 @@ function earn(s,p,points){
 function finaleStep(s){
  const n=s.n
  if(!s.finale){
-  const p=s.balls.filter(p=>p.spec.weapon&&n>=p.readyAt&&p.silence<=n&&p.stun<=n)
+  const p=s.balls.filter(p=>p.hp&&p.spec.weapon&&n>=p.readyAt&&p.silence<=n&&p.stun<=n)
     .sort((a,b)=>a.readyAt-b.readyAt||((s.seed&1)?b.i-a.i:a.i-b.i))[0]
   if(!p||s.latch||s.balls.some(b=>b.spell?.ultimate))return
-  const t=s.balls[1-p.i]
+  const t=enemy(s,p)
   p.readyAt=n+8*HZ;p.ultimates++;p.cue=n
   s.finale={p,o:xy(p),x:clamp(t.x+t.vx*.32,165,735),y:clamp(t.y+t.vy*.32,165,735),born:n,start:n+44,end:n+239,parts:[]}
   const f=s.finale
@@ -1308,7 +1348,7 @@ function finaleStep(s){
   p.next=max(p.next,n+270)
   emit(s,p,'ultimate',p,p.spec.ultimate)
  }
- const z=s.finale,p=z.p,t=s.balls[1-p.i]
+ const z=s.finale,p=z.p,t=enemy(s,p)
  if(n>z.end){s.finale=null;return}
  z.progress=clamp((n-z.start)/(z.end-z.start),0,1)
  z.parts=finaleParts(z,z.progress)
@@ -1324,36 +1364,79 @@ function finaleStep(s){
   if(z.picked?.has(i))continue
   if(dist(p,q.b)<p.r+q.r&&p.hp<p.maxHp){heal(s,p,3);(z.picked??=new Set()).add(i)}
  }
- if(z.struck||t.shield>n)return
+ for(const t of s.balls){
+ if(!t.hp||t.team===p.team||z.victims?.has(t.i)||t.shield>n)continue
  const hit=z.parts.find((b,i)=>!z.picked?.has(i)&&b.live!==false&&seg(t,b.b,b.c)<=b.r+t.r)
- if(!hit)return
- z.struck=n
+ if(!hit)continue
+ ;(z.victims??=new Set()).add(t.i)
+ z.victim=t.i;z.struck=n
  const tag=['Mist','Drift','Doze'].includes(p.name)?'ice':['Hiss','Ember','Cinder'].includes(p.name)?'burn':['Crypt','Inky'].includes(p.name)?'drain':['Tether','Bobber','Anchor'].includes(p.name)?'hook':['Chime','Nimbus'].includes(p.name)?'stun':''
  damage(s,p,t,p.name==='Tilt'?34:tag?16:19,tag,hit.b)
  emit(s,p,'resolve',t)
+ }
 }
 export function step(s){
  if(s.done)return
- let n=++s.n,[a,b]=s.balls
+ let n=++s.n
  s.effects=s.effects.filter(e=>n<e.born+e.life)
  let q=s.queue;s.queue=[]
  for(let job of q)if(job.n<=n)job.f();else s.queue.push(job)
  for(let p of s.balls){
+  if(!p.hp)continue
   if(p.form&&p.shed<=n)p.form=null
-  let t=s.balls[1-p.i]
+  let t=enemy(s,p)
   if(p.counterstep&&n<=p.counterstep.until){
    const dest=p.counterstep
    p.vx=(dest.x-p.x)*10;p.vy=(dest.y-p.y)*10;p.dash=n+1
   }
   move(s,p,t)
   if(p.spec.boss){if(p.hp)bossStep(s,p,t,{damage,emit,seg,react,returnShot});continue}
-  if(p.hp&&s.finale?.p!==p&&!s.latch&&!passive.has(p.name)&&n>=p.next&&n>=max(p.stun,p.silence)){
+  if(p.hp&&s.finale?.p!==p&&(!s.latch||s.squads&&s.latch.p!==p&&s.latch.t!==p)&&!passive.has(p.name)&&n>=p.next&&n>=max(p.stun,p.silence)){
    p.cast=n;p.casts++;p.next=n+round(p.spec.cd*HZ/(tuning[p.name]||1)**.28*(.88+.24*s.rand()))
    emit(s,p,'cast',p,p.casts);cast(s,p,t)
   }
  }
+ for(const a of s.balls)for(const b of s.balls){
+  if(a.i<b.i&&a.hp&&b.hp)collidePair(s,a,b)
+ }
+ for(let p of s.balls)if(p.hp){Object.assign(p,inside(p,p.r+s.inset));melee(s,p,enemy(s,p))}
+ const pieces=s.zones.filter(z=>z.p.hp&&z.type==='piece')
+ for(const z of pieces)pose(z,n)
+ for(const z of pieces){
+  if(z.start<=n)for(const u of pieces)if(u.p.team!==z.p.team&&u.start<=n)crossPieces(s,z,u)
+ }
+ for(const z of pieces)pieceContact(s,z,enemy(s,z.p,z.center||z))
+ for(let z of s.zones)if(z.p.hp)field(s,z)
+ s.zones=s.zones.filter(z=>n<z.end)
+ collideShots(s)
+ s.shots.forEach(m=>projectile(s,m))
+ s.shots=s.shots.filter(m=>!m.dead&&n<m.end)
+ if(s.balls.some(p=>p.hp&&!p.team)&&s.balls.some(p=>p.hp&&p.team))finaleStep(s)
+ // Overtime applies equal pressure to both sides.
+ if(n>=HZ*42&&n%HZ===0)for(let p of s.balls)p.hp=max(0,p.hp-max(5,Math.ceil(p.maxHp/35)))
+ for(const p of s.balls)if(!p.hp&&!p.out){
+  p.out=true;fx(s,p,'ko',p,1.1)
+  if(s.squads){
+   p.spell=null;p.orbit=[];p.trail=[]
+   if(s.latch?.p===p||s.latch?.t===p)s.latch=null
+   if(s.finale?.p===p)s.finale=null
+  }
+ }
+ if(s.squads){
+  s.shots=s.shots.filter(m=>m.p.hp)
+  s.zones=s.zones.filter(z=>z.p.hp)
+ }
+ const a=s.balls.find(p=>p.hp&&!p.team),b=s.balls.find(p=>p.hp&&p.team)
+ if(!a||!b){
+  s.done=true;s.winner=a?0:b?1:-1
+  emit(s,a||b||s.balls[0],'finish')
+ }
+}
+
+function collidePair(s,a,b){
+ const n=s.n
  let d=dist(a,b),u=aim(a,b)
- if(s.latch){
+ if(s.latch&&[a,b].includes(s.latch.p)&&[a,b].includes(s.latch.t)){
   const {p,t,start}=s.latch
   if(d>p.r+t.r+96||p.stun>n||p.silence>n||t.shield>n)unlatch(s)
   else{
@@ -1367,37 +1450,18 @@ export function step(s){
   }
  }else if(d<a.r+b.r){
   let x=cos(u),y=sin(u),k=max(0,(a.vx-b.vx)*x+(a.vy-b.vy)*y)
-  for(let p of s.balls){
-   p.incoming=hypot(p.vx,p.vy);let sign=p.i?1:-1
+  for(let p of [a,b]){
+   p.incoming=hypot(p.vx,p.vy);let sign=p===b?1:-1
    p.x+=sign*x*((a.r+b.r-d)/2+.1);p.y+=sign*y*((a.r+b.r-d)/2+.1)
    p.vx+=sign*x*(k+110);p.vy+=sign*y*(k+110)
   }
   if(k>105&&s.n-(s.lastClack??-100)>12){
    s.lastClack=s.n;emit(s,a,'clack',{x:(a.x+b.x)/2,y:(a.y+b.y)/2},k)
   }
-  for(const p of s.balls)if(p.moor&&n>=p.moor.go&&!p.moor.hit&&p.stun<=n){
-   p.moor.hit=true;damage(s,p,s.balls[1-p.i],14+2*p.rank,'',p);emit(s,p,'slam')
+  if(a.team===b.team)return
+  for(const p of [a,b])if(p.moor&&n>=p.moor.go&&!p.moor.hit&&p.stun<=n){
+   p.moor.hit=true;damage(s,p,p===a?b:a,14+2*p.rank,'',p);emit(s,p,'slam')
   }
   if(s.rand()<.5){contact(s,a,b);contact(s,b,a)}else{contact(s,b,a);contact(s,a,b)}
- }
- for(let p of s.balls){Object.assign(p,inside(p,p.r+s.inset));melee(s,p,s.balls[1-p.i])}
- const pieces=s.zones.filter(z=>z.type==='piece')
- for(const z of pieces)pose(z,n)
- for(const z of pieces){
-  if(z.start<=n)for(const u of pieces)if(u.p!==z.p&&u.start<=n)crossPieces(s,z,u)
- }
- for(const z of pieces)pieceContact(s,z,s.balls[1-z.p.i])
- for(let z of s.zones)field(s,z)
- s.zones=s.zones.filter(z=>n<z.end)
- collideShots(s)
- s.shots.forEach(m=>projectile(s,m))
- s.shots=s.shots.filter(m=>!m.dead&&n<m.end)
- if(a.hp&&b.hp)finaleStep(s)
- // Overtime applies equal pressure to both sides.
- if(n>=HZ*42&&n%HZ===0)for(let p of s.balls)p.hp=max(0,p.hp-max(5,Math.ceil(p.maxHp/35)))
- if(!a.hp||!b.hp){
-  s.done=true;s.winner=a.hp?0:b.hp?1:-1
-  emit(s,s.winner===1?b:a,'finish')
-  for(let p of s.balls)if(!p.hp)fx(s,p,'ko',p,1.1)
  }
 }
