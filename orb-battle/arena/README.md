@@ -55,7 +55,7 @@ See [sound design and reel index](SOUND.md) for the ability and ultimate auditio
 
 ## Simple orbs and detailed attacks
 
-Start with [Moonlight express](http://127.0.0.1:8748/?a=Doze&b=Toot&seed=26&pool=arsenal&plain=1&light=1&banner=0). Next plays Drift against Cinder, Hiss against Buzz, Nimbus against Mist, Brine against Anchor and Bobber against Flare. Use **U** for the ultimate popup. The local **E** audio switch is available when the recording bank is installed. Replays use the same physics in both mixes.
+Start with [Moonlight express](http://127.0.0.1:8748/?a=Doze&b=Toot&seed=26&pool=arsenal&plain=1&light=1&banner=0). Next plays Drift against Cinder, Hiss against Buzz, Nimbus against Mist, Brine against Anchor and Bobber against Flare. Use **U** for the ultimate popup. Press **E** to switch between the included recordings and synthesis. Replays use the same physics in both mixes.
 
 [Regular attacks](review/ability-light.png) show isolated first casts with the opponent's casts delayed. [Ultimate frames](review/ultimate-light.png) come from seeded battles. Run `node source/atlas.mjs` to rebuild both grids. The effect painter in source/effects.mjs uses the same points and segments as the simulation. It adds moving details like bee wings, individual domino faces, swaying bell clappers and alternating chain links. The three earlier creatures and the cobra still use their specialized painters in art.mjs.
 
@@ -77,4 +77,4 @@ The reel script checks the decoded frames, audio duration and true peaks and cut
 
 Try Rift vs Grove 2 for a view through the seam into space, Crypt vs Bang 41 for a skull procession against a rotating piano, Dune vs Drift 18 for an hourglass against fracturing ice, or Knuckle vs Brine 6 for a spring hook against a closing net. All four are available in the featured menu. Plain mode adds small exterior silhouettes to 14 fighters and keeps HP clear. The 24 handheld weapons have individual fittings.
 
-The optional local ElevenLabs bank covers all 54 Arsenal fighters, wall rebounds, body collisions and damage. [Sound notes](SOUND.md) explain the mix and sample-free fallback. Run `node source/bank-test.mjs` to verify real event routing in either build.
+The included ElevenLabs bank covers all 54 Arsenal fighters, wall rebounds, body collisions and damage. [Sound notes](SOUND.md) explain the mix and sample-free fallback. Run `node source/bank-test.mjs` to verify real event routing in either build.

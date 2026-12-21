@@ -8,6 +8,8 @@ Start a static server with `python3 -m http.server 4173`, then open
 [Course Study](http://localhost:4173/study.html), or
 [About](http://localhost:4173/about.html). No build or framework is required.
 
+Open [Orb Arsenal](orb-battle/arena/watch.html) for 54 fighters with recorded attacks, ultimates and impact sounds. Select Fight to start audio. Press E to compare with synthesis.
+
 ## Battle Lab
 
 ![Battle Lab replay inspector](assets/portfolio/battle-lab.png)

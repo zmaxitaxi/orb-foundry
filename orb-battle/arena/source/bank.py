@@ -1,4 +1,4 @@
-"""Add private one-shots to an existing local take bank. Never bundle into a shared build."""
+"""Add private one-shots to an existing local take bank. Only distribute clips cleared for sharing."""
 import sys, json, base64, subprocess, array
 from pathlib import Path
 if len(sys.argv)!=4: raise SystemExit('Usage: python3 source/bank.py existing.mjs selection.txt wav_directory')

@@ -4737,3 +4737,7 @@ Original prompt: Add a way to simulate 100+ tournaments so I can see which orbs 
   polish4, plus the original sound, single voice and atmosphere versions.
 - Motion preview is local QA evidence, not production media. New orb ideas are
   documented concepts only. No public hosting or automatic publishing was run.
+
+## Orb Arsenal sound release
+
+Linked the bundled player from Home and Battle Lab. The shipped bank contains 54 attacks, 54 ultimates and eight contact cues. Rebuild watch.html with python3 source/bundle.py from orb-battle/arena after updating source/takes.mjs.

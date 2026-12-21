@@ -112,7 +112,7 @@ Trim silence, align the transient and compare each against the current version a
 
 ## Local ElevenLabs comparison
 
-The original research above describes the synthesized baseline. For the subsequent local test we used one two-second v3 generation each for Ember, Wisp and Pack at 80 credits per batch. We listened to the first two WAVs from each batch. Ember uses take 2 with the cry delayed 285 ms toward takeoff, Wisp uses take 1 pitched down with a short echo, and Pack uses take 2 with the initial splash compressed. Keep the source WAVs and the locally built bank private. The shareable build falls back to synthesis. Confirm the generating account's usage rights before publishing any sampled version.
+The original research above describes the synthesized baseline. For the subsequent local test we used one two-second v3 generation each for Ember, Wisp and Pack at 80 credits per batch. We listened to the first two WAVs from each batch. Ember uses take 2 with the cry delayed 285 ms toward takeoff, Wisp uses take 1 pitched down with a short echo, and Pack uses take 2 with the initial splash compressed. This early build used private WAVs. The shipped mix is described below. Confirm the generating account's usage rights before publishing any sampled version.
 
 Use **E** for the next ultimate's audio, **U** for the banner, **P** for plain bodies and **L** for light mode. Switch before replaying the same seed. The impact accent remains simulation-driven. Only the three featured ultimates use the recording layer. Each 10-second section of the local comparison reel plays five seconds of synthesis followed by the same five seconds with the recording. The order is Ember vs Wisp 10, Wisp vs Pack 32 and Pack vs Ember 28.
 
@@ -129,7 +129,7 @@ node source/export.mjs Ember Wisp 10 --arsenal --plain --light --no-banner --syn
 
 The second pass uses six more two-second v3 generations, 480 credits total. The first WAV from each batch was auditioned in isolation and layered with the existing score. Nimbus gets thunder after the electrical charge, Toot gets a passing whistle, Mist gets breaking surf, Hiss has a dry rattle, Buzz has beating wings and Drift gets cracking ice. Pitched and timing-critical gestures elsewhere stay synthetic. Local playback and export share the same sample mixer.
 
-For the nine-input version of the importer, append the six additional WAV file paths in the order thunder, whistle, surf, rattlesnake, bees, ice. Run the bundler again after importing. The repository player intentionally contains the synthesized mix and an empty bank.
+For the nine-input version of the importer, append the six additional WAV file paths in the order thunder, whistle, surf, rattlesnake, bees, ice. Run the bundler again after importing. This was an intermediate build.
 
 ## Complete Arsenal mix
 
@@ -139,7 +139,7 @@ The attack layer follows the simulation event. Foil triggers on swing, Halo on m
 
 The two-second effects used v3. The short attacks used one-second prompts. Alternates were compared by ear, including rejected vocalizations on the thorns and frying pan. The shared bounce isolates just the first impact of a bouncing ball. Leading roll was trimmed from both resin takes. Hit weight changes at 6 and 13 damage. The four preview exports measured −20.4 to −20.1 LUFS and at most −4.7 dBTP after AAC.
 
-The public code includes the mixer, tests and an empty takes module. Keep the audio, populated module and resulting HTML on the local machine. To extend an existing nine-take module, use a separate private copy and run the following commands.
+The website and standalone player include all 116 processed clips and enable them by default. Original WAV files and unused takes are excluded. Playback works offline with no API key or additional generation charges. To extend an existing nine-take module, use a separate private copy and run the following commands.
 
 ```sh
 python3 source/bank.py path/to/original-nine.mjs path/to/selection.txt path/to/wavs
