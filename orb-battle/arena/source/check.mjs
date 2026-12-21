@@ -67,7 +67,11 @@ try{
  await page.hover('[data-name="Achoo"]')
  assert.match(await page.innerText('#inspect'),/Achoo.*Pollen cloud/)
  await page.click('#sample')
+ assert(await page.isHidden('#special'))
  await snap('picker')
+ await page.hover('[data-name="Ember"]')
+ await page.click('#special')
+ await snap('ultimate-preview')
  async function pick(side,query,name){
   if(!await page.locator('dialog').isVisible())await page.click(side)
   await page.fill('#search',query)

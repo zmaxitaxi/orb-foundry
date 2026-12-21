@@ -50,3 +50,5 @@ python3 source/verify.py
 The export and media checks require FFmpeg and FFprobe. The movies are local outputs. The original duel links in Help open separate legacy players whose optional video modes also use local renders.
 
 Keep physics in fight.mjs, regular move shapes in setpieces.mjs and ultimate capsules in finale.mjs. action.mjs provides aiming and reach for animated weapons. regalia.mjs draws equipment and markings. creatures.mjs animates the innate fighters. hud.mjs handles typography and meters. armory.mjs supplies instruments and secondary props. art.mjs reads the same endpoints as the collision checks. audio.mjs synthesizes a shared damage sound with a fighter-specific tail, plus separate launch and resolution cues. watch.mjs owns the picker, the URL and real-time playback. The sibling cast folder supplies source art and names at build time. The separate Orb Racer code is unchanged.
+
+See [sound design and reel index](SOUND.md) for the ability and ultimate auditions.

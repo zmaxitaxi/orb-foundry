@@ -1,6 +1,7 @@
 import {HZ,setup,step} from './fight.mjs'
 import {roster} from './roster.mjs'
 import {loadArt,paint} from './art.mjs'
+import {warmVoice} from './voices.mjs'
 import {sound,compress} from './audio.mjs'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),dialog=$('dialog')
 const everyone=Object.keys(roster).sort(),params=new URLSearchParams(location.search)
@@ -107,7 +108,14 @@ function changeMode(full){
   if(pair[0]===pair[1])pair[1]=names.find(n=>n!==pair[0])
   reset(run.seed)
  }else{
-  menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&run.seed===seed)
+  const current=run
+ const warm=k=>{
+  if(run!==current||k>=8)return
+  warmVoice(pair[k%2],Math.floor(k/2))
+  setTimeout(()=>warm(k+1),8)
+ }
+ setTimeout(()=>warm(0),0)
+ menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&run.seed===seed)
   refresh();syncURL()
  }
 }
@@ -143,17 +151,22 @@ function moveText(p){
 }
 function inspect(name){
  focusName=name;const fighter=roster[name]
+ $('#special').hidden=!fighter.weapon
  $('#inspect p').innerHTML='<strong style="color:'+fighter.c+'">'+name+' · '+fighter.rule+'</strong>'+moveText(fighter)
  const el=$('#roster [data-current]');if(el)el.removeAttribute('data-current')
  const item=$('#roster [data-name="'+name+'"]');if(item)item.setAttribute('data-current','')
 }
-function demo(){
+function demo(ultimate=false){
  if(!focusName)return
  sampleAC?.close();sampleAC=new AudioContext();sampleAC.resume()
- const pcm=sound({kind:'cast',n:1,name:focusName,x:450,value:1})
- const src=sampleAC.createBufferSource();src.buffer=sampleAC.createBuffer(2,pcm[0].length,48000)
- for(let i=0;i<2;i++)src.buffer.copyToChannel(pcm[i].map(compress),i)
- src.connect(sampleAC.destination);src.start()
+ const schedule=ultimate?[['ultimate',0],['unleash',44],['resolve',142]]:[['cast',0]]
+ const start=sampleAC.currentTime+.035
+ for(const [kind,n] of schedule){
+  const pcm=sound({kind,n,name:focusName,x:450,value:1})
+  const src=sampleAC.createBufferSource();src.buffer=sampleAC.createBuffer(2,pcm[0].length,48000)
+  for(let i=0;i<2;i++)src.buffer.copyToChannel(pcm[i].map(compress),i)
+  src.connect(sampleAC.destination);src.start(start+n/HZ)
+ }
 }
 function startAudio(){
  if(!enabled)return
@@ -189,6 +202,13 @@ function reset(seed,start=false){
  if(ac){ac.close();ac=null}
  if(voice)window.speechSynthesis?.cancel()
  playing=false;post=carry=0;run=setup(...pair,seed>>>0)
+ const current=run
+ const warm=k=>{
+  if(run!==current||k>=8)return
+  warmVoice(pair[k%2],Math.floor(k/2))
+  setTimeout(()=>warm(k+1),8)
+ }
+ setTimeout(()=>warm(0),0)
  menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&run.seed===seed)
  $('#seed').value=run.seed
  syncURL()
@@ -234,7 +254,8 @@ window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:r
 await loadArt(async svg=>{let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img})
 $('#go').disabled=false
 $('#left').onclick=()=>choose(0);$('#right').onclick=()=>choose(1)
-$('#sample').onclick=demo
+$('#sample').onclick=()=>demo()
+$('#special').onclick=()=>demo(true)
 dialog.onclose=()=>{sampleAC?.close();sampleAC=null}
 $('#roster').onpointerover=$('#roster').onfocusin=e=>{let name=e.target.closest('button')?.dataset.name;if(name&&name!==focusName)inspect(name)}
 $('#search').oninput=search

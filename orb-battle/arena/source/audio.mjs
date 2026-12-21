@@ -1,3 +1,4 @@
+import {signature} from './voices.mjs'
 import {rng,HZ} from './fight.mjs'
 import {roster} from './roster.mjs'
 const RATE=48000,turn=Math.PI*2
@@ -12,6 +13,8 @@ const voices={
  horn:[285,-.27,.14,.26,.32,.093],ice:[1175,.08,.32,.79,.35,.062],coin:[988,.05,.21,.85,.32,.048]
 }
 export function sound(e){
+ const custom=signature(e)
+ if(custom)return custom
  const spec=roster[e.name],{kind,n,i:id}=e,x=Math.max(0,Math.min(900,e.x)),rand=rng(n+spec.j*93)
  let [f,bend,noise,metal,d,gap]=voices[spec.tone]
  f*=2**((spec.j%7-3)/12)
@@ -131,7 +134,10 @@ export function sound(e){
  case 'split':note(['b',425,0]);note(spec.score.at(-1).slice(0,2).concat(58),.73,1.19);break
  case 'rattle':if(e.name==='Stitch'){note(['t',587+e.value*74,0],.91);break}if(e.name==='Coil'||e.name==='Grind'){spec.score.forEach(c=>note(c,.77));break}note([spec.score[0][0],spec.score[0][1],0],.74,1+Math.min(7,e.value)*.077);break
  case 'sting':note(['s',1175,0]);note(['g',880,39]);break
- case 'bank':layer(id?392:294,.076,.108,.29,.43,.12);layer(146,.084,.074,.9);break
+ case 'bank':{
+  const gain=spec.weapon?.52:1
+  layer(id?392:294,.076,.108*gain,.29,.43,.12);layer(146,.084,.074*gain,.9);break
+ }
  case 'hit':{
   // A short wood transient over a round bass drop. Damage controls weight,
   // and the owner's last note supplies the quieter material tail.
