@@ -8,8 +8,8 @@ export function installRace({params,pause,restore,pick}){
  const tab=$('#racer')
  const style=document.createElement('style')
  style.textContent=`
- body.racing main,body.racing #settings,body:not(.racing) #raceSettings,body:not(.racing) #circuit{display:none!important}
- #raceSettings{justify-self:end;display:flex;gap:6px}
+ body.racing main,body:not(.racing) #circuit{display:none!important}
+ #settingsButton{justify-self:end;display:flex;gap:6px}
  .racing .brand b:last-child{color:#66cbb5}body.light.racing .brand b:last-child{color:#216658}
  .racing .logo{background:#52edc2;box-shadow:inset 0 -4px #16ae91;transform:rotate(15deg)}
  .racing .logo:before{left:6px;top:8px;width:20px;height:9px;box-shadow:none;border-radius:2px 2px 10px 10px;background:linear-gradient(110deg,#161830 36%,white 37% 44%,#161830 45%)}
@@ -49,7 +49,7 @@ export function installRace({params,pause,restore,pick}){
  #track{grid-row:2;grid-column:1/-1;width:min(95%,max(265px,35dvh));justify-self:center}
  .lane{gap:5px}.lane small,.lane .trackIcon,.lane p{display:none}
  .lane strong{display:none}.lane .choose{padding:8px;font-size:16px}
- #raceSettings button{font-size:12px;padding:7px}
+ #settingsButton button{font-size:12px;padding:7px}
  header>nav{max-width:100%}header>nav button{font-size:12px;padding:9px 7px;white-space:nowrap}
  #raceTools>*{font-size:12px;padding:8px}
  }
@@ -59,12 +59,10 @@ export function installRace({params,pause,restore,pick}){
  body.light #musicR select{color:#161827}
  #gridControls #shuffleR{display:flex;gap:8px;align-items:center;justify-content:center}
  #gridControls #shuffleR svg{width:18px;height:18px}
- #circuit.gridStart #raceOptions{display:none}
  #circuit.gridStart #raceActions{display:flex}
  #circuit.gridStart #raceActions #drive{max-width:320px}
  #layersR #course{font-size:14px;padding:8px;width:38%}
  #layersR .bar h2{font-size:19px}
- #extrasR{display:flex;justify-content:space-between}
  @media(max-width:720px){
   #circuit.gridStart #gridControls{display:grid;grid-template-columns:1fr 1fr;width:min(100%,430px)}
   #circuit #gridControls #editR{grid-column:auto}
@@ -78,7 +76,12 @@ export function installRace({params,pause,restore,pick}){
  section.id='circuit'
  const names=Object.keys(racers)
  section.innerHTML='<div id="gridControls"></div><div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
- <div id="raceActions"></div><div id="raceOptions"></div>
+ <div id="raceActions"></div>
+ <div id="raceQuick" class="quick" role="group" aria-label="Race options">
+ <button id="quickNight">Midnight track</button>
+ <button id="quickSound">Sound</button>
+ <label id="trackSeed">Seed </label>
+ </div><div id="raceOptions"></div>
  <div id="track"><canvas width="1080" height="1920" aria-label="Block race"></canvas><button id="drive"></button></div>
  <div class="player" id="racePlayer"></div><div id="raceTools"><select id="shape" aria-label="Video format"><option value="short">Shorts · 9:16</option><option value="wide">Long form · 16:9</option></select><select id="course" aria-label="Goal"><option value="Sprint">Sprint · 1K</option><option value="Classic">Classic · 1M</option><option value="Marathon">Marathon · 1T</option></select>
  <button id="setupR">← Setup</button><button id="swapR">Swap lanes</button><button id="shuffleR">Shuffle</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
@@ -181,18 +184,22 @@ export function installRace({params,pause,restore,pick}){
  $('#layerTitle').after(course)
  const music=document.createElement('label')
  music.id='musicR';music.textContent='Music';music.append(song)
- $('#seedPref').append(seed)
- $('#extrasR').append($('#swapR'),$('#newR'))
- $('#gridControls').append(shape,$('#editR'),music,$('#shuffleR'))
+ $('#trackSeed').append(seed)
+ $('#quickNight').onclick=()=>$(view.night?'#rPaper':'#rLight').click()
+ $('#quickSound').onclick=()=>$('#rSound').click()
+ seed.onkeydown=e=>{if(e.key==='Enter')seed.blur()}
+ $('#gridControls').append(shape,$('#editR'),music)
  function preferences(open){
   body.classList.toggle('preferences',open)
-  $('#raceSettings').setAttribute('aria-pressed',open)
-  if(!active)return
+  $('#settingsButton').setAttribute('aria-pressed',open)
+  if(open&&!active)return
   if(open){
+   $('#seedPref').append(seed)
    $('#formatPref').append(shape);$('#songPref').append(song)
    $('#trackPreview').src=canvas.toDataURL()
    $('#donePrefs').focus()
   }else if(shape.closest('#formatPref')){
+   $('#trackSeed').append(seed)
    $('#gridControls').prepend(shape);music.append(song)
   }
   sync()
@@ -201,15 +208,18 @@ export function installRace({params,pause,restore,pick}){
  function buttons(){
   const ready=!started&&!live&&!m.tick
   section.classList.toggle('gridStart',ready)
+  section.classList.toggle('pausedRace',!ready&&!live&&!m.over)
   if(ready!==($('#drive').parentElement.id==='raceActions')){
    if(ready){
-    $('#raceActions').append(drive);$('#gridControls').append($('#shuffleR'))
-    $('#raceTools').append($('#resultR'))
+    $('#raceActions').append($('#shuffleR'),drive,$('#swapR'))
+    $('#raceOptions').append($('#resultR'))
    }else{
     $('#racePlayer').prepend(drive)
-    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#resultR'))
+    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#newR'),$('#resultR'))
    }
   }
+  $('#quickSound').setAttribute('aria-pressed',!mute)
+  $('#quickNight').setAttribute('aria-pressed',view.night)
   $('#rSound').setAttribute('aria-pressed',!mute)
   $('#rLight').setAttribute('aria-pressed',view.night)
   $('#rPaper').setAttribute('aria-pressed',!view.night)
@@ -403,9 +413,10 @@ export function installRace({params,pause,restore,pick}){
   body.classList.toggle('racing',on)
   if(on)$('main').before(section);else body.append(section)
   tab.setAttribute('aria-checked',on)
-  brand.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
-  brand.setAttribute('aria-label',brand.title)
-  brand.innerHTML=on?'<span class="logo"></span><b>Orb</b> <b>Racer</b>':original.word
+  tab.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
+  tab.setAttribute('aria-label',tab.title)
+  brand.setAttribute('aria-label',on?'Orb Racer':'Orb Battle Ground')
+  brand.innerHTML=on?'<span class="logo"></span><b>Orb Racer</b>':original.word
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    brand.querySelector('.logo').animate([{transform:'translateX(-12px) rotate(-280deg) scale(.6)'},{transform:'translateX(9px) rotate(30deg) scale(1.16)',offset:.72},{}],{duration:550,easing:'ease-out'})
    for(const el of brand.querySelectorAll('b'))el.animate([{opacity:0,transform:'translateX(-23px) skew(-28deg)'},{}],{duration:410,easing:'ease-out'})

@@ -1,3 +1,4 @@
+import {colosseum} from './scenery.mjs?v=131'
 // Decorative title sequence. Only the studio owns the recording canvas.
 export function titleScene(host, portraits) {
  const screen = document.createElement('canvas')
@@ -29,43 +30,7 @@ export function titleScene(host, portraits) {
   h = screen.height = sky.height = Math.round(host.clientHeight/2)
   ctx.imageSmoothingEnabled = false
   const c = sky.getContext('2d')
-  const horizon = c.createLinearGradient(0,0,0,h)
-  for(const [y,color] of [[0,'#06071b'],[.35,'#15173f'],[.61,'#44328a'],[.76,'#f387b0'],[1,'#180f3c']])horizon.addColorStop(y,color)
-  c.fillStyle = horizon
-  c.fillRect(0,0,w,h)
-  glow(c,w*.12,h*.57,h*.65,'#256bff90')
-  glow(c,w*.89,h*.6,h*.65,'#ff357d70')
-  // A banded planet on the horizon and thin, windblown clouds.
-  const r = Math.min(w*.24,h*.24)
-  for(let i=-r;i<r;i++){
-   const dx = Math.sqrt(r*r-i*i)
-   if(i>r*.06 && Math.floor(i)%7<2)continue
-   c.fillStyle = i<0?'#ffecc3':'#ffbb98'
-   c.fillRect(Math.round(w/2-dx),Math.round(.74*h+i),Math.ceil(2*dx),1)
-  }
-  for(let i=0;i<74;i++){
-   const x = random()*w,y = (.42+random()*.32)*h
-   c.fillStyle = i%2?'#f5beff22':'#39196844'
-   for(let j=0;j<5;j++)c.fillRect(Math.floor(x+random()*30),Math.floor(y+random()*6),random()*w*.12,1+Math.floor(random()*2))
-  }
-  for(let layer=0;layer<4;layer++){
-   let noise = 0
-   for(let x=0;x<w;x+=2){
-    const a = x/w
-    noise = noise*.95+random()*4-2
-    const altitude = Math.abs(a-.5)*(.32+.06*layer)+.048*sin(19*a+layer)+.024*cos(42*a+layer)
-    const y = Math.round(h*(.79+layer*.058-altitude)+noise)
-    c.fillStyle = ['#573688','#332464','#17183e','#090b22'][layer]
-    c.fillRect(x,y,2,h)
-    c.fillStyle = ['#eb8dc6','#a95fae','#6344a4','#2f2666'][layer]
-    c.fillRect(x,y,2,random()*3)
-   }
-  }
-  const shade = c.createLinearGradient(0,h*.65,0,h)
-  shade.addColorStop(0,'#06071b00')
-  shade.addColorStop(1,'#06071b')
-  c.fillStyle = shade
-  c.fillRect(0,0,w,h)
+  colosseum(c,w,h,random)
  }
  function draw(time) {
   const phase = time%5
@@ -99,8 +64,8 @@ export function titleScene(host, portraits) {
   ctx.translate(shake,shake*.65)
   ctx.drawImage(sky,-5,-5,w+10,h+10)
   for(const [u,v,k,m] of stars){
-   const x = Math.round(w*u), sy = Math.round(h*(v*.67))
-   ctx.fillStyle = 'rgba(255,255,255,'+(.47+.4*sin(time*2+40*k))+')'
+   const x = Math.round(w*u), sy = Math.round(h*((v+1-(time*.038*(k+.4))%1)%1))
+   ctx.fillStyle = 'rgba(255,185,82,'+(.47+.4*sin(time*2+40*k))+')'
    ctx.fillRect(x,sy,1,1)
    if(m>.95){ctx.fillRect(x-2,sy,5,1);ctx.fillRect(x,sy-2,1,5)}
   }

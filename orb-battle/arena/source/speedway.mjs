@@ -16,7 +16,7 @@ export function speedway(host){
   const phase=t%8,close=smooth((phase-3.6)/2.8)*(1-smooth((phase-6.6)/1.4))
   const speed=t*1.6-.7*close
   const gradient=c.createLinearGradient(0,0,0,h)
-  for(const [offset,color] of [[0,'#040921'],[.25,'#122358'],[.43,'#865ebb'],[.52,'#ff9669'],[.55,'#092139'],[1,'#05091d']])gradient.addColorStop(offset,color)
+  for(const [offset,color] of [[0,'#090b11'],[.25,'#15213a'],[.43,'#b42d31'],[.52,'#ff9669'],[.55,'#092139'],[1,'#07090d']])gradient.addColorStop(offset,color)
   rect(0,0,w,h,gradient)
   for(let j=1;j<130;j++){
    const x=((j*.618+50-speed*.005)%1)*w
@@ -29,7 +29,7 @@ export function speedway(host){
     const x=i*step-shift,k=i%60
     if(x<-step||x>w)continue
     const y=h*(.32+.044*layer+.098*sin(k*13.2+layer)+.033*sin(49*k))
-    rect(x,y,step-1,h*.58-y,['#382e69','#192052','#080f30'][layer])
+    rect(x,y,step-1,h*.58-y,['#4f2639','#1f2434','#070b16'][layer])
     rect(x,y,step-1,1,'#95dbff')
     if(k%4===0)rect(x+step*.5,y-h*.04,2,h*.04,'#fd7699')
     for(let j=0;j<8;j++)if((k+j)%3)rect(x+step*.12,y+6+j*7,step*.5,2,k%2?'#81e8fd77':'#ffb8df88')
@@ -43,13 +43,28 @@ export function speedway(host){
   for(let i=0;i<2;i++){
    const y=(i?1:-1)*r*1.25
    const tint=i?'#ffd06b':'#71ffdf'
-   rect(-w,y-r*1.14,w*2,r*2.28,'#07102be0')
+   rect(-w,y-r*1.14,w*2,r*2.28,'#161b25fc')
    rect(-w,y+r*1.10,w*2,2,tint)
    for(let j=0;j<24;j++){
     const x=w*((j/12+100-speed*.68)%2-1)
     rect(x,y+r*.95,w*.052,3,tint)
     rect(x,y-r*.88,w*.042,1,tint+'aa')
    }
+  }
+  for(const sign of [-1,1]){
+   const y=sign*r*2.48
+   for(let i=-1;i<2*w/(r*.65)+2;i++){
+    const x=-w+i*r*.65-(speed*r*12)%(r*1.3)
+    rect(x,y-r*.07,r*.65+1,r*.14,i%2?'#ff3327':'#f6eee4')
+   }
+   rect(-w,y+sign*r*.15,w*2,2,'#eaf2ff')
+  }
+  for(let j=0;j<6;j++){
+   const x=w*((j/3+40-speed*.24)%2-1),y=-r*2.6
+   rect(x,y-r*.78,r*.04,r*.78,'#101521')
+   c.shadowColor='#a9dfff';c.shadowBlur=11
+   for(let k=0;k<10;k++)rect(x-r*.32+(k%5)*r*.14,y-r*.78+Math.floor(k/5)*r*.12,r*.11,r*.09,'#f4ffff')
+   c.shadowBlur=0
   }
   const line=phase<3.6?w:w*(.64-.233*(phase-3.6))-(phase>6?Math.pow(phase-6,2)*w:0)
   const step=r*.38
@@ -80,7 +95,7 @@ export function speedway(host){
   }
   c.restore()
   const shade=c.createLinearGradient(0,h*.6,0,h*.86)
-  shade.addColorStop(0,'#05091d00');shade.addColorStop(1,'#05091d')
+  shade.addColorStop(0,'#07090d00');shade.addColorStop(1,'#07090d')
   rect(0,h*.6,w,h*.4,shade)
  }
  function resize(){
