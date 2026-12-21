@@ -7,7 +7,6 @@ export function speedway(host){
  host.prepend(canvas)
  const c=canvas.getContext('2d')
  const still=matchMedia('(prefers-reduced-motion: reduce)')
- const motion=host.querySelector('#motion')
  const {sin,cos,PI}=Math
  let frame,last,t=0,w,h,paused=still.matches
  const rect=(x,y,a,b,color)=>{c.fillStyle=color;c.fillRect(x,y,a,b)}
@@ -99,12 +98,9 @@ export function speedway(host){
  function update(){
   cancelAnimationFrame(frame)
   last=0
-  motion.setAttribute('aria-label',paused?'Play animation':'Pause animation')
-  motion.textContent=paused?'▶':'Ⅱ'
   if(!paused)frame=requestAnimationFrame(animate)
  }
  function preference(){paused=still.matches;update()}
- motion.onclick=()=>{paused=!paused;update()}
  window.addEventListener('resize',resize)
  still.addEventListener('change',preference)
  resize();update()
@@ -112,7 +108,6 @@ export function speedway(host){
   cancelAnimationFrame(frame)
   window.removeEventListener('resize',resize)
   still.removeEventListener('change',preference)
-  motion.onclick=null
   canvas.remove()
  }
 }

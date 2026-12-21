@@ -213,15 +213,11 @@ export function titleScene(host, portraits) {
   landscape()
   draw(elapsed)
  }
- const motion = host.querySelector('#motion')
  function update(){
   last = 0
-  motion.setAttribute('aria-label',paused?'Play animation':'Pause animation')
-  motion.textContent = paused?'▶':'Ⅱ'
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(animate)
  }
- motion.onclick = ()=>{paused=!paused;update()}
  function preference(){
   paused = reduced.matches
   update()
@@ -235,7 +231,6 @@ export function titleScene(host, portraits) {
   cancelAnimationFrame(frame)
   window.removeEventListener('resize',resize)
   reduced.removeEventListener('change',preference)
-  motion.onclick = null
   screen.remove()
  }
 }

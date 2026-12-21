@@ -3,7 +3,7 @@ import {race,racers,goals,raceTick,validLayers} from './race.mjs'
 import {raceDraw,raceOrb} from './raceart.mjs'
 import {raceSound,scoreLength} from './raceaudio.mjs'
 import {movie} from './movie.mjs'
-export function installRace({params,pause,restore,pick}){
+export function installRace({params,pause,restore,pick,toRace}){
  const $=q=>document.querySelector(q),body=document.body,brand=$('.brand')
  const tab=$('#racer')
  const style=document.createElement('style')
@@ -59,17 +59,17 @@ export function installRace({params,pause,restore,pick}){
  const section=document.createElement('section')
  section.id='circuit'
  const names=Object.keys(racers)
- section.innerHTML='<div id="gridControls"></div><div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""><span><strong></strong><span class="rule"></span></span></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
- <div id="raceActions"></div><div id="raceOptions"><label for="rSeed">Seed</label></div>
+ section.innerHTML='<div id="gridControls"></div><div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
+ <div id="raceActions"></div><div id="raceOptions"></div>
  <div id="track"><canvas width="1080" height="1920" aria-label="Block race"></canvas><button id="drive"></button></div>
  <div class="player" id="racePlayer"></div><div id="raceTools"><select id="shape" aria-label="Video format"><option value="short">Shorts · 9:16</option><option value="wide">Long form · 16:9</option></select><select id="course" aria-label="Goal"><option value="Sprint">Sprint · 1K</option><option value="Classic">Classic · 1M</option><option value="Marathon">Marathon · 1T</option></select>
- <select id="featuredR" aria-label="Featured races"><option value="">Highlights…</option></select>
+ <select id="featuredR" aria-label="Featured races"><option value="">Play a featured race…</option></select>
  <button id="setupR">← Setup</button><button id="swapR">Swap lanes</button><button id="shuffleR">Shuffle</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="editR">Layers</button>
  <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
  <optgroup label="Electronic arrangements"><option value="army">Seven Nation Army · bass</option><option value="smoke">Smoke on the Water · guitar</option></optgroup>
  <optgroup label="Beats and melodies"><option value="stomp">Stadium stomp · drums</option><option value="arcade">Korobeiniki · arcade</option><option value="king">Mountain King · plucks</option><option value="fifth">Fifth · I · brass</option><option value="cancan">Can-can · reeds</option></optgroup></select>
- <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to finish</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
+ <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
  <div id="raceInfo" role="status"></div>
  <dialog id="layersR" aria-labelledby="layerTitle">
  <div class="bar"><h2 id="layerTitle">Custom layers</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
@@ -158,6 +158,9 @@ export function installRace({params,pause,restore,pick}){
  $('#expandR').setAttribute('aria-label','Full screen')
  $('#racePlayer').append(info,$('#expandR'))
  $('#songPref').append(song)
+ $('#seedPref').append(seed)
+ $('#presetPref').append($('#featuredR'))
+ $('#gridControls').append(shape,course,$('#editR'))
  function preferences(open){
   body.classList.toggle('preferences',open)
   $('#raceSettings').setAttribute('aria-pressed',open)
@@ -167,8 +170,7 @@ export function installRace({params,pause,restore,pick}){
    $('#trackPreview').src=canvas.toDataURL()
    $('#donePrefs').focus()
   }else if(shape.closest('#formatPref')){
-   if(section.matches('.gridStart'))$('#gridControls').prepend(shape)
-   else $('#setupR').after(shape)
+   $('#gridControls').prepend(shape)
   }
   sync()
  }
@@ -178,13 +180,11 @@ export function installRace({params,pause,restore,pick}){
   section.classList.toggle('gridStart',ready)
   if(ready!==($('#drive').parentElement.id==='raceActions')){
    if(ready){
-    $('#gridControls').append(course,$('#editR'))
-    if(!body.matches('.preferences'))$('#gridControls').prepend(shape)
     $('#raceActions').append($('#shuffleR'),drive,$('#swapR'))
-    $('#raceOptions').append(seed,$('#newR'),$('#resultR'),featured)
+    $('#raceOptions').append($('#resultR'))
    }else{
     $('#racePlayer').prepend(drive)
-    $('#raceTools').prepend($('#setupR'),shape,course,$('#editR'),featured,$('#shuffleR'),$('#swapR'),seed,$('#newR'),$('#resultR'))
+    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#newR'),$('#resultR'))
    }
   }
   $('#rSound').setAttribute('aria-pressed',!mute)
@@ -205,9 +205,8 @@ export function installRace({params,pause,restore,pick}){
   if(!job)info.textContent=m.over?(m.winner<0?'Tie':m.lanes[m.winner].name+' wins')+' · '+(m.tick/120).toFixed(2)+' s':live?'First across the line wins':!ready?'Paused':'Pick two racers and press play'
  }
  const rights=document.createElement('small')
- rights.style.cssText='grid-column:1/-1;text-align:center;color:var(--muted)'
-
- section.append(rights)
+ rights.id='songInfo'
+ $('#songPref').after(rights)
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
@@ -230,13 +229,18 @@ export function installRace({params,pause,restore,pick}){
   m=race({wide,startNote,names:selectors.map(e=>e.value),course:preset,layers:custom,song:song.value==='fx'?null:song.value,seed:+seed.value})
   for(const l of m.lanes){
    const lane=$('#lane'+l.i)
-   lane.querySelector('img').src=portrait(l.name)
-   lane.querySelector('.choose').textContent=l.name
+   lane.querySelector('.trackIcon img').src=portrait(l.name)
+   const choice=lane.querySelector('.choose')
+   const label=document.createElement('span')
+   label.textContent=l.name
+   const rule=document.createElement('small')
+   rule.className='rule'
+   rule.textContent=l.rule
+   label.append(rule)
+   choice.replaceChildren(lane.querySelector('.trackIcon img').cloneNode(),label)
    lane.querySelector('.choose').setAttribute('aria-label','Change '+l.name)
    lane.style.setProperty('--accent',racers[l.name][0])
    backdrop($('#startR .scenery').children[l.i],l.name,racers[l.name][0],({fib:'∞',phi:'φ',die:'⚄',orbit:'◎',sun:'☀',bolt:'ϟ',drill:'▼',pack:'∴',grow:'✳',tempo:'»',fuse:'✹',echo:'◉',magnet:'∩',carry:'+',saw:'⚙',comet:'☄',portal:'◎',frost:'❄',pascal:'△',prism:'◭',pendulum:'◒'})[racers[l.name][4]]||racers[l.name][4],l.i)
-   lane.querySelector('strong').textContent=l.name
-   lane.querySelector('.rule').textContent=l.rule
    lane.querySelector('p').replaceChildren(Object.assign(document.createElement('b'),{textContent:l.rule}),l.detail)
   }
   musicInfo();sync();draw();buttons()
@@ -323,13 +327,18 @@ export function installRace({params,pause,restore,pick}){
  featured.onchange=()=>{
   if(featured.value==='')return
   const [a,b,id,format,track]=picks[+featured.value]
+  if(body.matches('.preferences'))toRace()
   featured.selectedIndex=0
   selectors[0].value=a;selectors[1].value=b;seed.value=id
   custom=null;preset=course.value='Classic';markLayers()
   startNote=0;shape.value=format;song.value=track
   reset(true);toggle()
  }
- shape.onchange=seed.onchange=updateRace
+ shape.onchange=updateRace
+ seed.onchange=()=>{
+  if(seed.value===''||!seed.validity.valid)seed.value=m.config.seed
+  else if(+seed.value!==m.config.seed)updateRace()
+ }
  song.onchange=()=>{
   startNote=m.config.startNote=0
   musicInfo()

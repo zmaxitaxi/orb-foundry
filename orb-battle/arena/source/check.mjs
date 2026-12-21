@@ -40,7 +40,7 @@ try{
   assert.deepEqual(rgba,mode.view.light?[230,230,235,255]:[6,6,12,255])
  }
  assert.deepEqual(await state(),frozen)
- await page.click('#settings summary');await page.click('#next')
+ await page.click('#settings summary');await page.selectOption('#featured','1')
  assert.equal((await state()).fighters[0].name,'Fold')
  await page.setViewportSize({width:390,height:844})
  await advance(13300)
@@ -70,7 +70,7 @@ try{
  assert.equal((await state()).elapsed,paused)
  await page.keyboard.press('Space')
  assert((await state()).playing)
- await page.click('#left img')
+ await page.click('#team0 .choose img')
  assert(await page.isVisible('#picker'))
  await page.keyboard.press('Escape')
  await page.click('#go')

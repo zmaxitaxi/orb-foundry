@@ -87,7 +87,7 @@ nav [aria-pressed=true]:hover,#actions #go:hover{background:#e5ff94;color:var(--
 #settings .pop{width:min(372px,94vw);max-height:calc(100dvh - 100px);padding:18px}
 .pop h3,#count{color:var(--muted);font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
 .pop h3{margin:20px 0 8px;border-top:1px solid var(--line);padding-top:16px}
-.pop h3:first-child{margin:0;border:0;padding:0}
+.pop h3:first-child{margin:0 0 8px;border:0;padding:0}
 .switches{gap:3px}
 .switches button{border:1px solid transparent;padding:9px;text-align:left;display:flex;align-items:center;justify-content:space-between}
 .switches button:hover{border-color:var(--muted)}
@@ -138,7 +138,6 @@ nav [aria-pressed=true]:hover,#actions #go:hover{background:#e5ff94;color:var(--
 .ready .starter img,.ready .starter strong{display:none}
 .ready .starter small{font-size:14px}
 .ready .stage,.ready .transport,.ready #status{display:none}
-.ready #format{order:-1}
 .ready #actions{display:flex;align-items:center;justify-content:center;gap:16px;margin:clamp(20px,4vh,44px) auto 0}
 #actions button,.transport button{display:flex;align-items:center;justify-content:center;gap:9px}
 #actions button{min-width:134px;height:50px}
@@ -210,7 +209,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 button.brand{border:0;padding:0;background:none;justify-self:start}
-body.home header,body.home main,body:not(.home) #intro{display:none}
+body.browsing main,body.home main,body:not(.home) #intro{display:none}
 #intro{height:100dvh;min-height:460px;overflow:hidden;position:relative;background:#06071b;text-align:center;color:white;isolation:isolate}
 #intro canvas{inset:0;width:100%;height:100%;z-index:-1;cursor:auto;image-rendering:pixelated}
 #intro h1{position:absolute;top:18%;left:50%;transform:translate(-50%,-50%) skew(-10deg);margin:0;white-space:nowrap;font: min(11vw,17dvh)/1 var(--big);letter-spacing:-.025em;text-transform:uppercase;text-shadow:0 .055em #7875be,0 .095em #191438,0 .13em .25em #0007}
@@ -250,7 +249,6 @@ body.home header,body.home main,body:not(.home) #intro{display:none}
 #bio .row button{padding:12px 4px}
 #bio .row button:last-child{color:var(--ink);background:#ff91ac}
 #bio .row button:first-child{color:var(--ink);background:#a8bcff}
-@media(max-width:450px){#motion{top:8px;right:8px;width:34px;height:34px}}
 @media(max-width:360px){#browse,#watch{padding:10px 12px}}
 
 @media(max-width:650px){
@@ -287,8 +285,6 @@ header>nav button{padding-inline:13px}
 .ready .hero img{filter:drop-shadow(0 6px 12px #040518a6)}
 .ready .hero:before,.ready .hero:after{--team:var(--aura)}
 .ready .lineup.sortable,.ready .team:has(.sortable) .add{width:min(100%,310px)}
-.ready .team:has(.add) .choose{margin-top:16px;font-size:clamp(21px,2.5vw,36px)}
-.ready #arena:has(.add){--sprite:min(21vw,25vh,220px);padding-block:24px}
 .ready .team:has(.add) .lineup{max-height:151px}
 .ready .team .add,.ready .team .reserve,.ready .team .sortable .orb{background:#171826ef;border-color:#404159;color:#fff}
 .sortable .orb,.ready .sortable .starter{display:grid;position:relative;width:100%;border-radius:11px;padding:2px 9px 2px 34px;grid-template-columns:42px 1fr auto;margin:0;gap:1px 6px;user-select:none}
@@ -303,26 +299,17 @@ header>nav button{padding-inline:13px}
 #circuit.gridStart{width:min(94%,1270px);display:flex;flex-direction:column;margin:0 auto;min-height:calc(100dvh - 90px);justify-content:center;gap:20px;padding:12px 0 24px}
 .gridStart #startR{display:grid;isolation:isolate;position:relative;grid-template-columns:1fr 16% 1fr;width:100%;align-items:start;overflow:hidden;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,4vh,48px) 5%;--orbSize:min(23vw,31dvh,314px)}
 .gridStart #startR .lane{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
-.gridStart #startR small{display:block;order:-2;letter-spacing:2px;font-weight:700;font-size:12px}
+.gridStart #startR .lane>small{display:block;order:-2;letter-spacing:2px;font-weight:700;font-size:12px}
 .gridStart #startR .trackIcon{display:block;order:-1;width:var(--orbSize);position:relative}
 .gridStart .trackIcon:after{content:'';position:absolute;inset:auto 12% 4%;height:6%;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 14px var(--accent),inset 0 0 12px var(--accent)}
 .gridStart #startR img{display:block;width:100%;animation:float 3s infinite ease-in-out;filter:drop-shadow(0 10px 14px #0006)}
 .gridStart #lane1 img{animation-delay:-1.4s}
 .gridStart #startR .choose{width:auto;max-width:100%;border-color:transparent;background:transparent;color:white;font:clamp(22px,3vw,44px) var(--big);text-transform:uppercase;padding:6px;cursor:pointer}
 .gridStart #startR .choose:hover{border-color:#ffffff70}
-.gridStart #startR .trackIcon span,#circuit:not(.gridStart) .lane p{display:none}
+#circuit:not(.gridStart) .lane p,#circuit:not(.gridStart) .trackIcon{display:none}
 .gridStart #startR p b{display:block;margin-bottom:6px;color:white}
 #circuit:not(.gridStart) .lane{grid-row:1}
-#circuit:not(.gridStart) .lane .trackIcon{width:100%;text-align:left;display:flex;align-items:center;border:1px solid var(--line);background:var(--panel);gap:9px;padding:6px 10px}
-#circuit:not(.gridStart) .lane .trackIcon:hover{border-color:var(--accent)}
-#circuit:not(.gridStart) .trackIcon img{width:46px}
-#circuit:not(.gridStart) .trackIcon strong{display:block;font-size:14px}
-.trackIcon .rule{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:3px}
 @media(max-width:800px){
- #circuit:not(.gridStart) .lane .trackIcon{padding:5px;gap:4px}
- #circuit:not(.gridStart) .trackIcon img{width:32px}
- #circuit:not(.gridStart) .trackIcon strong{font-size:12px}
- .trackIcon .rule{font-size:11px}
  #circuit:not(.gridStart) .lane{grid-row:3}
  #circuit:not(.gridStart) #track{grid-row:1}
  #circuit:not(.gridStart) #racePlayer{grid-row:2}
@@ -336,8 +323,6 @@ header>nav button{padding-inline:13px}
 #raceActions #drive:hover{background:#b6ffec}
 #raceOptions button{background:transparent;border:0;color:var(--muted);font-size:13px;padding:5px}
 #raceOptions button:hover{color:inherit}
-#raceOptions input{font-size:13px;width:115px;padding:6px}
-#raceOptions label{font-size:13px;color:var(--muted)}
 #raceSettings [aria-pressed=true]{color:var(--pop)}
 body:has(#catalog:not([hidden])) #circuit{display:none!important}
 @media(max-width:1170px){
@@ -357,7 +342,6 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
  #raceActions #drive{grid-column:span 2;grid-row:1;width:100%;height:54px}
  #gridControls select{font-size:13px;padding:10px 6px}
  #raceOptions{gap:4px}
- .ready #arena:has(.add){--sprite:32vw}
  .sortable .orb,.ready .sortable .starter{padding:6px 3px 6px 29px;grid-template-columns:1fr;gap:4px}
  .sortable .orb img,.ready .sortable .starter img,.sortable .orb svg{display:none}
  .sortable .orb small{grid-column:1;font-size:11px}
@@ -367,7 +351,6 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
 @media(max-width:720px){
  .scenery>div{background-size:cover;background-position:22% center}
  .scenery>div+div{background-position:78% center}
- .ready #arena:has(.sortable){padding-block:18px}
  .ready #arena .sortable .starter small{font-size:11px}
  .ready #arena .sortable .orb{min-height:44px}
  .ready .team .choose{max-width:100%}
@@ -378,13 +361,8 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
 body.home #circuit,body.dashboard #circuit,body:not(.dashboard) #scaling,
 body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
 .racing header>nav button:not(#raceSetup,#raceStats,#goHome){display:none!important}
-#intro #racer{position:absolute;top:18px;left:22px;display:flex;align-items:center;gap:10px;border:1px solid #ffffff42;border-radius:28px;background:#080b21e6;padding:9px 15px;color:#c0c9df;z-index:2}
-#racer i,.brand:after{content:'';display:block;border-radius:20px;width:37px;height:20px;background:radial-gradient(circle at 10px 10px,#11142a 6px,transparent 7px),var(--lime)}
-.racing #racer i,.racing .brand:after{background:radial-gradient(circle at 27px 10px,#11142a 6px,transparent 7px),#88ffe3}
-#racer b:first-child{color:var(--lime)}
-.racing #racer b:first-child{color:#b5bcd3}
-.racing #racer b:last-child{color:#88ffe3}
-#intro #racer:hover{border-color:white}
+.brand:after{content:'';display:block;border-radius:20px;width:37px;height:20px;background:radial-gradient(circle at 10px 10px,#11142a 6px,transparent 7px),var(--lime)}
+.racing .brand:after{background:radial-gradient(circle at 27px 10px,#11142a 6px,transparent 7px),#88ffe3}
 .brand:after{margin-left:9px;scale:.9}
 .racing .brand b:last-child{color:#88ffe3}
 .racing #intro h1{font-size:min(16vw,18vh);top:19%;line-height:1;white-space:nowrap}
@@ -418,7 +396,6 @@ body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
 @media(max-width:1170px){#raceSettings{grid-column:2;grid-row:1}}
 @media(max-width:850px){
  #legend{grid-template-columns:repeat(3,1fr)}
- #intro #racer{top:9px;left:10px;font-size:12px;padding:7px 10px}
  #gridControls{gap:7px}
 }
 @media(max-width:720px){
@@ -430,7 +407,7 @@ body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
  #compare{font-size:12px;padding:9px;white-space:nowrap}
  .brand:after{display:none}
  .racing .brand:after{display:block;margin-left:0}
- #gridControls{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #gridControls{grid-template-columns:1fr 1fr;width:100%}
  #circuit.gridStart #gridControls{display:grid;gap:6px}
  #gridControls select,#gridControls #editR{font-size:12px;padding:9px}
  header>nav{grid-template-columns:repeat(6,1fr)}
@@ -444,16 +421,12 @@ body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
  #layersR{padding:15px}
 }
 @media(max-height:580px){
- #intro #racer{top:5px;left:5px;font-size:11px;padding:4px 9px}
 }
 #layersR .bar:has(#countR){display:grid;grid-template-columns:1.2fr 1.1fr .85fr auto;align-items:end}
 #layersR .bar input{font-size:14px;padding-inline:6px}
-#featuredR{width:127px}
-#raceOptions #featuredR{font-size:13px;padding:7px}
+
 #scaling .chartHead small{word-spacing:2px}
 @media(max-width:720px){
- #raceOptions #featuredR{margin-top:6px}
- .racing #raceOptions{max-width:350px;column-gap:8px}
  #layersR .bar:has(#countR){grid-template-columns:1fr 1fr .75fr auto}
  #layersR .bar label{font-size:11px}
  .brand:after{display:block;margin-left:2px;scale:.78}
@@ -574,20 +547,18 @@ body.dashboard.light{--panel:#161a27;--flat:#191e2d;--line:#373e55;--muted:#adb6
 body{--action:var(--lime);--depth:#8baa35}
 body.racing{--action:#88ffe3;--depth:#389b94;--pop:#88ffe3}
 body.light.racing{--pop:#12675b}
-body:not(.racing) :is(#makeRace,#watchRace,#showStats,#homeSettings),body.racing :is(#create,#browse,#watch),
+body:not(.racing) :is(#makeRace,#watchRace,#showStats),body.racing :is(#create,#browse,#watch),
 body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlayer,.gridStart #racePlayer{display:none!important}
 #launch{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;display:grid;justify-items:center;gap:20px;width:min(94%,360px)}
-#launch button,#raceActions button,#raceSettings,#donePrefs,#homeSettings{display:flex;justify-content:center;align-items:center;gap:9px;white-space:nowrap}
+#launch button,#raceActions button,#raceSettings,#donePrefs{display:flex;justify-content:center;align-items:center;gap:9px;white-space:nowrap}
 #launch .primary,#launch .row{width:100%;display:flex}
 #launch .primary button{width:100%;background:var(--action);border:none;box-shadow:0 5px var(--depth),0 12px 32px #0008;color:#101323;border-radius:16px;height:clamp(52px,8vh,74px);font:clamp(22px,3.6vh,32px) var(--big);text-transform:uppercase;letter-spacing:.7px}
 #launch .primary svg{transition:transform .2s}
 #launch .primary button:hover svg{transform:translateX(6px)}
-#launch .row button,#motion,#homeSettings{background:#090c21e8;border-color:#ffffff42;color:#fff}
+#launch .row button{background:#090c21e8;border-color:#ffffff42;color:#fff}
 #launch .row button{flex:1;padding:12px 4px}
 #launch .watch:before{content:'';border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
-#motion,#homeSettings{position:absolute;right:22px;top:18px;width:42px;height:42px;padding:0;border-radius:50%}
-#homeSettings{right:74px}
-#launch button:hover,#motion:hover,#homeSettings:hover{border-color:var(--action);filter:brightness(1.12);translate:0 -2px}
+#launch button:hover{border-color:var(--action);filter:brightness(1.12);translate:0 -2px}
 #launch button:active{translate:0 3px}
 .player{display:flex;align-items:center;gap:8px;margin:10px auto;width:min(100%,530px)}
 .player #go{order:-1}
@@ -597,7 +568,7 @@ body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlay
 #circuit:not(.gridStart) .lane{--team:var(--accent);width:min(100%,260px);justify-self:center;gap:7px}
 #circuit:not(.gridStart) .lane .choose{font:650 14px system-ui;margin:0;color:inherit;letter-spacing:0;text-transform:none;background:var(--panel);border-color:var(--line);padding:11px 14px;width:100%}
 #circuit:not(.gridStart) .lane .choose:hover{border-color:var(--accent)}
-#circuit:not(.gridStart) .lane small{color:var(--accent)}
+#circuit:not(.gridStart) .lane>small{color:var(--accent)}
 
 
 .gridStart #startR .choose{margin:0;gap:12px;letter-spacing:.3px}
@@ -633,8 +604,6 @@ body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlay
 #preferences figcaption{color:#b5c9d1;font-size:10px}
 #trackPreview{display:block;max-width:100%;max-height:390px;border-radius:12px;box-shadow:0 12px 26px #0005}
 @media(max-width:850px){
- #motion,#homeSettings{top:9px;width:34px;height:34px;right:10px}
- #homeSettings{right:52px}
  .prefsBody{grid-template-columns:1fr}
  #preferences figure{padding:16px}
  #trackPreview{max-height:255px}
@@ -654,37 +623,122 @@ body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlay
  #launch .row button{padding:7px 2px;font-size:12px}
  #launch .primary button{height:40px;font-size:19px}
 }
+/* Keep setup choices outside the active player. */
+body:not(.ready) #format,.ready .team .choose img,.gridStart #startR .choose img,.gridStart #startR .choose .rule{display:none}
+.choose img{width:48px;flex:none}
+.team .choose img{image-rendering:pixelated}
+.choose:after{flex:none;margin-right:4px}
+.choose span{text-align:left}
+body:not(.ready) .team .choose,#circuit:not(.gridStart) .lane .choose{display:grid;grid-template-columns:auto 1fr auto;gap:9px;padding:8px 12px 8px 6px}
+#circuit .choose .rule{display:block;letter-spacing:0;font-size:12px;line-height:1.35;font-weight:450;color:var(--muted);margin-top:3px}
+body:not(.ready) .team .starter{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);background:transparent;border-color:transparent}
+body:not(.ready) .team .starter:hover{color:var(--team);border-color:var(--line)}
+body:not(.ready) .team .starter img,body:not(.ready) .team .starter strong{display:none}
+body:not(.ready) .team .starter svg{display:block}
+body:not(.ready) .team .starter:has(.grip){padding-left:32px}
+#raceTools{margin:-6px auto 0}
+#raceTools button:not(.cta,#abortR,#continueR){background:transparent;border-color:transparent;font-size:13px;display:flex;align-items:center;gap:8px;color:var(--muted);padding:7px 10px}
+#raceTools button:not(.cta):hover{color:inherit;background:var(--panel)}
+#raceOptions #resultR{padding:10px}
+#raceOptions #resultR:hover{text-decoration:underline}
+#settings .pop{overflow:auto;overscroll-behavior:contain}
+#settings .pop:has(#elite[aria-pressed=true]) nav+.note{display:none}
+#songInfo{line-height:1.5;font-size:12px;display:block;padding-bottom:12px}
+#songInfo a{color:var(--pop)}
+#seedPref input{width:min(58%,230px);font-variant-numeric:tabular-nums;background:var(--flat);font-size:14px}
+#preferences .prefRow{min-height:62px}
+#preferences .prefRow+h2{margin-top:24px}
+@media(max-width:650px){
+ .choose img{width:32px}
+ body:not(.ready) .team .choose,#circuit:not(.gridStart) .lane .choose{padding:6px;gap:5px;font-size:13px}
+ .choose:after{border-width:0 2px 2px 0}
+ #circuit .choose .rule{font-size:11px}
+ .transport button,#raceTools button:not(.cta,#abortR,#continueR){font-size:12px;padding:6px;gap:4px}
+ #raceTools{gap:4px}
+ #settings .pop{max-height:calc(100dvh - 85px)}
+}
+/* One product switch and navigation shell on every route. */
+.home header{display:flex;position:absolute;z-index:3;top:0;left:3%;right:3%;justify-content:space-between;height:74px;color:#fff}
+.home header nav,.home #settings{display:none}
+.browsing #settings{visibility:hidden}
+.home header .brand{font-size:clamp(17px,2vw,24px)}
+.home .brand b:last-child{color:var(--action)}
+.home #raceSettings{background:#090c21de;border-color:#ffffff40;color:white}
+.browsing #catalog{width:min(94%,1270px);padding-top:0}
+#catalog h1{font-size:clamp(34px,4vw,54px);margin:16px 0 24px}
+#catalogTools{align-items:center}
+#catalogTools button{border-radius:11px}
+#catalogTools input{height:44px}
+#settings .prefGroups{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.prefGroups h3,.pop>h3{text-align:center}
+.prefGroups .switches{display:grid;grid-template-columns:1fr;gap:5px}
+.prefGroups .switches button{font-size:13px;font-weight:550;border:none;background:var(--flat);gap:4px;min-height:39px}
+.prefGroups .switches button:after{flex:none}
+.prefGroups .switches button:hover{background:var(--line)}
+#settings .note{text-align:center;line-height:1.4}
+#settings select{text-align:center}
+#seedForm input{text-align:center;font-variant-numeric:tabular-nums}
+#seedForm button{background:var(--action);color:var(--ink)}
+/* The arena, portraits, VS and transport share a baseline across battle modes. */
+body.ready main{justify-content:flex-start;gap:0;position:relative;padding-top:14px}
+.ready #arena{--sprite:min(23vw,29dvh,290px);padding-block:clamp(22px,3.7dvh,40px);min-height:clamp(456px,63dvh,632px)}
+.ready .team .choose{margin-top:clamp(14px,2.5dvh,25px);font-size:clamp(24px,3vw,44px)}
+.ready #format{position:absolute;left:50%;transform:translateX(-50%);top:20px;z-index:1;background:#0a0b1ddb;color:white;white-space:nowrap}
+.ready #actions{margin-top:clamp(18px,3vh,32px)}
+body:not(.ready) #deck{align-self:start}
+body:not(.ready) main{align-content:start}
+body.wide:not(.ready) main{row-gap:0}
+@media(max-width:950px){
+ .home header{height:60px}
+ .home .brand:after{display:block;margin-left:4px}
+ .ready #arena{--sprite:32vw;min-height:calc(32vw + 270px);padding-block:18px 12px;align-content:start}
+ .ready .team .choose{font-size:clamp(20px,5vw,30px)}
+ .ready #format{position:static;order:0;grid-column:1/-1;transform:none;margin:10px auto 0}
+ .ready #arena{order:-1}
+ #format button{font-size:12px;padding:8px 7px}
+}
+@media(max-width:450px){
+ #settings .pop{padding:12px}
+ #settings .prefGroups{gap:6px}
+ .prefGroups .switches button{font-size:12px;padding:8px 6px}
+ #catalogTools button{padding:8px 6px}
+}
+@media(max-height:560px){
+ .home header{height:46px}
+ .home .brand{scale:.8;transform-origin:left center}
+ #intro h1{top:23%;font-size:min(10vw,13dvh)}
+}
 </style>
 <body class="home">
 <header>
-<button class="brand" aria-label="Switch to Orb Racer" title="Switch to Orb Racer"><span class="logo"></span><b>Orb</b> <b>Battle</b> <b>Ground</b></button>
-<nav><button id="goHome">Home</button><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race setup</button><button id="raceStats">Scaling</button></nav>
+<button id="racer" class="brand" role="switch" aria-checked="false" aria-label="Switch to Orb Racer" title="Switch to Orb Racer"><span class="logo"></span><b>Orb</b> <b>Battle</b> <b>Ground</b></button>
+<nav><button id="goHome">Home</button><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
 <details id="settings"><summary aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg>Settings</summary>
 <div class="pop">
-<h3>Appearance</h3>
-<div class="switches"><button id="plain">Plain orbs</button><button id="light">Light theme</button><button id="banner">Ultimate popup</button></div>
-<h3>Audio</h3>
-<div class="switches"><button id="sound">Battle sounds</button><button id="voice">Announcer</button><button id="hybrid">ElevenLabs FX</button></div>
-<div class="note">Videos include battle sounds. The announcer is for previews only.</div>
-<h3>Battle setup</h3>
+<h3>Simulation</h3>
 <select id="size" aria-label="Arena size"><option value="120">Compact arena · 660</option><option value="60">Medium arena · 780</option><option value="0" selected>Full arena · 900</option></select>
 <select id="raid" aria-label="Boss presets"><option value="">Load a boss battle…</option></select>
 <nav aria-label="Shuffle and featured roster"><button id="elite">Arsenal · 54</button><button id="all">All orbs · 143</button></nav>
-<div class="note">Switching to Arsenal replaces unsupported starters and removes unsupported reserves.</div>
+<div class="note">Switching to Arsenal replaces non-weapon starters and removes non-weapon reserves.</div>
 <form class="row" id="seedForm"><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" required><button>Play</button></form>
-<div class="row"><select id="featured" aria-label="Featured battles"></select><button id="next">Next</button></div>
-<div class="note">Use the same seed and lineup to repeat a battle.</div>
+<select id="featured" aria-label="Featured battles"></select>
+<div class="note">Keep the seed and lineup to repeat a result.</div>
+<div class="prefGroups"><div><h3>Appearance</h3>
+<div class="switches"><button id="plain">Plain orbs</button><button id="light">Light theme</button><button id="banner">Ultimate alert</button></div>
+</div><div><h3>Audio</h3>
+<div class="switches"><button id="sound">Battle sounds</button><button id="voice">Announcer</button><button id="hybrid">Recorded FX</button></div>
+</div></div><div class="note">Sound and announcer switches control the preview. Exported videos include battle effects.</div>
 </div></details><button id="raceSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
-<div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section></div>
+<div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav></div>
 <div id="actions">
 <button id="mix"><svg viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-3-3 3 3-3 3M3 19h2q3 0 5-4m4-6q2-4 5-4h2m-3-3 3 3-3 3"/></svg>Shuffle</button>
 <button id="swap"><svg viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Swap sides</button>
 </div>
 <div id="shortcuts"></div>
-<section id="deck"><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas></div>
+<section id="deck"><div class="stage"><canvas width="1080" height="1920" aria-label="Battle preview"></canvas></div>
 <div id="battlePlayer" class="player"><button id="go" disabled aria-label="Play">Play battle</button><small id="status" aria-live="polite"></small><button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button></div>
-<div class="transport row"><button id="back">← Setup</button><button id="rematch">New seed</button><button id="replay">Replay</button><button id="skip">Skip to result</button></div>
+<div class="transport row"><button id="back">← Setup</button><button id="rematch" title="Run the same lineup with a new seed">New seed</button><button id="replay">Restart</button><button id="skip">Skip to result</button></div>
 <button id="download" hidden>Download MP4</button><button id="cancel" hidden>Cancel</button><small id="message" role="status"></small>
 </section></main>
 <dialog><button id="close" aria-label="Close">×</button><div class="row"><img id="avatar" alt=""><div><small id="slot"></small><h2 id="title"></h2><strong id="rule"></strong></div></div><p id="detail"></p>
@@ -706,16 +760,17 @@ body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlay
    <h2>Track</h2>
    <div class="prefRow"><span>Appearance</span><nav aria-label="Track appearance"><button id="rPaper"><i></i>Paper</button><button id="rLight"><i></i>Midnight</button></nav></div>
    <label class="prefRow" id="formatPref"><span>Video format</span></label>
+   <label class="prefRow" id="seedPref"><span>Race seed</span></label>
+   <label class="prefRow" id="presetPref"><span>Highlights</span></label>
    <h2>Audio</h2>
    <label class="prefRow" id="songPref"><span>Soundtrack</span></label>
    <div class="prefRow"><span>Preview sound</span><button id="rSound" aria-label="Preview sound"></button></div>
-   <p>Track appearance, format and soundtrack apply to the MP4. Muting the preview only affects playback here.</p>
+   <p>The MP4 uses the selected track, format and soundtrack. Preview sound only affects this player.</p>
   </div>
   <figure><img id="trackPreview" alt="Current track and racers"><figcaption>Race preview</figcaption></figure>
  </div>
 </section>
 <section id="intro" aria-label="Home">
-<button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><b>Battle</b><i></i><b>Racer</b></button>
 <h1><span>Orb</span> <span>Battle</span> <span>Ground</span></h1>
 <div id="launch">
 <div class="primary">
@@ -728,11 +783,8 @@ body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlay
 <button class="watch" id="watch">Watch a fight</button>
 <button class="watch" id="watchRace">Watch a race</button>
 </div></div>
-<button id="homeSettings" title="Race settings" aria-label="Race settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
-<button id="motion" aria-label="Pause animation"></button>
 </section>
 <section id="catalog" hidden>
-<div class="row"><button id="returnHome">← Home</button><button id="build" class="cta">Create battle →</button></div>
 <h1>Orb <em>catalog</em></h1>
 <div id="catalogTools">
 <input type="search" id="findOrb" placeholder="Search names or abilities" aria-label="Search catalog">
@@ -753,4 +805,4 @@ body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlay
 </div>
 </div>
 </dialog>
-<script type="module" src="source/watch.mjs?v=127"></script></html>
+<script type="module" src="source/watch.mjs?v=129"></script></html>

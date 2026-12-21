@@ -11,6 +11,19 @@ try{
  const click=id=>page.click('#'+id)
  const state=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
  await page.goto(url)
+ await click('create')
+ for(const [width,height] of [[375,790],[768,1024],[1320,820]]){
+  await page.setViewportSize({width,height})
+  let baseline
+  for(const mode of ['duel','relay','long']){
+   await click(mode)
+   const positions=await page.evaluate(()=>['#arena','#team0 .hero','#team1 .hero','#go'].map(selector=>
+    Math.round(document.querySelector(selector).getBoundingClientRect().top+scrollY)))
+   baseline??=positions
+   assert.deepEqual(positions,baseline,mode+' at '+width)
+  }
+ }
+ await click('goHome')
  await click('racer')
  assert.equal(new URL(page.url()).searchParams.get('site'),'racer')
  await click('showStats')
@@ -42,7 +55,7 @@ try{
  assert(trial.done)
  assert.equal(trial.course,'Sprint')
  assert(winner.startsWith(trial.winner<0?'Draw':trial.lanes[trial.winner].name))
- await click('raceSetup')
+ await click('setupR')
  await page.click('#lane0 .choose');await page.click('[data-name="Drill"]')
  await click('swapR')
  assert.equal((await state()).lanes[1].name,'Drill')
@@ -52,7 +65,8 @@ try{
  await page.goto(url+'?a=Cubit&b=Zenith&seed=478513100&pool=all&mode=relay&q0=Doorway.109.67,Arc.143')
  await click('stageTab')
  assert.equal(await page.locator('#cards button').count(),148)
- await click('returnHome')
+ assert(await page.isVisible('header .brand'))
+ await click('relay')
  const team='#team0 .orb'
  await page.dragAndDrop('#slot0-1','#left')
  const first=await state()
