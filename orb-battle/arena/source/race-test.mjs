@@ -54,7 +54,7 @@ function finish(config){
 }
 const dry=finish(custom)
 assert.deepEqual(dry.walls,custom.layers)
-for(const song of ['elise','star','joy','canon','army','smoke','arcade','stomp','king','cancan','fifth']){
+for(const song of ['runaway','clocks','blinding','elise','star','joy','canon','army','smoke','arcade','stomp','king','cancan','fifth']){
  const m=finish({...custom,song})
  assert.deepEqual(m.history,dry.history)
  assert.equal(m.tick,dry.tick)
@@ -65,15 +65,16 @@ for(const song of ['elise','star','joy','canon','army','smoke','arcade','stomp',
  assert.deepEqual(next.history,dry.history)
  assert(scoreLength(song)>=40)
  const first=notes[0]
- assert.notDeepEqual(raceSound({...first,note:scoreLength(song)})[0],raceSound(first)[0])
+ assert.deepEqual(raceSound({...first,note:scoreLength(song)})[0],raceSound(first)[0])
  for(const [j,e] of notes.entries()){
   assert.equal(e.note,j)
-  assert(['charge','wall','hit','break'].includes(e.kind))
+  assert.equal(e.kind,'melody')
+  if(j)assert(e.n>=notes[j-1].n+notes[j-1].duration)
  }
  for(const e of [notes[0],notes[8],m.events.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
 }
 for(const name of names)for(const v of [1,1e12])finish({...custom,names:[name,name],layers:Array(32).fill(v)})
-console.log('Custom layers, all eleven arrangements and sound-independent results passed.')
+console.log('Custom layers, all fourteen arrangements and sound-independent results passed.')
 
 // A glancing impact must spend the remaining fraction of its step moving away.
 for(const name of names){
@@ -92,7 +93,7 @@ raceTick(drop)
 assert(body.y<897&&body.vy<0&&body.hits===1)
 
 const echo=run('Echo','Pack',44,'Classic')
-assert(echo.events.some((e,i)=>i&&e.note!=null&&echo.events[i-1].note!=null&&e.n-echo.events[i-1].n<14))
+assert(!echo.events.some(e=>e.note!=null))
 assert(echo.events.filter(e=>e.kind==='echo').every(e=>e.note==null))
 const drill=race({names:['Drill','Saw'],course:'Classic',seed:44,layers:[1,500]})
 while(!drill.lanes[0].level)raceTick(drill)
@@ -101,5 +102,30 @@ assert.equal(drill.lanes[0].hp,500)
 for(const song of ['army','smoke','elise','fifth','king','canon']){
  const m=finish({...custom,song})
  const e=m.events.find(e=>e.note===0)
- assert.deepEqual(raceSound({...e,note:scoreLength(song)}),raceSound({...e,note:undefined}))
+ assert.deepEqual(raceSound({...e,note:scoreLength(song)}),raceSound(e))
+}
+
+for(const config of [
+ {names:['Fuse','Magnet'],seed:395473977,song:'joy',course:'Classic'},
+ {names:['Pack','Pack'],seed:9,song:'star',course:'Marathon'},
+ {names:['Frost','Fuse'],seed:4,song:'army',course:'Classic'}
+]){
+ const m=finish(config)
+ const notes=m.events.filter(e=>e.kind==='melody')
+ assert.equal(m.frame,Math.ceil(m.tick*.75))
+ if(config.song==='joy'){
+  assert.equal(m.frame,2562)
+  assert.equal(notes[0].n,69)
+  assert.equal(notes[1].n,113)
+ }
+ if(config.song==='star')assert(notes.length>2*scoreLength('star'))
+ let end=0
+ for(const e of notes){
+  const [l,r]=raceSound(e)
+  assert.deepEqual(l,r)
+  assert(e.n*400>=end)
+  end=e.n*400+l.length
+  assert(l.some(x=>Math.abs(x)>.01))
+ }
+ assert(m.tick-notes.at(-1).n<200)
 }

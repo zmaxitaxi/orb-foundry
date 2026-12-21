@@ -761,7 +761,7 @@ body.wide:not(.ready) main{row-gap:0}
    <div class="prefRow"><span>Appearance</span><nav aria-label="Track appearance"><button id="rPaper"><i></i>Paper</button><button id="rLight"><i></i>Midnight</button></nav></div>
    <label class="prefRow" id="formatPref"><span>Video format</span></label>
    <label class="prefRow" id="seedPref"><span>Race seed</span></label>
-   <label class="prefRow" id="presetPref"><span>Highlights</span></label>
+   <div class="prefRow" id="extrasR"></div>
    <h2>Audio</h2>
    <label class="prefRow" id="songPref"><span>Soundtrack</span></label>
    <div class="prefRow"><span>Preview sound</span><button id="rSound" aria-label="Preview sound"></button></div>
@@ -10187,21 +10187,52 @@ function race(config){
   const ball={x:250,y:571,r:53,spin:0,rotation:0,vx:(i?-1:1)*(name==='Bolt'?346+rand()*50:380+rand()*205),vy:0,power:1,prev:0,hits:0,path:[],land:0}
   return {i,name,color,rule,detail,spring,icon,rand,balls:[ball],level:0,hp:walls[0],scroll:0,damage:0,last:-500,impacts:[],elastic:.87+.26*rand()}
  })
- return {config,walls,lanes,tick:0,events:[],over:false,history:[]}
+ return {config,walls,lanes,tick:0,frame:0,notes:0,pending:0,events:[],over:false,history:[]}
 }
 function cue(m,l,kind,b,value=0,bounce=false){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
- // Score only physical contacts. Simultaneous bounces have a stable order.
  e.song=m.config.song
- if(bounce){
-  e.note=(m.config.startNote||0)+(m.notes||0)
-  m.notes=(m.notes||0)+1
+ if(bounce&&e.song){
+  // Simultaneous bounces fill consecutive slots on one beat grid.
+  // Bound the buffer to a single short phrase, even when Pack splits.
+  m.pending=Math.min(4,m.pending+1)
+  m.contact=e
  }
  m.events.push(e)
 }
+function rhythm(song,index){
+ switch(song){
+ case 'joy':{
+  const j=index%62
+  if([12,27,59].includes(j))return 66
+  if([13,28,60].includes(j))return 22
+  if([14,29,61].includes(j))return 88
+  if([35,36,40,41].includes(j))return 22
+  return 44
+ }
+ case 'star':return index%7===6?80:40
+ case 'runaway':return 84
+ case 'army':return [60,20,30,30,20,80,80][index%7]
+ case 'smoke':return [36,36,54,36,36,18,72,36,36,54,36,54][index%12]
+ case 'stomp':return index%3===2?72:36
+ case 'fifth':return index%4===3?96:28
+ case 'clocks':return 34
+ case 'blinding':return 36
+ default:return 36
+ }
+}
+function musicTick(m){
+ if(!m.contact||m.over||m.tick<(m.nextBeat||0))return
+ const note=(m.config.startNote||0)+m.notes
+ // Keep the grid through rests, even if both lanes are airborne.
+ if(!m.pending){m.nextBeat=m.tick+rhythm(m.config.song,note);return}
+ const duration=rhythm(m.config.song,note)
+ m.events.push({...m.contact,n:m.tick,kind:'melody',note,duration})
+ m.notes++;m.pending--;m.nextBeat=m.tick+duration
+}
 function hit(m,l,b,x,value,kind){
  if(!l.hp)return
- const n=m.tick,level=l.level
+ const n=m.frame,level=l.level
  l.hp=Math.max(0,l.hp-value);l.damage=value;l.last=n
  const broken=!l.hp
  l.impacts.push({x,level,n,value,broken,kind})
@@ -10259,7 +10290,7 @@ function launch(l,b,broken){
  b.period=-2*b.vy/gravity
 }
 function floorContact(m,l,b){
- const n=m.tick,landing=l.level,oldHP=l.hp
+ const n=m.frame,landing=l.level,oldHP=l.hp
  b.land=n;b.impact=b.vy
  // Alternating charge and release for the very steep sequences.
  if(b.charging){
@@ -10298,15 +10329,15 @@ function wallContact(m,l,b){
  const side=Math.sign(b.vx)
  b.vx*=l.icon==='bolt'?-1:-.998
  b.spin+=.08*(-side*b.vy/b.r-b.spin)
- b.wall=m.tick;b.wallSide=side;b.wallSpeed=Math.abs(b.vx)
+ b.wall=m.frame;b.wallSide=side;b.wallSpeed=Math.abs(b.vx)
  if(l.icon==='prism')b.rays=Math.min(5,(b.rays||0)+1)
  if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b,0,true)}
  else cue(m,l,'wall',b,0,true)
 }
 function supported(m,l,b,floor){
  if(b.taps){
-  if(m.tick>=b.nextTap){
-   b.nextTap=m.tick+Math.max(4,9-b.taps)
+  if(m.frame>=b.nextTap){
+   b.nextTap=m.frame+Math.max(4,9-b.taps)
    hit(m,l,b,b.x,b.tapPower,'tap');b.taps--
   }
  }else if(b.skate){
@@ -10362,7 +10393,14 @@ function companions(m,l){
 }
 function raceTick(m){
  if(m.over)return
- const n=++m.tick
+ // Present the unchanged ballistic trajectories at 75% speed. Audio,
+ // analytics and 60 fps export all use the same 120 Hz presentation clock.
+ m.tick++
+ if(m.tick%4!==0)physicsStep(m)
+ musicTick(m)
+}
+function physicsStep(m){
+ const n=++m.frame
  for(const l of m.lanes){
   l.impacts=l.impacts.filter(e=>n-e.n<84)
   // Critically damped camera follow, independent of world dynamics.
@@ -10404,7 +10442,7 @@ function raceTick(m){
 // A projectile follows the same world coordinates as its owner. Re-evaluate the
 // floor when it arrives so a falling stone can land on a newly exposed wall.
 function airborne(m,l,b){
- const n=m.tick
+ const n=m.frame
  if(b.echo&&n>=b.echo.at){
   hit(m,l,b,b.echo.x,b.echo.value,'echo')
   b.echo=null
@@ -10475,7 +10513,7 @@ function impactPower(l,b){
  }
 }
 function landed(m,l,b,value,oldHP,landing){
- const n=m.tick
+ const n=m.frame
  switch(l.icon){
  case 'echo':b.echo={x:b.x,at:n+35,value,start:n};break
  case 'fuse':if(b.hits%3===2)b.blast={x:b.x,n,level:landing};break
@@ -10596,7 +10634,7 @@ function checker(c,y,fg,bg){
 // Both racers use a common world-to-screen transform. A cleared wall means the
 // same amount of visible ground gained on both sides, including during scroll.
 function raceDraw(c,m,post,view){
- const wide=m.config.wide,n=m.tick+post,night=view.night
+ const wide=m.config.wide,n=m.frame+post,night=view.night
  const W=c.canvas.width,H=c.canvas.height
  const paper=night?'#161a21':'#ffffff',fg=night?'#f2f2f3':'#14161b'
  const gap=wide?60:22,w=wide?838:516,edge=(W-gap-2*w)/2
@@ -10989,6 +11027,7 @@ return {raceOrb,raceDraw}})()
 const {raceSound,scoreLength}=(()=>{
 // Short stereo mallets, material transients and a pitched glass tail. One score for live and MP4.
 function raceSound(e){
+ if(Object.hasOwn(scores,e.song))return melodic(e,scores[e.song])
  const win=e.kind==='win',breaks=e.kind==='break',soft=e.kind==='wall',icon=racers[e.name][4]
  const length=Math.round(48000*(win?1.45:breaks?.55:soft?.096:.27))
  const left=new Float32Array(length),right=new Float32Array(length)
@@ -11056,19 +11095,36 @@ function raceSound(e){
   }
   left[i]=v*env*vol*(1-pan);right[i]=v*env*vol*(1+pan)
  }
- const score=Object.hasOwn(scores,e.song)?scores[e.song]:null
- if(!score)return [left,right]
- const key=score.notes[e.note]
- if(key==null){
-  for(const a of [left,right])for(let i=0;i<a.length;i++)a[i]*=win?.56:.25
-  return [left,right]
+ return [left,right]
+}
+
+// Nothing pitched underneath the melody. Breaks and the finish retain a
+// short, unpitched material sound. Note envelopes close before the next beat.
+function melodic(e,score){
+ if(e.note==null){
+  const win=e.kind==='win',broken=e.kind==='break'
+  const a=new Float32Array(win?16800:broken?3600:720)
+  let seed=e.n+1,low=0
+  for(let i=0;i<a.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   low+=.19*(seed/2147483648-1-low)
+   a[i]=low*(win?.29:broken?.19:.065)*Math.min(1,i/35)*Math.exp(-6*i/a.length)
+  }
+  return [a,a]
  }
- // A scored collision replaces the pitched impact. No backing track, chord
- // or extra onset. The two lanes lightly pan successive notes.
+ const key=score.notes[e.note%score.notes.length]
  const type=score.instrument==='drums'?(key===38?'clap':'boot'):score.instrument
- const a=type==='piano'?pianoKey(key):voice(type,key,type==='brass'?.49:.37)
- const gain=type==='piano'?.86:type==='chip'?1.22:1
- return [1-pan*.38,1+pan*.38].map(g=>Float32Array.from(a,x=>x*g*gain))
+ const count=(e.duration||36)*400
+ const a=type==='piano'?pianoKey(key):voice(type,key,Math.min(.64,count/48000))
+ const size=Math.min(a.length,count-320),mono=new Float32Array(size)
+ const accent=(e.note%score.notes.length)%4===0?1:.91
+ const gain=type==='piano'?accent*(key>=83?.56:.85):type==='chip'?1.2:1
+ const release=Math.min(4800,size*.32)
+ for(let i=0;i<size;i++){
+  const u=Math.min(1,(size-1-i)/release)
+  mono[i]=a[i]*gain*u*u*(3-2*u)
+ }
+ return [mono,mono]
 }
 
 // Lead lines in onset order. At a chord take one voice. Mutopia Project
@@ -11094,7 +11150,17 @@ const folkB=[64,60,62,59,60,57,56,59,64,60,62,59,60,64,69,69,68]
 const galop=[60,65,65,67,69,72,70,69,67,67,67,69,70,74,72,70,69,65,65,67,69,72,70,69,67,72,69,67,65]
 const run=[72,74,76,77,76,74,72,70,69,70,72,74,72,70,69,67,65,67,69,70,72,74,76,77,79,81,82,84,82,81,79,77]
 const stomp=[36,36,38]
+// Single-line piano arrangements, with register changes and a return.
+const runaway=[88,88,88,76,87,87,87,75,85,85,85,73,81,81,80,76]
+const clocks=[75,70,67,75,70,67,75,70,73,70,65,73,70,65,73,70,73,70,65,73,70,65,73,70,72,68,65,72,68,65,72,68]
+
+const lights=[65,65,63,65,67,60,63,65,68,67,65,63,60,58,60,63]
 const scores={
+ runaway:part('piano',runaway,runaway,[76,71,68,71,75,71,66,71,73,68,64,68,69,64,68,71],runaway,runaway.map(k=>k-12),runaway),
+ clocks:part('piano',clocks,clocks.map(k=>k-12),clocks,[67,70,75,79,77,73,70,65,68,72,77,72,68,65,63,60],clocks),
+
+ blinding:part('piano',lights,lights.map(k=>k+12),[65,68,72,68,63,67,70,67,60,63,67,63,58,62,65,62],lights),
+
  elise:part('piano',[76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,69,72,72,72,65,69,72,77,76,76,74,82,81,81,79,77,76,74,72,70,69,70,69,67,69,70,72,74,75,76,76,77,69,72,74,71,72,79,67,79,69,79,71,79,72,79,74,79,76,79,84,83,81,79,77,76,74,79,77,74,72,79,67,79,69,79,71,79,72,79,74,79,76,79,84,83,81,79,77,76,74,79,77,74,76,77,76,75,76,71,76,75,76,71,76,75,76,71,76,75,76,71,76,75,76,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,73,74,76,77,77,77,76,74,72,71,69,69,69,72,71,69,73,74,76,77,77,77,77,75,74,72,70,69,68,68,69,71,57,60,64,69,72,76,74,72,71,69,72,76,81,84,88,86,84,83,81,84,88,93,96,100,98,96,95,94,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69]),
  joy:part('piano',[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60,62,55,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60]),
  star:part('piano',[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60]),
@@ -11648,7 +11714,7 @@ const {installRace}=(()=>{
 
 
 
-function installRace({params,pause,restore,pick,toRace}){
+function installRace({params,pause,restore,pick}){
  const $=q=>document.querySelector(q),body=document.body,brand=$('.brand')
  const tab=$('#racer')
  const style=document.createElement('style')
@@ -11699,6 +11765,24 @@ function installRace({params,pause,restore,pick,toRace}){
  #raceTools>*{font-size:12px;padding:8px}
  }
  @media(max-width:390px){header>nav button{font-size:11px;padding:9px 5px}}
+ #circuit #musicR{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+ #musicR select{width:178px;color:#f3f5ff}
+ body.light #musicR select{color:#161827}
+ #gridControls #shuffleR{display:flex;gap:8px;align-items:center;justify-content:center}
+ #gridControls #shuffleR svg{width:18px;height:18px}
+ #circuit.gridStart #raceOptions{display:none}
+ #circuit.gridStart #raceActions{display:flex}
+ #circuit.gridStart #raceActions #drive{max-width:320px}
+ #layersR #course{font-size:14px;padding:8px;width:38%}
+ #layersR .bar h2{font-size:19px}
+ #extrasR{display:flex;justify-content:space-between}
+ @media(max-width:720px){
+  #circuit.gridStart #gridControls{display:grid;grid-template-columns:1fr 1fr;width:min(100%,430px)}
+  #circuit #gridControls #editR{grid-column:auto}
+  #gridControls>*{width:100%;min-width:0;height:42px}
+  #circuit #musicR{font-size:0;gap:0}
+  #circuit #musicR select{width:100%;height:100%}
+ }
  `
  document.head.prepend(style)
  const section=document.createElement('section')
@@ -11708,10 +11792,9 @@ function installRace({params,pause,restore,pick,toRace}){
  <div id="raceActions"></div><div id="raceOptions"></div>
  <div id="track"><canvas width="1080" height="1920" aria-label="Block race"></canvas><button id="drive"></button></div>
  <div class="player" id="racePlayer"></div><div id="raceTools"><select id="shape" aria-label="Video format"><option value="short">Shorts · 9:16</option><option value="wide">Long form · 16:9</option></select><select id="course" aria-label="Goal"><option value="Sprint">Sprint · 1K</option><option value="Classic">Classic · 1M</option><option value="Marathon">Marathon · 1T</option></select>
- <select id="featuredR" aria-label="Featured races"><option value="">Play a featured race…</option></select>
  <button id="setupR">← Setup</button><button id="swapR">Swap lanes</button><button id="shuffleR">Shuffle</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="editR">Layers</button>
- <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
+ <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Pop piano"><option value="runaway">Runaway</option><option value="clocks">Clocks</option><option value="blinding">Blinding Lights</option></optgroup><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
  <optgroup label="Electronic arrangements"><option value="army">Seven Nation Army · bass</option><option value="smoke">Smoke on the Water · guitar</option></optgroup>
  <optgroup label="Beats and melodies"><option value="stomp">Stadium stomp · drums</option><option value="arcade">Korobeiniki · arcade</option><option value="king">Mountain King · plucks</option><option value="fifth">Fifth · I · brass</option><option value="cancan">Can-can · reeds</option></optgroup></select>
  <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
@@ -11737,7 +11820,7 @@ function installRace({params,pause,restore,pick,toRace}){
  const incoming=params.get('layers')?.split('.').map(Number)
  let custom=validLayers(incoming)?incoming:null
  function markLayers(){
-  $('#editR').textContent=custom?'Edit '+custom.length+' layers':'Custom layers'
+  $('#editR').textContent='Layers · '+(custom?.length||race({names:[],course:preset}).walls.length)
   course.options[3].hidden=!custom
   if(custom)course.value='Custom'
  }
@@ -11766,6 +11849,7 @@ function installRace({params,pause,restore,pick,toRace}){
  }
  $('#closeLayers').onclick=()=>editor.close()
  $('#defaultWalls').onclick=()=>{
+  course.value=preset
   const defaults=race({...m.config,layers:null,course:preset}).walls
   fillWalls(defaults)
   $('#firstR').value=defaults[0];$('#countR').value=defaults.length
@@ -11782,7 +11866,10 @@ function installRace({params,pause,restore,pick,toRace}){
  }
  $('#applyWalls').onclick=()=>{
   if(!validLayers(values())){error.textContent='Each layer needs 1 to 1 trillion whole HP.';return}
-  custom=values();markLayers();editor.close();updateRace()
+  if(course.value!=='Custom')preset=course.value
+  custom=values()
+  if(custom.join()===race({names:[],course:preset}).walls.join())custom=null
+  course.value=preset;markLayers();editor.close();updateRace()
  }
  const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
  seed.value=params.has('raceSeed')?+params.get('raceSeed')>>>0:params.get('mode')==='race'&&params.has('seed')?+params.get('seed')>>>0:44
@@ -11802,20 +11889,22 @@ function installRace({params,pause,restore,pick,toRace}){
  $('#expandR').replaceChildren($('#full svg').cloneNode(true))
  $('#expandR').setAttribute('aria-label','Full screen')
  $('#racePlayer').append(info,$('#expandR'))
- $('#songPref').append(song)
+ $('#layerTitle').after(course)
+ const music=document.createElement('label')
+ music.id='musicR';music.textContent='Music';music.append(song)
  $('#seedPref').append(seed)
- $('#presetPref').append($('#featuredR'))
- $('#gridControls').append(shape,course,$('#editR'))
+ $('#extrasR').append($('#swapR'),$('#newR'))
+ $('#gridControls').append(shape,$('#editR'),music,$('#shuffleR'))
  function preferences(open){
   body.classList.toggle('preferences',open)
   $('#raceSettings').setAttribute('aria-pressed',open)
   if(!active)return
   if(open){
-   $('#formatPref').append(shape)
+   $('#formatPref').append(shape);$('#songPref').append(song)
    $('#trackPreview').src=canvas.toDataURL()
    $('#donePrefs').focus()
   }else if(shape.closest('#formatPref')){
-   $('#gridControls').prepend(shape)
+   $('#gridControls').prepend(shape);music.append(song)
   }
   sync()
  }
@@ -11825,11 +11914,11 @@ function installRace({params,pause,restore,pick,toRace}){
   section.classList.toggle('gridStart',ready)
   if(ready!==($('#drive').parentElement.id==='raceActions')){
    if(ready){
-    $('#raceActions').append($('#shuffleR'),drive,$('#swapR'))
-    $('#raceOptions').append($('#resultR'))
+    $('#raceActions').append(drive);$('#gridControls').append($('#shuffleR'))
+    $('#raceTools').append($('#resultR'))
    }else{
     $('#racePlayer').prepend(drive)
-    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#newR'),$('#resultR'))
+    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#resultR'))
    }
   }
   $('#rSound').setAttribute('aria-pressed',!mute)
@@ -11840,9 +11929,9 @@ function installRace({params,pause,restore,pick,toRace}){
   drive.setAttribute('aria-label',live?'Pause race':m.over?'Replay race':ready?'Start race':'Resume race')
 
   $('#resultR').hidden=m.over;$('#saveR').hidden=!m.over;$('#saveR').disabled=!!job
-  const next=startNote+(m.notes||0),total=scoreLength(song.value)
+  const total=scoreLength(song.value),next=total?(startNote+m.notes)%total:0
   const more=$('#continueR')
-  more.hidden=!m.over||next>=total
+  more.hidden=!m.over||!total
   more.textContent='Continue song · '+(next+1)+'/'+total
   $('#abortR').hidden=!job
   $('#rSound').title=mute?'Enable preview sound':'Mute preview sound'
@@ -11855,8 +11944,8 @@ function installRace({params,pause,restore,pick,toRace}){
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
-  rights.textContent=length?'One note per bounce · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
-  if(['army','smoke'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
+  rights.textContent=length?'Shared melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  if(['army','smoke','runaway','clocks','blinding'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
   if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
  const draw=()=>raceDraw(ctx,m,post,view)
@@ -11893,12 +11982,20 @@ function installRace({params,pause,restore,pick,toRace}){
  function audio(){
   if(mute)return
   if(!ac){ac=new AudioContext();limiter=ac.createDynamicsCompressor();limiter.threshold.value=-9;limiter.attack.value=.002;limiter.connect(ac.destination)}
+  soundOrigin=ac.currentTime+.045-m.tick/120
   ac.resume()
  }
- function play(e,delay){
+ let soundOrigin=0,lastNote
+ function play(e){
   const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
-  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter);src.start(ac.currentTime+delay)
+  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter)
+  const at=Math.max(ac.currentTime,soundOrigin+e.n/120)
+  if(e.note!=null){
+   if(lastNote?.context===ac)lastNote.stop(at)
+   lastNote=src
+  }
+  src.start(at)
  }
  function toggle(){
   if(m.over)reset(true)
@@ -11911,7 +12008,12 @@ function installRace({params,pause,restore,pick,toRace}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ms<250&&ac&&!mute)for(const e of m.events.slice(from))play(e,(e.n-m.events[from].n)/120)
+  if(ac&&!mute&&ms<250){
+   // Schedule against Web Audio time so animation-frame jitter cannot swing the beat.
+   const drift=soundOrigin+m.tick/120-ac.currentTime
+   if(drift<.005||drift>.10)soundOrigin=ac.currentTime+.045-m.tick/120
+   for(const e of m.events.slice(from))play(e)
+  }
   draw()
   if(post>=186){live=false;buttons()}
  }
@@ -11954,31 +12056,11 @@ function installRace({params,pause,restore,pick,toRace}){
   b.value=value
   reset()
  }
- course.onchange=()=>{if(course.value==='Custom')return;custom=null;preset=course.value;markLayers();updateRace()}
- const featured=$('#featuredR')
- const picks=[
-  ['Flare','Halo',14,'wide','elise'],
-  ['Fibonacci','Golden Ratio',69,'short','joy'],
-  ['Pack','Drill',65,'short','canon'],
-  ['Square','Dice',31,'wide','star'],
-  ['Pendulum','Prism',18,'short','arcade'],
-  ['Frost','Fuse',4,'wide','army'],
-  ['Portal','Echo',4,'short','smoke'],
-  ['Magnet','Comet',76,'wide','king'],
-  ['Pascal','Carry',4,'short','fifth'],
-  ['Tempo','Saw',27,'short','stomp']
- ]
- picks.forEach(([a,b,,,track],i)=>featured.add(new Option(a+' vs '+b+' · '+song.querySelector('[value="'+track+'"]').textContent,i)))
- featured.onchange=()=>{
-  if(featured.value==='')return
-  const [a,b,id,format,track]=picks[+featured.value]
-  if(body.matches('.preferences'))toRace()
-  featured.selectedIndex=0
-  selectors[0].value=a;selectors[1].value=b;seed.value=id
-  custom=null;preset=course.value='Classic';markLayers()
-  startNote=0;shape.value=format;song.value=track
-  reset(true);toggle()
+ course.onchange=()=>{
+  const list=course.value==='Custom'?custom:race({names:[],course:course.value}).walls
+  fillWalls(list);$('#firstR').value=list[0];$('#countR').value=list.length
  }
+ editor.onclose=()=>{course.value=custom?'Custom':preset}
  shape.onchange=updateRace
  seed.onchange=()=>{
   if(seed.value===''||!seed.validity.valid)seed.value=m.config.seed
@@ -11988,20 +12070,20 @@ function installRace({params,pause,restore,pick,toRace}){
   startNote=m.config.startNote=0
   musicInfo()
   const selected=song.value==='fx'?null:song.value
-  m.config.song=selected
-  let note=0
-  for(const e of m.events){
-   e.song=selected
-   if(e.note!=null)e.note=note++
-  }
+  // Re-score past contacts for export without advancing the race.
+  const replay=race({...m.config,song:selected})
+  while(replay.tick<m.tick&&!replay.over)raceTick(replay)
+  m=replay
+  if(ac){ac.close();ac=null;lastNote=null}
+  if(live)audio()
   sync();buttons()
  }
- $('#rSound').onclick=()=>{mute=!mute;if(mute)ac?.suspend();else if(live)audio();buttons()}
+ $('#rSound').onclick=()=>{mute=!mute;if(mute){ac?.close();ac=null;lastNote=null}else if(live)audio();buttons()}
  for(const id of ['rPaper','rLight'])$('#'+id).onclick=()=>{view.night=id==='rLight';sync();draw();buttons()}
  $('#expandR').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
  $('#resultR').onclick=()=>{live=false;ac?.close();ac=null;while(!m.over)raceTick(m);post=186;draw();buttons()}
  $('#continueR').onclick=()=>{
-  startNote+=m.notes||0;seed.value=roll();reset(true);toggle()
+  startNote=(startNote+m.notes)%scoreLength(song.value);seed.value=roll();reset(true);toggle()
  }
  $('#newR').onclick=()=>{startNote=0;seed.value=roll();updateRace()}
  $('#shuffleR').onclick=()=>{
@@ -12055,7 +12137,7 @@ function installRace({params,pause,restore,pick,toRace}){
  }
  return {
   preferences,
-  highlight(){featured.value=String(roll()%picks.length);featured.onchange()},
+  watch(){reset(true);toggle()},
   pause(){if(live)toggle()},
   leave(){switchMode(false)},
   enter(){switchMode(true);sync()},
@@ -12677,7 +12759,7 @@ $('#donePrefs').onclick=closePreferences
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&body.classList.contains('preferences'))closePreferences()
 })
-$('#watchRace').onclick=()=>{toRace();circuit.highlight()}
+$('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=home
 $('#raceSetup').onclick=()=>{if(body.matches('.dashboard,.preferences'))toRace()}
 $('#makeRace').onclick=()=>{toRace();circuit.setup()}
@@ -12793,7 +12875,7 @@ $('#browse').onclick=showCatalog
 
 
 $('#stageTab').onclick=showCatalog
-const circuit=installRace({params:raceParams,pick,toRace,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})
+const circuit=installRace({params:raceParams,pick,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})
 if(raceParams.get('site')==='racer'){circuit.enter();home()}
 else if(raceParams.get('mode')==='race'){
  toRace(raceParams.has('scaling'))

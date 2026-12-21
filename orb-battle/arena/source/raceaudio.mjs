@@ -1,6 +1,7 @@
 import {racers} from './race.mjs'
 // Short stereo mallets, material transients and a pitched glass tail. One score for live and MP4.
 export function raceSound(e){
+ if(Object.hasOwn(scores,e.song))return melodic(e,scores[e.song])
  const win=e.kind==='win',breaks=e.kind==='break',soft=e.kind==='wall',icon=racers[e.name][4]
  const length=Math.round(48000*(win?1.45:breaks?.55:soft?.096:.27))
  const left=new Float32Array(length),right=new Float32Array(length)
@@ -68,19 +69,36 @@ export function raceSound(e){
   }
   left[i]=v*env*vol*(1-pan);right[i]=v*env*vol*(1+pan)
  }
- const score=Object.hasOwn(scores,e.song)?scores[e.song]:null
- if(!score)return [left,right]
- const key=score.notes[e.note]
- if(key==null){
-  for(const a of [left,right])for(let i=0;i<a.length;i++)a[i]*=win?.56:.25
-  return [left,right]
+ return [left,right]
+}
+
+// Nothing pitched underneath the melody. Breaks and the finish retain a
+// short, unpitched material sound. Note envelopes close before the next beat.
+function melodic(e,score){
+ if(e.note==null){
+  const win=e.kind==='win',broken=e.kind==='break'
+  const a=new Float32Array(win?16800:broken?3600:720)
+  let seed=e.n+1,low=0
+  for(let i=0;i<a.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   low+=.19*(seed/2147483648-1-low)
+   a[i]=low*(win?.29:broken?.19:.065)*Math.min(1,i/35)*Math.exp(-6*i/a.length)
+  }
+  return [a,a]
  }
- // A scored collision replaces the pitched impact. No backing track, chord
- // or extra onset. The two lanes lightly pan successive notes.
+ const key=score.notes[e.note%score.notes.length]
  const type=score.instrument==='drums'?(key===38?'clap':'boot'):score.instrument
- const a=type==='piano'?pianoKey(key):voice(type,key,type==='brass'?.49:.37)
- const gain=type==='piano'?.86:type==='chip'?1.22:1
- return [1-pan*.38,1+pan*.38].map(g=>Float32Array.from(a,x=>x*g*gain))
+ const count=(e.duration||36)*400
+ const a=type==='piano'?pianoKey(key):voice(type,key,Math.min(.64,count/48000))
+ const size=Math.min(a.length,count-320),mono=new Float32Array(size)
+ const accent=(e.note%score.notes.length)%4===0?1:.91
+ const gain=type==='piano'?accent*(key>=83?.56:.85):type==='chip'?1.2:1
+ const release=Math.min(4800,size*.32)
+ for(let i=0;i<size;i++){
+  const u=Math.min(1,(size-1-i)/release)
+  mono[i]=a[i]*gain*u*u*(3-2*u)
+ }
+ return [mono,mono]
 }
 
 // Lead lines in onset order. At a chord take one voice. Mutopia Project
@@ -106,7 +124,17 @@ const folkB=[64,60,62,59,60,57,56,59,64,60,62,59,60,64,69,69,68]
 const galop=[60,65,65,67,69,72,70,69,67,67,67,69,70,74,72,70,69,65,65,67,69,72,70,69,67,72,69,67,65]
 const run=[72,74,76,77,76,74,72,70,69,70,72,74,72,70,69,67,65,67,69,70,72,74,76,77,79,81,82,84,82,81,79,77]
 const stomp=[36,36,38]
+// Single-line piano arrangements, with register changes and a return.
+const runaway=[88,88,88,76,87,87,87,75,85,85,85,73,81,81,80,76]
+const clocks=[75,70,67,75,70,67,75,70,73,70,65,73,70,65,73,70,73,70,65,73,70,65,73,70,72,68,65,72,68,65,72,68]
+
+const lights=[65,65,63,65,67,60,63,65,68,67,65,63,60,58,60,63]
 const scores={
+ runaway:part('piano',runaway,runaway,[76,71,68,71,75,71,66,71,73,68,64,68,69,64,68,71],runaway,runaway.map(k=>k-12),runaway),
+ clocks:part('piano',clocks,clocks.map(k=>k-12),clocks,[67,70,75,79,77,73,70,65,68,72,77,72,68,65,63,60],clocks),
+
+ blinding:part('piano',lights,lights.map(k=>k+12),[65,68,72,68,63,67,70,67,60,63,67,63,58,62,65,62],lights),
+
  elise:part('piano',[76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,69,72,72,72,65,69,72,77,76,76,74,82,81,81,79,77,76,74,72,70,69,70,69,67,69,70,72,74,75,76,76,77,69,72,74,71,72,79,67,79,69,79,71,79,72,79,74,79,76,79,84,83,81,79,77,76,74,79,77,74,72,79,67,79,69,79,71,79,72,79,74,79,76,79,84,83,81,79,77,76,74,79,77,74,76,77,76,75,76,71,76,75,76,71,76,75,76,71,76,75,76,71,76,75,76,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,73,74,76,77,77,77,76,74,72,71,69,69,69,72,71,69,73,74,76,77,77,77,77,75,74,72,70,69,68,68,69,71,57,60,64,69,72,76,74,72,71,69,72,76,81,84,88,86,84,83,81,84,88,93,96,100,98,96,95,94,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69,71,72,74,76,67,77,76,74,65,76,74,72,64,74,72,71,64,76,76,88,75,76,75,76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69]),
  joy:part('piano',[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60,62,55,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60]),
  star:part('piano',[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60]),

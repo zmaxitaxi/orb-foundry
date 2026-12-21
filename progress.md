@@ -4769,3 +4769,5 @@ Replaced per-flight gravity with analytical wall and floor contacts, damped came
 Checked 9,936 matchups, 864 solo/pair comparisons, custom walls, audio, source and standalone dashboard controls, and H.264/AAC exports. Sprint still favors Drill and Fuse. Marathon favors Grow and Tempo. No catch-up force or Battle tuning was introduced.
 
 Relays now replace fighters on the knockout tick. The winning lineup includes all team members, with a single team result in both aspect ratios. Verified four consecutive switches, replay, team status, portrait MP4 and landscape finishes.
+
+Racer playback now runs at 75% with one centered, beat-scheduled voice across both lanes. Removed Highlights. Layers includes course presets and custom HP. Added three piano arrangements and score wrapping. Checked 9,936 pairings and 864 analytics comparisons, preview and standalone controls, mobile layout, and MP4s including Fuse vs Magnet seed 395473977.

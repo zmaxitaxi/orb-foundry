@@ -602,7 +602,7 @@ $('#donePrefs').onclick=closePreferences
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&body.classList.contains('preferences'))closePreferences()
 })
-$('#watchRace').onclick=()=>{toRace();circuit.highlight()}
+$('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=home
 $('#raceSetup').onclick=()=>{if(body.matches('.dashboard,.preferences'))toRace()}
 $('#makeRace').onclick=()=>{toRace();circuit.setup()}
@@ -718,7 +718,7 @@ $('#browse').onclick=showCatalog
 
 
 $('#stageTab').onclick=showCatalog
-const circuit=installRace({params:raceParams,pick,toRace,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})
+const circuit=installRace({params:raceParams,pick,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})
 if(raceParams.get('site')==='racer'){circuit.enter();home()}
 else if(raceParams.get('mode')==='race'){
  toRace(raceParams.has('scaling'))

@@ -3,7 +3,7 @@ import {race,racers,goals,raceTick,validLayers} from './race.mjs'
 import {raceDraw,raceOrb} from './raceart.mjs'
 import {raceSound,scoreLength} from './raceaudio.mjs'
 import {movie} from './movie.mjs'
-export function installRace({params,pause,restore,pick,toRace}){
+export function installRace({params,pause,restore,pick}){
  const $=q=>document.querySelector(q),body=document.body,brand=$('.brand')
  const tab=$('#racer')
  const style=document.createElement('style')
@@ -54,6 +54,24 @@ export function installRace({params,pause,restore,pick,toRace}){
  #raceTools>*{font-size:12px;padding:8px}
  }
  @media(max-width:390px){header>nav button{font-size:11px;padding:9px 5px}}
+ #circuit #musicR{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+ #musicR select{width:178px;color:#f3f5ff}
+ body.light #musicR select{color:#161827}
+ #gridControls #shuffleR{display:flex;gap:8px;align-items:center;justify-content:center}
+ #gridControls #shuffleR svg{width:18px;height:18px}
+ #circuit.gridStart #raceOptions{display:none}
+ #circuit.gridStart #raceActions{display:flex}
+ #circuit.gridStart #raceActions #drive{max-width:320px}
+ #layersR #course{font-size:14px;padding:8px;width:38%}
+ #layersR .bar h2{font-size:19px}
+ #extrasR{display:flex;justify-content:space-between}
+ @media(max-width:720px){
+  #circuit.gridStart #gridControls{display:grid;grid-template-columns:1fr 1fr;width:min(100%,430px)}
+  #circuit #gridControls #editR{grid-column:auto}
+  #gridControls>*{width:100%;min-width:0;height:42px}
+  #circuit #musicR{font-size:0;gap:0}
+  #circuit #musicR select{width:100%;height:100%}
+ }
  `
  document.head.prepend(style)
  const section=document.createElement('section')
@@ -63,10 +81,9 @@ export function installRace({params,pause,restore,pick,toRace}){
  <div id="raceActions"></div><div id="raceOptions"></div>
  <div id="track"><canvas width="1080" height="1920" aria-label="Block race"></canvas><button id="drive"></button></div>
  <div class="player" id="racePlayer"></div><div id="raceTools"><select id="shape" aria-label="Video format"><option value="short">Shorts · 9:16</option><option value="wide">Long form · 16:9</option></select><select id="course" aria-label="Goal"><option value="Sprint">Sprint · 1K</option><option value="Classic">Classic · 1M</option><option value="Marathon">Marathon · 1T</option></select>
- <select id="featuredR" aria-label="Featured races"><option value="">Play a featured race…</option></select>
  <button id="setupR">← Setup</button><button id="swapR">Swap lanes</button><button id="shuffleR">Shuffle</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="editR">Layers</button>
- <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
+ <select id="songR" aria-label="Race soundtrack"><option value="fx">Effects only</option><optgroup label="Pop piano"><option value="runaway">Runaway</option><option value="clocks">Clocks</option><option value="blinding">Blinding Lights</option></optgroup><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup>
  <optgroup label="Electronic arrangements"><option value="army">Seven Nation Army · bass</option><option value="smoke">Smoke on the Water · guitar</option></optgroup>
  <optgroup label="Beats and melodies"><option value="stomp">Stadium stomp · drums</option><option value="arcade">Korobeiniki · arcade</option><option value="king">Mountain King · plucks</option><option value="fifth">Fifth · I · brass</option><option value="cancan">Can-can · reeds</option></optgroup></select>
  <button id="continueR" hidden>Continue song</button><button id="resultR">Skip to result</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
@@ -92,7 +109,7 @@ export function installRace({params,pause,restore,pick,toRace}){
  const incoming=params.get('layers')?.split('.').map(Number)
  let custom=validLayers(incoming)?incoming:null
  function markLayers(){
-  $('#editR').textContent=custom?'Edit '+custom.length+' layers':'Custom layers'
+  $('#editR').textContent='Layers · '+(custom?.length||race({names:[],course:preset}).walls.length)
   course.options[3].hidden=!custom
   if(custom)course.value='Custom'
  }
@@ -121,6 +138,7 @@ export function installRace({params,pause,restore,pick,toRace}){
  }
  $('#closeLayers').onclick=()=>editor.close()
  $('#defaultWalls').onclick=()=>{
+  course.value=preset
   const defaults=race({...m.config,layers:null,course:preset}).walls
   fillWalls(defaults)
   $('#firstR').value=defaults[0];$('#countR').value=defaults.length
@@ -137,7 +155,10 @@ export function installRace({params,pause,restore,pick,toRace}){
  }
  $('#applyWalls').onclick=()=>{
   if(!validLayers(values())){error.textContent='Each layer needs 1 to 1 trillion whole HP.';return}
-  custom=values();markLayers();editor.close();updateRace()
+  if(course.value!=='Custom')preset=course.value
+  custom=values()
+  if(custom.join()===race({names:[],course:preset}).walls.join())custom=null
+  course.value=preset;markLayers();editor.close();updateRace()
  }
  const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
  seed.value=params.has('raceSeed')?+params.get('raceSeed')>>>0:params.get('mode')==='race'&&params.has('seed')?+params.get('seed')>>>0:44
@@ -157,20 +178,22 @@ export function installRace({params,pause,restore,pick,toRace}){
  $('#expandR').replaceChildren($('#full svg').cloneNode(true))
  $('#expandR').setAttribute('aria-label','Full screen')
  $('#racePlayer').append(info,$('#expandR'))
- $('#songPref').append(song)
+ $('#layerTitle').after(course)
+ const music=document.createElement('label')
+ music.id='musicR';music.textContent='Music';music.append(song)
  $('#seedPref').append(seed)
- $('#presetPref').append($('#featuredR'))
- $('#gridControls').append(shape,course,$('#editR'))
+ $('#extrasR').append($('#swapR'),$('#newR'))
+ $('#gridControls').append(shape,$('#editR'),music,$('#shuffleR'))
  function preferences(open){
   body.classList.toggle('preferences',open)
   $('#raceSettings').setAttribute('aria-pressed',open)
   if(!active)return
   if(open){
-   $('#formatPref').append(shape)
+   $('#formatPref').append(shape);$('#songPref').append(song)
    $('#trackPreview').src=canvas.toDataURL()
    $('#donePrefs').focus()
   }else if(shape.closest('#formatPref')){
-   $('#gridControls').prepend(shape)
+   $('#gridControls').prepend(shape);music.append(song)
   }
   sync()
  }
@@ -180,11 +203,11 @@ export function installRace({params,pause,restore,pick,toRace}){
   section.classList.toggle('gridStart',ready)
   if(ready!==($('#drive').parentElement.id==='raceActions')){
    if(ready){
-    $('#raceActions').append($('#shuffleR'),drive,$('#swapR'))
-    $('#raceOptions').append($('#resultR'))
+    $('#raceActions').append(drive);$('#gridControls').append($('#shuffleR'))
+    $('#raceTools').append($('#resultR'))
    }else{
     $('#racePlayer').prepend(drive)
-    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#newR'),$('#resultR'))
+    $('#raceTools').prepend($('#setupR'),$('#shuffleR'),$('#resultR'))
    }
   }
   $('#rSound').setAttribute('aria-pressed',!mute)
@@ -195,9 +218,9 @@ export function installRace({params,pause,restore,pick,toRace}){
   drive.setAttribute('aria-label',live?'Pause race':m.over?'Replay race':ready?'Start race':'Resume race')
 
   $('#resultR').hidden=m.over;$('#saveR').hidden=!m.over;$('#saveR').disabled=!!job
-  const next=startNote+(m.notes||0),total=scoreLength(song.value)
+  const total=scoreLength(song.value),next=total?(startNote+m.notes)%total:0
   const more=$('#continueR')
-  more.hidden=!m.over||next>=total
+  more.hidden=!m.over||!total
   more.textContent='Continue song · '+(next+1)+'/'+total
   $('#abortR').hidden=!job
   $('#rSound').title=mute?'Enable preview sound':'Mute preview sound'
@@ -210,8 +233,8 @@ export function installRace({params,pause,restore,pick,toRace}){
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
-  rights.textContent=length?'One note per bounce · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
-  if(['army','smoke'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
+  rights.textContent=length?'Shared melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  if(['army','smoke','runaway','clocks','blinding'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
   if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
  const draw=()=>raceDraw(ctx,m,post,view)
@@ -248,12 +271,20 @@ export function installRace({params,pause,restore,pick,toRace}){
  function audio(){
   if(mute)return
   if(!ac){ac=new AudioContext();limiter=ac.createDynamicsCompressor();limiter.threshold.value=-9;limiter.attack.value=.002;limiter.connect(ac.destination)}
+  soundOrigin=ac.currentTime+.045-m.tick/120
   ac.resume()
  }
- function play(e,delay){
+ let soundOrigin=0,lastNote
+ function play(e){
   const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
-  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter);src.start(ac.currentTime+delay)
+  const src=ac.createBufferSource();src.buffer=buf;src.connect(limiter)
+  const at=Math.max(ac.currentTime,soundOrigin+e.n/120)
+  if(e.note!=null){
+   if(lastNote?.context===ac)lastNote.stop(at)
+   lastNote=src
+  }
+  src.start(at)
  }
  function toggle(){
   if(m.over)reset(true)
@@ -266,7 +297,12 @@ export function installRace({params,pause,restore,pick,toRace}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ms<250&&ac&&!mute)for(const e of m.events.slice(from))play(e,(e.n-m.events[from].n)/120)
+  if(ac&&!mute&&ms<250){
+   // Schedule against Web Audio time so animation-frame jitter cannot swing the beat.
+   const drift=soundOrigin+m.tick/120-ac.currentTime
+   if(drift<.005||drift>.10)soundOrigin=ac.currentTime+.045-m.tick/120
+   for(const e of m.events.slice(from))play(e)
+  }
   draw()
   if(post>=186){live=false;buttons()}
  }
@@ -309,31 +345,11 @@ export function installRace({params,pause,restore,pick,toRace}){
   b.value=value
   reset()
  }
- course.onchange=()=>{if(course.value==='Custom')return;custom=null;preset=course.value;markLayers();updateRace()}
- const featured=$('#featuredR')
- const picks=[
-  ['Flare','Halo',14,'wide','elise'],
-  ['Fibonacci','Golden Ratio',69,'short','joy'],
-  ['Pack','Drill',65,'short','canon'],
-  ['Square','Dice',31,'wide','star'],
-  ['Pendulum','Prism',18,'short','arcade'],
-  ['Frost','Fuse',4,'wide','army'],
-  ['Portal','Echo',4,'short','smoke'],
-  ['Magnet','Comet',76,'wide','king'],
-  ['Pascal','Carry',4,'short','fifth'],
-  ['Tempo','Saw',27,'short','stomp']
- ]
- picks.forEach(([a,b,,,track],i)=>featured.add(new Option(a+' vs '+b+' · '+song.querySelector('[value="'+track+'"]').textContent,i)))
- featured.onchange=()=>{
-  if(featured.value==='')return
-  const [a,b,id,format,track]=picks[+featured.value]
-  if(body.matches('.preferences'))toRace()
-  featured.selectedIndex=0
-  selectors[0].value=a;selectors[1].value=b;seed.value=id
-  custom=null;preset=course.value='Classic';markLayers()
-  startNote=0;shape.value=format;song.value=track
-  reset(true);toggle()
+ course.onchange=()=>{
+  const list=course.value==='Custom'?custom:race({names:[],course:course.value}).walls
+  fillWalls(list);$('#firstR').value=list[0];$('#countR').value=list.length
  }
+ editor.onclose=()=>{course.value=custom?'Custom':preset}
  shape.onchange=updateRace
  seed.onchange=()=>{
   if(seed.value===''||!seed.validity.valid)seed.value=m.config.seed
@@ -343,20 +359,20 @@ export function installRace({params,pause,restore,pick,toRace}){
   startNote=m.config.startNote=0
   musicInfo()
   const selected=song.value==='fx'?null:song.value
-  m.config.song=selected
-  let note=0
-  for(const e of m.events){
-   e.song=selected
-   if(e.note!=null)e.note=note++
-  }
+  // Re-score past contacts for export without advancing the race.
+  const replay=race({...m.config,song:selected})
+  while(replay.tick<m.tick&&!replay.over)raceTick(replay)
+  m=replay
+  if(ac){ac.close();ac=null;lastNote=null}
+  if(live)audio()
   sync();buttons()
  }
- $('#rSound').onclick=()=>{mute=!mute;if(mute)ac?.suspend();else if(live)audio();buttons()}
+ $('#rSound').onclick=()=>{mute=!mute;if(mute){ac?.close();ac=null;lastNote=null}else if(live)audio();buttons()}
  for(const id of ['rPaper','rLight'])$('#'+id).onclick=()=>{view.night=id==='rLight';sync();draw();buttons()}
  $('#expandR').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
  $('#resultR').onclick=()=>{live=false;ac?.close();ac=null;while(!m.over)raceTick(m);post=186;draw();buttons()}
  $('#continueR').onclick=()=>{
-  startNote+=m.notes||0;seed.value=roll();reset(true);toggle()
+  startNote=(startNote+m.notes)%scoreLength(song.value);seed.value=roll();reset(true);toggle()
  }
  $('#newR').onclick=()=>{startNote=0;seed.value=roll();updateRace()}
  $('#shuffleR').onclick=()=>{
@@ -410,7 +426,7 @@ export function installRace({params,pause,restore,pick,toRace}){
  }
  return {
   preferences,
-  highlight(){featured.value=String(roll()%picks.length);featured.onchange()},
+  watch(){reset(true);toggle()},
   pause(){if(live)toggle()},
   leave(){switchMode(false)},
   enter(){switchMode(true);sync()},

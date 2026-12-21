@@ -118,11 +118,13 @@ Press Play, then tap the race to pause or resume. Replay keeps the seed, New see
 
 #### Musical races and custom courses
 
-**Highlights** starts ten seeded races. **Layers** edits 1–32 shared walls with integer strength up to 1 trillion each. Change individual values, or set the first HP, multiplier and layer count and press **Fill**. **Apply** starts a fresh setup using that course. Selecting a preset returns to its default layers. The link stores the custom list, underlying course, racers, music, format and seed.
+Choose Shorts or Long form, Layers, Music and Shuffle on the setup screen. Settings includes the seed and lane swap. **Layers** edits 1–32 shared walls with integer strength up to 1 trillion each. Change individual values, or set the first HP, multiplier and layer count and press **Fill**. **Apply** starts a fresh setup using that course. Selecting a preset returns to its default layers. The link stores the custom list, underlying course, racers, music, format and seed.
 
-The 24 racers share one score. Each floor or side contact advances one note, including charge bounces. A collision between two Pack members counts once. Ability hits have separate effects. After the last note, the race continues with effects. **Continue song** starts another seed at the next unplayed note. **Replay** keeps the same excerpt. **New seed** starts at the beginning. The zero-based `note` URL parameter and MP4 export preserve that position.
+All 24 racers run at 75% of the original simulation speed. The 120 Hz clock drives replay, analytics and MP4 output. Three physics steps run every four clock ticks. Outcomes and launch conditions are unchanged.
 
-Eleven arrangements use synthesized instruments. The pop options are original electronic reductions with multiple sections and endings. They are not exact transcriptions or licensed recordings. Check rights before publishing. Short races can cover only part of a score.
+Both lanes feed a single centered instrument. Bounces supply up to four upcoming notes. Simultaneous contacts play in sequence on the same beat grid. Notes fade before the next attack. Breaks and ability effects use short unpitched sounds in music mode. Effects only preserves the original sounds. After the final note, the entire score repeats. Continue song carries the next score position to a new race. Replay keeps the original starting position.
+
+Fourteen synthesized arrangements include Runaway, Clocks and Blinding Lights on piano. Pop selections are short instrumental interpretations. Check music rights before publishing.
 
 The monophonic classical reductions select one pitch per onset from Mutopia editions of [Für Elise](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931), [In the Hall of the Mountain King](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888), [Symphony No. 5, first movement](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=941) and [Canon in D](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700). The Canon violin part was adapted from Jim Paterson, [mfiles](https://www.mfiles.co.uk), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Timing comes from race contacts.
 

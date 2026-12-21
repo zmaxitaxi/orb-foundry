@@ -88,7 +88,7 @@ function checker(c,y,fg,bg){
 // Both racers use a common world-to-screen transform. A cleared wall means the
 // same amount of visible ground gained on both sides, including during scroll.
 export function raceDraw(c,m,post,view){
- const wide=m.config.wide,n=m.tick+post,night=view.night
+ const wide=m.config.wide,n=m.frame+post,night=view.night
  const W=c.canvas.width,H=c.canvas.height
  const paper=night?'#161a21':'#ffffff',fg=night?'#f2f2f3':'#14161b'
  const gap=wide?60:22,w=wide?838:516,edge=(W-gap-2*w)/2
