@@ -296,8 +296,8 @@ header>nav button{padding-inline:13px}
 .orb.drop{box-shadow:inset 0 -3px var(--lime)}
 #startR{display:contents}
 #startR .vs,#gridControls,#raceActions,#raceOptions{display:none}
-#circuit.gridStart{width:min(94%,1270px);display:flex;flex-direction:column;margin:0 auto;min-height:calc(100dvh - 90px);justify-content:center;gap:20px;padding:12px 0 24px}
-.gridStart #startR{display:grid;isolation:isolate;position:relative;grid-template-columns:1fr 16% 1fr;width:100%;align-items:start;overflow:hidden;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,4vh,48px) 5%;--orbSize:min(23vw,31dvh,314px)}
+#circuit.gridStart{width:min(94%,1270px);display:flex;flex-direction:column;margin:0 auto;min-height:calc(100dvh - 90px);justify-content:flex-start;gap:clamp(12px,2dvh,20px);padding:14px 0 20px}
+.gridStart #startR{order:-1;display:grid;isolation:isolate;position:relative;grid-template-columns:1fr 16% 1fr;width:100%;align-items:center;overflow:hidden;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,4vh,48px) 5%;--orbSize:min(26vw,36dvh,368px)}
 .gridStart #startR .lane{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
 .gridStart #startR .lane>small{display:block;order:-2;letter-spacing:2px;font-weight:700;font-size:12px}
 .gridStart #startR .trackIcon{display:block;order:-1;width:var(--orbSize);position:relative}
@@ -315,7 +315,7 @@ header>nav button{padding-inline:13px}
  #circuit:not(.gridStart) #racePlayer{grid-row:2}
 }
 .gridStart #startR p{display:block;font-size:14px}
-.gridStart #startR .vs{display:block;font:clamp(45px,7vw,98px)/1 var(--big);text-align:center;transform:skew(-10deg);align-self:center;margin-bottom:70px}
+.gridStart #startR .vs{position:relative;text-shadow:0 4px #18152c,0 0 32px #17172f;display:block;font:clamp(45px,7vw,98px)/1 var(--big);text-align:center;transform:skew(-10deg);align-self:center;margin-bottom:70px}
 .gridStart #track,.gridStart #raceInfo,.gridStart #raceTools{display:none}
 .gridStart #raceActions,.gridStart #gridControls,.gridStart #raceOptions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 #raceActions button{min-width:132px;height:50px}
@@ -334,7 +334,7 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
  header>nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
  header>nav button{padding:9px 4px}
  #circuit.gridStart{gap:14px;min-height:auto}
- .gridStart #startR{--orbSize:36vw;padding:30px 1%;border-radius:18px}
+ .gridStart #startR{border-radius:18px}
  .gridStart #startR .choose{font-size:clamp(15px,4vw,25px);padding:4px 0}
  .gridStart #startR p{font-size:12px}
  .gridStart #startR .vs{font-size:9vw}
@@ -681,7 +681,8 @@ body:not(.ready) .team .starter:has(.grip){padding-left:32px}
 #seedForm button{background:var(--action);color:var(--ink)}
 /* The arena, portraits, VS and transport share a baseline across battle modes. */
 body.ready main{justify-content:flex-start;gap:0;position:relative;padding-top:14px}
-.ready #arena{--sprite:min(23vw,29dvh,290px);padding-block:clamp(22px,3.7dvh,40px);min-height:clamp(456px,63dvh,632px)}
+.ready #arena{--sprite:min(23vw,29dvh,290px);padding-block:clamp(22px,3.7dvh,40px)}
+.ready #arena,.gridStart #startR{min-height:clamp(456px,63dvh,632px)}
 .ready .team .choose{margin-top:clamp(14px,2.5dvh,25px);font-size:clamp(24px,3vw,44px)}
 .ready #format{position:absolute;left:50%;transform:translateX(-50%);top:20px;z-index:1;background:#0a0b1ddb;color:white;white-space:nowrap}
 .ready #actions{margin-top:clamp(18px,3vh,32px)}
@@ -691,6 +692,7 @@ body.wide:not(.ready) main{row-gap:0}
 @media(max-width:950px){
  .home header{height:60px}
  .home .brand:after{display:block;margin-left:4px}
+ .gridStart #startR{min-height:calc(32vw + 270px);padding:18px 1% 12px;--orbSize:38vw}
  .ready #arena{--sprite:32vw;min-height:calc(32vw + 270px);padding-block:18px 12px;align-content:start}
  .ready .team .choose{font-size:clamp(20px,5vw,30px)}
  .ready #format{position:static;order:0;grid-column:1/-1;transform:none;margin:10px auto 0}
@@ -10473,22 +10475,21 @@ function race(config){
  })
  return {config,walls,lanes,tick:0,frame:0,notes:0,lastNote:null,events:[],over:false,history:[]}
 }
-function cue(m,l,kind,b,value=0,bounce=false){
+function cue(m,l,kind,b,value=0){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
  e.song=m.config.song
- // Both lanes play one line. Contacts within 100 ms form a single
- // attack. Never defer a note to an unrelated tick in midair.
- if(bounce){
-  e.bounce=true
-  const gap=e.n-(m.lastNote?.n??-Infinity)
-  if(e.song&&gap>=12){
-   if(m.lastNote)m.lastNote.duration=Math.min(m.lastNote.duration,gap)
-   e.note=(m.config.startNote||0)+m.notes++
-   e.duration=72
-   m.lastNote=e
-  }
- }
  m.events.push(e)
+ return e
+}
+// Only floorContact can advance the score. Simultaneous landings share
+// one unison attack. Even a one-tick gap is a new beat.
+function layerBeat(m,e){
+ e.layerBounce=true
+ if(!e.song||m.lastNote?.n===e.n)return
+ if(m.lastNote)m.lastNote.duration=Math.min(m.lastNote.duration,e.n-m.lastNote.n)
+ e.note=(m.config.startNote||0)+m.notes++
+ e.duration=72
+ m.lastNote=e
 }
 function hit(m,l,b,x,value,kind){
  if(!l.hp)return
@@ -10496,17 +10497,18 @@ function hit(m,l,b,x,value,kind){
  l.hp=Math.max(0,l.hp-value);l.damage=value;l.last=n
  const broken=!l.hp
  l.impacts.push({x,level,n,value,broken,kind})
- cue(m,l,broken?'break':kind,b,value,kind==='hit')
- if(!broken)return
+ const event=cue(m,l,broken?'break':kind,b,value)
+ if(!broken)return event
  l.hp=m.walls[++l.level]||0
  if(l.name==='Pack'&&l.hp&&(l.level===2||l.level===6)){
   if(l.level===6){
    l.balls.push({...b,x:250,y:b.y-126,vx:-b.vx,vy:-800,path:[]})
-   return
+   return event
   }
   b.r=36
   for(const sign of [-1,1])l.balls.push({...b,x:250+sign*130,y:b.y-96,vx:sign*(520+l.rand()*300),vy:-750-l.rand()*600,path:[]})
  }
+ return event
 }
 function upgrade(l,b){
  const v=b.power
@@ -10555,12 +10557,12 @@ function floorContact(m,l,b){
  // Alternating charge and release for the very steep sequences.
  if(b.charging){
   b.charging=false
-  cue(m,l,'charge',b,0,true)
+  layerBeat(m,cue(m,l,'charge',b))
   launch(l,b,false)
   return
  }
  const value=impactPower(l,b)
- hit(m,l,b,b.x,value,'hit')
+ layerBeat(m,hit(m,l,b,b.x,value,'hit'))
  landed(m,l,b,value,oldHP,landing)
  if(l.name==='Drill'&&l.hp&&l.level===landing){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
  upgrade(l,b)
@@ -10591,8 +10593,8 @@ function wallContact(m,l,b){
  b.spin+=.08*(-side*b.vy/b.r-b.spin)
  b.wall=m.frame;b.wallSide=side;b.wallSpeed=Math.abs(b.vx)
  if(l.icon==='prism')b.rays=Math.min(5,(b.rays||0)+1)
- if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b,0,true)}
- else cue(m,l,'wall',b,0,true)
+ if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b)}
+ else cue(m,l,'wall',b)
 }
 function supported(m,l,b,floor){
  if(b.taps){
@@ -10641,7 +10643,7 @@ function companions(m,l){
   if(d>=a.r+b.r)continue
   const u=dx/d,v=dy/d,push=(a.r+b.r-d)*.5
   const impulse=Math.max(0,((a.vx-b.vx)*u+(a.vy-b.vy)*v)*.94)
-  if(impulse>0)cue(m,l,'wall',a,0,true)
+  if(impulse>0)cue(m,l,'wall',a)
   for(const p of [a,b]){
    const sign=p===b?1:-1
    p.x=Math.max(p.r,Math.min(500-p.r,p.x+u*sign*push))
@@ -10897,10 +10899,11 @@ function raceDraw(c,m,post,view){
  const W=c.canvas.width,H=c.canvas.height
  const paper=night?'#161a21':'#ffffff',fg=night?'#f2f2f3':'#14161b'
  const gap=wide?60:22,w=wide?838:516,edge=(W-gap-2*w)/2
- const base=wide?534:920,head=wide?211:362
+ const preview=!wide&&H<1920
+ const base=wide?534:preview?740:920,head=wide?211:preview?260:362
  const [a,b]=m.lanes,lag=Math.min(a.scroll,b.scroll)/170,lead=Math.max(a.scroll,b.scroll)/170
  const camera=Math.max(0,lag-1)
- const pitch=Math.min(wide?132:188,(H-base-(wide?135:260))/(Math.max(2,lead-camera)+1))
+ const pitch=Math.min(wide?132:preview?160:188,(H-base-(wide?135:preview?200:260))/(Math.max(2,lead-camera)+1))
  const floor=k=>base+(k-camera)*pitch
  const bar=wide?64:78
  const q=Math.min(1,Math.max(0,(post-28)/56)),ease=q*q*(3-2*q)
@@ -11001,7 +11004,7 @@ function raceDraw(c,m,post,view){
    }
   }
   c.restore()
-  const titleY=wide?67:156
+  const titleY=wide?67:preview?70:156
   condensed(l.name,mid,titleY,wide?72:76,color,w-34,wide?5:6)
   const rule=ball.charging?'Charging • hit follows':l.chilled?'Frozen • next hit breaks':l.icon==='fuse'&&ball.hits%3===2?'Armed • ×5':l.icon==='carry'&&ball.spare?'Saved '+fmt(ball.spare):l.icon==='prism'&&ball.rays?'Stored rays: '+ball.rays:l.name==='Factorial'?'Next factor ×'+(ball.hits+2):l.name==='Square'?(2**Math.min(ball.hits,23)).toLocaleString('en-US')+'²':l.name==='Fibonacci'&&ball.hits>1&&ball.power<1e14?fmt(ball.power-ball.prev)+' + '+fmt(ball.prev):l.name==='Golden Ratio'?'Multiply by 1.618…':l.rule
   txt(c,rule,mid,titleY+(wide?61:84),wide?31:34,fg,w-31,600)
@@ -11357,25 +11360,16 @@ function raceSound(e){
  return [left,right]
 }
 
-// Nothing pitched underneath the melody. Breaks and the finish retain a
-// short, unpitched material sound. Note envelopes close before the next scored contact.
+// With music enabled even a soft click on a wall can sound like a beat.
+// Only layer attacks produce samples. Effects-only mode is separate.
+const silence=[new Float32Array(0),new Float32Array(0)]
 function melodic(e,score){
- if(e.note==null){
-  const win=e.kind==='win',broken=e.kind==='break'
-  const a=new Float32Array(win?16800:broken?3600:720)
-  let seed=e.n+1,low=0
-  for(let i=0;i<a.length;i++){
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0
-   low+=.19*(seed/2147483648-1-low)
-   a[i]=low*(win?.29:broken?.19:.065)*Math.min(1,i/35)*Math.exp(-6*i/a.length)
-  }
-  return [a,a]
- }
+ if(!e.layerBounce||e.note==null)return silence
  const key=score.notes[e.note%score.notes.length]
  const type=score.instrument==='drums'?(key===38?'clap':'boot'):score.instrument
  const count=(e.duration||36)*400
  const a=type==='piano'?pianoKey(key):voice(type,key,Math.min(.64,count/48000))
- const size=Math.min(a.length,count-320),mono=new Float32Array(size)
+ const size=Math.min(a.length,count-Math.min(320,Math.floor(count*.05))),mono=new Float32Array(size)
  const accent=(e.note%score.notes.length)%4===0?1:.91
  const gain=type==='piano'?accent*(key>=83?.56:.85):type==='chip'?1.2:1
  const release=Math.min(4800,size*.32)
@@ -11432,6 +11426,7 @@ const scores={
  cancan:part('reed',galop,run,galop,run.map(x=>x-12),galop,65,69,72,77),
  stomp:part('drums',repeat(8,stomp),36,36,38,38,repeat(7,stomp),36,38,36,38,repeat(8,stomp),38,36,36,36,38,36)
 }
+const songIds=Object.freeze(Object.keys(scores))
 function scoreLength(song){return Object.hasOwn(scores,song)?scores[song].notes.length:0}
 const samples=new Map()
 function pianoKey(key){
@@ -11999,8 +11994,8 @@ function installRace({params,pause,restore,pick}){
  .racing .logo{background:#52edc2;box-shadow:inset 0 -4px #16ae91;transform:rotate(15deg)}
  .racing .logo:before{left:6px;top:8px;width:20px;height:9px;box-shadow:none;border-radius:2px 2px 10px 10px;background:linear-gradient(110deg,#161830 36%,white 37% 44%,#161830 45%)}
  .racing .logo:after{content:'';position:absolute;width:20px;height:3px;top:14px;left:-16px;background:currentColor;box-shadow:4px -6px currentColor,7px 6px currentColor}
- #circuit{width:min(95%,1150px);margin:12px auto 22px;display:grid;grid-template-columns:1fr minmax(290px,min(42vw,calc((100dvh - 242px)*.5625))) 1fr;align-items:center;gap:16px 3vw}
- #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:9/16;border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+ #circuit{width:min(96%,1270px);margin:12px auto 22px;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,min(48vw,calc((100dvh - 265px)*1080/1420)),560px) minmax(0,1fr);align-items:center;gap:16px 3vw}
+ #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:1080/1420;border-radius:17px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
  #track canvas{top:0;width:100%;height:100%;left:0}
  .lane{display:grid;text-align:center;justify-items:center;gap:12px;min-width:0}
  .lane .choose{width:min(100%,268px);font-size:clamp(17px,2.1vw,26px);font-weight:800;text-align:center}
@@ -12009,7 +12004,7 @@ function installRace({params,pause,restore,pick}){
  .lane p{margin:0;color:var(--muted);font-variant-numeric:tabular-nums}
  .lane strong{font-size:clamp(15px,1.6vw,23px)}
  .lane .trackIcon{background:none;padding:0;border:none}
- #circuit.landscape{width:min(94%,1440px);grid-template-columns:minmax(175px,235px) minmax(360px,1fr) minmax(175px,235px);gap:18px}
+ #circuit.landscape:not(.gridStart){width:min(96%,1700px);grid-template-columns:minmax(0,1fr) min(100% - 432px,max(540px,(100dvh - 242px)*16/9)) minmax(0,1fr);gap:16px}
  #circuit.landscape #track{width:100%;aspect-ratio:16/9;justify-self:center}
  #raceTools{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}
  #raceTools>*{padding:9px 11px;font-size:14px}
@@ -12030,8 +12025,8 @@ function installRace({params,pause,restore,pick}){
 
  @media(max-width:1050px){header>nav button{padding:10px 11px}}
  @media(max-width:800px){
- #circuit,#circuit.landscape{grid-template-columns:1fr 1fr;gap:10px}
- #track{grid-row:2;grid-column:1/-1;width:min(95%,max(265px,35dvh));justify-self:center}
+ #circuit,#circuit.landscape:not(.gridStart){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #track{grid-row:2;grid-column:1/-1;width:min(100%,max(320px,(100dvh - 280px)*1080/1420),460px);justify-self:center}
  .lane{gap:5px}.lane small,.lane .trackIcon,.lane p{display:none}
  .lane strong{display:none}.lane .choose{padding:8px;font-size:16px}
  #settingsButton button{font-size:12px;padding:7px}
@@ -12228,11 +12223,19 @@ function installRace({params,pause,restore,pick}){
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
-  rights.textContent=length?'Bounce melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  rights.textContent=length?'Layer bounces only · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
   if(['army','smoke','runaway','clocks','blinding'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
   if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
- const draw=()=>raceDraw(ctx,m,post,view)
+ // Reframe the studio view. Full screen and exports retain the full Short.
+ const draw=()=>{
+  const wide=m.config.wide
+  const width=wide?1920:1080,height=wide?1080:document.fullscreenElement===canvas?1920:1420
+  if(canvas.width!==width)canvas.width=width
+  if(canvas.height!==height)canvas.height=height
+  raceDraw(ctx,m,post,view)
+ }
+ document.addEventListener('fullscreenchange',()=>{if(active&&m)draw()})
  function updateRace(){
   const resume=live||m.over&&!body.matches('.preferences')
   reset(!section.matches('.gridStart'))
@@ -12243,7 +12246,6 @@ function installRace({params,pause,restore,pick}){
   started=inPlayer;live=false;carry=post=0;seed.value=Number(seed.value)>>>0
   const wide=shape.value==='wide'
   section.classList.toggle('landscape',wide)
-  canvas.width=wide?1920:1080;canvas.height=wide?1080:1920
   m=race({wide,startNote,names:selectors.map(e=>e.value),course:preset,layers:custom,song:song.value==='fx'?null:song.value,seed:+seed.value})
   for(const l of m.lanes){
    const lane=$('#lane'+l.i)
@@ -12269,15 +12271,17 @@ function installRace({params,pause,restore,pick}){
   ac.resume()
  }
  let lastNote
- function play(e){
-  const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
+ function play(e,when){
+  const wav=raceSound(e)
+  if(!wav[0].length)return
+  const buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
   const src=ac.createBufferSource()
   src.buffer=buf
   if(e.note==null){src.connect(limiter);src.start();return}
   // Release the previous voice over a few samples to avoid a hard cut.
   // The new attack starts in the very frame that draws the collision.
-  const at=ac.currentTime
+  const at=Math.max(when,ac.currentTime)
   if(lastNote?.src.context===ac){
    lastNote.gain.gain.setValueAtTime(1,at)
    lastNote.gain.gain.linearRampToValueAtTime(0,at+.003)
@@ -12299,7 +12303,17 @@ function installRace({params,pause,restore,pick}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ac&&!mute&&ms<250)for(const e of m.events.slice(from))play(e)
+  if(ac&&!mute&&ms<250){
+   // Preserve sub-frame spacing when two landings occur in one repaint.
+   const base=ac.currentTime
+   let first
+   for(let i=from;i<m.events.length;i++){
+    const e=m.events[i]
+    if(e.song&&e.note==null)continue
+    first??=e.n
+    play(e,base+(e.n-first)/120)
+   }
+  }
   draw()
   if(post>=186){live=false;buttons()}
  }

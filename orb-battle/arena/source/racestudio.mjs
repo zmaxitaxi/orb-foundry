@@ -14,8 +14,8 @@ export function installRace({params,pause,restore,pick}){
  .racing .logo{background:#52edc2;box-shadow:inset 0 -4px #16ae91;transform:rotate(15deg)}
  .racing .logo:before{left:6px;top:8px;width:20px;height:9px;box-shadow:none;border-radius:2px 2px 10px 10px;background:linear-gradient(110deg,#161830 36%,white 37% 44%,#161830 45%)}
  .racing .logo:after{content:'';position:absolute;width:20px;height:3px;top:14px;left:-16px;background:currentColor;box-shadow:4px -6px currentColor,7px 6px currentColor}
- #circuit{width:min(95%,1150px);margin:12px auto 22px;display:grid;grid-template-columns:1fr minmax(290px,min(42vw,calc((100dvh - 242px)*.5625))) 1fr;align-items:center;gap:16px 3vw}
- #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:9/16;border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+ #circuit{width:min(96%,1270px);margin:12px auto 22px;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,min(48vw,calc((100dvh - 265px)*1080/1420)),560px) minmax(0,1fr);align-items:center;gap:16px 3vw}
+ #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:1080/1420;border-radius:17px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
  #track canvas{top:0;width:100%;height:100%;left:0}
  .lane{display:grid;text-align:center;justify-items:center;gap:12px;min-width:0}
  .lane .choose{width:min(100%,268px);font-size:clamp(17px,2.1vw,26px);font-weight:800;text-align:center}
@@ -24,7 +24,7 @@ export function installRace({params,pause,restore,pick}){
  .lane p{margin:0;color:var(--muted);font-variant-numeric:tabular-nums}
  .lane strong{font-size:clamp(15px,1.6vw,23px)}
  .lane .trackIcon{background:none;padding:0;border:none}
- #circuit.landscape{width:min(94%,1440px);grid-template-columns:minmax(175px,235px) minmax(360px,1fr) minmax(175px,235px);gap:18px}
+ #circuit.landscape:not(.gridStart){width:min(96%,1700px);grid-template-columns:minmax(0,1fr) min(100% - 432px,max(540px,(100dvh - 242px)*16/9)) minmax(0,1fr);gap:16px}
  #circuit.landscape #track{width:100%;aspect-ratio:16/9;justify-self:center}
  #raceTools{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}
  #raceTools>*{padding:9px 11px;font-size:14px}
@@ -45,8 +45,8 @@ export function installRace({params,pause,restore,pick}){
 
  @media(max-width:1050px){header>nav button{padding:10px 11px}}
  @media(max-width:800px){
- #circuit,#circuit.landscape{grid-template-columns:1fr 1fr;gap:10px}
- #track{grid-row:2;grid-column:1/-1;width:min(95%,max(265px,35dvh));justify-self:center}
+ #circuit,#circuit.landscape:not(.gridStart){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #track{grid-row:2;grid-column:1/-1;width:min(100%,max(320px,(100dvh - 280px)*1080/1420),460px);justify-self:center}
  .lane{gap:5px}.lane small,.lane .trackIcon,.lane p{display:none}
  .lane strong{display:none}.lane .choose{padding:8px;font-size:16px}
  #settingsButton button{font-size:12px;padding:7px}
@@ -243,11 +243,19 @@ export function installRace({params,pause,restore,pick}){
  function musicInfo(){
   const length=scoreLength(song.value)
   rights.hidden=!length
-  rights.textContent=length?'Bounce melody · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
+  rights.textContent=length?'Layer bounces only · '+(startNote?'From note '+(startNote+1)+' of ':'')+length+(startNote?'':' notes'):''
   if(['army','smoke','runaway','clocks','blinding'].includes(song.value))rights.textContent+=' · Synth arrangement included in MP4. Check music rights before publishing.'
   if(song.value==='canon')rights.append(' · ',Object.assign(document.createElement('a'),{href:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700',textContent:'Adapted from Jim Paterson · CC BY 3.0',target:'_blank',rel:'noopener'}))
  }
- const draw=()=>raceDraw(ctx,m,post,view)
+ // Reframe the studio view. Full screen and exports retain the full Short.
+ const draw=()=>{
+  const wide=m.config.wide
+  const width=wide?1920:1080,height=wide?1080:document.fullscreenElement===canvas?1920:1420
+  if(canvas.width!==width)canvas.width=width
+  if(canvas.height!==height)canvas.height=height
+  raceDraw(ctx,m,post,view)
+ }
+ document.addEventListener('fullscreenchange',()=>{if(active&&m)draw()})
  function updateRace(){
   const resume=live||m.over&&!body.matches('.preferences')
   reset(!section.matches('.gridStart'))
@@ -258,7 +266,6 @@ export function installRace({params,pause,restore,pick}){
   started=inPlayer;live=false;carry=post=0;seed.value=Number(seed.value)>>>0
   const wide=shape.value==='wide'
   section.classList.toggle('landscape',wide)
-  canvas.width=wide?1920:1080;canvas.height=wide?1080:1920
   m=race({wide,startNote,names:selectors.map(e=>e.value),course:preset,layers:custom,song:song.value==='fx'?null:song.value,seed:+seed.value})
   for(const l of m.lanes){
    const lane=$('#lane'+l.i)
@@ -284,15 +291,17 @@ export function installRace({params,pause,restore,pick}){
   ac.resume()
  }
  let lastNote
- function play(e){
-  const wav=raceSound(e),buf=ac.createBuffer(2,wav[0].length,48000)
+ function play(e,when){
+  const wav=raceSound(e)
+  if(!wav[0].length)return
+  const buf=ac.createBuffer(2,wav[0].length,48000)
   wav.forEach((a,j)=>buf.copyToChannel(a,j))
   const src=ac.createBufferSource()
   src.buffer=buf
   if(e.note==null){src.connect(limiter);src.start();return}
   // Release the previous voice over a few samples to avoid a hard cut.
   // The new attack starts in the very frame that draws the collision.
-  const at=ac.currentTime
+  const at=Math.max(when,ac.currentTime)
   if(lastNote?.src.context===ac){
    lastNote.gain.gain.setValueAtTime(1,at)
    lastNote.gain.gain.linearRampToValueAtTime(0,at+.003)
@@ -314,7 +323,17 @@ export function installRace({params,pause,restore,pick}){
   carry+=ms*.12
   const from=m.events.length
   while(carry>=1&&post<186){if(m.over)post++;else raceTick(m);carry--}
-  if(ac&&!mute&&ms<250)for(const e of m.events.slice(from))play(e)
+  if(ac&&!mute&&ms<250){
+   // Preserve sub-frame spacing when two landings occur in one repaint.
+   const base=ac.currentTime
+   let first
+   for(let i=from;i<m.events.length;i++){
+    const e=m.events[i]
+    if(e.song&&e.note==null)continue
+    first??=e.n
+    play(e,base+(e.n-first)/120)
+   }
+  }
   draw()
   if(post>=186){live=false;buttons()}
  }

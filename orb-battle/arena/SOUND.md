@@ -152,3 +152,11 @@ Each pipe-separated row contains the sample key, WAV filename, maximum length in
 ## Boss cues
 
 ElevenLabs generated eleven unique 48 kHz recordings. Oath rings steel before the sweeping slash. Rime uses separate ice fracture and glacier sounds. Sol has a short fire cast, a dragon roar and a separate shell rupture on transformation. Loom plucks a harp then cracks silk on release. Reef layers a leviathan call with a breaking wave. The standard boss warning lasts 92 simulation ticks. Switching off ElevenLabs FX leaves the synthesized accents. Run `node source/bank-test.mjs` to check routing and the 127-recording bank.
+
+## Orb Racer melody timing
+
+**One layer bounce = one beat.** The orb itself must land on a horizontal layer. The shared melody advances on that exact simulation tick, including on a layer-breaking landing or a charge-only landing. Both lanes and all Pack members use the same note cursor. Landings on exactly the same tick sound in unison and consume a single note. Separate ticks always get separate beats, even one tick apart.
+
+Side walls, ball-to-ball collisions, satellites, projectiles, delayed hits, drill taps, saw cuts, debris and the finish never trigger notes or percussion. A layer disappearing from ability damage is not a landing. With music selected, these events are silent. Effects only mode keeps the original effects. The score wraps at its end. Continue song carries the next note into a new race.
+
+Keep note advancement inside `floorContact` in `source/race.mjs`. Do not schedule a tempo clock, queue beats for later, add a debounce window or infer a landing from a generic damage, charge or break event. Preview and MP4 export use the same simulation timestamps. Run `node source/race-test.mjs` after any change to the score, collision logic or audio. It checks every registered song against physical landing frames for all 24 racers, including charge bounces, near-simultaneous and simultaneous landings, and score wraparound.

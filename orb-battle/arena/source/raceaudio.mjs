@@ -72,25 +72,16 @@ export function raceSound(e){
  return [left,right]
 }
 
-// Nothing pitched underneath the melody. Breaks and the finish retain a
-// short, unpitched material sound. Note envelopes close before the next scored contact.
+// With music enabled even a soft click on a wall can sound like a beat.
+// Only layer attacks produce samples. Effects-only mode is separate.
+const silence=[new Float32Array(0),new Float32Array(0)]
 function melodic(e,score){
- if(e.note==null){
-  const win=e.kind==='win',broken=e.kind==='break'
-  const a=new Float32Array(win?16800:broken?3600:720)
-  let seed=e.n+1,low=0
-  for(let i=0;i<a.length;i++){
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0
-   low+=.19*(seed/2147483648-1-low)
-   a[i]=low*(win?.29:broken?.19:.065)*Math.min(1,i/35)*Math.exp(-6*i/a.length)
-  }
-  return [a,a]
- }
+ if(!e.layerBounce||e.note==null)return silence
  const key=score.notes[e.note%score.notes.length]
  const type=score.instrument==='drums'?(key===38?'clap':'boot'):score.instrument
  const count=(e.duration||36)*400
  const a=type==='piano'?pianoKey(key):voice(type,key,Math.min(.64,count/48000))
- const size=Math.min(a.length,count-320),mono=new Float32Array(size)
+ const size=Math.min(a.length,count-Math.min(320,Math.floor(count*.05))),mono=new Float32Array(size)
  const accent=(e.note%score.notes.length)%4===0?1:.91
  const gain=type==='piano'?accent*(key>=83?.56:.85):type==='chip'?1.2:1
  const release=Math.min(4800,size*.32)
@@ -147,6 +138,7 @@ const scores={
  cancan:part('reed',galop,run,galop,run.map(x=>x-12),galop,65,69,72,77),
  stomp:part('drums',repeat(8,stomp),36,36,38,38,repeat(7,stomp),36,38,36,38,repeat(8,stomp),38,36,36,36,38,36)
 }
+export const songIds=Object.freeze(Object.keys(scores))
 export function scoreLength(song){return Object.hasOwn(scores,song)?scores[song].notes.length:0}
 const samples=new Map()
 function pianoKey(key){

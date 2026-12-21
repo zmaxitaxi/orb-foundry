@@ -4770,6 +4770,12 @@ Checked 9,936 matchups, 864 solo/pair comparisons, custom walls, audio, source a
 
 Relays now replace fighters on the knockout tick. The winning lineup includes all team members, with a single team result in both aspect ratios. Verified four consecutive switches, replay, team status, portrait MP4 and landscape finishes.
 
-Racer playback now runs at 75% with one centered, beat-scheduled voice across both lanes. Removed Highlights. Layers includes course presets and custom HP. Added three piano arrangements and score wrapping. Checked 9,936 pairings and 864 analytics comparisons, preview and standalone controls, mobile layout, and MP4s including Fuse vs Magnet seed 395473977.
+Racer playback now runs at 75% with one centered voice across both lanes. Removed Highlights. Layers includes course presets and custom HP. Added three piano arrangements and score wrapping. Checked 9,936 pairings and 864 analytics comparisons, preview and standalone controls, mobile layout, and MP4s including Fuse vs Magnet seed 395473977.
 
-Racer now scores physical contact directly and groups impacts within 100 ms. Removed queued beat playback. Race exports compensate for measured AAC priming when available. Battle setup mirrors appearance, preview sound and seed controls from Settings.
+Removed queued beat playback. The layer-only rule below supersedes earlier contact grouping. Race exports compensate for measured AAC priming when available. Battle setup mirrors appearance, preview sound and seed controls from Settings.
+
+### Orb Racer timing rule
+
+**One layer bounce = one beat.** The orb itself must land on a horizontal layer. The shared melody advances on that exact simulation tick, including on a layer-breaking landing or a charge-only landing. Both lanes and all Pack members use the same note cursor. Landings on exactly the same tick sound in unison and consume a single note. Separate ticks always get separate beats, even one tick apart.
+
+Keep note advancement inside `floorContact` in `source/race.mjs`. Do not schedule a tempo clock, queue beats for later, add a debounce window or infer a landing from a generic damage, charge or break event. Preview and MP4 export use the same simulation timestamps. Run `node source/race-test.mjs` after any change to the score, collision logic or audio. It checks every registered song against physical landing frames for all 24 racers, including charge bounces, near-simultaneous and simultaneous landings, and score wraparound.

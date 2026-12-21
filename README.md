@@ -1,5 +1,7 @@
 # Orb Foundry
 
+**Orb Racer** · One layer bounce = one beat. Only physical orb landings on a layer advance the shared score. See [melody timing and tests](orb-battle/arena/SOUND.md#orb-racer-melody-timing).
+
 Orb Foundry is a deterministic battle engine, replay workbench, and video
 studio. Share a matchup, inspect every step, or record the dedicated canvas.
 

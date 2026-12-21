@@ -51,22 +51,21 @@ export function race(config){
  })
  return {config,walls,lanes,tick:0,frame:0,notes:0,lastNote:null,events:[],over:false,history:[]}
 }
-function cue(m,l,kind,b,value=0,bounce=false){
+function cue(m,l,kind,b,value=0){
  const e={kind,n:m.tick,i:l.i,name:l.name,k:l.level,x:b.x,y:b.y,value,roll:b.roll,hits:b.hits}
  e.song=m.config.song
- // Both lanes play one line. Contacts within 100 ms form a single
- // attack. Never defer a note to an unrelated tick in midair.
- if(bounce){
-  e.bounce=true
-  const gap=e.n-(m.lastNote?.n??-Infinity)
-  if(e.song&&gap>=12){
-   if(m.lastNote)m.lastNote.duration=Math.min(m.lastNote.duration,gap)
-   e.note=(m.config.startNote||0)+m.notes++
-   e.duration=72
-   m.lastNote=e
-  }
- }
  m.events.push(e)
+ return e
+}
+// Only floorContact can advance the score. Simultaneous landings share
+// one unison attack. Even a one-tick gap is a new beat.
+function layerBeat(m,e){
+ e.layerBounce=true
+ if(!e.song||m.lastNote?.n===e.n)return
+ if(m.lastNote)m.lastNote.duration=Math.min(m.lastNote.duration,e.n-m.lastNote.n)
+ e.note=(m.config.startNote||0)+m.notes++
+ e.duration=72
+ m.lastNote=e
 }
 function hit(m,l,b,x,value,kind){
  if(!l.hp)return
@@ -74,17 +73,18 @@ function hit(m,l,b,x,value,kind){
  l.hp=Math.max(0,l.hp-value);l.damage=value;l.last=n
  const broken=!l.hp
  l.impacts.push({x,level,n,value,broken,kind})
- cue(m,l,broken?'break':kind,b,value,kind==='hit')
- if(!broken)return
+ const event=cue(m,l,broken?'break':kind,b,value)
+ if(!broken)return event
  l.hp=m.walls[++l.level]||0
  if(l.name==='Pack'&&l.hp&&(l.level===2||l.level===6)){
   if(l.level===6){
    l.balls.push({...b,x:250,y:b.y-126,vx:-b.vx,vy:-800,path:[]})
-   return
+   return event
   }
   b.r=36
   for(const sign of [-1,1])l.balls.push({...b,x:250+sign*130,y:b.y-96,vx:sign*(520+l.rand()*300),vy:-750-l.rand()*600,path:[]})
  }
+ return event
 }
 function upgrade(l,b){
  const v=b.power
@@ -133,12 +133,12 @@ function floorContact(m,l,b){
  // Alternating charge and release for the very steep sequences.
  if(b.charging){
   b.charging=false
-  cue(m,l,'charge',b,0,true)
+  layerBeat(m,cue(m,l,'charge',b))
   launch(l,b,false)
   return
  }
  const value=impactPower(l,b)
- hit(m,l,b,b.x,value,'hit')
+ layerBeat(m,hit(m,l,b,b.x,value,'hit'))
  landed(m,l,b,value,oldHP,landing)
  if(l.name==='Drill'&&l.hp&&l.level===landing){b.taps=2+Number(value>=100)+Number(value>=10000);b.tapPower=value;b.nextTap=n+8}
  upgrade(l,b)
@@ -169,8 +169,8 @@ function wallContact(m,l,b){
  b.spin+=.08*(-side*b.vy/b.r-b.spin)
  b.wall=m.frame;b.wallSide=side;b.wallSpeed=Math.abs(b.vx)
  if(l.icon==='prism')b.rays=Math.min(5,(b.rays||0)+1)
- if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b,0,true)}
- else cue(m,l,'wall',b,0,true)
+ if(l.name==='Bolt'){if(l.hp)b.power=Math.min(1e14,b.power*2);cue(m,l,'charge',b)}
+ else cue(m,l,'wall',b)
 }
 function supported(m,l,b,floor){
  if(b.taps){
@@ -219,7 +219,7 @@ function companions(m,l){
   if(d>=a.r+b.r)continue
   const u=dx/d,v=dy/d,push=(a.r+b.r-d)*.5
   const impulse=Math.max(0,((a.vx-b.vx)*u+(a.vy-b.vy)*v)*.94)
-  if(impulse>0)cue(m,l,'wall',a,0,true)
+  if(impulse>0)cue(m,l,'wall',a)
   for(const p of [a,b]){
    const sign=p===b?1:-1
    p.x=Math.max(p.r,Math.min(500-p.r,p.x+u*sign*push))

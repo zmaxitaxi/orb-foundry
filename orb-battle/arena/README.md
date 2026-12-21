@@ -124,7 +124,11 @@ Choose Shorts or Long form, Layers, Music and Shuffle on the setup screen. Setti
 
 All 24 racers run at 75% of the original simulation speed. The 120 Hz clock drives replay, analytics and MP4 output. Three physics steps run every four clock ticks. Outcomes and launch conditions are unchanged.
 
-Both lanes share one centered instrument. Floor, wall and Pack collisions play the next note at contact. Contacts within 100 ms of a scored hit share that note. No notes are queued. Delayed abilities, breaks without a bounce and the finish use unpitched effects. Racer MP4 export measures AAC encoder delay with a silent local test when WebCodecs decoding is available. Effects only preserves the original sounds. After the final note, the entire score repeats. Continue song carries the next score position to a new race. Replay keeps the original starting position.
+The matchup panel and portrait studio player match Battle’s preview dimensions. Fullscreen and exported Shorts retain the full 1080 × 1920 composition. Long form stays at 1920 × 1080.
+
+**One layer bounce = one beat.** The orb itself must land on a horizontal layer. The shared melody advances on that exact simulation tick, including on a layer-breaking landing or a charge-only landing. Both lanes and all Pack members use the same note cursor. Landings on exactly the same tick sound in unison and consume a single note. Separate ticks always get separate beats, even one tick apart.
+
+Side walls, ball-to-ball collisions, satellites, projectiles, delayed hits, drill taps, saw cuts, debris and the finish never trigger notes or percussion. A layer disappearing from ability damage is not a landing. With music selected, these events are silent. Effects only mode keeps the original effects. The score wraps at its end. Continue song carries the next note into a new race. See [the audio regression rules](SOUND.md#orb-racer-melody-timing).
 
 Fourteen synthesized arrangements include Runaway, Clocks and Blinding Lights on piano. Pop selections are short instrumental interpretations. Check music rights before publishing.
 

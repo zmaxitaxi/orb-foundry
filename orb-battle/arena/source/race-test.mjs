@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {race,raceTick,racers,goals} from './race.mjs'
-import {raceSound,scoreLength} from './raceaudio.mjs'
+import {raceSound,scoreLength,songIds} from './raceaudio.mjs'
 const names=Object.keys(racers)
 function run(a,b,seed,course){
  const m=race({names:[a,b],course,seed})
@@ -54,7 +54,7 @@ function finish(config){
 }
 const dry=finish(custom)
 assert.deepEqual(dry.walls,custom.layers)
-for(const song of ['runaway','clocks','blinding','elise','star','joy','canon','army','smoke','arcade','stomp','king','cancan','fifth']){
+for(const song of songIds){
  const m=finish({...custom,song})
  assert.deepEqual(m.history,dry.history)
  assert.equal(m.tick,dry.tick)
@@ -68,10 +68,10 @@ for(const song of ['runaway','clocks','blinding','elise','star','joy','canon','a
  assert.deepEqual(raceSound({...first,note:scoreLength(song)})[0],raceSound(first)[0])
  for(const [j,e] of notes.entries()){
   assert.equal(e.note,j)
-  assert(e.bounce)
+  assert(e.layerBounce)
   if(j)assert(e.n>=notes[j-1].n+notes[j-1].duration)
  }
- for(const e of [notes[0],notes[8],m.events.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
+ for(const e of [notes[0],notes[8],notes.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
 }
 for(const name of names)for(const v of [1,1e12])finish({...custom,names:[name,name],layers:Array(32).fill(v)})
 console.log('Custom layers, all fourteen arrangements and sound-independent results passed.')
@@ -117,13 +117,14 @@ for(const config of [
   assert.equal(m.frame,2562)
   assert.equal(notes[0].n,69)
   assert.equal(notes[1].n,199)
+  assert.equal(notes[2].n,201) // two ticks apart, both must play
  }
  if(config.song==='star')assert(notes.length>2*scoreLength('star'))
  // Independently reconstruct note onsets from the raw physical contacts.
  const expectedTicks=[]
- for(const e of m.events)if(e.bounce&&e.n-(expectedTicks.at(-1)??-Infinity)>=12)expectedTicks.push(e.n)
+ for(const e of m.events)if(e.layerBounce&&e.n!==expectedTicks.at(-1))expectedTicks.push(e.n)
  assert.deepEqual(notes.map(e=>e.n),expectedTicks)
- assert(notes.every(e=>['hit','wall','charge','break'].includes(e.kind)))
+ assert(notes.every(e=>['hit','charge','break'].includes(e.kind)))
  let end=0
  for(const e of notes){
   const [l,r]=raceSound(e)
@@ -133,4 +134,41 @@ for(const config of [
   assert(l.some(x=>Math.abs(x)>.01))
  }
  assert(m.tick-notes.at(-1).n<200)
+}
+
+// One physical layer landing = one beat. Use the bodies' actual landing
+// frames as the oracle, independent of audio tags and event names.
+for(const song of songIds){
+ let total=0
+ for(let i=0;i<names.length;i+=2){
+  const m=race({names:names.slice(i,i+2),seed:44,song,course:'Sprint'})
+  const landings=[]
+  while(!m.over){
+   const before=m.frame
+   raceTick(m)
+   if(m.frame!==before&&m.lanes.some(l=>l.balls.some(b=>b.land===m.frame)))landings.push(m.tick)
+  }
+  const notes=m.events.filter(e=>e.note!=null)
+  assert.deepEqual(notes.map(e=>e.n),landings,song+' '+m.config.names)
+  assert.equal(m.notes,landings.length)
+  for(const e of m.events){
+   if(e.note==null){
+    assert(raceSound(e).every(channel=>channel.length===0))
+   }else{
+    assert(e.layerBounce)
+    assert(e.kind!=='wall')
+   }
+  }
+  total+=notes.length
+ }
+ // Probe every note including the loop boundary. The same event without
+ // a layer contact must be silent, even with a stale note index.
+ for(let k=0;k<=scoreLength(song);k++){
+  const e={song,n:k,layerBounce:true,note:k,duration:36}
+  const [left,right]=raceSound(e)
+  assert(left.some(x=>Math.abs(x)>.001))
+  assert.equal(left,right)
+  assert.equal(raceSound({...e,layerBounce:false})[0].length,0)
+ }
+ console.log(song,total,'layer beats across all 24 racers')
 }

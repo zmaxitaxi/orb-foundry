@@ -92,10 +92,11 @@ export function raceDraw(c,m,post,view){
  const W=c.canvas.width,H=c.canvas.height
  const paper=night?'#161a21':'#ffffff',fg=night?'#f2f2f3':'#14161b'
  const gap=wide?60:22,w=wide?838:516,edge=(W-gap-2*w)/2
- const base=wide?534:920,head=wide?211:362
+ const preview=!wide&&H<1920
+ const base=wide?534:preview?740:920,head=wide?211:preview?260:362
  const [a,b]=m.lanes,lag=Math.min(a.scroll,b.scroll)/170,lead=Math.max(a.scroll,b.scroll)/170
  const camera=Math.max(0,lag-1)
- const pitch=Math.min(wide?132:188,(H-base-(wide?135:260))/(Math.max(2,lead-camera)+1))
+ const pitch=Math.min(wide?132:preview?160:188,(H-base-(wide?135:preview?200:260))/(Math.max(2,lead-camera)+1))
  const floor=k=>base+(k-camera)*pitch
  const bar=wide?64:78
  const q=Math.min(1,Math.max(0,(post-28)/56)),ease=q*q*(3-2*q)
@@ -196,7 +197,7 @@ export function raceDraw(c,m,post,view){
    }
   }
   c.restore()
-  const titleY=wide?67:156
+  const titleY=wide?67:preview?70:156
   condensed(l.name,mid,titleY,wide?72:76,color,w-34,wide?5:6)
   const rule=ball.charging?'Charging • hit follows':l.chilled?'Frozen • next hit breaks':l.icon==='fuse'&&ball.hits%3===2?'Armed • ×5':l.icon==='carry'&&ball.spare?'Saved '+fmt(ball.spare):l.icon==='prism'&&ball.rays?'Stored rays: '+ball.rays:l.name==='Factorial'?'Next factor ×'+(ball.hits+2):l.name==='Square'?(2**Math.min(ball.hits,23)).toLocaleString('en-US')+'²':l.name==='Fibonacci'&&ball.hits>1&&ball.power<1e14?fmt(ball.power-ball.prev)+' + '+fmt(ball.prev):l.name==='Golden Ratio'?'Multiply by 1.618…':l.rule
   txt(c,rule,mid,titleY+(wide?61:84),wide?31:34,fg,w-31,600)
