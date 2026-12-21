@@ -1,0 +1,38 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch()
+try{
+ const p=await browser.newPage({viewport:{width:1440,height:900}})
+ const url=process.argv[2]||'http://127.0.0.1:8748/'
+ const errors=[]
+ p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+ p.setDefaultTimeout(8000)
+ await p.goto(url+'?mode=long&a=Mason&b=Inky&seed=12')
+ const state=()=>p.evaluate(()=>JSON.parse(window.render_game_to_text()))
+ const click=id=>p.click('#'+id)
+ const advance=ms=>p.evaluate(t=>window.advanceTime(t),ms)
+ await click('racer')
+ assert.equal((await state()).mode,'race')
+ await click('drive');await advance(4200);await p.click('#track canvas')
+ assert.equal((await state()).playing,false)
+ await p.selectOption('#shape','wide')
+ await p.selectOption('#course','Marathon')
+ await p.selectOption('#lane0 select','Drill')
+ await p.selectOption('#lane1 select','Pack')
+ await click('rSound');await click('rLight')
+ await click('again');await advance(80000)
+ const result=await state()
+ assert(result.done&&result.wide)
+ await p.reload();await click('resultR')
+ assert.deepEqual((await state()).lanes,result.lanes)
+ await click('long')
+ assert.deepEqual((await state()).fighters.map(v=>v.name),['Mason','Inky'])
+ await click('racer');await click('shuffleR')
+ await p.setViewportSize({width:390,height:844})
+ await p.selectOption('#shape','short')
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ await click('duel')
+ assert.equal((await state()).mode,'duel')
+ assert.deepEqual(errors,[])
+ console.log('Race selection, pause, replay, link reload, orientation, mobile layout, battle return passed.')
+}finally{await browser.close()}

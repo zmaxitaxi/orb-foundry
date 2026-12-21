@@ -4755,3 +4755,7 @@ Added health, team queues, physical arena bounds, five boss fights and WebCodecs
 Added boss portraits, timed artwork, projectile responses, flanking and a 127-clip bank with fresh ElevenLabs boss cues. Added per-member radius controls, two searchable team menus and central playback. Verified both player builds in Chromium, decoded the three local showcase exports, ran 600 held-out boss duels and 180 team challenges. Replays use Sol/Rime 15, Loom/Oath 14 in light mode and Reef vs Tether, Flare, Halo, Thorn and Pack 1.
 
 Long form now offers simultaneous teams and relay switching. Tested team targeting, boss raids, 12v12, seed replay, dashboard editing and 1920×1080 MP4 export. See source/teams-test.mjs in the arena directory.
+
+### Orb Racer studio
+
+Added an independent 12-racer simulation, both portrait and landscape export, original stereo impact cues and an animated tab switch. Reviewed the EarClacks Fibonacci vs Golden Ratio opening, middle and closing stretch. Both lanes share the same downward scroll. Race-only timing sweep covers 792 seeded matchups per distance. Verified four 60 fps MP4 exports, mobile layout, return to the previous battle, and reload from race URLs. Racer tests live under arena/source.

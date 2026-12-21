@@ -1,3 +1,4 @@
+import {installRace} from './racestudio.mjs'
 import {lore,idleAnimation} from './lore.mjs?v=121'
 import {titleScene} from './home.mjs?v=121'
 import {bosses} from './bosses.mjs'
@@ -10,7 +11,9 @@ import {haveTakes} from './hybrid.mjs'
 import {warmVoice} from './voices.mjs'
 import {sound,compress} from './audio.mjs'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),dialog=$('dialog')
-const everyone=Object.keys(roster).sort(),params=new URLSearchParams(location.search)
+const raceParams=new URLSearchParams(location.search)
+const everyone=Object.keys(roster).sort(),params=raceParams.get('mode')==='race'&&history.state?.battleQuery
+ ?new URLSearchParams(history.state.battleQuery):raceParams
 const view={plain:params.get('plain')==='1',light:params.get('light')==='1',banner:params.get('banner')!=='0',hybrid:haveTakes&&params.get('hybrid')!=='0'}
 if(!haveTakes)$('#hybrid').style.display='none'
 function appearance(){
@@ -630,3 +633,5 @@ $('#browse').onclick=showCatalog
 $('#returnHome').onclick=()=>{leaveCatalog();home()}
 $('#build').onclick=()=>{leaveCatalog();$('#create').click()}
 if(params.has('catalog')&&document.body.classList.contains('home'))showCatalog()
+
+installRace({params:raceParams,pause:()=>{if(playing)toggle();closePops()},restore:()=>{appearance();syncURL();studio();refresh()}})

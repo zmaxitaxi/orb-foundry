@@ -105,3 +105,13 @@ Select **Long form → Fight together**. Use **＋ 2 vs 2** for an instant match
 Cyan and coral rings mark teammates. Allies bounce off one another without friendly fire. Each fighter targets live opponents independently. The side panels track health, ultimate charge in gold and eliminations. The last team standing wins. Choose **Relay** to fight one at a time with the same lineup. Older links with reserves still open as relays.
 
 Run `node source/teams-test.mjs` for simultaneous battle coverage. [Play Foil and Drift vs Arc and Ember](watch.html?mode=long&format=teams&a=Foil&b=Arc&q0=Drift.100&q1=Ember.100&seed=15).
+
+### Orb Racer
+
+Choose **Orb Racer** from home or the studio tabs. [Fibonacci vs Golden Ratio](watch.html?mode=race&raceSeed=44) uses the million-point course. [Try the landscape marathon](watch.html?mode=race&shape=wide&course=Marathon&raceSeed=44) for a trillion-point finish. Choose a different racer above either lane or tap a portrait to cycle. The two axes are independent. Shorts and Long form change framing. Sprint, Classic and Marathon change the course. Both cameras look down the same two vertical lanes.
+
+Press Play, then tap the race to pause or resume. Replay keeps the seed, New seed changes launch conditions, and Skip to finish runs the simulation to completion. Download MP4 encodes 60 fps H.264 with stereo AAC locally in a WebCodecs-capable browser. Sound off mutes preview only. The first racer through the checkered line wins. Crossing on the same simulation tick produces a tie.
+
+- Race tuning, ability progression, wall health and fixed-step physics are in `source/race.mjs`. Launch timing varies by course and racer. There is no position-based boost. Never use battle tuning for racers.
+- `source/raceart.mjs` draws both aspect ratios. `source/raceaudio.mjs` synthesizes contact, wall, ability, break and finish cues. Preview and export consume the same events.
+- Run `node source/race-test.mjs` for the 2,376-race sweep, replay and sound checks. Run `node source/race-ui-test.mjs` with the local server active for the control and tab tests.
