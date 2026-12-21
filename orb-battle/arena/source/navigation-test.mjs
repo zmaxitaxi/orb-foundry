@@ -11,6 +11,15 @@ try{
  const click=id=>page.click('#'+id)
  const state=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
  await page.goto(url)
+ assert.equal(await page.innerText('#racer span'),'Orb Racer')
+ await click('racer')
+ assert.equal(await page.innerText('#racer span'),'Orb Battle')
+ await page.waitForSelector('.crossover')
+ await page.waitForSelector('.crossover',{state:'detached'})
+ await click('racer')
+ await page.waitForSelector('.crossover')
+ await page.waitForSelector('.crossover',{state:'detached'})
+ assert(await page.isVisible('.logo .champion'))
  await click('settingsButton')
  assert(await page.isVisible('#battlePrefs'))
  assert(!(await page.isVisible('#racePrefs')))
@@ -95,6 +104,14 @@ try{
  await page.click('#racer')
  await click('makeRace')
  await page.selectOption('#shape','wide')
+ for(const width of [375,1320]){
+  await page.setViewportSize({width,height:820})
+  assert(await page.evaluate(()=>{
+   const box=id=>document.getElementById(id).getBoundingClientRect()
+   return box('startR').bottom<=box('raceActions').top&&box('raceActions').bottom<=box('gridControls').top
+  }))
+ }
+ await page.setViewportSize({width:375,height:720})
  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  await click('raceStats')
  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))

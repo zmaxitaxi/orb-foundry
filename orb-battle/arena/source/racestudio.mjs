@@ -72,8 +72,9 @@ export function installRace({params,pause,restore,pick}){
  const section=document.createElement('section')
  section.id='circuit'
  const names=Object.keys(racers)
- section.innerHTML='<div id="gridControls"></div><div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
+ section.innerHTML='<div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
  <div id="raceActions"></div>
+ <div id="gridControls"></div>
  <div id="raceQuick" class="quick" role="group" aria-label="Race options">
  <button id="quickNight">Midnight track</button>
  <button id="quickSound">Sound</button>
@@ -429,6 +430,7 @@ export function installRace({params,pause,restore,pick}){
   body.classList.toggle('racing',on)
   if(on)$('main').before(section);else body.append(section)
   tab.setAttribute('aria-checked',on)
+  tab.querySelector('span').textContent=on?'Orb Battle':'Orb Racer'
   tab.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
   tab.setAttribute('aria-label',tab.title)
   brand.setAttribute('aria-label',on?'Orb Racer':'Orb Battle Ground')

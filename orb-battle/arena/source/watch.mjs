@@ -1,9 +1,10 @@
+import {crossover} from './crossover.mjs'
 import {createPicker} from './picker.mjs'
 import {backdrop} from './scenery.mjs?v=131'
 import {sortable} from './order.mjs'
 import {scalingChart} from './analysis.mjs'
 import {speedway} from './speedway.mjs?v=131'
-import {installRace} from './racestudio.mjs?v=133'
+import {installRace} from './racestudio.mjs?v=135'
 import {lore,idleAnimation} from './lore.mjs?v=121'
 import {titleScene} from './home.mjs?v=131'
 import {bosses} from './bosses.mjs'
@@ -540,7 +541,9 @@ let stopScene,stopChart
 const body=document.body
 const racerSite=()=>body.classList.contains('racing')
 const battleTitle=$('#intro h1').innerHTML
+let stopCrossover
 function clearScene(){
+ stopCrossover?.()
  stopScene?.()
  stopScene=null
  stopChart?.()
@@ -586,15 +589,15 @@ function toRace(scaling=false){
  }
 }
 function switchSite(){
+ stopCrossover?.()
+ const origin=$('.logo').getBoundingClientRect()
+ const track=$('#racer i').getBoundingClientRect()
  leaveCatalog()
  const race=racerSite()
  if(race)circuit.leave()
  else circuit.enter()
  home()
- if(!still.matches){
-  $('#intro').animate([{clipPath:'polygon(0 0,0 0,0 100%,0 100%)'},{clipPath:'polygon(0 0,100% 0,70% 100%,0 100%)',offset:.68},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],{duration:480,easing:'ease-out'})
-  $('#wipe').animate([{transform:'translateX(-120%) skewX(-20deg)'},{transform:'translateX(115%) skewX(-20deg)'}],{duration:540,easing:'ease-in-out'})
- }
+ if(!still.matches)stopCrossover=crossover(!race,origin,track)
 }
 $('#racer').onclick=switchSite
 let returnTo='setup'

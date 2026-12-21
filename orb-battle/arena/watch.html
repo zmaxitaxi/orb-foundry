@@ -364,8 +364,6 @@ body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
 .racing #intro h1{font-size:min(16vw,18vh);top:19%;line-height:1;white-space:nowrap}
 .racing #intro h1 span:last-child{display:inline-block;color:#88ffe3;text-shadow:0 .055em #328580,0 .095em #101a38,0 .13em .25em #0007}
 .racing #intro canvas{image-rendering:auto}
-#wipe{pointer-events:none;position:fixed;inset:-40%;background:repeating-linear-gradient(0deg,#d5ff57 0 8px,#bbf83e 9px 12px);z-index:50;transform:translateX(-120%)}
-.racing #wipe{background:repeating-linear-gradient(0deg,#88ffe3 0 7px,#5ae6dd 8px 12px)}
 .racing nav [aria-pressed=true]{background:#88ffe3;color:#081628}
 .racing .chartHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .chartHead h1{font:clamp(32px,4.4vw,65px) var(--big);text-transform:uppercase;margin:6px 0 16px}
@@ -746,8 +744,8 @@ header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;bac
 .identity .brand b,.home .identity .brand b{transform:none;color:var(--pop)}
 .identity .brand:after,.home .identity .brand:after,.racing .identity .brand:after{display:none}
 /* Both marks have a fixed footprint so their motion never pushes the wordmark. */
-.identity .brand .logo{display:block;width:57px;height:60px;flex:none}
-.racing .identity .brand .logo{width:96px;height:52px}
+.identity .brand .logo{display:block;width:67px;height:70px;flex:none}
+.racing .identity .brand .logo{width:112px;height:57px}
 .logo svg{display:block;width:100%;height:100%;overflow:visible;stroke:none;fill:initial;stroke-width:initial}
 .logo .formula,.racing .logo .champion{display:none}
 .racing .logo .formula{display:block}
@@ -799,11 +797,12 @@ header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;bac
 @keyframes slipstream{to{stroke-dashoffset:50}}
 .racing .identity .brand{font-size:27px}
 .racing .identity .brand b{color:white;transform:skew(-10deg)}
-#racer{padding:8px 3px;background:none;border:none}
+#racer{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid var(--line);border-radius:22px;background:var(--panel);font:650 12px system-ui;color:var(--muted)}
+#racer:hover{color:inherit;border-color:var(--action)}
 #racer i{display:block;width:38px;height:21px;background:var(--action);border-radius:20px;padding:4px;transition:background .25s}
 #racer i:before{content:'';display:block;background:#241312;border-radius:50%;width:13px;height:13px;transition:translate .3s}
 .racing #racer i:before{translate:17px;background:white}
-#racer:hover{scale:1.14}
+
 header>nav{background:none;border:none;gap:5px;padding:0}
 header>nav button{padding:12px 15px;color:var(--muted);background:none;border-bottom:2px solid transparent;border-radius:0}
 header>nav button[aria-pressed=true],.racing header>nav button[aria-pressed=true]{background:linear-gradient(transparent,color-mix(in srgb,var(--action) 12%,transparent));border-color:var(--action);color:inherit}
@@ -827,8 +826,6 @@ body #intro h1:after{content:'';position:absolute;inset:116% 18% auto;height:2px
 body.racing #intro h1{font: min(17vw,20vh)/.95 var(--big);transform:translate(-50%,-50%) skew(-11deg);letter-spacing:-.045em;color:#fff;text-shadow:0 .04em #556376,0 .08em #111928,0 .12em .2em #070812}
 body.racing #intro h1 span:last-child{color:#ff4131;text-shadow:0 .04em #a71e1a,0 .08em #170b0c}
 body.racing #intro h1:after{inset:112% 5% auto;background:linear-gradient(90deg,#ff3427 72%,transparent 72% 74%,#fff 74% 84%,transparent 84% 86%,#fff 86% 92%,transparent 92% 94%,#fff 94%);height:5px}
-body #wipe{background:repeating-linear-gradient(90deg,#751920 0 22px,#8c2020 22px 32px);border-inline:12px solid #e4b05e}
-body.racing #wipe{background:repeating-conic-gradient(#0b0c0e 0 25%,white 0 50%) 0 0/80px 80px;border-inline-color:var(--action)}
 .ready #arena,.gridStart #startR{border-radius:12px;border-color:#9e693c;background:#240f0c;box-shadow:0 22px 44px #0003}
 .ready #arena:before{display:block;inset:7px;z-index:1;border:1px solid #fbd48b66;background:none;pointer-events:none;border-radius:6px}
 .ready #arena .scenery:after{background:linear-gradient(#21070666,transparent 38%,#1b090acc 75%,#13090aeb)}
@@ -881,8 +878,8 @@ body.preferences main,.racing #battlePrefs,body:not(.racing) #racePrefs,.prefRow
 @media(max-width:720px){
  .identity{gap:4px}
  .identity .brand,.home .identity .brand{font-size:clamp(12px,3.9vw,17px);gap:5px}
- .identity .brand .logo{width:40px;height:43px}
- .racing .identity .brand .logo{width:72px;height:39px}
+ .identity .brand .logo{width:47px;height:50px}
+ .racing .identity .brand .logo{width:84px;height:43px}
  .racing .identity .brand{font-size:23px}
  header>nav{display:flex;gap:2px}
  header>nav button{font-size:clamp(11px,3.1vw,14px);padding:10px 2px}
@@ -905,7 +902,9 @@ body.racing #preferences nav [aria-pressed=true],body.racing #filters [aria-pres
 body.racing #rSound[aria-pressed=true]:after{background:white}
 #launch .row button:hover{border-color:var(--action)}
 #preferences .prefRow nav{display:flex;flex-wrap:nowrap}
-#circuit.gridStart{gap:15px}
+#circuit.gridStart{gap:15px;justify-content:flex-start;padding-top:14px}
+#circuit.gridStart #gridControls{margin-top:6px}
+#circuit.gridStart #raceActions{margin-top:6px}
 .gridStart #raceQuick{margin-top:3px}
 #circuit.gridStart #raceOptions{margin-top:-11px}
 #raceQuick button[aria-pressed=true]:before{background:radial-gradient(circle at 17px 50%,white 4px,transparent 5px),var(--action)}
@@ -927,6 +926,27 @@ body.racing #intro h1{top:17%}
 body.racing #intro h1:after{inset:104% 5% auto}
 @media(max-width:720px){body.racing #intro h1{top:21%}}
 @media(max-height:540px){body.racing #intro h1{top:21%;font-size:15vh}}
+.crossover{position:fixed;inset:0;z-index:100;overflow:hidden;pointer-events:none}
+.crossover svg{width:100%;height:100%;stroke:none;stroke-width:initial;fill:initial;overflow:visible}
+.crossover .hop,.crossover .helmet,.crossover .plume{animation:none}
+.crossover .orbShadow{display:none}
+.crossover i{position:absolute;top:0;left:0;width:19px;height:3px;background:#ffd87c;box-shadow:0 0 8px #ff6d10}
+.crossover i:nth-child(odd){background:white}
+@media(min-width:1171px) and (max-width:1430px){
+ .identity{gap:6px}
+ .identity .brand{font-size:16px}
+ header>nav button{padding-inline:10px}
+}
+@media(max-width:720px){
+ #racer{flex-direction:column;gap:3px;padding:3px 5px;font-size:10px;line-height:1.1;border:0;background:none}
+ #racer i{scale:.9}
+ body:not(.racing) .identity .brand{font-size:clamp(11px,3.55vw,17px)}
+ body.racing .identity .brand{font-size:22px}
+}
+@media(max-width:355px){
+ body:not(.racing) .identity .brand{font-size:10px}
+ .identity .brand .logo{width:41px}
+}
 </style>
 <body class="home">
 <header>
@@ -997,7 +1017,7 @@ body.racing #intro h1:after{inset:104% 5% auto}
   <g transform="translate(111 51) scale(.93)"><use class="wheel" href="#slick"/></g>
  </svg>
 </span><b>Orb Battle Ground</b></a>
-<button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i></button></div>
+<button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i><span>Orb Racer</span></button></div>
 <nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
@@ -1029,7 +1049,6 @@ body.racing #intro h1:after{inset:104% 5% auto}
 <div id="filters" role="group" aria-label="Filter orbs"></div>
 <small id="count" role="status"></small><div class="list"></div>
 </dialog>
-<div id="wipe"></div>
 <section id="scaling"></section>
 <section id="preferences" aria-labelledby="prefsTitle">
  <div class="prefsHeading"><div><small id="prefsSite">Orb Racer</small><h1 id="prefsTitle">Settings</h1></div><button id="donePrefs">Done <svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></button></div>
@@ -1097,7 +1116,124 @@ body.racing #intro h1:after{inset:104% 5% auto}
 </div>
 </div>
 </dialog>
-<script type="module">const {createPicker}=(()=>{// Both studios use the same modal, with the active roster supplied on open.
+<script type="module">const {crossover}=(()=>{// Run in screen space. The destination is already interactive underneath.
+function crossover(toRace,origin,oldSwitch){
+ const logo=document.querySelector('.logo'),tab=document.querySelector('#racer')
+ const target=logo.getBoundingClientRect(),track=tab.querySelector('i').getBoundingClientRect()
+ const w=innerWidth,h=innerHeight,scale=Math.min(w/355,h/285,2.35)
+ const center=r=>[r.left+r.width/2,r.top+r.height/2]
+ const [ox,oy]=center(origin),[tx,ty]=center(target),[sx,sy]=center(oldSwitch)
+ const root=document.createElement('div')
+ root.className='crossover'
+ root.setAttribute('aria-hidden','true')
+ const ns='http://www.w3.org/2000/svg'
+ const stage=document.createElementNS(ns,'svg')
+ stage.setAttribute('viewBox','0 0 '+w+' '+h)
+ root.append(stage)
+ // Reuse the header artwork, including wheel symbols, with local paint IDs.
+ function actor(selector,x,y){
+  const group=document.createElementNS(ns,'g')
+  const copy=logo.querySelector(selector).cloneNode(true)
+  const art=document.createElementNS(ns,'g')
+  art.setAttribute('transform','translate('+x+' '+y+')')
+  for(const el of copy.querySelectorAll('[id]'))el.id='flight-'+el.id
+  for(const el of copy.querySelectorAll('[fill],[href]')){
+   for(const key of ['fill','href']){
+    const v=el.getAttribute(key)
+    if(v?.startsWith('url(#')||key==='href'&&v)el.setAttribute(key,v.replace('#','#flight-'))
+   }
+  }
+  art.append(...copy.children)
+  group.append(art);stage.append(group)
+  return group
+ }
+ const car=actor('.formula',-75,-38),orb=actor('.champion',-40,-51)
+ const driver=car.querySelector('.driver'),helmet=orb.querySelector('.helmet')
+ const sparks=document.createElement('div')
+ root.append(sparks)
+ document.body.append(root)
+ logo.style.visibility='hidden'
+ const duration=toRace?1480:1640
+ const dx=sx-center(track)[0],dy=sy-center(track)[1]
+ const slide=tab.animate([{translate:dx+'px '+dy+'px'},{translate:dx+'px '+dy+'px',offset:.19},{translate:'0 0',offset:.42},{translate:'0 0'}],{duration})
+ function burst(x,y,r){
+  for(let i=0;i<18;i++){
+   const el=document.createElement('i')
+   sparks.append(el)
+   const turn=i*137,reach=r*(.5+(i*17%11)/13)
+   const base='translate('+x+'px,'+y+'px) rotate('+turn+'deg)'
+   el.animate([{transform:base+' translateX(4px)'},{transform:base+' translateX('+reach+'px) scaleX(.15)',opacity:0}],{duration:310+i%4*50,fill:'forwards',easing:'ease-out'})
+  }
+ }
+ const mix=(a,b,t)=>a+(b-a)*t
+ const clamp=n=>Math.max(0,Math.min(n,1))
+ const smooth=t=>t*t*(3-2*t)
+ const arc=t=>4*t*(1-t)
+ function place(el,x,y,s,angle=0){
+  el.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+') scale('+s+')')
+ }
+ let frame,start,hit=false,landed=false,finished=false
+ function stop(){
+  if(finished)return
+  finished=true
+  cancelAnimationFrame(frame)
+  slide.cancel()
+  root.remove()
+  logo.style.visibility=''
+  window.removeEventListener('resize',stop)
+ }
+ function draw(now){
+  start??=now
+  const t=clamp((now-start)/duration)
+  const phase=(a,b)=>clamp((t-a)/(b-a))
+  root.style.backgroundColor='rgba(7,5,12,'+(.79*phase(.09,.38)*(1-phase(.73,.99)))+')'
+  const cx=w*(toRace?.36:.46),cy=h*.54
+  const contact=phase(0,.19)
+  const x=mix(ox,sx,contact),y=mix(oy,sy,contact)-arc(contact)*Math.min(17,sy*.36)
+  if(t>=.19&&!hit){
+   hit=true
+   burst(sx,sy,58)
+   tab.querySelector('i').animate([{scale:'1.25 .63'},{scale:'.88 1.26'},{scale:'1'}],{duration:300})
+  }
+  if(toRace){
+   const jump=phase(.19,.53),launch=phase(.6,.92)
+   const carX=mix(-90*scale,cx,smooth(phase(.12,.43)))+(w+100*scale-cx)*launch**2
+   const carY=cy+Math.sin(phase(.53,.64)*Math.PI)*6*scale
+   driver.style.display='none'
+   place(car,carX,carY,scale)
+   const airborne=t<.53
+   const px=airborne?mix(x,cx-3*scale,jump):carX-3*scale
+   const py=airborne?mix(y,cy-11*scale,jump*jump):carY-11*scale
+   place(orb,px,py,mix(origin.width/80,.77*scale,smooth(jump)),360*smooth(jump))
+   if(!airborne&&!landed){landed=true;burst(cx,cy,65*scale)}
+   if(t>.88){
+    const u=phase(.88,1)
+    orb.style.display='none';driver.style.display=''
+    place(car,mix(-target.width,tx,1-(1-u)**3),ty,target.width/150)
+   }
+  }else{
+   const brake=phase(.19,.43),exit=phase(.46,.74),leap=phase(.43,.72),returning=phase(.77,1)
+   const carX=mix(x,cx,smooth(brake))+(w-cx+100*scale)*exit**2
+   place(car,carX,mix(y,cy,smooth(brake)),mix(origin.width/150,scale,smooth(brake)),arc(brake)*16)
+   orb.style.display=t<.43?'none':''
+   if(t>=.43)driver.style.display='none'
+   const ax=mix(cx-3*scale,w*.55,leap),ay=mix(cy-11*scale,h*.62,leap)-arc(leap)*h*.29
+   const size=mix(.77*scale,scale,leap)
+   const helmetDrop=phase(.46,.6)
+   helmet.setAttribute('transform','translate(0 '+(-h/scale*(1-helmetDrop)**2)+') rotate('+(helmetDrop-1)*100+' 40 45)')
+   place(orb,mix(ax,tx,returning),mix(ay,ty+target.width*.1125,returning)-arc(returning)*h*.17,mix(size,target.width/80,returning),-360*smooth(returning))
+   if(t>=.72&&!landed){landed=true;burst(ax,ay+22*scale,83*scale)}
+  }
+  if(t<1)frame=requestAnimationFrame(draw)
+  else stop()
+ }
+ window.addEventListener('resize',stop)
+ frame=requestAnimationFrame(draw)
+ return stop
+}
+
+return {crossover}})()
+const {createPicker}=(()=>{// Both studios use the same modal, with the active roster supplied on open.
 function createPicker(dialog){
  const find=selector=>dialog.querySelector(selector)
  const input=find('#search'),grid=find('.list'),filters=find('#filters')
@@ -12160,8 +12296,9 @@ function installRace({params,pause,restore,pick}){
  const section=document.createElement('section')
  section.id='circuit'
  const names=Object.keys(racers)
- section.innerHTML='<div id="gridControls"></div><div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
+ section.innerHTML='<div id="startR"><div class="scenery" aria-hidden="true"><div></div><div></div></div>'+[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><button class="choose"></button><button class="trackIcon" aria-label="Choose racer in lane ${i+1}"><img alt=""></button><p></p></div>`).join('<div class="vs">VS</div>')+`</div>
  <div id="raceActions"></div>
+ <div id="gridControls"></div>
  <div id="raceQuick" class="quick" role="group" aria-label="Race options">
  <button id="quickNight">Midnight track</button>
  <button id="quickSound">Sound</button>
@@ -12517,6 +12654,7 @@ function installRace({params,pause,restore,pick}){
   body.classList.toggle('racing',on)
   if(on)$('main').before(section);else body.append(section)
   tab.setAttribute('aria-checked',on)
+  tab.querySelector('span').textContent=on?'Orb Battle':'Orb Racer'
   tab.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
   tab.setAttribute('aria-label',tab.title)
   brand.setAttribute('aria-label',on?'Orb Racer':'Orb Battle Ground')
@@ -12560,6 +12698,7 @@ function installRace({params,pause,restore,pick}){
 }
 
 return {installRace}})()
+
 
 
 
@@ -13102,7 +13241,9 @@ let stopScene,stopChart
 const body=document.body
 const racerSite=()=>body.classList.contains('racing')
 const battleTitle=$('#intro h1').innerHTML
+let stopCrossover
 function clearScene(){
+ stopCrossover?.()
  stopScene?.()
  stopScene=null
  stopChart?.()
@@ -13148,15 +13289,15 @@ function toRace(scaling=false){
  }
 }
 function switchSite(){
+ stopCrossover?.()
+ const origin=$('.logo').getBoundingClientRect()
+ const track=$('#racer i').getBoundingClientRect()
  leaveCatalog()
  const race=racerSite()
  if(race)circuit.leave()
  else circuit.enter()
  home()
- if(!still.matches){
-  $('#intro').animate([{clipPath:'polygon(0 0,0 0,0 100%,0 100%)'},{clipPath:'polygon(0 0,100% 0,70% 100%,0 100%)',offset:.68},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],{duration:480,easing:'ease-out'})
-  $('#wipe').animate([{transform:'translateX(-120%) skewX(-20deg)'},{transform:'translateX(115%) skewX(-20deg)'}],{duration:540,easing:'ease-in-out'})
- }
+ if(!still.matches)stopCrossover=crossover(!race,origin,track)
 }
 $('#racer').onclick=switchSite
 let returnTo='setup'

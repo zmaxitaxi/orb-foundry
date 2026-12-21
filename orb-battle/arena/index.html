@@ -364,8 +364,6 @@ body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
 .racing #intro h1{font-size:min(16vw,18vh);top:19%;line-height:1;white-space:nowrap}
 .racing #intro h1 span:last-child{display:inline-block;color:#88ffe3;text-shadow:0 .055em #328580,0 .095em #101a38,0 .13em .25em #0007}
 .racing #intro canvas{image-rendering:auto}
-#wipe{pointer-events:none;position:fixed;inset:-40%;background:repeating-linear-gradient(0deg,#d5ff57 0 8px,#bbf83e 9px 12px);z-index:50;transform:translateX(-120%)}
-.racing #wipe{background:repeating-linear-gradient(0deg,#88ffe3 0 7px,#5ae6dd 8px 12px)}
 .racing nav [aria-pressed=true]{background:#88ffe3;color:#081628}
 .racing .chartHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .chartHead h1{font:clamp(32px,4.4vw,65px) var(--big);text-transform:uppercase;margin:6px 0 16px}
@@ -721,7 +719,7 @@ body.wide:not(.ready) main{row-gap:0}
  .quick label{grid-column:1/-1;justify-content:center;border:none;padding:6px 0}
 }
 </style>
-<link rel="stylesheet" href="themes.css?v=133">
+<link rel="stylesheet" href="themes.css?v=135">
 <body class="home">
 <header>
 <div class="identity">
@@ -791,7 +789,7 @@ body.wide:not(.ready) main{row-gap:0}
   <g transform="translate(111 51) scale(.93)"><use class="wheel" href="#slick"/></g>
  </svg>
 </span><b>Orb Battle Ground</b></a>
-<button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i></button></div>
+<button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i><span>Orb Racer</span></button></div>
 <nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
@@ -823,7 +821,6 @@ body.wide:not(.ready) main{row-gap:0}
 <div id="filters" role="group" aria-label="Filter orbs"></div>
 <small id="count" role="status"></small><div class="list"></div>
 </dialog>
-<div id="wipe"></div>
 <section id="scaling"></section>
 <section id="preferences" aria-labelledby="prefsTitle">
  <div class="prefsHeading"><div><small id="prefsSite">Orb Racer</small><h1 id="prefsTitle">Settings</h1></div><button id="donePrefs">Done <svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></button></div>
@@ -891,4 +888,4 @@ body.wide:not(.ready) main{row-gap:0}
 </div>
 </div>
 </dialog>
-<script type="module" src="source/watch.mjs?v=133"></script></html>
+<script type="module" src="source/watch.mjs?v=135"></script></html>
