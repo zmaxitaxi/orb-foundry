@@ -11,7 +11,9 @@
   if (!query.has('code') && !query.has('error') && !location.hash) {
     window.va = (...args) => (window.vaq ||= []).push(args)
     window.va('beforeSend', event => {
-      event.url = location.origin + location.pathname
+      const game = query.get('site') === 'racer' || query.get('mode') === 'race' ? 'race' : 'battle'
+      const entry = query.has('vote') ? 'vote' : query.has('play') ? 'play' : null
+      event.url = location.origin + (entry ? '/' + entry + '/' + game : location.pathname)
       delete event.referrer
       return event
     })

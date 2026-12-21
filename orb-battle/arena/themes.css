@@ -457,3 +457,105 @@ body:not(.ready) .transport,body:not(.ready) .player{margin-block:5px}
 .accountPolicies a:hover,.sitePolicies a:hover{color:var(--pop)}
 #cloudShelf .deleteAccount{margin-top:10px;color:#ff9a9a;background:#391414}
 .sitePolicies{display:flex;justify-content:center;gap:18px;color:var(--muted);font-size:13px;margin-top:22px}
+
+/* Shared studio navigation and weekly poll */
+#studioTools{display:flex;align-items:center;justify-self:end;grid-column:3;grid-row:1;gap:6px}
+#studioTools button,#studioTools #settingsButton{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;height:40px;padding:0 11px;font:650 13px system-ui;color:inherit;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+#studioTools svg,#community svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#studioTools #settingsButton span{display:none}
+#studioTools #settingsButton,#studioTools #shareMatch{padding:0}
+.home #studioTools button,.home #studioTools #settingsButton{background:#120f14cb;border-color:#ffffff36;color:#fff;backdrop-filter:blur(12px)}
+#studioTools #weeklyVote svg,#studioTools .member svg{color:var(--pop)}
+.home #studioTools #weeklyVote svg,.home #studioTools .member svg{color:#ffd280}
+.racing.home #studioTools #weeklyVote svg,.racing.home #studioTools .member svg{color:#ff7366}
+#studioTools button:hover,#studioTools #settingsButton:hover{border-color:var(--action);transform:translateY(-2px)}
+body:is(.home,.preferences,.library,.dashboard,.browsing) #studioTools #shareMatch{display:none}
+#community{width:min(94vw,486px);max-height:92dvh;box-sizing:border-box;padding:clamp(16px,4vw,28px);text-align:left;border-radius:14px;background:radial-gradient(ellipse at 0 -15%,#692e23,transparent 65%),#1a1113;border:1px solid #674437;color:#fff2de;box-shadow:0 24px 100px #000a;--muted:#d2bcae;--pop:#ffce78;--line:#ffffff26;--flat:#ffffff0a;--panel:#211618;--action:#f6c66d;--ink:#311709}
+.racing #community{background:linear-gradient(145deg,#272637,#12151e 50%);border-color:#434754;--muted:#bfc5d7;--pop:#ff8073;--action:#ec3329;--ink:white;color:white}
+#community::backdrop{background:#050509ba;backdrop-filter:blur(8px)}
+#community h2{font:clamp(20px,5.9vw,27px)/1.16 var(--big);margin:8px 0 6px;text-transform:uppercase;padding-right:15px}
+.racing #community h2{font-size:34px;letter-spacing:.01em}
+#community .eyebrow{font:800 11px system-ui;text-transform:uppercase;letter-spacing:.16em;color:var(--pop)}
+#community p,#community footer{font:14px/1.5 system-ui;color:var(--muted);margin:0 0 20px;overflow-wrap:anywhere}
+#community #dismissCommunity{position:absolute;top:10px;right:10px;background:none;border:none;color:inherit;font:24px/1 system-ui;padding:7px 10px}
+#community footer{border-top:1px solid var(--line);padding-top:16px;margin:16px 0 0;font-size:12px}
+#community footer a{color:inherit;text-underline-offset:3px}
+#community footer a:hover{color:var(--pop)}
+#community button{font:650 14px system-ui;border-radius:8px}
+#community .googleEntry,#community #guestEntry,#community .cta{width:100%;padding:13px 8px}
+#community .googleEntry{display:flex;align-items:center;justify-content:center;gap:10px;background:white;color:#1d1d23;border:none}
+#community .googleEntry svg{stroke:none}
+#community #guestEntry{margin-top:6px;background:none;border:none;color:var(--muted)}
+#community .fine{margin:12px 0 0;font-size:13px}
+#community .pollMeta,#community:has(#ballotList) footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#community .pollMeta{font-size:12px;color:var(--muted);margin:0 0 10px}
+#community .pollMeta strong{color:var(--pop)}
+#ballotList{display:grid;gap:8px}
+.ballotRow{display:grid;grid-template-columns:76px minmax(0,1fr) 60px 36px;align-items:center;gap:8px;padding:13px 9px;border-radius:10px;background:#ffffff06;border:1px solid var(--line)}
+.ballotRow:has([aria-pressed=true]){border-color:var(--pop);background:color-mix(in srgb,var(--pop) 8%,transparent)}
+.pollPair{display:flex;align-items:center;justify-content:center}
+#community .pollPair img{width:48px;height:48px}
+#community .pollPair img+img{margin-left:-14px;transform:scaleX(-1)}
+.voteInfo{font:14px/1.25 system-ui}
+.voteTrack{background:#ffffff20;height:4px;border-radius:5px;margin:8px 0 4px;overflow:hidden}
+.voteTrack i{display:block;height:100%;background:var(--pop);transition:width .35s}
+.voteInfo small{color:var(--muted);font-size:11px}
+#community .ballotRow button,.ballotRow a{display:grid;place-items:center;min-height:40px;padding:0;background:none;color:var(--pop);border:1px solid var(--line);font-size:13px}
+#community .ballotRow button[aria-pressed=true],#community .ballotRow button:hover{background:var(--action);color:var(--ink)}
+#community .ballotRow a{border:none;color:inherit;border-radius:6px}
+#community .ballotRow a:hover{background:var(--line)}
+#community .ballotRow a svg{width:15px;fill:currentColor}
+#community #pollStatus{font-size:13px;margin:14px 0 0}
+#community #copyBallot,#pollStatus button{border:0;padding:5px 0;background:none;color:var(--pop);font-size:13px}
+#community :focus-visible,#studioTools :focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+@media(max-width:1370px){body:not(.home) #studioTools span{display:none}}
+@media(max-width:1170px){#studioTools{grid-column:2}}
+@media(max-width:750px){
+ #studioTools{gap:4px}
+ #studioTools button,#studioTools #settingsButton{padding:0;min-width:35px;height:37px}
+ #studioTools span{display:none}
+ .home #studioTools #studioAccount{padding:0 9px}
+ .home #studioTools #studioAccount span{display:inline}
+}
+@media(max-width:540px){
+ header:has(#studioTools) .identity .brand b,.home #studioTools #studioAccount span{display:none}
+ .home #studioTools #studioAccount{padding:0}
+ #community .pollPair img{width:40px;height:40px}
+ .ballotRow{grid-template-columns:59px minmax(0,1fr) 55px 30px;padding:12px 5px;gap:5px}
+ .voteInfo{font-size:13px}
+}
+@media(max-width:370px){
+ .ballotRow{grid-template-columns:minmax(0,1fr) 54px 31px;padding-inline:8px}
+ .pollPair{display:none}
+ #studioTools button,#studioTools #settingsButton{min-width:32px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body:not(.home) #studioTools{grid-column:3}
+ body:not(.home) #studioTools button,body:not(.home) #studioTools #settingsButton{min-width:30px;height:34px}
+}
+@media(min-width:390px) and (max-width:750px){
+ .home #studioTools #weeklyVote span,.home #studioTools #studioAccount span{display:inline}
+ .home #studioTools #weeklyVote,.home #studioTools #studioAccount{padding-inline:8px;font-size:12px;gap:4px}
+}
+@media(min-width:541px) and (max-width:700px){
+ .home header:has(#studioTools) .brand b{display:none}
+}
+@media(max-width:389px){
+ .home #studioTools #weeklyVote span{display:inline}
+ .home #studioTools #weeklyVote{padding-inline:7px;font-size:12px}
+}
+#cloudShelf small.accountPolicies{font-size:12px;line-height:1.6}
+#cloudShelf details.accountPolicies{padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
+#cloudShelf details.accountPolicies summary{display:list-item;width:fit-content;padding:5px 0;font-size:13px;font-weight:650}
+#cloudShelf .accountPolicies a{text-underline-offset:3px}
+
+#cloudShelf .savedGoogle{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#202124;border:1px solid #dadce0;padding:10px 18px;border-radius:8px}
+#cloudShelf .savedGoogle::before{content:'G';font:900 18px Arial;color:#4285f4}
+#cloudShelf:has(.savedGoogle){padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:12px;gap:12px}
+#cloudShelf:has(.savedGoogle) strong{font-size:17px}
+#cloudShelf:has(.savedGoogle) p{margin-top:4px}
+#cloudShelf .savedGoogle:hover,#community .googleEntry:hover{background:#edf3ff}
+@media(max-width:414px){
+ .home #studioTools #studioAccount.member span{display:none}
+ .home #studioTools #studioAccount.member{padding:0}
+}

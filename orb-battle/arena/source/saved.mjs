@@ -18,7 +18,7 @@ export function savedRuns(){
  let cloud
  function connect(){
   const moduleURL=new URL('cloud/studio.mjs',location.href)
-  cloud??=import(moduleURL.href).then(m=>m.studioCloud({project,publicKey,build,callback}))
+  cloud??=import(moduleURL.href+'?v=142').then(m=>m.studioCloud({project,publicKey,build,callback}))
   return cloud
  }
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')
@@ -113,6 +113,7 @@ export function savedRuns(){
     dest.hash=''
     dest.search=item.query
     if(action)dest.searchParams.set('savedRun',action)
+    else dest.searchParams.set('play','1')
     return dest.href
    }
    play.onclick=()=>location.assign(link('replay'))
@@ -150,5 +151,5 @@ export function savedRuns(){
    list.append(row)
   }
  }
- return {bind,show}
+ return {bind,show,connect,configured,notify}
 }

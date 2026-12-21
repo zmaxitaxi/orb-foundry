@@ -1,4 +1,5 @@
-import {savedRuns} from './saved.mjs?v=141'
+import {community} from './community.mjs'
+import {savedRuns} from './saved.mjs?v=142'
 import {crossover} from './crossover.mjs'
 import {createPicker} from './picker.mjs'
 import {backdrop} from './scenery.mjs?v=131'
@@ -788,3 +789,5 @@ else home()
 if(raceParams.has('saved'))showSaved()
 else if(raceParams.get('savedRun')==='result')$(racerSite()?'#resultR':'#skip').click()
 else if(raceParams.get('savedRun')==='replay')$(racerSite()?'#drive':'#go').click()
+
+community({shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery})

@@ -12,6 +12,27 @@ python3 launch/build.py "$stage" &&
 node source/saved-test.mjs https://orb-battle-ground.vercel.app/
 ```
 
-Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. Both SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
+Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. All three SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
 
 Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for Studio browser failure events. Logs contain category labels only from the reporter. Do not send error strings or replay links. Roll back by promoting the previous verified deployment in the Vercel project. This does not roll back the database.
+
+## Matchup links and weekly polls
+
+On the computer holding the completed render, run the following from orb-battle/arena. The link generator reads one metadata file and prints a website URL. It never edits a post, invokes the uploader or reads credentials.
+
+```sh
+node launch/matchup-link.mjs /path/to/metadata.json
+node launch/check-links.mjs https://orb-battle-ground.vercel.app/ /path/to/metadata.json
+```
+
+Use the actual published render’s file. Regenerating a schedule can select a different matchup. The link opens the same setup and seed without revealing the result. Browser and rendering runtimes can diverge over long simulations. Label it “Play this matchup”. The browser check reports timing differences and fails on a different winner. For a studio-created match, use the chain icon or Saved → Copy link.
+
+Share /vote for Battle and /race-vote for Racer. Each Monday at 00:00 UTC a new set of three choices opens per game. Choices follow the fixed order in source/community.mjs. Preserve that order during an active ballot. Check results before the weekly reset. The owner can inspect past totals in the Supabase SQL editor with the following query. Picks are zero-based in display order.
+
+```sql
+select week_start,game,pick,count(*) as votes
+from public.orb_votes group by week_start,game,pick
+order by week_start desc,game,votes desc;
+```
+
+No poll result changes a schedule. Web Analytics groups direct poll and matchup visits by game under /vote/battle, /vote/race, /play/battle and /play/race. These are reporting labels. Query parameters are excluded from analytics.

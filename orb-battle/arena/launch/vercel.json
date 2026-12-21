@@ -1,6 +1,9 @@
 {
   "cleanUrls": true,
-  "redirects": [{"source":"/watch","destination":"/","permanent":false}],
+  "redirects": [
+    {"source":"/vote","destination":"/?vote=1","permanent":false},
+    {"source":"/race-vote","destination":"/?vote=1&site=racer","permanent":false},
+    {"source":"/watch","destination":"/","permanent":false}],
   "headers": [
     {"source":"/(.*)","headers":[
       {"key":"Referrer-Policy","value":"no-referrer"},

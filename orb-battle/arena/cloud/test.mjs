@@ -9,6 +9,7 @@ try{
  const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:320,height:720}})
  page.setDefaultTimeout(7000)
  let callbackURL,injected=false,seenCloud=false,denied=false,profile=null,rows=[]
+ let mine=null
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',async route=>{
@@ -32,6 +33,16 @@ try{
   if(url.pathname.endsWith('/token'))return respond(session)
   if(url.pathname.endsWith('/user'))return respond(user)
   if(url.pathname.endsWith('/logout'))return respond({})
+  if(url.pathname.endsWith('/rpc/orb_poll')){
+   const {p_week,p_pick,p_game}=req.postDataJSON()
+   assert.equal(p_game,'battle')
+   if(p_pick!=null){
+    assert.equal(p_week,'2026-12-21')
+    assert.equal(req.headers().authorization,'Bearer fake-session')
+    mine=p_pick
+   }
+   return respond({week:'2026-12-21',mine,counts:[0,1,2].map(i=>Number(i===mine))})
+  }
   if(url.pathname.endsWith('/orb_profiles')){
    if(req.method()!=='GET')profile=req.postDataJSON()
    return respond(profile?[profile]:[])
@@ -94,6 +105,24 @@ try{
    assert.equal(await page.locator('#savedList article').count(),1)
   }
  }
+ await page.goto(base+'?vote=1')
+ await page.click('.ballotRow button')
+ assert.equal(mine,null)
+ await page.click('.googleEntry')
+ await page.waitForURL(host+"/auth/v1/authorize**")
+ await page.goto(callbackURL)
+ await page.waitForSelector('#ballotList')
+ assert.equal(mine,null)
+ await page.locator('.ballotRow button').nth(1).click()
+ await page.waitForSelector('.ballotRow:nth-child(2) [aria-pressed=true]')
+ assert.equal(mine,1)
+ await page.locator('.ballotRow button').nth(2).click()
+ await page.waitForSelector('.ballotRow:nth-child(3) [aria-pressed=true]')
+ assert.equal(await page.textContent('#voteCount'),'1 vote')
+ assert.equal(mine,2)
+ await page.click('.ballotRow a')
+ await page.getByRole('button',{name:'Play this matchup'}).waitFor()
+ assert.equal((await page.evaluate(()=>JSON.parse(window.render_game_to_text()))).playing,false)
  assert.deepEqual(errors,[])
- console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry and guest preservation with intercepted requests.')
+ console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry guest preservation, sign-in return, voting, vote replacement and matchup launch with intercepted requests.')
 }finally{await browser.close()}

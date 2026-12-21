@@ -98,10 +98,7 @@ export function studioCloud({project,publicKey,build,callback}){
    checked(await db.auth.signOut({scope:'local'}))
    if(active())load()
   })
-  const login=()=>run(async()=>{
-   const redirectTo=location.origin+location.pathname+'?saved=1'+(racing?'&mode=race':'')
-   checked(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo}}))
-  })
+  const login=()=>run(()=>signIn(racing))
   function paint(){
    const existing=new Set(remote.map(item=>canonical(item.query)))
    const missing=[]
@@ -152,7 +149,7 @@ export function studioCloud({project,publicKey,build,callback}){
    const info=document.createElement('p')
    info.innerHTML='New saves sync automatically. Guest saves stay here until you back them up. <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a>'
    const erase=button('Delete account',()=>{
-    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
+    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Your votes will also be deleted. Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
     run(async n=>{
      const {user}=checked(await db.auth.getUser())
      if(user.id!==owner.id)throw Error('Account changed')
@@ -189,10 +186,12 @@ export function studioCloud({project,publicKey,build,callback}){
     if(!session){
      owner=null
      cloudView=false
-     panel.replaceChildren(label('Private backup','Access your replays on other devices.'),button('Continue with Google',login,true))
+     const google=button('Continue with Google',login,true)
+     google.classList.add('savedGoogle')
+     panel.replaceChildren(label('Sync your replays','Sign in to save across devices and vote for matchups.'),google)
      const policies=document.createElement('small')
      policies.className='accountPolicies'
-     policies.innerHTML='By signing in, you agree to the <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>.'
+     policies.innerHTML='Accounts are for ages 13 and up. By signing in, you agree to the <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy Policy</a>.'
      panel.append(policies)
      return
     }
@@ -223,5 +222,14 @@ export function studioCloud({project,publicKey,build,callback}){
   refresh=load
   load()
  }
- return {mount,save}
+ async function signIn(racing){
+  const redirectTo=location.origin+location.pathname+'?saved=1'+(racing?'&mode=race':'')
+  checked(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo}}))
+ }
+ async function poll(game,week,pick){
+  return checked(await db.rpc('orb_poll',{p_game:game,p_week:week,p_pick:pick}))
+ }
+ const observe=fn=>db.auth.onAuthStateChange((event,session)=>fn(session?.user))
+ const user=async()=>checked(await db.auth.getSession()).session?.user
+ return {mount,save,signIn,poll,observe,user}
 }
