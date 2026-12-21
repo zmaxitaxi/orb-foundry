@@ -7,7 +7,7 @@ def module(file,args,names):
  return 'const {'+names+'}=(()=>{'+body+'\nreturn {'+names+'}})()\n'
 page=Path('index.html').read_text()
 code=''.join(module(k,None,v) for k,v in [
- ('roster','roster'),('setpieces','construct,pose'),('finale','finaleParts'),('action','ordnance,stance,sight'),('fight','HZ,CAPTURE,setup,step,rng,dist,weapons,extension'),('armory','equipment'),('regalia','relic,mantle,markings'),('art','paint,loadArt'),('audio','sound,compress'),('watch','')])
+ ('roster','roster'),('setpieces','construct,pose,growthUnit'),('finale','finaleParts'),('action','ordnance,stance,sight'),('fight','HZ,CAPTURE,setup,step,rng,dist,weapons,extension'),('armory','equipment'),('regalia','relic'),('creatures','creature'),('hud','pixels,meter,edgeText,smoothLabel'),('art','paint,loadArt'),('audio','sound,compress'),('watch','')])
 page=page.replace('<script type="module" src="source/watch.mjs"></script>','<script type="module">'+code+'</script>')
 page=page.replace('/cast/renders/','../cast/renders/').replace('href="/','href="../')
 Path('watch.html').write_text(page)

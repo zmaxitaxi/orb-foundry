@@ -4,6 +4,16 @@ import {loadArt,paint} from './art.mjs'
 import {sound,compress} from './audio.mjs'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),dialog=$('dialog')
 const everyone=Object.keys(roster).sort(),params=new URLSearchParams(location.search)
+const view={plain:params.get('plain')==='1',light:params.get('light')==='1'}
+function appearance(){
+ document.body.classList.toggle('light',view.light)
+ for(const key of Object.keys(view))$('#'+key).setAttribute('aria-pressed',view[key])
+}
+appearance()
+for(const key of Object.keys(view))$('#'+key).onclick=()=>{
+ view[key]=!view[key];appearance()
+ if(run){syncURL();paint(ctx,run,post,false,view)}
+}
 const fresh=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const lookup=(key,fallback)=>everyone.find(n=>n.toLowerCase()===key?.toLowerCase())||fallback
 let pair=[lookup(params.get('a'),'Dusk'),lookup(params.get('b'),'Zenith')]
@@ -13,6 +23,21 @@ let names,featured
 const lineup=[
  ['Dusk','Zenith',10,'Moonfall'],
  ['Fold','Bloom',16,'Paper garden'],
+ ['Ember','Drift',6,'Fire and frost'],
+ ['Hiss','Toad',23,'Fangs vs tongue'],
+ ['Doze','Toot',26,'Sleeper train'],
+ ['Bang','Zip',25,'Keys vs teeth'],
+ ['Skitter','Buzz',16,'Spider vs hive'],
+ ['Pack','Halo',8,'Reef orbit'],
+ ['Thorn','Mist',9,'Thorns vs tide'],
+ ['Nimbus','Poles',26,'Thunder magnets'],
+ ['Pip','Toad',3,'Orchard hop'],
+ ['Lucky','Tilt',5,'Arcade duel'],
+ ['Dune','Vortex',9,'Sand spiral'],
+ ['Flare','Nova',16,'Binary stars'],
+ ['Crash','Stack',21,'Ram the fortress'],
+ ['Prism','Cinder',5,'Volcanic glass'],
+ ['Bloom','Fold',19,'Paper roses'],
  ['Brine','Zenith',22,'Trident vs glaive'],
  ['Scope','Rift',21,'Deadeye'],
  ['Grove','Hiss',16,'Bamboo ambush'],
@@ -29,7 +54,7 @@ const lineup=[
  ['Cinder','Drift',6,'Fire & ice'],
  ['Foil','Pack',24,'Shark hunt'],
  ['Tether','Mason',12,'Demolition'],
- ['Lucky','Tilt',24,'Casino night'],
+ ['Ember','Mist',17,'Steam burst'],
  ['Skitter','Grove',23,'Spider forest'],
  ['Halo','Bobber',3,'Moon fishing'],
  ['Pip','Butter',10,'Apple pancakes'],
@@ -70,7 +95,7 @@ function rosterMode(full){
  names=full?everyone:elite
  $('#all').setAttribute('aria-pressed',full)
  $('#elite').setAttribute('aria-pressed',!full)
- featured=lineup.filter(([a,b],i)=>i<23||full).filter(([a,b])=>names.includes(a)&&names.includes(b))
+ featured=lineup.filter(([a,b],i)=>i<38||full).filter(([a,b])=>names.includes(a)&&names.includes(b))
  menu.replaceChildren(new Option('Featured battles…',''))
 featured.forEach(([a,b,seed,title],j)=>menu.add(new Option(title+' · '+a+' vs '+b,String(j))))
 }
@@ -89,6 +114,7 @@ function changeMode(full){
 function syncURL(){
  if(!location.protocol.startsWith('http'))return
  const q=new URLSearchParams({a:pair[0],b:pair[1],seed:run.seed,pool:names===elite?'arsenal':'all'})
+ for(const key of Object.keys(view))if(view[key])q.set(key,1)
  history.replaceState(null,'','?'+q)
 }
 rosterMode(params.get('pool')==='all'||pair.some(n=>!roster[n].weapon))
@@ -150,7 +176,7 @@ function refresh(){
  $('#sound').textContent=enabled?'Sound on':'Sound off'
  $('#sound').setAttribute('aria-pressed',enabled)
  $('#voice').setAttribute('aria-pressed',voice)
- $('#status').textContent=post>=186?(run.winner<0?'Draw':pair[run.winner]+' wins')+' · '+(run.n/HZ).toFixed(1)+'s':playing?'Live simulation · 120 Hz':run.n?'Paused · '+(run.n/HZ).toFixed(1)+'s':names===elite?'54 fighters · No body damage · 3 bars unlock an ultimate':'143 fighters · Pick either card to change fighters.'
+ $('#status').textContent=post>=186?(run.winner<0?'Draw':pair[run.winner]+' wins')+' · '+(run.n/HZ).toFixed(1)+'s':playing?'Live simulation · 120 Hz':run.n?'Paused · '+(run.n/HZ).toFixed(1)+'s':names===elite?'54 fighters · No body damage · 60 charge unlocks an ultimate':'143 fighters · Pick either card to change fighters.'
 }
 function toggle(){
  if(post>=186)return reset(run.seed,true)
@@ -171,9 +197,9 @@ function reset(seed,start=false){
   el.style.setProperty('--team',p.c)
   el.innerHTML='<img alt="" src="'+portrait(p.name)+'"><span><small>Fighter 0'+(i+1)+'</small><strong>'+p.name+'</strong>'+p.rule+'</span><i>›</i>'
  }
- $('#moves').innerHTML=pair.map(n=>'<p><strong style="color:'+roster[n].c+'">'+n+'</strong>'+moveText(roster[n])+'</p>').join('')
+ $('#moves').innerHTML=pair.map(n=>'<p><strong style="--team:'+roster[n].c+';color:'+roster[n].c+'">'+n+'</strong>'+moveText(roster[n])+'</p>').join('')
  canvas.setAttribute('aria-label',pair.join(' versus '))
- paint(ctx,run);refresh()
+ paint(ctx,run,0,false,view);refresh()
  if(start)toggle()
 }
 function advance(ms){
@@ -182,7 +208,7 @@ function advance(ms){
  const before=run.events.length
  while(carry>=1&&post<186){if(!run.done)step(run);else post++;carry--}
  if(ms<250)for(let e of run.events.slice(before))play(e)
- paint(ctx,run,post)
+ paint(ctx,run,post,false,view)
  if(post>=186){playing=false;refresh()}
 }
 function frame(t){
@@ -204,7 +230,7 @@ function choose(i){
 }
 function select(name){pair[editing]=name;dialog.close();reset(fresh())}
 window.advanceTime=advance
-window.render_game_to_text=()=>JSON.stringify({pool:names.length,ultimate:run.finale?.p.spec.ultimate,playing,seed:run.seed,tick:run.n,post,winner:pair[run.winner]||null,done:run.done,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
+window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate,playing,seed:run.seed,tick:run.n,post,winner:pair[run.winner]||null,done:run.done,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
 await loadArt(async svg=>{let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img})
 $('#go').disabled=false
 $('#left').onclick=()=>choose(0);$('#right').onclick=()=>choose(1)
@@ -223,6 +249,6 @@ $('form').onsubmit=e=>{e.preventDefault();reset(+$('#seed').value,true)}
 $('#sound').onclick=()=>{enabled=!enabled;if(enabled&&playing)startAudio();if(!enabled){ac?.suspend();if(voice)window.speechSynthesis?.cancel()}refresh()}
 $('#voice').onclick=()=>{voice=!voice;$('#voice').textContent=voice?'Voice on':'Voice off';if(!voice)window.speechSynthesis?.cancel();if(voice&&enabled)speak();refresh()}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
-window.onkeydown=e=>{if(dialog.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#full').click()}
+window.onkeydown=e=>{if(dialog.open||['INPUT','SELECT'].includes(e.target.tagName)||e.code==='Space'&&e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.repeat)return;if(e.code==='KeyF')$('#full').click();if(e.code==='KeyL')$('#light').click();if(e.code==='KeyP')$('#plain').click()}
 window.speechSynthesis?.getVoices()
 reset(params.has('seed')?Number(params.get('seed')):fresh());requestAnimationFrame(frame)

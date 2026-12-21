@@ -91,11 +91,12 @@ export function sound(e){
  case 'upgrade':
   note(spec.score[0],.66,e.value===1?1.24:1.5);layer(e.value===1?659:988,.27,.095,.018,.02,.11,.063);break
  case 'ultimate':
+  for(let j=0;j<3;j++)layer([330,494,659][j],.18,.092,-.14,.01,.2,j*.074)
   air(.39,.38);layer(69,.46,.22,-.6,.13,.19)
   spec.score.slice(0,4).forEach(([m,k],j)=>note([m,k,j*72],.73,1+j*.18))
   break
  case 'unleash':
-  note(spec.score.at(-1),.8,.74);layer(92,.38,.32,3,.42,.28);air(.21,.39);break
+  layer(54,.41,.27,3.9,.03,.07);note(spec.score.at(-1),.8,.74);layer(92,.38,.32,3,.42,.28);air(.21,.39);break
  case 'resolve':
   layer(57,.41,.45,2.6,.64,.29);layer(f,.31,.15,bend,noise,metal,.035);break
  case 'beat':{

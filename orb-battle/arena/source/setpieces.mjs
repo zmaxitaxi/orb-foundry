@@ -123,6 +123,7 @@ const designs={
  Jitter:[2,1,10,'blinks',1.02,8,'cut'],
  Loop:[1,1,7,'loops',1.16,7,'bat'],
 }
+export const growthUnit=name=>designs[name]?.[3]
 export function construct(s,p,t,name,pred){
  const def=designs[name]
  if(!def)return false
@@ -131,7 +132,8 @@ export function construct(s,p,t,name,pred){
  const o=pt(p.x,p.y),a=towards(o,pred),sign=p.casts%2?1:-1
  const z={p,type:'piece',design:name,o,a,level,sign,center:pt(min(790,max(110,pred.x)),min(790,max(110,pred.y))),
   born:s.n,start:s.n+27,end:s.n+27+round(seconds*120),d,method,parts:[],next:0,spent:0,
-  path:p.trail.map(q=>pt(q.x,q.y)),heading:atan2(t.vy,t.vx)}
+  haunt:name==="Wisp"?t.trail.map(q=>pt(q.x,q.y)):null,
+ path:p.trail.map(q=>pt(q.x,q.y)),heading:atan2(t.vy,t.vx)}
  p.stat=level+' '+unit
  s.zones.push(z)
  return true
@@ -163,20 +165,40 @@ export function pose(z,n){
   each4(h=>{let b=R(C,h,L*(1-r)+42);B(b,R(b,h,156),7,'needle');N(b,18,'target')});N(C,24,'target',null,u>.33)
   break}
  case 'Hiss':{
-  each(j=>{let X=(1020+L*29)*u-j*29;N(from(X,y+132*sin(.012*X+u*3)),j?32:47,j?'scale':'snake')})
-  break}
+  // A hunting serpent follows its own curved route and coils around the mark.
+  const path=q=>{
+   if(q<.55)return R(P(mix(o.x,x,q/.55),mix(o.y,y,q/.55)),a+PI/2,105*sin(q*17)*sin(q*PI/.55))
+   const l=(q-.55)/.45
+   return R(C,a+S*7*l,235*sin(PI*l))
+  }
+  each(j=>{if(u>=.024*j)N(path(u-.024*j),j?30:46,j?'scale':'snake')});break}
  case 'Toad':{
-  each(j=>{let b=P((j+.5)*900/L,y+75*cos(j*3));N(b,53,'lily');let q=u*L-j;if(q>=0&&q<1)N(P(b.x+900/L*q,b.y-194*sin(q*PI)),39,'frog')})
-  break}
+  // Hop between pads and flick the tongue at the landing point.
+  const pad=j=>P(65+770*j/(L-1),y+77*cos(j*3))
+  each(j=>N(pad(j),43,'lily',null,false))
+  const q=sat(u)*L,j=min(L-1,floor(q)),v=q-j,b=pad(j),last=j?pad(j-1):o
+  const frog=P(mix(last.x,b.x,v),mix(last.y,b.y,v)-182*sin(v*PI))
+  N(frog,46,'frog')
+  const fly=R(frog,towards(frog,C),239*max(0,sin(PI*v)))
+  B(frog,fly,11,'rod','#ff557f');N(fly,18,'pivot','#ff92b9');break}
  case 'Achoo':{
   each(j=>{for(let i=0;i<5;i++)N(R(R(o,a,880*u-i*41),a+PI/2,across(j,L,112)*u+24*sin(12*u+i)),22,'pollen')})
   break}
  case 'Pip':{
-  B(P(x,920),P(x,180),14,'twig');each(j=>{let b=P(X(j),126+74*(j%2));B(P(x,336),b,7,'twig',null,false);N(P(b.x,b.y+800*sat((u-.24-j*.025)*2)**2),44,'apple')})
-  break}
+  B(P(x,920),P(x,203),15,'twig');each(j=>{
+   const b=P(X(j),160+82*(j%2)),q=sat((u-.11-j*.24/L)*1.55)
+   B(P(x,364),b,7,'twig',null,false)
+   const drop=q<.62?(q/.62)**2:1-.43*sin((q-.62)*PI/.38)
+   N(P(b.x+S*115*max(0,q-.6)*2.5,mix(b.y,848,drop)),46,'apple')
+  });break}
  case 'Buzz':{
-  each(j=>{let b=j?R(C,a+(j-1)*T/6+(j>6?.52:0),j>6?235:135):C;poly(b,PI/6,78*r,6,9,'rod','#ffba22');N(R(b,u*T+j,46),21,'wasp')})
-  break}
+  each(j=>{
+   const b=j?R(C,a+(j-1)*T/6+(j>6?.52:0),j>6?232:134):C
+   const q=sat((u-.12-j*.15/L)*2)
+   poly(b,PI/6,77*r,6,8,'rod','#ffbc20')
+   const bee=R(b,u*T*1.7+j,47)
+   N(P(mix(bee.x,x,q*q),mix(bee.y,y,q*q)),24,'wasp')
+  });break}
  case 'Chime':{
   each(j=>{let b=P(X(j),0),v=R(b,PI/2+.42*sin(7*u+j),y+93*sin(j));B(b,v,4,'cord',null,false);N(v,47,'bell')})
   break}
@@ -202,8 +224,15 @@ export function pose(z,n){
   let h=1120*u-94;B(from(h,y-L),from(h,y+L),37,'paint');each4((a,i)=>B(from(max(0,h-230),y+across(i,4,L*.5)),from(h,y+across(i,4,L*.5)),L*.2,'ink',rainbow[i]))
   break}
  case 'Wisp':{
-  let pts=range(L,j=>R(C,T*j/L+u,114+146*(j%2)));chain(pts,5,'rod');for(let b of pts)N(b,33,'spark')
-  break}
+  // Light the path the rival actually took, then snap it shut.
+  const tracks=z.haunt
+  each(j=>{
+   const src=tracks?.[floor((tracks.length-1)*j/max(1,L-1))]||R(C,j*T/L,150)
+   const b=R(src,j*T/L+S*u,61+116*wave)
+   const q=sat((u-.42-j*.25/L)*4)
+   const tip=P(mix(b.x,x,q),mix(b.y,y,q))
+   N(tip,32,'spark');if(q>0&&q<1)B(b,tip,7,'light')
+  });break}
  case 'Scout':{
   each(j=>N(from(u*1700-105-abs(across(j,L,55)),y+across(j,L,72)),46,'jet'))
   break}
@@ -214,14 +243,24 @@ export function pose(z,n){
   let stem=range(L+1,i=>P(x+82*sin(i*.63+u*3),900-i*74*r));chain(stem,11,'twig');each(j=>{for(let h of [-1,1])N(R(stem[j+1],h>0?-.45:PI+.45,53),40,'leaf')})
   break}
  case 'Bloom':{
-  each(j=>{let h=T*j/L+u;B(R(C,h,54),R(C,h,89+168*wave),32,'petal')});N(C,64,'pivot','#ffcb32')
-  break}
+  const bud=P(mix(o.x,x,r),mix(o.y,y,r))
+  const open=sin(PI*sat((u-.12)*1.32))
+  each(j=>{
+   const h=T*j/L+a+S*open*.8,b=R(bud,h,34+open*220)
+   B(R(bud,h,22),b,9,'vine',null,false)
+   B(b,R(b,h+PI*.68*(1-open),60+open*41),31,'petal')
+  });N(bud,45,'pivot','#ffbd27');break}
  case 'Seedling':{
   each(j=>{let h=a+T*j/L,b=R(C,h,71+u*u*433);B(b,R(b,h,46),4,'rod');N(R(b,h,46),21,'seedhead')})
   break}
  case 'Stack':{
-  each(j=>{let b=P(X(j),y+115);B(b,R(b,-PI/2+1.49*ease((u-j*.64/L)*4),218),29,'domino')})
-  break}
+  // One falling tile knocks the next down, reversing direction each cast.
+  each(j=>{
+   const b=P(x+S*across(j,L,min(165,805/L)),min(810,y+117))
+   const q=sat((u-j*.64/L)*4)
+   B(b,R(b,-PI/2+S*1.53*q*q,211),28,'domino',null,q>.04)
+   if(q===1)N(R(b,S>0?0:PI,210),24,'spark')
+  });break}
  case 'Triad':{
   for(let j=0;j<3;j++)poly(R(C,j*T/3+u,L),j*T/3-u*2,151,3,11,'glass')
   break}
@@ -232,8 +271,14 @@ export function pose(z,n){
   let tip=from((1070+L)*u,y);B(P(tip.x-S*L,y),tip,23,'lance');N(P(tip.x-S*L,y),51,'shield')
   break}
  case 'Doze':{
-  B(P(x,y+90),P(x,900),14,'twig');each(j=>{let X=(1110+142*L)*u-j*142-100;N(P(X,y+100-232*max(0,1-((X-x)/234)**2)),56,'sheep')})
-  break}
+  const rail=min(819,y+134)
+  B(P(x,rail),P(x,900),13,'twig')
+  each(j=>{
+   const X=(1200+173*L)*u-j*173-125,b=S===1?X:900-X
+   const fly=max(0,1-((b-x)/254)**2)
+   N(P(b,rail-(181+42*(j%3))*fly),53,'sheep')
+   if(fly>.4)N(P(b-S*76,rail-45*fly),31,'bubble')
+  });break}
  case 'Rift':{
   for(let h of [-1,1])chain(range(13,j=>P(x+h*L*wave+sin(j*4)*51,j*75)),14,'crystal')
   break}
@@ -259,7 +304,12 @@ export function pose(z,n){
   each(j=>{let b=P(X(j),860*sat((u-.36)*2)**2);B(b,P(b.x,b.y+143+78*cos(j)),36,'claw')})
   break}
  case 'Crash':{
-  for(let h of [-1,1]){let b=P(x+h*(71+822*abs(u-.52)),y);B(b,R(b,h>0?0:PI,118),41,'car')}each(j=>N(R(C,j*T/L,747*max(0,u-.52)),23,'bolt2',null,u>.52))
+  // Twin rams meet at the locked position. Their horns throw debris.
+  for(const h of [-1,1]){
+   const b=P(x+h*(47+806*abs(u-.48)),y)
+   B(b,R(b,h>0?0:PI,105),46,'ram',null,u<.56)
+  }
+  if(u>.48)each(j=>N(R(C,j*T/L+a,1005*(u-.48)),26,'bolt2'))
   break}
  case 'Mason':{
   each(j=>{for(let i=0;i<3;i++){let b=P(x+(i-1)*131+53*(j%2),900-(j+1)*87*r);B(b,P(b.x+115,b.y),39,'brick')}})
@@ -277,8 +327,13 @@ export function pose(z,n){
   let h=853-L*abs(sin(T*u));for(let j of [-1,1])chain(range(17,i=>P(x+j*116+12*cos(PI*i),900+(h-900)*i/16)),6,'rod');B(P(x-186,h),P(x+186,h),24,'slab')
   break}
  case 'Nova':{
-  each(j=>N(R(C,a+T*j/L+.34*u,404*wave),28,'spark',rainbow[j%7]))
-  break}
+  // Collapse a star, then eject paired fragments down its polar jets.
+  each(j=>{
+   const q=sat((u-.46)*2),i=j%2?1:-1
+   const far=R(C,j*T/L+a+S*2*u,422*(1-ease(u*2)))
+   const b=R(R(far,a,i*q*694),a+PI/2,sin(j*12)*170*q)
+   N(b,25,'spark',j%2?'#ffbe42':'#b781ff')
+  });break}
  case 'Dawn':{
   let b=P(x,1080-1240*u);N(b,L,'sun2');each4(h=>B(R(b,h+u,L),R(b,h+u,L+94),13,'flame'))
   break}
@@ -320,12 +375,20 @@ export function pose(z,n){
   })
   break}
  case 'Fold':{
-  each(j=>N(from(1290*u-115-abs(across(j,L,31)),y+across(j,L,73)+96*sin(T*u+j*.34)),43,'crane2'))
-  break}
+  // One flock folds into two mirrored wings as it crosses the centre.
+  each(j=>{
+   const w=across(j,L,1),v=sin(PI*u)
+   const b=R(C,a,1440*u-720-abs(w)*55)
+   N(R(b,a+PI/2,w*(31+59*v)*cos(PI*u*1.48)+sin(u*13+j)*40),42,'crane2')
+  });break}
  case 'Dune':{
-  chain(range(81,j=>P(11.25*j,782-227*wave+173*cos(j*T*L/80+u*T))),38,'sand')
-  break}
-
+  // A burrowing scarab kicks up mounds in the target lane.
+  each(j=>{
+   const X0=X(j),q=sat((u-.37*j/L)*1.62)
+   const tip=P(X0,936-(954-y+116)*sin(q*PI))
+   B(P(X0-76,918),tip,24,'sand');B(tip,P(X0+76,918),24,'sand')
+   N(tip,45,'digger')
+  });break}
  case 'Knuckle':{
   const h=935-724*sin(PI*u),w=55+L*6
   for(let j=0;j<L;j++){
@@ -334,13 +397,16 @@ export function pose(z,n){
   }
   node(pt(x,h),w,'uppercut');break}
  case 'Zip':{
-  const seam=900*sat(u*1.5)
-  for(let j=0;j<L;j++){
-   const v=900*(j+.5)/L,t=sat((seam-v+75)/130)
-   for(const h of [-1,1]){let start=pt(x+h*(25+(1-t)*190),v+19*h)
-    bar(start,ray(start,h>0?PI:0,69),min(19,230/L),'tooth')}
-  }
-  node(pt(x,seam),38,'slider');break}
+  // Teeth alternate along the line of aim. A slider stitches the gap closed.
+  const seam=1040*sat(u*1.3)-520
+  each(j=>{
+   const along=800*across(j,L,1)/L,q=ease((seam-along+75)/188)
+   for(const side of [-1,1]){
+    const b=R(R(C,a,along+side*13),a+PI/2,side*(64+238*(1-q)))
+    B(b,R(b,a-side*PI/2,68),min(26,230/L),'tooth')
+   }
+  })
+  N(R(C,a,seam),39,'slider');break}
  case 'Cling':
   for(let j=0;j<L;j++){
    const angle=j*T/L+u*S*1.7,anchor=ray(C,angle,294-190*wave)
@@ -375,12 +441,14 @@ export function pose(z,n){
    bar(o,ray(o,dir,518),17,'leg')
    bar(ray(o,dir,488),ray(ray(o,dir,504),dir+PI/2*h,89),36,'boot')
   }break
- case 'Skitter':
-  for(let j=0;j<L;j++){
-   const h=j*T/L+S*.48*u,knee=ray(C,h,258+40*sin(u*11+j))
-   bar(ray(C,h-.18,443),knee,10,'bone')
-   bar(knee,ray(C,h+.22,239-191*wave),17,'claw')
-  }break
+ case 'Skitter':{
+  each(j=>{
+   const h=a+T*j/L,claw=sat((u-j*.33/L)*1.6)
+   const b=R(C,h,438),knee=R(C,h+.24*S,322-131*sin(PI*claw))
+   const tip=R(C,h,266-255*sin(PI*claw))
+   B(b,knee,10,'bone');B(knee,tip,17,'claw');N(knee,19,'pivot','#f34a91')
+   if(claw>.54)B(tip,R(C,h+T/L,135),6,'cord')
+  });break}
  case 'Dusk':{
   const q=mix(-360,1260,u)
   bar(from(q-144,0),from(q+144,900),L*.5,'shadow');break}
@@ -394,13 +462,10 @@ export function pose(z,n){
   bar(pt(x,-55),pt(x,Y),6,'chain',null,false)
   bar(pt(x-w,Y),pt(x+w,Y),62,'weight')
   node(pt(x,Y),46,'mass');break}
- case 'Poles':
-  for(let j=0;j<L;j++){
-   const h=across(j,L,133)
-   chain(range(19,i=>pt(55+790*i/18,y+sin(i*PI/18)*h*wave)),7,'flux',j%2?'#ff5871':'#4cbfff')
-  }
-  for(const h of [-1,1])node(pt(450+h*398,y),47,'pole',h*S>0?'#ff5871':'#4cbfff')
-  break
+ case 'Poles':{
+  const l=R(C,a,343-239*wave),right=R(C,a+PI,343-239*wave)
+  each(j=>chain(range(14,i=>R(P(mix(l.x,right.x,i/13),mix(l.y,right.y,i/13)),a+PI/2,sin(i*PI/13)*across(j,L,118)*(1-wave*.74))),8,'flux',j%2?'#ff5871':'#4cbfff'))
+  N(l,45,'pole','#ff5871');N(right,45,'pole','#4cbfff');break}
  case 'Undertow':{
   const X=930-920*u
   const pts=range(30,i=>{let q=i/29;return from(X+L*q*cos(q*4.86),900-q*713+L*q*sin(q*4.86))})
@@ -410,8 +475,11 @@ export function pose(z,n){
    const v=900*(j+.5)/L,h=(j%2?-1:1)*S,X=450+h*(u*1380-690)
    bar(pt(X-h*232,v),pt(X,v),min(37,272/L),'arrow')
   }break
- case 'Vortex':
-  chain(range(64,i=>ray(C,2.8*S*u+i*T*L/63,16+i*5.65)),13,'spiral');break
+ case 'Vortex':{
+  // Spiral out from the cast location, then collapse at the target.
+  const center=P(mix(o.x,x,r),mix(o.y,y,r))
+  chain(range(55,i=>R(center,6*S*u+i*T*L/54,18+i*7.2*wave)),14,'spiral')
+  N(center,48,'curl');break}
  case 'Tecton':
   for(let j=0;j<L;j++){
    let X=900*(j+.5)/L,w=425/L,h=sin(u*PI*2+j*1.7)*222
@@ -435,12 +503,12 @@ export function pose(z,n){
    let b=ray(o,a,997*r*j/L),h=85*cos(u*17+j)
    bar(ray(b,a-1.25,h),ray(b,a+1.89,h),18,'bit')
   }break}
- case 'Drift':
-  for(let j=0;j<L;j++){
-   let X=(x+across(j,L,163)+1800+64*sin(j+u*5))%900
-   let b=pt(X,((u*1.27+j*.39)%1)*1020-60)
-   node(b,47,'flake')
-  }break
+ case 'Drift':{
+  each(j=>{
+   let X0=X(j),q=sat(1.52*u-.43*j/L),b=P(X0+51*sin(j+q*7),-45+877*q*q)
+   N(b,49,'flake')
+   if(q>.78)for(let sign of [-1,1])B(b,P(b.x+sign*98,b.y-940*(q-.78)),16,'crystal')
+  });break}
  case 'Radish':
   for(let j=0;j<L;j++){
    const X=(x+across(j,L,152)+1800)%900,h=866-663*sat(sin(PI*sat(u*1.48-j*.076)))
@@ -449,11 +517,13 @@ export function pose(z,n){
  case 'Zenith':{
   const orb=pt(x+S*280*(.5-u),y)
   node(orb,L,'eclipse');break}
- case 'Flare':
-  for(let j=0;j<L;j++){
-   const dir=T*j/L+a+u*S*.89
-   bar(ray(o,dir,83),ray(o,dir,100+535*wave),18,'flame')
-  }break
+ case 'Flare':{
+  // An opening fan of gills. Gaps open up again as the tips curl back.
+  each(j=>{
+   const h=a+across(j,L,2.6/max(2,L-1))*wave,tip=R(o,h,86+720*wave)
+   B(R(o,h,63+344*wave),tip,14,'flame',j%2?'#ff5a51':'#ffbf2b')
+   N(tip,21,'spark')
+  });break}
  case 'Slice':{
   const hinge=ray(C,a,-216)
   for(const h of [-1,1]){
@@ -518,22 +588,27 @@ export function pose(z,n){
    const dir=j*T/L+a+u*S*1.8,h=103+sat((u-.48)*2.6)*514
    bar(ray(p,dir-.29,h),ray(p,dir+.29,h),16,'shield')
   }break
- case 'Lucky':
-  for(let j=0;j<L;j++){
-   const X=(x+across(j,L,119)+1800)%900,h=sin(j+u*14)*171*(1-ease((u-.42)*3))
-   node(pt(X,y+h),54,'seven',null,u>.34)
-  }break
- case 'Toot':
-  for(let j=0;j<L;j++){
-   const X=-116+u*(1200+L*92)-j*93
-   const v=X=>pt(X,clampY(y)+126*sin(X*.009+S))
-   bar(v(X-43),v(X+43),34,j?'car':'engine')
-  }break
- case 'Cinder':
-  for(let j=0;j<L;j++){
-   let q=(u+j*.631)%1,b=pt((x+across(j,L,164)+1800)%900,1010*q*q-22)
-   bar(ray(b,-1.32,143),b,19,'comet');node(b,32,'lava')
-  }break
+ case 'Lucky':{
+  each(j=>{
+   const q=ease((u-.23-j*.28/L)*3)
+   const b=P(X(j),y+sin(j+u*18)*196*(1-q))
+   N(b,51,'seven',null,q>.42)
+   if(q>.97)N(P(b.x,b.y-272*sin((u-.5)*PI*2)),23,'coin2')
+  });break}
+ case 'Toot':{
+  const track=x=>P(x,clampY(y)+113*sin(x*.009+S))
+  each(j=>{
+   const run=-116+u*(1200+L*92)-j*93,X0=S>0?run:900-run
+   B(track(X0-43*S),track(X0+43*S),34,j?'car':'engine')
+   if(!j&&u>.33)N(R(track(X0),-PI/2,327*sin(PI*(u-.33)*1.5)),38,'bubble')
+  });break}
+ case 'Cinder':{
+  each(j=>{
+   const q=sat(u*1.53-.48*j/L)
+   const b=P(X(j),877*q*q-22)
+   B(R(b,-1.32,143),b,19,'comet');N(b,32,'lava')
+   if(q>.83)for(let i of [-1,1])N(P(b.x+i*(q-.83)*1100,b.y-290*sin((q-.83)*17)),25,'lava')
+  });break}
  case 'Cubit':
   for(let j=0;j<L;j++){
    const b=pt(x+across(j,L,101),y+152*sin(u*5+j))
@@ -545,9 +620,11 @@ export function pose(z,n){
    let ball=ray(b,PI/2+.67*cos(u*PI*2+j),max(226,y))
    bar(b,ball,8,'chain',null,false);node(ball,59,'mace')
   }break
- case 'Tilt':
-  for(let j=0;j<L;j++)node(ray(C,a+j*2.4,78*sqrt(j)),39,'stud')
-  bar(ray(C,u*1.6*S-.8*S,-370),ray(C,u*1.6*S-.8*S,370),19,'plank');break
+ case 'Tilt':{
+  each(j=>N(R(C,a+j*2.4,78*sqrt(j)),39,'stud'))
+  const angle=S*(1.3*wave-.7)
+  B(R(C,angle,-328),R(C,angle,328),19,'plank')
+  N(R(C,angle,319*cos(PI*u*3)),52,'pinball');break}
  case 'Rollo':{
   const b=from(-L+(900+L*2)*u,y+S*134*sin(u*T))
   node(b,L,'tire');break}
@@ -606,15 +683,19 @@ export function pose(z,n){
   poly(C,a+S*u*2.1,266-155*wave,L,14,'glass')
   break
  case 'Prism':{
-  const tip=ray(o,a,dist2(o,C)*.51)
-  bar(o,tip,10,'light','#fff')
-  for(let j=0;j<L;j++)bar(tip,ray(tip,a+across(j,L,.26)*wave,940),12,'light',rainbow[j])
-  break}
- case 'Bang':
-  for(let j=0;j<L;j++){
-   const X=(x+across(j,L,83)+1800)%900,b=sin(PI*sat((u-.62*j/L)*3))
-   bar(pt(X,915),pt(X,885-799*b),33,'key',j%2?'#af9fff':'#fff',b>.05)
-  }break
+  const tip=R(o,a,dist2(o,C)*.51)
+  B(o,tip,10,'light','#fff')
+  each(j=>{
+   const h=a+across(j,L,.34)*wave
+   const b=R(tip,h,491)
+   B(tip,b,10,'light',rainbow[j]);B(b,R(b,h+S*1.35*wave,263),9,'light',rainbow[j])
+  });break}
+ case 'Bang':{
+  each(j=>{
+   const X0=X(j),q=sat((u-.52*j/L)*2.15),v=sin(PI*q)
+   B(P(X0,915),P(X0,890-622*v),31,'key',j%2?'#af9fff':'#fff',v>.05)
+   N(P(X0+55*sin(q*7),862-842*q),26,'note',null,q>.08)
+  });break}
  case 'Spin':
   node(C,54,'hub');for(let j=0;j<L;j++){
    const h=a+T*j/L+S*5*(1-(1-u)**2)

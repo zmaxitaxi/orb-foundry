@@ -3,7 +3,8 @@ import {setup,step,HZ} from './fight.mjs'
 import fs from 'node:fs'
 const list=Object.keys(roster).filter(n=>roster[n].weapon)
 const rows=[]
-for(let pair of ['Brine Ember','Scope Rift','Pixel Foil','Brine Zenith','Thud Pack','Anchor Skitter','Rivet Dusk','Grove Hiss','Lance Nova','Zenith Scope','Dusk Zenith','Foil Pack','Chime Buzz','Fold Bloom','Mist Ember','Nova Arc','Thud Toot','Rift Prism','Lucky Tilt','Inky Doodle','Pip Butter','Halo Bobber','Skitter Grove','Cinder Drift','Brine Anchor','Tether Mason','Toad Hiss','Knuckle Rivet']){
+const pool=process.argv.includes("--forms")?['Ember Drift', 'Bloom Pack', 'Skitter Toad', 'Hiss Fold', 'Buzz Pip', 'Halo Wisp', 'Thorn Mist', 'Nimbus Poles', 'Lucky Tilt', 'Doze Toot', 'Dune Vortex', 'Flare Nova', 'Crash Stack', 'Bang Zip', 'Prism Cinder', 'Ember Mist', 'Hiss Toad', 'Bloom Fold', 'Pack Halo', 'Skitter Buzz', 'Prism Nova', 'Wisp Cinder', 'Toot Stack', 'Zip Pack', 'Flare Drift', 'Pip Toad', 'Ember Bloom', 'Thorn Pack', 'Drift Cinder', 'Crash Toot']:['Brine Ember','Scope Rift','Pixel Foil','Brine Zenith','Thud Pack','Anchor Skitter','Rivet Dusk','Grove Hiss','Lance Nova','Zenith Scope','Dusk Zenith','Foil Pack','Chime Buzz','Fold Bloom','Mist Ember','Nova Arc','Thud Toot','Rift Prism','Lucky Tilt','Inky Doodle','Pip Butter','Halo Bobber','Skitter Grove','Cinder Drift','Brine Anchor','Tether Mason','Toad Hiss','Knuckle Rivet']
+for(let pair of pool){
  const [a,b]=pair.split(' '),runs=[]
  for(let seed=1;seed<=28;seed++){
   const s=setup(a,b,seed)
@@ -16,4 +17,4 @@ for(let pair of ['Brine Ember','Scope Rift','Pixel Foil','Brine Zenith','Thud Pa
  const top=runs.sort((a,b)=>b.score-a.score)[0];console.log(pair,top.seed,top.sec,top.starts,top.hits,top.margin,top.flips);rows.push(top)
 }
 fs.mkdirSync('review',{recursive:true})
-fs.writeFileSync('review/contenders.json',JSON.stringify(rows,null,2))
+fs.writeFileSync(process.argv.includes('--forms')?'review/forms.json':'review/contenders.json',JSON.stringify(rows,null,2))

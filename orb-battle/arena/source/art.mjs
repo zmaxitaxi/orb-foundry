@@ -1,4 +1,6 @@
-import {relic,mantle,markings} from './regalia.mjs'
+import {pixels,meter,edgeText,smoothLabel} from './hud.mjs'
+import {creature} from './creatures.mjs'
+import {relic} from './regalia.mjs'
 import {stance} from './action.mjs'
 import {roster} from './roster.mjs'
 import {weapons,HZ,dist,extension,CAPTURE} from './fight.mjs'
@@ -6,13 +8,13 @@ const {PI,sin,cos,min,max,abs,exp,hypot,atan2}=Math,TAU=PI*2
 const ink='#171126',white='#fffdf4',sun='#ffdc32',pink='#ff5268',ice='#3cdeff',mint='#76ffba'
 const clamp=v=>max(0,min(1,v))
 import {equipment} from './armory.mjs'
-import {pose} from './setpieces.mjs'
+import {pose,growthUnit} from './setpieces.mjs'
 const sprites={}
 // Use a hand prop for tool users, preserve existing large wings, crowns and armor.
 const handProps=new Set(('Thud Zip Scope Toad Pip Gulp Skip Brine Lux Anchor Toot Lucky Daub Wisp Dart Auger Tile Sprout Stack Plummet Gum Quake Lance Doze Rift Crack Radish Pace Jitter Pixel Amp Surge Bang Solo Inky Arc Crust Loop Poles Drop Crash Bank Mason Cinder Penny Pogo Cubit Ton Stitch Tick Ditto Spot Centurion Grove Patch Flint Bobber Bastion Undertow Taffy Fold Dune Facet').split(' '))
 // Logical pixel surfaces are shared only by a single output canvas.
 // Labels stay on the full-resolution layer so HP is legible at phone size.
-const targets=new WeakMap()
+const targets=new WeakMap(),rims=new WeakMap()
 function surface(out,w,h){
  const el=typeof document==='undefined'?new out.canvas.constructor(w,h):document.createElement('canvas')
  el.width=w;el.height=h
@@ -51,7 +53,7 @@ export async function loadArt(load,names=Object.keys(roster)){
   sprites[name]=frames
  }))
 }
-export function paint(c,s,post=0,portrait=false){
+export function paint(c,s,post=0,portrait=false,{plain=false,light=false}={}){
  const [A,B]=s.balls,n=s.n+post,T=n/HZ
  const matchColor=[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
  const line=(x,y,u,v,col,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
@@ -71,11 +73,8 @@ export function paint(c,s,post=0,portrait=false){
   let g=c.createRadialGradient(x,y,0,x,y,r)
   g.addColorStop(0,col+'ad');g.addColorStop(1,col+'00');dot(x,y,r,g)
  }
- function label(t,x,y,size,col,w=0,width=880){
-  c.textAlign='center';c.textBaseline='middle';c.font='900 '+size+'px Impact,"Arial Black",sans-serif'
-  if(w){c.strokeStyle='#060610';c.lineWidth=w;c.strokeText(t,x,y,width)}
-  c.fillStyle=col;c.fillText(t,x,y,width)
- }
+ const label=(...args)=>(plain?smoothLabel:pixels)(c,...args)
+ const caption=(...args)=>edgeText(c,plain,...args)
  function art(name,j,x,y,r=110){
   let img=sprites[name]?.[j];if(img)c.drawImage(img,x-r,y-r,r*2,r*2)
  }
@@ -340,8 +339,9 @@ export function paint(c,s,post=0,portrait=false){
   })
  }
  function emblem(p,q){
-  if(p.spec.style==='form'){
-   c.save();c.scale(.76,.76);mantle(c,p,T,q,0);art(p.name,0,0,0);markings(c,p,T,q);art(p.name,1,0,0,95);c.restore()
+  if(p.spec.style==='form'&&plain){dot(0,0,51,ink);dot(0,0,46,tone(p));star(0,0,33,white)}
+  else if(p.spec.style==='form'){
+   c.save();c.scale(.76,.76);creature(c,p,T,q);c.restore()
   }else local(-88,0,0,()=>relic(c,p,T,139,q))
  }
  function serpent(head,h){
@@ -359,6 +359,47 @@ export function paint(c,s,post=0,portrait=false){
    line(54,0,72,10*j+7*sin(28*T),pink,5)
   }
   line(39,0,57,0,pink,6);star(-8,0,13,sun)
+ }
+ function ultimateBanner(z){
+  const {p}=z,age=n-z.born,release=n-z.start
+  const ease=clamp(age/10)*clamp((z.end-n)/22)
+  const hue=tone(p)
+  alpha(ease,()=>local(450,-94,0,()=>{
+   c.fillStyle='#070713';c.fillRect(-454,-96,908,175)
+   const dir=p.i?-1:1
+   local(0,0,0,()=>{
+    c.scale(dir,1)
+    path([[-450,-88],[440,-88],[408,60],[-450,60]],hue)
+    path([[-450,-79],[435,-79],[406,51],[-450,51]],'#14132c')
+    for(let j=0;j<12;j++){
+     let x=-450+((age*14+j*253)%650)
+     alpha(.23,()=>line(x,-65+j*10,x+45+(j%4)*18,-65+j*10,hue,4))
+    }
+    local(-326-(1-ease)*130,-9,0,()=>{c.scale(1.19,1.19);emblem(p,Math.max(0,1-age/56))})
+   })
+   label(p.name+' / ULTIMATE',dir*88,-47,36,sun,4,585)
+   label(p.spec.ultimate,dir*87,10,63+15*exp(-abs(release)/11),white,6,610)
+  }))
+ }
+ function ultimateFX(z){
+  const {p,start,born}=z,age=n-born,live=n-start
+  const hue=tone(p),q=clamp(age/44),flash=exp(-abs(live)/12)
+  const power=live<0?q:.35*clamp((z.end-n)/48)
+  alpha((light?.52:.17)+.32*power,()=>{c.fillStyle='#070720';c.fillRect(0,0,900,900)})
+  if(live<0){
+   local(p.x,p.y,0,()=>{
+    for(let i=0;i<18;i++)local(0,0,i*2.4+q*.6,()=>{
+     const d=65+((i*.618+1-q)%1)*241
+     line(d,0,d+18,0,i%3?hue:white,4+4*q)
+    })
+    arc(0,0,185-110*q,hue,6)
+   })
+  }
+  alpha(flash*.21,()=>{c.fillStyle=hue;c.fillRect(0,0,900,900)})
+  for(let j=0;j<42;j++)local(450,450,j*TAU/42,()=>{
+   const d=450/max(abs(cos(j*TAU/42)),abs(sin(j*TAU/42)))
+   alpha(.25+.55*power,()=>path([[d+6,-6],[d-(38+27*sin(j*54+T*17))*(power+flash*2.6),0],[d+6,6]],j%3?hue:white))
+  })
  }
  function spectacle(z){
   const {p,parts,start,end,progress}=z
@@ -422,7 +463,7 @@ export function paint(c,s,post=0,portrait=false){
   let ready=clamp(1-(p.next-n)/28)*(p.next>n&&!passives.has(p.name)?1:0),bounce=sin(T*7+p.i*2),q=clamp((post-28)/56)
   let ease=q*q*(3-2*q),x=p.x+(450-p.x)*ease,y=p.y+(404-p.y)*ease
   let size=p.r/54*(1+.81*ease+.055*bounce+.14*fire-.067*ready)
-  if(!spec.style||spec.style==='form'||spec.style==='blade'){flourish(p,name,ready,fire);signature(p,name,ready)}
+  if(!plain&&(!spec.style||spec.style==='blade')){flourish(p,name,ready,fire);signature(p,name,ready)}
   if(p.i&&matchColor&&!portrait&&!s.done){arc(x,y,p.r+9,white,5);arc(x,y,p.r+14,ice,2)}
   if(!s.done&&(p.shield>n||p.reflect>n)){
    let col=p.shield>n?ice:'#da8bff'
@@ -430,8 +471,13 @@ export function paint(c,s,post=0,portrait=false){
    for(let j=0;j<3;j++)arc(x,y,p.r+30,white,4,T*5+2.09*j,T*5+2.09*j+.67)
   }
   if(ready>.01&&!s.done)alpha(ready*.53,()=>glow(x,y,133,col))
-  if(!s.done&&p.dash>n)for(let j=1;j<5;j++){
+  if(!plain&&!s.done&&p.dash>n)for(let j=1;j<5;j++){
    let o=p.trail.at(-j*2);if(o)alpha(.27/j,()=>{art(name,0,o.x,o.y,109);art(name,1,o.x,o.y,94)})
+  }
+  if(plain){
+   const radius=p.r*(1+.81*ease)
+   dot(x,y,radius+3,ink);dot(x,y,radius-2,hurt>.61?white:tone(p))
+   return
   }
   local(x,y,p.stun>n?.2*sin(32*T):p.dash>n&&name==='Rollo'?T*17:.08*bounce+clamp(p.vx/1100)*.08,()=>{
    let squash=1+.18*bank-.15*hurt+.09*fire
@@ -441,17 +487,21 @@ export function paint(c,s,post=0,portrait=false){
      c.beginPath();c.ellipse(0,0,89,24,0,0,TAU);c.strokeStyle='#ff9032';c.lineWidth=9;c.stroke()
     })
    }
-   if(name==='Nectar'){
+   if(!plain&&name==='Nectar'){
     for(let j of [-1,1])local(j*38,0,j*(s.latch?.p===p?-.74:.38*sin(T*16)),()=>{
      c.scale(j,1);path([[0,-6],[56,-42],[49,-10],[58,6],[32,4],[22,30],[0,7]],'#982466',pink,3)
      line(1,1,38,-17,pink,3)
     })
    }
-   if(name==='Thorn')for(let i=0;i<13;i++)local(0,0,i*TAU/13,()=>path([[49,-14],[72+bank*19,0],[49,14]],'#cdff7a',ink))
-   if(name==='Ember')for(let j=0;j<3;j++)local(24*(j-1),-41,.21*sin(j*5+n*.18),()=>path([[-16,0],[8,-27-23*fire-8*sin(T*21+j)],[16,3]],j%2?sun:pink))
-   if(spec.style==='form')mantle(c,p,T,fire,ready)
+
+   if(spec.style==='form'){
+    const current=p.form?{...p,name,spec,c:col}:p
+    const beat=max(fire,passives.has(name)?bank:exp(-abs(n-p.cast-27)/11))
+    creature(c,current,T,beat,ready,hurt,(n+spec.j*31)%347<9)
+    if(hurt>.26)alpha(hurt*.36,()=>dot(0,0,51,white))
+    return
+   }
    art(name,0,0,0)
-   if(spec.style==='form')markings(c,p,T,fire)
    let blink=(n+spec.j*31)%347<10
    local(4+min(6,abs(other.x-p.x)/70),1+clamp((other.y-p.y)/450)*5-fire*3,0,()=>{
     if(hurt>.47){
@@ -534,7 +584,7 @@ export function paint(c,s,post=0,portrait=false){
       c.rotate(-a);art(p.name,0,0,0,44);art(p.name,1,0,0,37)
       if(m.d>6)arc(0,0,25,sun,3);break
      }
-     c.rotate(-a);c.scale(cos(a)<0?-1:1,1);dot(0,0,20,col);path([[-13,-6],[-23,-24],[4,-12]],col,ink,2);path([[-15,-4],[-31,-14],[-28,8]],col,ink,2);art(p.name,1,0,0,37);break
+     c.scale(.35,cos(a)<0?-.35:.35);creature(c,p,T+m.id,.5);break
     case 'paint':
      c.rotate(-a);star(0,0,25,col,7,.7,T*3);dot(-6,-1,5,white);dot(6,-1,5,white);dot(-5,0,2,ink);dot(7,0,2,ink);arc(0,4,7,ink,2,.2,2.9);break
     case 'germ':star(0,0,25,col,8,.58,T*4);dot(0,0,13,ink);c.rotate(-a);dot(-5,0,3,white);dot(5,0,3,white);break
@@ -644,6 +694,8 @@ export function paint(c,s,post=0,portrait=false){
     if(!part.live)c.globalAlpha*=.41
     if(d>0){
      switch(k){
+     case 'ram':
+      local(d*.5,0,PI,()=>{c.scale(.8,.8);creature(c,z.p,T,1)});return
      case 'domino':box(0,-r,d,r*2,white);line(d*.5,-r,d*.5,r,ink,4);for(let j of [.18,.33,.74])dot(d*j,0,8,ink);return
      case 'cheese':bar(28,h);dot(d,0,19,'#c6742e');return
      case 'bamboo':
@@ -843,6 +895,8 @@ export function paint(c,s,post=0,portrait=false){
      c.rotate(.12*sin(T*6));box(-35,-50,70,100,white,h,6)
      path([[0,-30],[22,0],[0,30],[-22,0]],h,ink,2)
      dot(-24,-38,5,h);dot(24,38,5,h);break
+    case 'digger':c.scale(.76,.76);creature(c,z.p,T,age);break
+    case 'pinball':pearl(0,0,r,'#9aaaca');arc(0,0,r-9,white,6,3.4,5.1);break
     case 'seven':box(-48,-57,96,114,ink,sun,6);label('7',0,0,84,pink,5);break
     case 'note':dot(0,0,r,h,.71*r);line(27,0,27,-86,h,10);line(27,-86,53,-71,white,9);break
     case 'mace':star(0,0,r+12,h,10,.67,6*T);pearl(0,0,r*.71,ink);arc(0,0,r*.69,white,5);break
@@ -887,6 +941,12 @@ export function paint(c,s,post=0,portrait=false){
     const L=pts.slice(1).reduce((d,v,i)=>d+dist(v,pts[i]),0)*fraction
     if(style==='flood'||style==='sunrise'){
      const y=first.y
+     if(style==='flood'){
+      alpha(.26,()=>path([...route,[tip.x,920],[0,920]],tint))
+      path(route,null,tint,32,false);path(route,null,white,7,false)
+      for(let j=0;j<13;j++){const v=point(j*fraction/13);arc(v.x,v.y+18,13,ice,5,PI,TAU)}
+      return
+     }
      alpha(.18,()=>{c.fillStyle=tint;c.fillRect(0,y,900,900-y)})
      if(style==='sunrise'){glow(450,y,188,tint);arc(450,y,98,tint,12,PI,TAU)}
      for(let j=0;j<18;j++)arc(j*50+25,y,25,tint,8,PI,TAU)
@@ -1236,33 +1296,25 @@ export function paint(c,s,post=0,portrait=false){
   hero(A);c.restore()
   out.save();out.imageSmoothingEnabled=false;out.drawImage(c.canvas,0,0,216,216);out.restore();return
  }
- c.save();c.lineCap='round';c.lineJoin='round';c.fillStyle='#050509';c.fillRect(0,0,1080,1920);c.translate(90,478)
- const tone=p=>p.i&&matchColor?white:p.c
- for(let p of s.balls){
-  let u=p.i?699:201
-  const side=p.i?1:-1
-  c.save();c.imageSmoothingEnabled=false
-  c.drawImage(badge(c,p.spec),u+side*163-50,-151,100,100)
-  c.restore()
-  label(p.name.toUpperCase(),u-side*46,-101,89,tone(p),0,301)
-  c.fillStyle='#282631';c.fillRect(u-183,-32,366,10);c.fillStyle=tone(p)
-  c.fillRect(u-183+(p.i?366*(1-p.hp/100):0),-32,366*p.hp/100,10)
-  c.fillStyle='#050509'
-  for(let j=1;j<10;j++)c.fillRect(u-185+36.6*j,-33,4,13)
- }
- label('VS',450,-96,57,white)
+ c.save();c.lineCap='round';c.lineJoin='round';c.fillStyle=light?'#e6e6eb':'#06060c';c.fillRect(0,0,1080,1920);c.translate(90,478)
+ const tone=p=>p.i&&matchColor?(parseInt(A.c.slice(1,3),16)>202?ice:'#ff689a'):p.c
+ for(let p of s.balls)caption(p,p.name,-63,70,tone(p),9,412)
+ if(s.finale&&!s.done)ultimateBanner(s.finale)
  c.save();c.beginPath();c.rect(0,0,900,900);c.clip()
  c=stage(out,false)
- c.fillStyle='#101027';c.fillRect(0,0,900,900)
- // Four cut corners and a quiet inset keep hazards dominant.
- c.fillStyle='#161632'
- for(let i=0;i<900;i+=90)for(let j=0;j<900;j+=90)c.fillRect(i+42,j+42,6,6)
+ if(light){
+  out.fillStyle='#ffffff';out.fillRect(0,0,900,900)
+ }else{
+  c.fillStyle='#101027';c.fillRect(0,0,900,900)
+  c.fillStyle='#161632'
+  for(let i=0;i<900;i+=90)for(let j=0;j<900;j+=90)c.fillRect(i+42,j+42,6,6)
+ }
  if(!s.done){
   for(const e of s.effects)if(e.kind==='hit'&&e.v>=8&&n-e.born<17)
    alpha(.25*(1-(n-e.born)/17),()=>glow(e.x,e.y,310,e.c))
  }
  if(!s.done){
-  if(s.finale){alpha(.20,()=>glow(450,450,720,s.finale.p.c));c.save();c.globalAlpha=.57}
+  if(s.finale){ultimateFX(s.finale);c.save();c.globalAlpha=.52}
   for(let p of s.balls)trail(p.trail,p.c,p.r*1.49,p.dash>n?19:10)
   for(let z of s.zones){
    // Reconstruct fading poses on a clone. Echoes never enter the collision list.
@@ -1279,20 +1331,48 @@ export function paint(c,s,post=0,portrait=false){
    for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);pearl(m.x,m.y,15,sun)}
   }
   for(let m of s.shots)missile(m)
-  if(s.finale){c.restore();spectacle(s.finale)}
+  if(s.finale){
+   c.restore();spectacle(s.finale)
+   const z=s.finale,hit=n-z.struck
+   if(hit>=0&&hit<31){
+    const t=s.balls[1-z.p.i],q=hit/31
+    alpha(1-q,()=>{arc(t.x,t.y,75+q*248,white,11-8*q);star(t.x,t.y,219*(1-q),z.p.c,8,.2,.18)})
+   }
+  }
  }
  for(let e of s.effects)if(e.kind!=='number')effect(e)
  if(!s.done)for(const p of s.balls)if(p.hp&&['strike','fire','focus'].includes(p.spec.style))grip(p)
  for(let p of s.balls)hero(p)
- out.imageSmoothingEnabled=false;out.drawImage(c.canvas,0,0,900,900)
+ out.imageSmoothingEnabled=false
+ if(light&&!s.finale){
+  // One logical pixel of ink under the transparent sprite layer keeps ice,
+  // paper and white-hot projectile cores legible on a pure white surface.
+  let rim=rims.get(out)
+  if(!rim){rim=surface(out,300,300);rims.set(out,rim)}
+  rim.clearRect(0,0,300,300)
+  rim.drawImage(c.canvas,0,0)
+  rim.globalCompositeOperation='source-in'
+  rim.fillStyle='#201d4cb0';rim.fillRect(0,0,300,300)
+  rim.globalCompositeOperation='source-over'
+  for(const [x,y] of [[-3,0],[3,0],[0,-3],[0,3]])out.drawImage(rim.canvas,x,y,900,900)
+ }
+ out.drawImage(c.canvas,0,0,900,900)
  c=out
+ // Draw HP at output resolution, above the nearest-neighbor sprite layer.
+ if(plain){
+  const q=clamp((post-28)/56),ease=q*q*(3-2*q)
+  for(const p of s.balls)if(p.hp>0){
+   const r=p.r*(1+.81*ease)
+   label(p.hp,p.x+(450-p.x)*ease,p.y+(404-p.y)*ease,r*1.08,'#ffffff',r*.119,1.61*r)
+  }
+ }
  if(!s.done){
   if(s.latch){let {p,t,start}=s.latch,angle=atan2(t.y-p.y,t.x-p.x)
    local(p.x,p.y,angle,()=>{let f=((n-start)%22)/22;for(let j of [-1,1])path([[42,j*14],[58,j*34],[77-14*f,j*9]],white,ink,3)})
   }
   for(let e of s.effects)if(e.kind==='number')effect(e)
   for(let p of s.balls){
-   if(!p.hp)continue
+   if(plain||!p.hp)continue
    let other=s.balls[1-p.i],dy=p.y+p.r+65>900?-1:1
    if(abs(p.x-other.x)<129&&(other.y-p.y)*dy>0&&dist(p,other)<225&&p.y>p.r+66&&p.y<834-p.r)dy*=-1
    const dir=p.name==='Foil'?p.angle:p.spec.style&&p.spec.style!=='form'?stance(p,other,n).angle:0
@@ -1306,28 +1386,14 @@ export function paint(c,s,post=0,portrait=false){
   label(p?p.name.toUpperCase()+' WINS':'DRAW',450,p?628:450,104,p?tone(p):white,9,790)
   if(p)label(p.hp+' HP',450,723,62,white)
  })
- c.restore();c.lineWidth=5;c.strokeStyle='#827fad';c.strokeRect(0,0,900,900)
- for(const p of s.balls)for(const j of [0,1]){
-  const x=p.i?900:0,y=j*900
-  c.fillStyle=tone(p);c.fillRect(x-5,y-5,p.i?-45:55,10);c.fillRect(x-5,y-5,10,j?-35:45)
- }
+ c.restore();c.lineWidth=s.finale&&!s.done?10:5;c.strokeStyle=s.finale&&!s.done?tone(s.finale.p):light?'#090718':'#55576c';c.strokeRect(0,0,900,900)
  for(let p of s.balls){
-  let x=p.i?683:217
+  const x=p.i?680:220
   const casting=s.finale?.p===p&&!s.done
-  if(p.spec.weapon&&!s.done){
-   const light=casting?white:tone(p)
-   for(let j=0;j<3;j++){
-    let left=x-188+j*129
-    c.fillStyle='#29293c';c.fillRect(left,1081,118,18)
-    c.fillStyle=casting?sun:p.ultimateUsed?'#565368':j<p.rank?sun:light
-    c.fillRect(left,1081,118*clamp((p.power-20*j)/20),18)
-   }
-   if(casting||p.primed&&!p.ultimateUsed)label(p.spec.ultimate.toUpperCase(),x,1150,49,sun,5,425)
-   else if(n-p.rankedAt<106)label('UPGRADE '+p.rank,x,1150,41,sun)
-  }
-  label(casting?p.spec.weapon.toUpperCase():p.pull>CAPTURE?'EATING SHOTS':p.spec.rule.toUpperCase(),x,961,46,tone(p),0,420)
+  if(p.spec.weapon)meter(c,plain,p,n,casting?s.finale:null,tone(p))
+  else caption(p,p.spec.rule,955,43,tone(p))
   let active=!passives.has(p.name)
-  let txt=p.stat||({Nectar:p.stolen+' STOLEN',Spool:s.zones.filter(z=>z.p===p).length+' WIRES',Thorn:s.zones.filter(z=>z.p===p).length+' SPIKES',Rivet:s.zones.filter(z=>z.p===p).length+' GUNS',Halo:p.orbit.length+(p.orbit.length===1?' MOON':' MOONS'),Maw:(6+p.charge*2)+' DMG',Foil:p.reach+' REACH',Pack:s.shots.filter(m=>m.p===p).length+(s.shots.filter(m=>m.p===p).length===1?' CLONE':' CLONES'),Puff:p.r+' PX',Drift:p.r+' PX',Knuckle:(6+p.charge*2)+' DMG',Dart:Math.round(p.v)+' PX/S',Coil:weapons(p,n).length+' SCALES'}[p.name])||(active?p.hits+(p.hits===1?' HIT':' HITS'):p.banks+(p.banks===1?' BANK':' BANKS'))
+  let txt=p.stat||({Nectar:p.stolen+' STOLEN',Spool:s.zones.filter(z=>z.p===p).length+' WIRES',Thorn:s.zones.filter(z=>z.p===p).length+' SPIKES',Rivet:s.zones.filter(z=>z.p===p).length+' GUNS',Halo:p.orbit.length+(p.orbit.length===1?' MOON':' MOONS'),Maw:(6+p.charge*2)+' DMG',Foil:p.reach+' REACH',Pack:s.shots.filter(m=>m.p===p).length+(s.shots.filter(m=>m.p===p).length===1?' SHARK':' SHARKS'),Puff:p.r+' PX',Drift:'0 FLAKES',Knuckle:(6+p.charge*2)+' DMG',Dart:Math.round(p.v)+' PX/S',Coil:weapons(p,n).length+' SCALES'}[p.name])||(active?p.hits+(p.hits===1?' HIT':' HITS'):p.banks+(p.banks===1?' BANK':' BANKS'))
   const k=p.casts
   // Use the exact gameplay quantities, including the interval before the first cast.
   if(!p.form){
@@ -1341,18 +1407,21 @@ export function paint(c,s,post=0,portrait=false){
   }
   if(p.caption?.until>n&&!s.done&&!casting&&!(p.primed&&!p.ultimateUsed)&&!(n-p.rankedAt<106)){
    const f=clamp((p.caption.until-n)/92)
-   alpha(min(1,f*5),()=>label(p.caption.title,x,1141-10*(1-f),43+17*f**8,tone(p),5,395))
+   alpha(min(1,f*5),()=>caption(p,p.caption.title,1108,36+12*f**8,tone(p),6,395))
   }
-  if(casting)txt='ULTIMATE'
+
   if(p.stat&&s.zones.some(z=>z.p===p&&z.design)&&!s.done){
    txt=String(txt).replace(/^1 (.*)S$/, '1 $1')
   }
-  label(String(txt).toUpperCase(),x,1032,57,white,0,394)
+  if(!s.done&&p.spec.weapon&&n-p.rankedAt<92&&!p.primed)
+   caption(p,'UPGRADE '+p.rank,1108,37,sun,6)
+  if(p.spec.style==='form'&&!p.stat&&!['Mist','Ember','Pack','Halo','Thorn'].includes(p.name))txt='0 '+(growthUnit(p.name)||'PX')
+  caption(p,String(txt).toUpperCase(),1038,46,tone(p),7,425)
   if(active&&!p.spec.weapon&&!s.done){
    line(x-154,1090,x+154,1090,'#2b2934',8)
    line(x-154,1090,x-154+308*clamp(1-(p.next-n)/max(1,p.next-max(0,p.cast))),1090,tone(p),8)
   }
  }
- if(s.n>=4200&&!s.done)label('OVERTIME',450,1220,38,sun)
+ if(s.n>=4200&&!s.done)label('OVERTIME',450,1160,38,sun,6)
  c.restore()
 }

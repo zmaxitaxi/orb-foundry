@@ -135,10 +135,17 @@ function bank(s,p){
   for(let j=0;j<count;j++)spawn(s,p,p,type,d,600,angle+2.28*((j+.5)/count-.5),1.9,bounces,13,tag)
  }
  switch(p.name){
- case 'Halo':if(p.orbit.length<7&&n-(p.lastMoon||-100)>65){moon(p,angle);p.lastMoon=n;let m=p.orbit.at(-1);m.u*=.46;m.v*=.46;emit(s,p,'moon',p,p.orbit.length)}break
+ case 'Halo':
+  if(b%4===0&&p.orbit.length>=3){
+   const orbit=p.orbit.slice().sort((u,v)=>aim(p,u)-aim(p,v))
+   stroke(s,p,[...orbit,orbit[0]],'circuit',5,.14,.37,7,'stun',{linked:true,speed:7})
+  }
+  if(p.orbit.length<7&&n-(p.lastMoon||-100)>65){moon(p,angle);p.lastMoon=n;let m=p.orbit.at(-1);m.u*=.46;m.v*=.46;emit(s,p,'moon',p,p.orbit.length)}break
  case 'Pack':if(!(b%2)&&s.shots.filter(m=>m.p===p).length<7){spawn(s,p,p,'mini',4,min(735,460+13*b),aim(p,t)+.48*sin(b),13,9,27);emit(s,p,'cast')}break
  case 'Thorn':
   if(!s.zones.some(z=>z.p===p&&dist(z,wall)<66)){
+   if(p.briar&&dist(wall,p.briar)<500)stroke(s,p,[p.briar,inside(at(wall,angle,100)),wall],'vine',4,.21,1.7,8,'web')
+   p.briar=xy(wall)
    zone(s,p,wall,'spike',min(135,56+9*b)+p.rank*18,11,.17,45,'',{a:angle,period:88});emit(s,p,'cast')
   }break
  case 'Spool':if(p.pin&&dist(wall,p.pin)>109){zone(s,p,wall,'wire',8,5,.12,min(10,5+b*.35),'',{to:p.pin,period:100});emit(s,p,'cast')};p.pin=wall;break
@@ -332,7 +339,7 @@ function cast(s,p,t,name=p.name){
   dash(1100+(100-p.hp)*2,5+round((100-p.hp)/12))
  };break
  case 'Stitch':shot('needle',8,1285,lead,min(7,3+Math.floor(k/3)),'',14,2.89);break
- case 'Mist':salvo(9,.093,j=>{let o={x:clamp(pred.x+(j-4)*min(104,30+10*k)*(k%2?1:-1),20,880),y:14};shot('drop',4,789,PI/2,0,'',j%3?15:25,1.5,{gravity:500},o)});break
+ case 'Mist':salvo(9,.093,j=>{let o={x:clamp(pred.x+(j-4)*min(104,30+10*k)*(k%2?1:-1),20,880),y:14};shot('drop',4,789,PI/2+.15*sin(j*.8),0,'',j%3?15:25,1.5,{gravity:500},o)});break
  case 'Patch':shot('code',10,947,lead,min(8,2+Math.floor(k/2)),'jam',27,2.1,{turn:min(4,1+.45*k)});break
  case 'Doorway':{
   const entrance=xy(p)
@@ -345,7 +352,9 @@ function cast(s,p,t,name=p.name){
  case 'Parallax':
   if(p.glass)stroke(s,p,[p.glass,xy(p)],'mirror',4,.18,min(3.8,.55+.34*k),11)
   p.glass=xy(p);p.reflect=n+grow(89,9,181,'TICKS');shot('ink',9,844,lead,1,'',26);break
- case 'Ember':fan('fire',5,3,1.31,0,'burn',729,25);break
+ case 'Ember':
+  salvo(5,.065,j=>shot('fire',3,719+j*39,lead+(j-2)*.23*(k%2?1:-1),0,'burn',20+j*2,1.6,{},at(p,lead,57)))
+  break
  default:throw Error(name)
  }
 }
@@ -561,8 +570,14 @@ function projectile(s,m){
  if(m.dead||s.n<m.frozen)return
  let p=m.p,t=s.balls[1-p.i],age=s.n-m.born,home=m.back&&age>m.back
  if(m.type==='mini'&&p.name==='Pack'){
+  // Circle to alternate flanks before each short feeding rush.
   let dir=aim(m,t),v=hypot(m.vx,m.vy)||1
-  const cruise=min(740,496+12*p.banks)+44*p.rank
+  if(!m.bites&&age>37&&dist(m,t)<217){
+   if(!m.rush){m.rush=s.n+32;emit(s,p,'rattle',m,1)}
+   if(s.n<m.rush){m.vx=835*cos(dir);m.vy=835*sin(dir);v=835}
+  }else dir+=(m.id%2?1:-1)*.58
+
+  const cruise=s.n<m.rush?835:min(740,496+12*p.banks)+44*p.rank
   m.vx=m.vx*cruise/v+cos(dir)*(3+p.rank);m.vy=m.vy*cruise/v+sin(dir)*(3+p.rank)
  }
  if(home||m.turn){
@@ -899,7 +914,7 @@ function topology(s,p,t,name,pred,a,k,grow){
   for(let i=0;i<min(4,level);i++){const lane=(x+150*i)%900;line(atEdge(lane),far(lane),'march',3,.56+.11*i,.28,23)}
   break}
  case 'Mist':
-  line({x:0,y:900},{x:900,y:900},'flood',3,.87,.82,25,'ice',{rise:min(470,66*k)})
+  stroke(s,p,samplePath({x:0,y:900},0,900,()=>0),'flood',4,.87,1.1,26,'ice',{rise:min(470,66*k),speed:8})
   break
  case 'Ember':
   for(let j=0;j<1+level;j++)sweep({x:pred.x+114*(j-level/2),y:900},-PI/2,min(670,93+level*77),q=>sin(q*14)*16,'wick',3,.49+j*.19,.58,13,'burn')
@@ -1053,10 +1068,14 @@ function field(s,z){
    const r=269*(z.end-n)/(z.end-z.start)
    z.points.forEach((o,j)=>Object.assign(o,at(z.cinch,tau*j/24,r)))
   }
-  if(z.rise&&n>=z.start)for(const q of z.points)q.y-=z.rise/(z.end-z.start)
+  if(z.rise&&n>=z.start)for(const q of z.points){
+   const f=(n-z.start)/(z.end-z.start)
+   q.y=900-f*z.rise+sin(f*10+q.x*.012)*74*sin(PI*f)
+  }
   drawing(s,z,t);return
  }
  sceneryStep(s,z,t)
+ if(z.type==='triangle'&&n>=z.start)z.a+=.012
  if(z.type==='block'&&n>=z.start){
   z.y=900*((n-z.start)/(z.end-z.start))**2
   if(z.end===n){emit(s,p,'slam',z,z.level);zone(s,p,z,'wave',420,4,0,.41,'',{once:true})}

@@ -29,6 +29,11 @@ for line in elite:
  name,weapon,ultimate,style=line.split('|')
  assert 'weapon' not in rules[name]
  rules[name].update(style=style,weapon=weapon,ultimate=ultimate)
+creatures=Path('configs/creatures.txt').read_text().splitlines()
+assert {line.split('|')[0] for line in creatures}=={n for n,v in rules.items() if v.get('style')=='form'}
+for line in creatures:
+ name,title,detail=line.split('|')
+ rules[name].update(rule=title,detail=detail)
 marks=set()
 for line in Path('configs/pixels.txt').read_text().splitlines():
  name,mask,motion,note=line.split(' ',3)

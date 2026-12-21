@@ -12,7 +12,8 @@ if(!Object.hasOwn(roster,a)||!Object.hasOwn(roster,b)||!Number.isInteger(seed)||
  throw Error('Usage: node source/export.mjs Nimbus Ember 5')
 await loadArt(svg=>loadImage(Buffer.from(svg)))
 fs.mkdirSync('renders',{recursive:true})
-const ref=setup(a,b,seed),s=setup(a,b,seed),t=performance.now(),name=(process.argv.includes('--arsenal')?'renders/arsenal-':process.argv.includes('--pixel')?'renders/pixel-':'renders/')+(a+'-'+b+'-'+seed).toLowerCase()
+const view={plain:process.argv.includes('--plain'),light:process.argv.includes('--light')}
+const ref=setup(a,b,seed),s=setup(a,b,seed),t=performance.now(),name=(process.argv.includes('--arsenal')?'renders/arsenal-':process.argv.includes('--pixel')?'renders/pixel-':'renders/')+(a+'-'+b+'-'+seed).toLowerCase()+(view.plain?'-plain':'')+(view.light?'-light':'')
  while(!ref.done)step(ref)
  const count=Math.ceil(ref.n/2)+95
  fs.writeFileSync(name+'.pcm',Buffer.from(track(ref.events,count).buffer))
@@ -20,10 +21,10 @@ const ref=setup(a,b,seed),s=setup(a,b,seed),t=performance.now(),name=(process.ar
  const closed=once(ff,'close'),canvas=createCanvas(1080,1920),ctx=canvas.getContext('2d')
  for(let frame=0;frame<count;frame++){
   while(s.n<frame*2&&!s.done)step(s)
-  paint(ctx,s,frame*2-s.n)
+  paint(ctx,s,frame*2-s.n,false,view)
   if(!ff.stdin.write(Buffer.from(canvas.data())))await once(ff.stdin,'drain')
  }
  ff.stdin.end();assert.equal((await closed)[0],0);fs.unlinkSync(name+'.pcm')
  assert.deepEqual(ref.events,s.events)
- let info={a,b,seed,count,ticks:s.n,hp:s.balls.map(z=>z.hp),seconds:(performance.now()-t)/1000,bytes:fs.statSync(name+'.mp4').size,rssKiB:process.resourceUsage().maxRSS}
+ let info={a,b,seed,view,count,ticks:s.n,hp:s.balls.map(z=>z.hp),seconds:(performance.now()-t)/1000,bytes:fs.statSync(name+'.mp4').size,rssKiB:process.resourceUsage().maxRSS}
  console.log(info);fs.writeFileSync(name+'.json',JSON.stringify({...info,events:s.events}))
