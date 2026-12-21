@@ -130,7 +130,7 @@ The matchup panel and portrait studio player match Battle’s preview dimensions
 
 Side walls, ball-to-ball collisions, satellites, projectiles, delayed hits, drill taps, saw cuts, debris and the finish never trigger notes or percussion. A layer disappearing from ability damage is not a landing. With music selected, these events are silent. Effects only mode keeps the original effects. The score wraps at its end. Continue song carries the next note into a new race. See [the audio regression rules](SOUND.md#orb-racer-melody-timing).
 
-Fourteen synthesized arrangements include Runaway, Clocks and Blinding Lights on piano. Pop selections are short instrumental interpretations. Check music rights before publishing.
+Eighteen synthesized arrangements include Runaway, Clocks and Blinding Lights on piano. Synth & bass offers METAMORPHOSIS on a metallic cowbell, The Final Countdown on synth brass, Sweet Dreams on pulse synth and Another One Bites the Dust on bass. Pop selections are short instrumental interpretations. Check music rights before publishing.
 
 The monophonic classical reductions select one pitch per onset from Mutopia editions of [Für Elise](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931), [In the Hall of the Mountain King](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888), [Symphony No. 5, first movement](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=941) and [Canon in D](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1700). The Canon violin part was adapted from Jim Paterson, [mfiles](https://www.mfiles.co.uk), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Timing comes from race contacts.
 

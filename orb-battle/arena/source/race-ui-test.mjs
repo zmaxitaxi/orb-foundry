@@ -1,3 +1,4 @@
+import {songIds} from './raceaudio.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch()
@@ -86,6 +87,12 @@ try{
  await p.selectOption('#shape','short')
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
  assert.equal(await p.locator('#featuredR').count(),0)
+ const options=await p.locator('#songR option').evaluateAll(nodes=>nodes.map(o=>o.value))
+ assert.deepEqual(options.sort(),['fx',...songIds].sort())
+ for(const song of ['metamorphosis','countdown','dreams','dust']){
+  await p.selectOption('#songR',song)
+  assert.equal((await state()).song,song)
+ }
  await p.selectOption('#songR','runaway')
  assert.equal((await state()).song,'runaway')
  await p.selectOption('#songR','army')

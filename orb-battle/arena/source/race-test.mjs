@@ -74,7 +74,7 @@ for(const song of songIds){
  for(const e of [notes[0],notes[8],notes.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
 }
 for(const name of names)for(const v of [1,1e12])finish({...custom,names:[name,name],layers:Array(32).fill(v)})
-console.log('Custom layers, all fourteen arrangements and sound-independent results passed.')
+console.log(`Custom layers, all ${songIds.length} arrangements and sound-independent results passed.`)
 
 // A glancing impact must spend the remaining fraction of its step moving away.
 for(const name of names){

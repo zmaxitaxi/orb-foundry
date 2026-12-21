@@ -120,7 +120,21 @@ const runaway=[88,88,88,76,87,87,87,75,85,85,85,73,81,81,80,76]
 const clocks=[75,70,67,75,70,67,75,70,73,70,65,73,70,65,73,70,73,70,65,73,70,65,73,70,72,68,65,72,68,65,72,68]
 
 const lights=[65,65,63,65,67,60,63,65,68,67,65,63,60,58,60,63]
+// Single-voice race arrangements. Sections advance only by landing count.
+const morph=[63,63,70,63,67,67,67,70,62,62,62,65,60,60,63,60]
+const morphTurn=[63,63,70,63,67,67,70,74,72,70,67,65,63,62,60,58]
+const morphDrop=[51,58,51,63,55,62,55,67,50,57,50,62,48,55,60,62]
+const fanfare=[73,71,73,66,74,73,74,73,71,74,73,74,66,71,69,71,69,68,71,69]
+const ascent=[68,69,71,69,71,73,71,69,68,66,74,73,73,74,73,71,73]
+const dreams=[48,55,60,55,48,55,60,55,44,51,56,51,43,50,55,50]
+const glass=[67,67,67,65,63,67,65,63,60,63,65,67,65,63,62,60]
+const dust=[40,40,40,40,40,43,40,45,40,40,40,40,40,43,40,45]
+const stride=[45,45,48,45,43,40,43,45,47,47,50,47,45,43,42,40]
 const scores={
+ metamorphosis:part('cowbell',morph,morphTurn,morph,morphDrop,morph.map(k=>k+12),morphTurn,morphDrop,morph,67,65,63,62,60),
+ countdown:part('sawlead',fanfare,ascent,fanfare,ascent.map(k=>k-12),fanfare,ascent,71,69,68,66),
+ dreams:part('pulse',dreams,dreams.map(k=>k+12),glass,dreams,glass.map(k=>k-12),glass,dreams,48),
+ dust:part('bass',dust,stride,dust,[43,45,47,48,47,45,43,40],stride,dust,43,42,40),
  runaway:part('piano',runaway,runaway,[76,71,68,71,75,71,66,71,73,68,64,68,69,64,68,71],runaway,runaway.map(k=>k-12),runaway),
  clocks:part('piano',clocks,clocks.map(k=>k-12),clocks,[67,70,75,79,77,73,70,65,68,72,77,72,68,65,63,60],clocks),
 
@@ -179,6 +193,13 @@ function voice(type,key,duration){
   body+=.21*(noise-body)
   let v=0
   switch(type){
+  case 'cowbell':{
+   const strike=Math.exp(-t*32)
+   v=.21*Math.tanh(1.55*s(x+.65*strike*s(3.04*x))+.82*s(1.483*x)*Math.exp(-t*13)+.32*s(2*x)+.14*strike*hiss)*Math.exp(-t*5)
+   break
+  }
+  case 'sawlead':v=.105*(s(x)+s(1.006*x)+.68*s(2*x)+.42*s(3*x)+.24*s(4*x)+.13*s(5*x));break
+  case 'pulse':v=.2*Math.tanh(1.7*s(x)+Math.exp(-t*14)*(.78*s(3*x)+.45*s(5*x)))*Math.exp(-t*3);break
   case 'chip':v=.15*(s(x)+.34*s(3*x)+.2*s(5*x)+.10*s(7*x));break
   case 'bass':v=.21*Math.tanh(1.8*s(x)+.7*s(x*2.004)+.25*s(3*x))+.09*noise*Math.exp(-t*140);break
   case 'guitar':v=.205*Math.tanh(2.4*s(x)+1.8*s(x*3.001)+.95*s(x*2.002)+.33*s(4*x))+.09*body*Math.exp(-t*40);break

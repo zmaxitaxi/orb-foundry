@@ -4779,3 +4779,7 @@ Removed queued beat playback. The layer-only rule below supersedes earlier conta
 **One layer bounce = one beat.** The orb itself must land on a horizontal layer. The shared melody advances on that exact simulation tick, including on a layer-breaking landing or a charge-only landing. Both lanes and all Pack members use the same note cursor. Landings on exactly the same tick sound in unison and consume a single note. Separate ticks always get separate beats, even one tick apart.
 
 Keep note advancement inside `floorContact` in `source/race.mjs`. Do not schedule a tempo clock, queue beats for later, add a debounce window or infer a landing from a generic damage, charge or break event. Preview and MP4 export use the same simulation timestamps. Run `node source/race-test.mjs` after any change to the score, collision logic or audio. It checks every registered song against physical landing frames for all 24 racers, including charge bounces, near-simultaneous and simultaneous landings, and score wraparound.
+
+## Orb Racer Shorts spacing and synth arrangements
+
+Shorts now have a 104 px center gap at 1080 px and more vertical space between layers. Preview and export retain the same simulation. Long form is unchanged. Added four Synth & bass selections with one shared note per layer bounce. The full 18-track sweep passed across all 24 racers. Verified 224 notes in four decoded Classic MP4s against the layer events for Fibonacci and Golden Ratio, seed 44.
