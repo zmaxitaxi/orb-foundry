@@ -103,6 +103,11 @@ export function sound(e){
   layer(54,.41,.27,3.9,.03,.07);note(spec.score.at(-1),.8,.74);layer(92,.38,.32,3,.42,.28);air(.21,.39);break
  case 'resolve':
   layer(57,.41,.45,2.6,.64,.29);layer(f,.31,.15,bend,noise,metal,.035);break
+ case 'hoof':
+  layer(105,.109,.21,1.8,.66,.16);layer(191,.068,.13,.7,.56,.1,.056)
+  layer(1046*2**(e.value/12),.26,.064,0,.01,.12,.025);break
+ case 'solar':texture('fire',.35,.52);layer(378,.36,.2,1.3,.16,.1);break
+ case 'lunar':layer(659,.44,.13,.02,.01,.09);layer(987,.38,.071,.001,.01,.03,.04);break
  case 'beat':{
   const j=e.value,t=e.instrument
   const key=261.63*2**([0,2,4,7,9,12,14,16,19,21,24,26,28][j%13]/12)

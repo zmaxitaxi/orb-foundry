@@ -32,10 +32,23 @@ export function relic(c,p,time,len,kick=0,flying=false){
   P(K,-4,2,-7,11,2,9,7,4,3,1);P(G,-3,2,-5,9,1,7,5,3)
   b(-3,5,4,1,W);b(0,3,4,1,U);c.restore()}
  switch(id){
- case 'Foil':case 'Lance':case 'Zenith':{
-  const flame=id==='Zenith',flag=id==='Lance',color=flame?G:flag?'#788aff':A
+ case 'Lance':{
   shaft(14)
-  if(flag)P(F,10,-5,2,-12,-5,-10,-3,-8,-6,-6,3,-8,10,-3)
+  // Deep flared vamplate, gilded race stripes and an iron tip.
+  P(K,7,-10,13,-12,41,0,13,12,7,10,10,0)
+  P('#30469a',10,-9,14,-10,39,0,14,10,10,9,13,0)
+  P(I,13,-9,39,0,13,0)
+  for(let i=0;i<4;i++){
+   const x=14+i*5,w=(40-x)*.34
+   P(G,x,-w,x+2,-w+1,x+5,w-2,x+3,w-1)
+   P(W,x,-w,x+1,-w,x+3,0,x+1,0)
+  }
+  P(K,32,-4,42,0,32,4);P(W,33,-2,41,0,33,1)
+  for(let j of sides)P(G,7,14*j,14,11*j,13,0,11,0)
+  J(11,0,3,F);break}
+ case 'Foil':case 'Zenith':{
+  const flame=id==='Zenith',color=flame?G:A
+  shaft(14)
   P(K,8,-5,16,-8,32,-4,41,0,32,4,16,8,8,5)
   P(color,10,-4,16,-7,33,-3,40,0,31,3,17,6,10,4)
   P(W,10,-3,16,-6,33,-3,40,0,29,-1,15,0)
@@ -43,7 +56,7 @@ export function relic(c,p,time,len,kick=0,flying=false){
   if(flame)for(let j of sides){P(G,12,2*j,23,4*j,34,10*j,20,8*j,15,11*j);P(W,16,5*j,24,6*j,29,8*j)}
   for(let j of sides)wing(j)
   for(let i=0;i<3;i++)J(19+i*5,0,1.5,i<p.rank?pulse:W)
-  J(11,0,4,flame?F:flag?G:F);break}
+  J(11,0,4,F);break}
  case 'Dusk':case 'Rift':{
   const moon=id==='Dusk',edge=moon?I:'#ff98ff',shade=moon?'#5380fc':'#ad40e9'
   shaft(35)
@@ -55,14 +68,19 @@ export function relic(c,p,time,len,kick=0,flying=false){
   else for(let i=0;i<3;i++)P(F,31-i,4+i*4,19-i*3,7+i*6,28-i*2,10+i*4)
   J(29,0,5,moon?A:F);J(14,0,2,edge);break}
  case 'Brine':
-  shaft(29)
-  for(let j of sides){
-   P(K,16,0,13,12*j,32,12*j,33,15*j,40,8*j,31,5*j,31,7*j,21,7*j,23,0)
-   P(A,17,0,15,11*j,34,11*j,34,13*j,39,8*j,32,6*j,32,8*j,19,8*j,21,0)
-   b(17,9*j,18,1,W)
+  b(0,-2,31,4,K);b(1,-1,30,2,G)
+  for(const j of sides){
+   P(K,14,0,20,j*11,34,j*11,33,j*14,40,j*9,31,j*6,32,j*8,22,j*8,19,0)
+   P(G,15,0,21,j*10,35,j*10,34,j*12,39,j*9,33,j*7,34,j*9,21,j*9,18,0)
+   L(21,j*9,33,j*9,1,W)
   }
-  P(G,20,-3,30,-3,29,-5,40,0,29,5,30,3,20,3);P(W,24,0,31,-3,39,0)
-  J(18,0,4,M);break
+  P(G,14,-2,31,-2,29,-5,41,0,29,5,31,2,14,2);P(W,18,0,33,-2,39,0);J(17,0,3,G);break
+ case 'Mason':
+  shaft(28)
+  P(K,20,-15,35,-15,35,-7,32,-5,32,4,39,14,31,12,26,7,21,7,21,-5,18,-7,18,-15)
+  b(19,-14,15,7,B);b(19,-14,15,2,W);b(22,-7,9,13,'#7f94ae')
+  P(I,25,0,30,2,37,12,32,10,27,5)
+  J(26,0,3,G);break
  case 'Scope':case 'Rivet':case 'Pixel':{
   const rifle=id==='Scope',rail=id==='Rivet',color=rail?A:rifle?M:F
   b(0,-5,21,11,K);P(K,5,2,3,11,9,11,14,3);b(5,5,4,4,U)
@@ -91,8 +109,10 @@ export function relic(c,p,time,len,kick=0,flying=false){
   for(let j of sides){P(K,40,0,34,j*12,15,j*17,21,j*7,24,j*10,30,j*6,31,0);P(I,38,0,33,j*11,17,j*16,21,j*9,24,j*12,32,j*7,33,0);P(B,38,0,33,j*10,23,j*13,32,j*7)}
   J(33,0,4,G);break
  case 'Tether':
-  for(let i=1;i<26;i+=4){b(i,-2,6,4,B);b(i+1,-1,4,2,K);b(i,-2,4,1,W)}
-  X(30,0,time*3,()=>{for(let i=0;i<8;i++)X(0,0,i*PI/4,()=>P(I,6,-3,13,0,6,3));J(0,0,11,D);J(0,0,6,B);J(0,0,3,G)});break
+  shaft(29)
+  for(let i=0;i<4;i++){b(6+i*4,-3,2,6,'#2859e6');b(6+i*4,-2,2,1,I)}
+  X(30,0,time*2,()=>{for(let i=0;i<8;i++)X(0,0,i*PI/4,()=>{P(K,5,-4,14,0,5,4);P(I,6,-3,13,0,6,2)})
+   J(0,0,10,'#1845bb');J(0,0,6,'#168afa');J(0,0,3,I)});break
  case 'Slice':
   for(let j of sides)X(14,0,j*(.45-.42*kick),()=>{J(-8,0,7,F);J(-8,0,4,K);P(K,-2,-3,27,0,2,4);P(W,-1,-2,26,0,2,2);b(0,1,11,1,A)})
   J(14,0,3,G);break
@@ -101,7 +121,7 @@ export function relic(c,p,time,len,kick=0,flying=false){
   X(21,0,id==='Inky'?.54:0,()=>{c.scale(.32,.31);equipment(c,p,time,kick)})
   if(id==='Knuckle'){b(6,-7,4,15,G);for(let i=0;i<4;i++)b(30,-8+i*4,4,2,W)}
   if(id==='Doodle'||id==='Butter'){b(7,-2,16,1,W);b(9,0,2,3,F);b(12,0,1,3,D)}
-  if(id==='Mason')P(I,20,-7,36,0,23,-2)
+
   if(id==='Dealer')for(let i=-1;i<2;i++)J(28,i*8,2,i?F:K)
   if(['Bobber','Crypt','Chime','Arc','Inky'].includes(id))J(11,5,3,pulse)
  }
@@ -113,7 +133,7 @@ export function relic(c,p,time,len,kick=0,flying=false){
   b(24+tick*2,-2,2,3,I);break
  case 'Lance':
   X(14,-4,.16*sin(time*8),()=>{P(K,0,0,-8,-12,-19,-10,-14,-6,-20,-3,-9,-5);P(F,0,-1,-8,-11,-17,-10,-12,-6,-17,-4,-8,-6);L(-12,-9,-7,-9,1,G);J(-7,-7,1,W)})
-  for(let i=0;i<4;i++)L(17+4*i,4-i,20+4*i,1-i,1.2,G)
+  b(7,-11,2,22,W)
   break
  case 'Zenith':
   X(12,0,time*.85,()=>{for(let i=0;i<8;i++)X(0,0,i*PI/4,()=>P(G,6,-1,14,0,7,2));J(0,0,6,F);J(0,0,3,pulse)});break
@@ -125,7 +145,7 @@ export function relic(c,p,time,len,kick=0,flying=false){
   for(let i=0;i<3;i++){b(31+i,-8+6*i,2,2,W);b(30+i,-7+6*i,4,.8,I)}
   X(9,2,sin(time*5)*.34,()=>{L(0,0,0,10,1,G);J(0,10,2.6,V)});break
  case 'Brine':
-  for(let j of sides){P(K,9,j,12,j*10,17,j*6);P(M,10,j*2,13,j*8,15,j*6);J(24,9*j,1.65,I);b(30,j*9,3,1,G)}
+  for(let j of sides){P(K,9,j,12,j*10,17,j*6);P(G,10,j*2,13,j*8,15,j*6);J(24,9*j,1.65,G);b(30,j*9,3,1,G)}
   b(22+tick*2,-1,3,2,W);break
  case 'Scope':
   b(8,-13,5,4,K);b(9,-12,3,2,G);P(K,11,4,18,4,22,12,14,12);P(B,13,5,17,5,20,11,15,11)
@@ -147,7 +167,7 @@ export function relic(c,p,time,len,kick=0,flying=false){
   for(let j of sides){L(19,j*2,27,j*7,2,U);L(19,j*1,27,j*6,1,G);J(13,j*8,2,A)}
   b(30,-1,6,2,W);break
  case 'Tether':
-  X(30,0,time*3,()=>{for(let i=0;i<4;i++)X(0,0,i*PI/2,()=>{b(7,-2,2,4,G);P(F,10,-1,14,0,10,1)})});break
+  X(30,0,time*3,()=>{for(let i=0;i<4;i++)X(0,0,i*PI/2,()=>{b(7,-2,2,4,A);P(I,10,-1,14,0,10,1)})});break
  case 'Slice':
   for(let j of sides)X(14,0,j*(.45-.42*kick),()=>{for(let i=0;i<6;i++)b(5+2*i,-1,1,1.5,B);b(-12,-4,5,1,W)})
   b(13,-2,2,4,K);break
@@ -160,7 +180,7 @@ export function relic(c,p,time,len,kick=0,flying=false){
   for(let i=0;i<3;i++){b(24,-6+i*5,10,2,U);b(24,-5+i*5,10,1,W)}
   X(30,-9-2*kick,.19,()=>{b(-4,-3,8,5,K);b(-3,-2,6,3,G);b(-3,-2,4,1,W)});break
  case 'Mason':
-  P(U,15,-7,18,-13,30,-12,35,-5,25,-4);b(19,-12,10,3,F);b(21,-9,2,4,W);L(22,0,35,0,1,B);break
+  b(16,-3,4,6,G);b(19,-11,3,3,pulse);b(31,-11,3,3,pulse);break
  case 'Dealer':
   for(let j of [-1,0,1])X(13,0,j*(.38+kick*.3),()=>{b(1,-6,2,2,j?F:K);b(18,4,2,2,j?F:K)})
   break

@@ -1,15 +1,15 @@
 Foil|blade 1|s980 s1470:63|Parries extend the sword. Every second blade hit fires a crescent.
 Pack|fin 2|b440 b660:68|Every second bounce releases a faster shark. Pups split from the school.
 Halo|moon 3|g740 g1110:45|Each bank widens the orbit and replaces lost moons up to seven.
-Knuckle|wrap 4|d170 d97:94|A wider glove swings out on an extending cuff and launches its target.
+Knuckle|wrap 4|d170 d97:94|Box with twin gloves and punch out on a spring. Each cast widens the hook.
 Thud|weight 1|h244 d66:209|Slam the forge maul. Each swing echoes one extra beat.
 Nectar|heart 2|b225 g494:138|Every 12 HP stolen adds a bat to the next raid, up to six.
 Rivet|gear 4|r343 r419:56 p220:124|Fire a slug and leave a linked turret. Upgrades add follow-up shots.
-Zip|bolt 3|z1460 z960:49|A zipper climbs through the rival’s lane. Each pass adds interlocking teeth.
+Zip|bolt 3|z1460 z960:49|Plant spring jaws that close when a rival enters. Each cast widens the jaws.
 Melty|atom 3|u146 u220:74 d72:452|Pull the opponent into a reactor core that grows 23 pixels each meltdown.
 Scope|sight 1|r760 s1270:193|A rifle round plants crosshairs that snap shut from farther away each shot.
 Dealer|cards 3|f740 f660:43 f830:85|Throw three aces. The middle card deals a growing ring of cards.
-Flare|rays 8|g523 g659:37 g784:73 g1046:110|One more tongue of fire unfurls from the rotating sun each cast.
+Flare|rays 8|g523 g659:37 g784:73 g1046:110|A thin aiming ray becomes a blazing solar beam. Each cast increases the width.
 Maw|sink 5|w137 w83:215|Gravity pulls harder every cast. A missed meal releases a wider shock wave.
 Spool|stitch 2|t392 t587:49|Each new string between wall pins stays dangerous longer.
 Hiss|wick 6|f270 f320:170 f540:340 d64:620|The fuse leads to a blast that spreads farther every time.
@@ -20,10 +20,10 @@ Coil|scale 5|r503 r614:51 r780:98|Every third bounce casts a wider cage with ano
 Achoo|germ 4|z441 b786:44 b588:101|Each sneeze releases more germs. Three exposures trigger a burst.
 Flak|shards 6|s702 r1180:25 f570:43|Armor plates orbit, then fly apart. Grow one more plate each cast.
 Tangle|silk 3|t294 t440:84 t660:131|New strands stretch back to your body and last longer with each bank.
-Pip|leaf 2|b331 r540:56|Each apple grows larger. Catch it to heal or let it burst into seeds.
+Pip|leaf 2|b331 r540:56|Catch one apple per cast to heal 4 HP. Catch up to two Windfall apples for 3 HP each.
 Gulp|sink 2|w264 b587:188|Borrow a move. Each cast cuts the delay before the copy appears.
 Skip|leaf 4|t720 t880:90 t1100:161|One stone makes more skips across the board on every throw.
-Dusk|eclipse 2|h330 g660:120|Sweep away shots with a sickle and send a widening band of night.
+Dusk|eclipse 2|h330 g660:120|Summon a moon above the rival. Its column of light widens with each cast.
 Hitch|loops 3|t247 t294:84 t370:168|A rope cinches around the rival. Each loop gains another knot.
 Buzz|wing 4|v219 v330:116 v440:241|A swarm hunts inside a sticky comb. Every third swarm closes another side.
 Nimbus|bolt 3|e790 e1185:102 e530:214|The lightning triangle grows wider and lasts longer. Wires carry the current.
@@ -33,12 +33,12 @@ Buck|muzzle 7|f239 d93:14 r338:112|Grow a new tine on each antler every time the
 Salvo|muzzle 5|p293 p311:113 p329:226 p349:339 p392:452|Longer volleys mark more lanes for crossfire.
 Grind|gear 2|v117 v123:17|Every other bank releases a larger wheel that travels farther around the rim.
 Snip|scissors 1|s1100 s730:64|Each cut reaches farther and severs anything crossing the seam.
-Brine|fork 3|h220 g440:47 g660:102|A returning trident closes a growing ring of barbs around its catch.
+Brine|fork 3|h220 g440:47 g660:102|Throw a returning gold trident. Barbs close around its catch. The ultimate hurls a colossal trident.
 Lux|sight 2|u587 z1175:183|A sight line locks in before firing. The beam gets wider each time.
 Blink|door 2|w392 b196:149 d103:217|Eyes open in sequence. An extra eye wakes up every cast.
 Cling|claw 4|b233 t147:90|More suckers spiral in each cast. They drain health on contact.
-Anchor|chain 5|s494 r330:64 r220:128|Hurl a chained anchor to pull the rival into a sweeping hook.
-Toot|steam 3|h330 h415:83 h494:166|A train crosses on a winding track. One more car joins every trip.
+Anchor|chain 5|s494 r330:64 r220:128|Throw an anchor and reel yourself to it. Ram the enemy on the way. Drop a ship for the ultimate.
+Toot|steam 3|h330 h415:83 h494:166|Build a rail line each cast. Gain 14% speed per line up to 198%. Grand Junction sends trains along the tracks.
 Floe|flake 6|g1318 g988:65 f440:127|Every third bank releases a larger ice fan. Banked shards leave shelves behind.
 Lucky|reels 3|r880 r988:68 r1175:165 g1568:274|One more reel drops into the row each spin. Watch for the sevens to line up.
 Mitt|wrap 1|f307 d133:117|Alternate gloves with increasing reach. A clean hit shortens the next wind-up.
@@ -59,7 +59,7 @@ Plummet|sink 4|w185 d78:380|A hanging weight falls straight down. Every drop add
 Puff|swelling 8|b293 b174:123|Inflate on each bank. Larger bubbles linger longer and bounce shots back.
 Gum|silk 1|t174 b339:147|Stretch gum from the arena to the moving body. Each cast adds a strand.
 Quake|quake 5|d168 d149:90 d133:180 d112:270 d79:360|Add a tremor to the sequence each cast. The eruptions circle the impact.
-Lance|fork 1|z1320 s740:96|Thrust the spear to shove a rival into a longer joust.
+Lance|fork 1|z1320 s740:96|Lower the lance, rear back and ride through the target. Upgrades increase charge speed.
 Null|eclipse 2|w330 w294:70 d82:644|Each cast spreads the twin portals farther apart. Shots travel between them.
 Doze|clock 12|r651 r523:126 g330:263|Hold enemy bullets still for longer each time. The rival is briefly stunned.
 Rift|door 2|u247 w370:108 e232:214|Reap incoming shots and tear a widening seam across the arena.
@@ -80,7 +80,7 @@ Curl|spiral 3|g554 g896:127|Every spin adds another golden arm spiraling outward
 Bang|feather 6|d265 d314:108 d389:180 d480:227|A wider chord sweeps across the stave with every cast.
 Solo|teeth 1|s1396 g2093:73|Music notes jump between staff lines. Add a beat each phrase.
 Inky|brush 4|b185 b247:83 b330:129|Fling ink from the pen. The stain spreads into extra blots.
-Arc|arc 1|z740 w370:163|Follow a parabola. The shot gains damage with the square of the cast count.
+Arc|arc 1|z740 w370:163|Send twin rainbows along a random axis. Four streams split from center for the ultimate.
 Crust|pie 8|r523 t659:73 t587:159|Each digit sets the angle of a pie slice. The slice reaches farther with each cut.
 Loop|loops 1|z987 z494:240|A traveling spring gains a loop each sweep and rebounds shots.
 Poles|magnet 2|v174 v261:93|Opposite poles draw another field line every cast. Polarity alternates.
@@ -89,15 +89,15 @@ Drop|weight 3|w220 d87:274|Strike the floor to raise spears. Each dive adds anot
 Crash|bolt 4|z587 d103:160|Hit a wall mid-charge to open a lengthening row of faults.
 Bank|sight 3|r587 r784:107 r988:207|Each rebound swells the ball and adds three damage.
 Spin|reels 6|r659 r587:62 r494:157 t988:283|A spinning wheel slows to a stop. One more paddle joins the next spin.
-Mason|brick 3|r212 r267:94 r317:178|Build a rotating arch of bricks around the predicted catch. Each course adds two blocks.
+Mason|brick 3|r212 r267:94 r317:178|Swing the brick hammer and build a rotating arch to block incoming shots.
 Buzzcut|gear 1|v185 s933:116|Launch a larger saw each time. It shreds shots and carves into walls.
 Cinder|meteor 1|z1175 w196:187 d67:442|One extra meteor falls from above with each shower.
 Tecton|quake 6|d233 d208:65 d185:130 d165:195 d147:260 d116:325|A broken shelf rolls across the board. Another plate splits off each time.
 Penny|coin 1|g1109 t740:178|Coins grow larger and take a share of remaining HP. Collect a missed coin to heal.
 Knot|eight 2|u370 u554:126 u370:239|Two beads trace an increasingly wide figure eight. Both can hit at the crossing.
 Pogo|spring 4|t698 t523:86 t392:170 t294:256|Four balls bounce faster with every impact. Add one bounce to each new volley.
-Nova|atom 4|h277 u415:86|Another plasma loop joins the orbit each cast. Each can intercept one shot.
-Zenith|eclipse 12|h165 g495:254 s990:390|Spin a sun glaive to cut shots and cast an expanding eclipse.
+Nova|atom 4|h277 u415:86|Plant four stars per cast. They pulse together and each successful pulse adds damage. Supernova detonates the stars.
+Zenith|eclipse 12|h165 g495:254 s990:390|Slash once to slow the rival, then turn and strike back with a longer, stronger sweep.
 Dawn|rays 2|h392 g587:105|Twin rays herald a horizon that rises higher every time.
 Cubit|grid 3|g659 r494:87 d123:183|A chain of ice cubes undulates across the arena. Add one cube each wave.
 Duo|wing 2|d233 d294:33|Two boots scissor through a wider angle each kick.
@@ -108,12 +108,12 @@ Fury|steam 2|v110 h165:121|The more HP lost, the deeper and longer the walls pre
 Nibble|germ 3|r622 b415:66 b523:144|An egg that survives long enough hatches into more ticks with each brood.
 Stitch|stitch 3|s1568 t784:116|Sew a line on every ricochet. Later stitches stay tight longer.
 Times|wing 2|f533 t799:56|Land both wings to multiply the second impact. The factor increases every three casts.
-Drift|flake 5|f880 g1318:134|A six-pointed ice crystal bursts into more shards each cast.
+Drift|flake 5|f880 g1318:134|A six-pointed ice crystal bursts into shards. The celestial stag gallops across the arena.
 Tick|clock 3|r784 r587:108 r392:217 d87:317|A three-beat countdown ends in a hammer blow. The hammer gets wider each time.
 Ditto|twin 1|u494 u494:184|Copy the last damage taken into a miniature attacker. Each cast adds another point.
 Spot|sight 4|g1397 s2093:76|A searchlight sweeps across the board. The beam opens three degrees wider every pass.
 Centurion|tower 2|d74 r294:91 r370:170|A shield wall marches across the board. Add a soldier each march.
-Doodle|brush 5|b277 f550:58|A pencil closes a growing polygon. Each new corner adds another live edge.
+Doodle|brush 5|b277 f550:58|Close an ink polygon to snare a rival. Draw three seeded illustrations for the ultimate.
 Butter|cake 4|f350 r698:139|Toss another pancake with each flip. Catch the second bounce.
 Grove|leaf 3|t185 r278:126 t370:222|A seed arrow grows an extra bamboo branch toward the arena center.
 Mist|drops 9|b880 b740:94 b622:187 b523:280 b440:372|Rain sweeps wider each pass and the flood rises. Fire makes steam.
@@ -121,7 +121,7 @@ Patch|glitch 4|r587 r740:55 e987:108 u1318:173|Each patch turns harder toward ta
 Flint|helix 2|v123 r247:87 g741:313|A new spark joins each strike. The shower falls back down and burns.
 Doorway|door 2|r185 w554:137|Wider gates stay open longer to send attacks back through the exit.
 Skitter|heart 1|d123 d92:103 f417:149 d64:232|An extra leg reaches in from outside the board with each ambush.
-Vortex|eclipse 2|u392 w587:49 g494:453|Add a quarter turn to a spinning drain that draws fighters and shots inward.
+Vortex|eclipse 2|u392 w587:49 g494:453|Send a growing tornado toward the rival. It sucks fighters and shots into its damaging core.
 Bobber|loops 3|t369 r492:156 t738:315|Each cast adds a hook and leaves floats for longer. Steal a moon with a catch.
 Nacre|moon 6|g1175 g988:68 g784:135 g587:201|Add a pearl to each closing necklace. Losing a pearl breaks the string.
 Bastion|shield 1|s330 h165:86|Each charge holds the shield longer. A mirror remains behind.
@@ -129,15 +129,15 @@ Molt|scale 5|f493 r659:59 g988:168|Each molt leaves another skin along the recen
 Undertow|sink 3|w165 z659:123|A curling wave sweeps from side to side. The curl gets bigger each crossing.
 Vault|spring 2|t247 s987:194 s740:272|Raise one more arch from the floor with each vault.
 Filings|teeth 5|s659 s740:78 s830:156 s988:234 s1175:312|A ring of compass needles closes in. Three more needles join per cast.
-Tether|chain 2|r247 s493:146 z740:357|Swing a chain to drag the rival under a growing row of wrecking balls.
+Tether|chain 2|r247 s493:146 z740:357|Swing a sapphire mace. Hook the rival beneath a growing rack of swinging weights.
 Parallax|door 2|g740 g1109:96|Each reflection leaves a longer lasting mirror between cast points.
 Flush|cards 3|f698 f880:54 f1046:118|Deal more cards each hand. Hits stick and detonate in three beats.
 Taffy|spring 1|t196 t392:127 t294:390|A candy ribbon stretches across the arena. Add one fold every pull.
-Tilt|reels 4|g659 g830:93 g988:186|A tipping plank bats shots away. One new peg joins the board each turn.
-Fold|leaf 1|f740 f987:87 f1318:164|A larger plane launches each time. It becomes a boomerang, then a hunting crane.
+Tilt|reels 4|g659 g830:93 g988:186|Launch more ricocheting pinballs. The jackpot ball lights five bumpers and bursts at 500 for 34 damage.
+Fold|leaf 1|f740 f987:87 f1318:164|Cycle through cutting cranes, shoving frogs and freezing boats. Higher levels launch more folds.
 Dune|sand 6|f261 r392:86 b587:148|More scarabs spiral down into the heart of a sand trap.
 Rush|gear 3|v147 z880:108|Rows of arrows race in opposite directions. Add a lane each pass.
-Ember|flame 5|f293 h147:66|More flames climb higher with every other breath. Rain turns fire into steam.
+Ember|flame 5|f293 h147:66|Shoot a growing volley of fireballs. Each ball aims at the moving rival and burns on impact.
 Facet|glass 5|g988 g1480:103 s1976:265|A shrinking crystal reflects shots. It gains a new face each cast.
 Atlas|wrap 4|d147 d165:149 d110:298 d73:448|Grow a colonnade out of the floor, one pillar at a time.
 Rollo|shell 3|r440 v110:86 d82:191|A giant tire rolls across the target’s lane. It gets taller each pass.

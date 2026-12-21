@@ -3,27 +3,27 @@ Halo|Moon circuit|Every fourth bank links the surviving moons into a short-lived
 Thorn|Briar stitch|Each new wall quill connects to the last nearby one with a slowing vine.
 Nimbus|Storm pen|Three charged horns draw a rotating lightning triangle. Anyone inside takes repeated shocks.
 Mist|Breaker|Rain sweeps across the mark. A rising swell lifts the rival and flings shots upward.
-Ember|Dragon breath|Sweep five fireballs across the rival, then raise a growing row of flames from below.
-Zip|Jaw lock|A slider races down the line of aim, snapping more pairs of teeth shut behind it.
-Flare|Solar gills|A fan of fiery gills opens toward the rival and folds shut on the way back.
+Ember|Fire volley|Shoot a growing volley of fireballs. Each ball aims at the moving rival and burns on impact.
+Zip|Snap trap|Plant spring jaws that close when a rival enters. Each cast widens the jaws.
+Flare|Sun lance|A thin aiming ray becomes a blazing solar beam. Each cast increases the width.
 Hiss|Constrict|A longer snake slithers to the mark, coils around it and squeezes shut.
-Pip|Windfall|Apples drop from staggered branches and bounce sideways. Another grows each cast.
+Pip|Orchard|Catch one apple per cast to heal 4 HP. Catch up to two Windfall apples for 3 HP each.
 Buzz|Hive dive|Build a honeycomb around the target. The bees spiral inward together.
-Toot|Steam express|A longer train runs the rails in alternating directions and puffs a steam bubble overhead.
+Toot|Lay tracks|Build a rail line each cast. Gain 14% speed per line up to 198%. Grand Junction sends trains along the tracks.
 Wisp|Haunting|Ghost lights trace the rival’s recent path, then streak toward its predicted position.
 Bloom|Flytrap|Send out a bud that opens into more petals and snaps them shut around the mark.
 Stack|Chain fall|The first tile tips its neighbors. The growing domino run reverses each cast.
 Doze|Dream leap|Sheep jump a fence at different heights and leave sleep bubbles under their leaps.
 Crash|Horn lock|Twin rams collide at the target, breaking off more flying horn fragments.
-Nova|Star collapse|Stars fall inward and erupt in two opposing jets along the line of aim.
-Fold|Split flock|Paper cranes cross in formation and exchange sides as the flock folds in half.
+Nova|Star square|Plant four stars per cast. They pulse together and each successful pulse adds damage. Supernova detonates the stars.
+Fold|Origami|Cycle through cutting cranes, shoving frogs and freezing boats. Higher levels launch more folds.
 Dune|Sand trap|More scarabs spiral down into the heart of a sand trap.
 Skitter|Web trap|Jointed legs stab in sequence, then lace the gaps with silk.
 Poles|Magnet jaws|Two magnets close around the target. Their field alternates between pulling and pushing.
-Vortex|Undertow|A spiral travels out from the shell, dragging enemies toward its collapsing eye.
-Drift|Crystal fracture|A six-pointed ice crystal bursts into more shards each cast.
+Vortex|Twister|Send a growing tornado toward the rival. It sucks fighters and shots into its damaging core.
+Drift|Crystal fracture|A six-pointed ice crystal bursts into shards. The celestial stag gallops across the arena.
 Lucky|Lucky sevens|Reels stop one by one. Each locked seven flips a coin and can bat attacks back.
-Tilt|Pinball|A silver ball rolls across a rocking paddle lined with more bumpers each turn.
+Tilt|Multiball|Launch more ricocheting pinballs. The jackpot ball lights five bumpers and bursts at 500 for 34 damage.
 Prism|Split light|A beam fans into colors that bend at the far end like hinged wings.
 Bang|Travelling chord|A wider chord sweeps across the stave with every cast.
 Cinder|Aftershock|Falling lava breaks into pairs of sparks that skip away from each landing.

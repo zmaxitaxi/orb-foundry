@@ -37,7 +37,7 @@ for(const [i,name] of names.entries()){
   const parts=finaleParts(z,tick/195)
   assert(parts.every(q=>q.r>0&&Number.isFinite(q.b.x+q.b.y+q.c.x+q.c.y+q.r)),name)
  }
- s.finale=z;s.n=({Zip:61,Crash:142,Thud:130,Dealer:84,Dusk:66,Knuckle:63,Fold:74,Zenith:69,Anchor:58,Scope:139}[name]||101);p.rank=2;p.power=60;p.ultimateUsed=true
+ s.finale=z;s.n=({Zip:61,Crash:142,Thud:130,Dealer:84,Dusk:66,Knuckle:63,Fold:74,Zenith:69,Tilt:161,Anchor:127,Scope:139}[name]||101);p.rank=2;p.power=40;p.ultimates=1
  z.progress=s.n/195;z.parts=finaleParts(z,z.progress)
  paint(out.getContext('2d'),s)
  const x=i%9*169,y=Math.floor(i/9)*202
@@ -52,13 +52,15 @@ for(const [i,name] of names.entries()){
  while(!battle.done&&battle.n<60*HZ)step(battle)
  assert(battle.done,name)
  for(const p of battle.balls){
-  assert(p.power>=0&&p.power<=60&&p.rank===Math.min(2,Math.floor(p.power/20)))
+  assert(p.power>=0&&p.power<=40&&p.rank===Math.min(2,Math.floor(p.power/20)))
   const events=battle.events.filter(e=>e.i===p.i)
   assert.equal(events.filter(e=>e.kind==='upgrade').length,p.rank)
-  assert(events.filter(e=>e.kind==='ultimate').length<=1)
-  if(p.ultimateUsed)assert(p.power===60)
+  const ult=events.filter(e=>e.kind==='ultimate')
+  assert.equal(ult.length,p.ultimates)
+  for(let i=0;i<ult.length;i++)assert(ult[i].n-(ult[i-1]?.n||0)>=8*HZ,name)
+  assert.equal(p.readyAt,(ult.at(-1)?.n||0)+8*HZ)
  }
- summary.push([name,other,battle.n/HZ,battle.balls[0].power,battle.balls[0].ultimateUsed])
+ summary.push([name,other,battle.n/HZ,battle.balls[0].power,battle.balls[0].ultimates])
 }
 assert(signatures.every(s=>s.size===54))
 fs.mkdirSync('review',{recursive:true})

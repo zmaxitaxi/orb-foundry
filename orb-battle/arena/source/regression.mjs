@@ -53,13 +53,13 @@ console.log('Verified all 143 replay pairs, active audio events and interaction 
 for(const [a,b,seed,title,check] of [
  ['Chance','Grind',36,'FLIP TO 3',s=>s.shots.some(m=>m.rerolled&&m.d===9&&m.label===3)],
  ['Patch','Rivet',1,'HIJACK',s=>s.zones.some(z=>z.fire&&z.stolen&&z.p.name==='Patch')],
- ['Mist','Ember',36,'STEAM BURST',s=>s.zones.filter(z=>z.type==='wave').length>=2],
+ ['Mist','Ember',1,'STEAM BURST',s=>s.zones.filter(z=>z.type==='wave').length>=2],
  ['Nimbus','Spool',9,'LIVE CIRCUIT',s=>s.zones.some(z=>z.charged)],
  ['Doorway','Salvo',24,'RETURN MAIL',s=>s.shots.some(m=>m.turned&&m.p.name==='Doorway')],
  ['Halo','Bobber',37,'MOON THEFT',s=>s.shots.some(m=>m.type==='pearl'&&m.p.name==='Bobber')],
  ['Null','Salvo',30,'WORMHOLE',s=>s.zones.some(z=>z.caught)],
  ['Puff','Salvo',16,'POP BACK',s=>s.events.some(e=>e.n===s.n&&e.kind==='hit'&&e.name==='Puff'&&e.value===4)],
- ['Drift','Ember',9,'MELT',s=>s.zones.some(z=>z.design==='Drift'&&z.parts.some(q=>q.broken))]
+ ['Drift','Ember',1,'MELT',s=>s.zones.some(z=>z.design==='Drift'&&z.parts.some(q=>q.broken))]
 ]){
  let s=setup(a,b,seed),cue
  while(!s.done&&!cue){
@@ -82,6 +82,11 @@ for(const name of designs){
  t.next=1e8
  const stages=new Set()
  for(let n=0;n<2300&&stages.size<3;n++){
+  // Walk the practice target onto a pressure plate to test all three closures.
+  if(name==='Zip'){
+   const plate=s.zones.find(z=>z.design==='Zip'&&z.start<=s.n&&z.snapped==null)
+   if(plate)Object.assign(t,plate.center)
+  }
   t.hp=p.hp=100;step(s)
   for(const z of s.zones)if(z.design===name&&z.start<=s.n){
    assert(z.parts.every(({b,c,w})=>Number.isFinite(b.x+b.y+c.x+c.y+w)&&w>0),name)
@@ -91,6 +96,6 @@ for(const name of designs){
  const [a,b,c]=stages
  assert(c>b&&b>a,name)
 }
-const train=duel('Knuckle','Toot',36)
+const train=duel('Knuckle','Toot',1)
 assert(train.events.some(e=>e.value==='SMASH'&&e.name==='Knuckle'))
 console.log('Verified three increasing stages for all 112 replacements and the train counter')

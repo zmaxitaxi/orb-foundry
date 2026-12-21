@@ -206,8 +206,8 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
      pair(s=>L(23,0,39,17*s,W,6))})
     S(0,0,25,W,6,.48);O(0,0,8,B);break
    case 'Tether':
-    radial(8,0,()=>P([[33,-14],[63,0],[33,14]],Y,K,4))
-    bead(0,0,44,'#393b62');A(0,0,34,h,6,.3,5.4)
+    radial(8,0,()=>P([[33,-14],[63,0],[33,14]],C,K,4))
+    bead(0,0,44,'#1931a6');A(0,0,34,C,6,.3,5.4)
     pair(s=>L(-12,s*12,12,-12*s,W,6));break
    case 'Tilt':
     bead(0,0,51,'#464074');O(-6,-7,42,'#8faad6');O(-14,-17,30,C);O(-18,-21,21,W)
@@ -477,6 +477,7 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
    alpha(.18,()=>P([[l.c.x,l.c.y],[r.c.x,r.c.y],[end.x,end.y]],C))
   }
   for(const [j,{b,c:e,r,color,type,angle}] of parts.entries()){
+   if(z.picked?.has(j))continue
    const d=hypot(e.x-b.x,e.y-b.y)
    if(!type){
     at(b.x,b.y,atan2(e.y-b.y,e.x-b.x),()=>rib(p.name,color,j,u,d,r))

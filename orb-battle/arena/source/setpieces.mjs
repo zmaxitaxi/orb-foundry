@@ -17,7 +17,7 @@ const designs={
  Buzz:[1,1,12,'cells',1.29,11,'snare'],
  Chime:[2,1,10,'bells',1.29,11,'stun'],
  Snip:[3,1,16,'teeth',1.29,11,'cut'],
- Brine:[3,2,13,'forks',1.29,11,'cut'],
+ Brine:[3,2,13,'forks',1.29,8,'cut'],
  Lux:[2,1,10,'panels',1.29,8,'shade'],
  Anchor:[44,10,146,'px',1.29,14,'drag'],
  Floe:[1,1,9,'floes',1.29,11,'freeze'],
@@ -39,7 +39,7 @@ const designs={
  Pixel:[13,3,45,'px',1.29,11,'stun'],
  Amp:[75,31,360,'px',1.29,11,'push'],
  Curl:[1,1,10,'stones',1.29,11,'smash'],
- Arc:[2,1,7,'colors',1.29,11,'bat'],
+ Arc:[2,1,7,'width',1.29,14,'bat'],
  Crust:[1,1,7,'slices',1.29,8,'cut'],
  Drop:[2,1,12,'spikes',1.29,11,'smash'],
  Crash:[2,2,16,'bolts',1.29,11,'smash'],
@@ -65,7 +65,7 @@ const designs={
 
 // Starting value, gain per use, limit, unit, active seconds, damage, interaction.
  Knuckle:[1,1,8,'rings',1.16,11,'smash'],
- Zip:[2,1,12,'teeth',.91,8,'cut'],
+ Zip:[62,8,131,'jaws',.91,8,'cut'],
  Cling:[2,1,11,'suckers',1.28,10,'drain'],
  Doodle:[3,1,12,'corners',1.36,11,'snare'],
  Bruise:[90,14,258,'px grip',.78,11,'stun'],
@@ -79,7 +79,7 @@ const designs={
  Poles:[2,1,9,'bands',1.38,9,'magnet'],
  Undertow:[80,19,302,'px tide',1.11,10,'drag'],
  Rush:[1,1,9,'lanes',.92,8,'push'],
- Vortex:[1,0.25,4,'turns',1.14,13,'drag'],
+ Vortex:[74,9,148,'px',1.14,13,'drag'],
  Tecton:[2,1,10,'plates',1.06,12,'smash'],
  Crack:[1,1,9,'splits',.98,9,'cut'],
  Flint:[1,1,8,'sparks',1.17,8,'burn'],
@@ -87,7 +87,7 @@ const designs={
  Drift:[1,1,9,'flakes',1.52,12,'freeze'],
  Radish:[1,1,8,'roots',1.28,9,'drag'],
  Zenith:[70,19,320,'px shadow',1.24,12,'shade'],
- Flare:[3,1,13,'rays',1.04,11,'burn'],
+ Flare:[42,10,122,'px',1.04,11,'burn'],
  Slice:[32,6,111,'° open',.75,9,'cut'],
  Surge:[2,2,24,'kV',.84,11,'stun'],
  Solo:[1,1,13,'beats',.69,7,'cut'],
@@ -102,7 +102,7 @@ const designs={
  Cinder:[2,1,10,'embers',1.39,11,'burn'],
  Cubit:[1,1,7,'cubes',1.2,11,'freeze'],
  Tether:[1,1,7,'weights',1.56,11,'drag'],
- Tilt:[1,1,9,'pegs',1.47,10,'bat'],
+ Tilt:[1,1,5,'balls',1.47,10,'bat'],
  Rollo:[64,11,203,'px wheel',1.5,16,'armor'],
  Trio:[56,12,194,'px jaws',1.21,10,'cut'],
  Centurion:[1,1,10,'ranks',1.38,17,'push'],
@@ -134,7 +134,38 @@ export function construct(s,p,t,name,pred){
   born:s.n,start:s.n+27,end:s.n+27+round(seconds*120),d,method,parts:[],next:0,spent:0,
   haunt:name==="Wisp"?t.trail.map(q=>pt(q.x,q.y)):null,
  path:p.trail.map(q=>pt(q.x,q.y)),heading:atan2(t.vy,t.vx)}
+ z.variant=(p.casts-1)%3
+ z.seed=s.seed
  p.stat=level+' '+unit
+ if(name==='Arc'){z.angle=s.rand()*T;p.stat=(6+level)*6+' PX WIDE'}
+ if(name==='Zenith')p.stat='2 STRIKES'
+ if(name==='Dusk')p.stat=round(2*min(110,39+level*.28))+' PX BEAM'
+ if(name==='Anchor')p.stat=(14+p.rank*2)+' RAM DMG'
+ if(name==='Fold'){
+  z.method=['cut','push','freeze'][z.variant]
+  p.stat=['CRANE','FROG','BOAT'][z.variant]
+ }
+ if(name==='Anchor'){z.center=pt(pred.x,pred.y);z.start=z.born;z.d=0}
+ if(name==='Lance'){z.start=z.born+18;z.end=z.born+56;p.stat=(1680+100*p.rank)+' PX/S'}
+ if(name==='Vortex')z.method='vortex'
+ if(name==='Nova'||name==='Toot'||name==='Zip'){
+  const old=s.zones.filter(v=>v.p===p&&v.design===name)
+  if(old.length>=4)s.zones.splice(s.zones.indexOf(old[0]),1)
+  z.end=z.start+(name==='Zip'?710:2400)
+  if(name==='Toot'){
+   p.baseSpeed??=p.v
+   const scale=1+.14*min(7,p.casts)
+   p.v=p.baseSpeed*scale
+   p.stat=round(100*scale)+'% SPEED'
+   z.center.y=100+((p.casts*3+((s.seed>>>2)%4))%4)*225
+   z.method='rail';z.d=6
+  }
+  if(name==='Nova'){
+   z.center=pt(min(721,max(pred.x,179)),min(721,max(pred.y,179)))
+   p.stat=(4+(p.starlight||0))+' STAR DMG';z.method='pulse'
+  }
+  if(name==='Zip'){z.method='stun';p.stat=level+' PX JAWS'}
+ }
  s.zones.push(z)
  return true
 }
@@ -216,7 +247,7 @@ export function pose(z,n){
   let pts=range(L+1,j=>P(900*j/L,y+(j%2?1:-1)*(59+170*wave)));chain(pts,10,'light');for(let b of pts)B(R(b,0,-31),R(b,0,31),8,'glass')
   break}
  case 'Anchor':{
-  let b=from(1100*u-100,y+122*sin(PI*u));B(o,b,6,'chain',null,false);B(R(b,-PI/2,L),b,14);chain(range(13,i=>R(b,PI*i/12,L)),14,'rod');for(let h of [-1,1])N(P(b.x+h*L,b.y),22,'spark')
+  N(C,44,'mooring',null,!!p.moor)
   break}
  case 'Floe':{
   each(j=>{let b=P((j%2?1-u:u)*1140-120,(y+j*173)%900);N(b,85,'berg')})
@@ -272,7 +303,9 @@ export function pose(z,n){
   chain(range(2*L+1,j=>P(j*450/L,y+(j%2?1:-1)*202*max(.12,1-3*abs(u-j/(2*L))))),16,'rock')
   break}
  case 'Lance':{
-  let tip=from((1070+L)*u,y);B(P(tip.x-S*L,y),tip,23,'lance');N(P(tip.x-S*L,y),51,'shield')
+  // The charging lance uses the grip and active edge in strike.
+  const tip=R(p,p.bearing??a,245+17*p.rank)
+  B(R(p,p.bearing??a,80),tip,13,'joust')
   break}
  case 'Doze':{
   const rail=min(819,y+134)
@@ -299,7 +332,12 @@ export function pose(z,n){
   N(C,112,'target',null,false);each(j=>N(R(C,a+j*2.4+u*.9,655*(1-r)+79*sqrt(j)),39,'stone2'))
   break}
  case 'Arc':{
-  each(j=>chain(range(29,i=>P(450+515*cos(PI*i/28),875-(397+46*j)*sin(PI*i/28)*wave)),14,'light',rainbow[j]))
+  // Two ends of a single rainbow travel along opposite bearings.
+  for(const angle of [z.angle??a,(z.angle??a)+PI]){
+  const start=max(0,u*1.56-.66),end=min(1,u*1.56)
+  const curve=(f,k)=>R(R(o,angle,1100*f),angle+PI/2,S*sin(PI*f)*168+k*(6+L))
+  for(let i=0;i<6;i++)chain(range(20,j=>curve(mix(start,end,j/19),i-2.5)),(7+L)*.59,'light',rainbow[i])
+  }
   break}
  case 'Crust':{
   each(j=>{let h=a+j*PI/4+u*2;for(let i=-3;i<=3;i++)B(C,R(C,h+i*.111,218),14,'cheese','#ffbd50');N(R(C,h,158),29,'pepper')})
@@ -337,13 +375,9 @@ export function pose(z,n){
   let h=853-L*abs(sin(T*u));for(let j of [-1,1])chain(range(17,i=>P(x+j*116+12*cos(PI*i),900+(h-900)*i/16)),6,'rod');B(P(x-186,h),P(x+186,h),24,'slab')
   break}
  case 'Nova':{
-  // Collapse a star, then eject paired fragments down its polar jets.
-  each(j=>{
-   const q=sat((u-.46)*2),i=j%2?1:-1
-   const far=R(C,j*T/L+a+S*2*u,422*(1-ease(u*2)))
-   const b=R(R(far,a,i*q*694),a+PI/2,sin(j*12)*170*q)
-   N(b,25,'spark',j%2?'#ffbe42':'#b781ff')
-  });break}
+  const age=n-z.start,lit=age>=0&&age%132<38
+  for(let j of [-1,1])for(let k of [-1,1])N(P(x+j*130,y+k*130),lit?51:23,'littleStar',null,lit)
+  break}
  case 'Dawn':{
   let b=P(x,1080-1240*u);N(b,L,'sun2');each4(h=>B(R(b,h+u,L),R(b,h+u,L+94),13,'flame'))
   break}
@@ -397,12 +431,14 @@ export function pose(z,n){
   })
   break}
  case 'Fold':{
-  // One flock folds into two mirrored wings as it crosses the centre.
-  each(j=>{
-   const w=across(j,L,1),v=sin(PI*u)
-   const b=R(C,a,1440*u-720-abs(w)*55)
-   N(R(b,a+PI/2,w*(31+59*v)*cos(PI*u*1.48)+sin(u*13+j)*40),42,'crane2')
-  });break}
+  const count=min(4,1+Math.floor(L/3))
+  for(let i=0;i<count;i++){
+   const f=sat(1.32*u-i*.097),d=1100*f,tip=R(o,a,d)
+   if(z.variant===0)N(R(tip,a+PI/2,60*sin(9*f+i)),51,'crane2')
+   if(z.variant===1)N(P(tip.x,tip.y-128*abs(sin(PI*3*f))),52,'paperFrog')
+   if(z.variant===2)N(P(S>0?d-80:980-d,y+42*sin(f*12)+i*51),60,'paperBoat')
+  }
+  break}
  case 'Dune':{
   // Beetles follow the curling lip of a collapsing sand trap.
   each(j=>{
@@ -422,16 +458,9 @@ export function pose(z,n){
   N(tip,w,'uppercut')
   break}
  case 'Zip':{
-  // Teeth alternate along the line of aim. A slider stitches the gap closed.
-  const seam=1040*sat(u*1.3)-520
-  each(j=>{
-   const along=800*across(j,L,1)/L,q=ease((seam-along+75)/188)
-   for(const side of [-1,1]){
-    const b=R(R(C,a,along+side*13),a+PI/2,side*(64+238*(1-q)))
-    B(b,R(b,a-side*PI/2,68),min(26,230/L),'tooth')
-   }
-  })
-  N(R(C,a,seam),39,'slider');break}
+  const q=z.snapped==null?0:sat((n-z.snapped)/17)
+  N(C,L,'jawTrap',null,q>.57)
+  break}
  case 'Cling':
   for(let j=0;j<L;j++){
    const angle=j*T/L+u*S*1.7,anchor=ray(C,angle,294-190*wave)
@@ -475,8 +504,10 @@ export function pose(z,n){
    if(claw>.54)B(tip,R(C,h+T/L,135),6,'cord')
   });break}
  case 'Dusk':{
-  const q=mix(-360,1260,u)
-  bar(from(q-144,0),from(q+144,900),L*.5,'shadow');break}
+  const b=P(x,109),q=sat((u-.23)*5)
+  N(b,76,'moonDisc',null,false)
+  B(P(x,173),P(x,173+775*q),min(110,39+L*.28)*wave+1,'moonbeam',null,u>.24)
+  break}
  case 'Vault':
   for(let j=0;j<L;j++){
    const X=(j+.5)*900/L,h=210+583*sat(sin(PI*u+j*.54))
@@ -501,10 +532,9 @@ export function pose(z,n){
    bar(pt(X-h*232,v),pt(X,v),min(37,272/L),'arrow')
   }break
  case 'Vortex':{
-  // Spiral out from the cast location, then collapse at the target.
-  const center=P(mix(o.x,x,r),mix(o.y,y,r))
-  chain(range(55,i=>R(center,6*S*u+i*T*L/54,18+i*7.2*wave)),14,'spiral')
-  N(center,48,'curl');break}
+  const eye=P(mix(o.x,x,ease(1.12*u)),mix(o.y,y,ease(1.12*u)))
+  N(eye,L*(.48+.52*wave),'twister')
+  break}
  case 'Tecton':
   for(let j=0;j<L;j++){
    let X=900*(j+.5)/L,w=425/L,h=sin(u*PI*2+j*1.7)*222
@@ -544,15 +574,16 @@ export function pose(z,n){
    bar(pt(X,900),pt(X,h),8,'vine',null,false);node(pt(X,h),58,'root')
   }break
  case 'Zenith':{
-  const orb=pt(x+S*280*(.5-u),y)
-  node(orb,L,'eclipse');break}
+  // Curved fire wakes follow the two actual blade swings.
+  const second=n-z.start>=27,elapsed=n-z.start-(second?27:0)
+  const axis=p.bearing??a,dist=min(610,203+L+max(0,elapsed)*6)
+  chain(range(12,j=>R(p,axis+(j-5.5)*.088,dist)),15,'sunEdge','#ffbf23')
+  break}
  case 'Flare':{
-  // An opening fan of gills. Gaps open up again as the tips curl back.
-  each(j=>{
-   const h=a+across(j,L,2.6/max(2,L-1))*wave,tip=R(o,h,86+720*wave)
-   B(R(o,h,63+344*wave),tip,14,'flame',j%2?'#ff5a51':'#ffbf2b')
-   N(tip,21,'spark')
-  });break}
+  // A warning ray locks aim before a single solar lance fires.
+  const burn=u>.31&&u<.84,len=1290*ease((u-.31)*9)
+  B(o,R(o,a,burn?len:1290),burn?L*(.61+.39*sin((u-.31)*PI/.53)):3,'sunbeam','#ff9229',burn)
+  break}
  case 'Slice':{
   const hinge=ray(C,a,-216)
   for(const h of [-1,1]){
@@ -625,12 +656,9 @@ export function pose(z,n){
    if(q>.97)N(P(b.x,b.y-272*sin((u-.5)*PI*2)),23,'coin2')
   });break}
  case 'Toot':{
-  const track=x=>P(x,clampY(y)+113*sin(x*.009+S))
-  each(j=>{
-   const run=-116+u*(1200+L*92)-j*93,X0=S>0?run:900-run
-   B(track(X0-43*S),track(X0+43*S),34,j?'car':'engine')
-   if(!j&&u>.33)N(R(track(X0),-PI/2,327*sin(PI*(u-.33)*1.5)),38,'bubble')
-  });break}
+  const span=900*sat((n-z.start)/69)
+  B(P(S>0?0:900,y),P(S>0?span:900-span,y),15,'rails',null,!z.lost?.size)
+  break}
  case 'Cinder':{
   each(j=>{
    const q=sat(u*1.53-.48*j/L)
@@ -650,10 +678,12 @@ export function pose(z,n){
    bar(b,ball,8,'chain',null,false);node(ball,59,'mace')
   }break
  case 'Tilt':{
-  each(j=>N(R(C,a+j*2.4,78*sqrt(j)),39,'stud'))
-  const angle=S*(1.3*wave-.7)
-  B(R(C,angle,-328),R(C,angle,328),19,'plank')
-  N(R(C,angle,319*cos(PI*u*3)),52,'pinball');break}
+  const reflect=v=>43+814-abs(((v-43)%1628+1628)%1628-814)
+  each(j=>{
+   const h=a+across(j,L,.45),d=1910*u
+   N(P(reflect(o.x+d*cos(h)),reflect(o.y+d*sin(h))),42,'pinball')
+  })
+  break}
  case 'Rollo':{
   const b=from(-L+(900+L*2)*u,y+S*134*sin(u*T))
   node(b,L,'tire');break}

@@ -1,26 +1,26 @@
-Zip|Zip shut|A zipper climbs through the rival’s lane. Each pass adds interlocking teeth.
+Zip|Snap trap|Plant spring jaws that close when a rival enters. Each cast widens the jaws.
 Cling|Sucker trap|More suckers spiral in each cast. They drain health on contact.
-Doodle|One line drawing|A pencil closes a growing polygon. Each new corner adds another live edge.
+Doodle|Sketchbook|Close an ink polygon to snare a rival. Draw three seeded illustrations for the ultimate.
 Bruise|Crusher|Two padded jaws slam together. The grip gets taller every squeeze.
 Atlas|Raise the roof|Grow a colonnade out of the floor, one pillar at a time.
 Taffy|Pull and fold|A candy ribbon stretches across the arena. Add one fold every pull.
 Duo|Split kick|Two boots scissor through a wider angle each kick.
 Skitter|Spider legs|An extra leg reaches in from outside the board with each ambush.
-Dusk|Nightfall|Sweep away shots with a sickle and send a widening band of night.
+Dusk|Moonbeam|Summon a moon above the rival. Its column of light widens with each cast.
 Vault|Rainbow arches|Raise one more arch from the floor with each vault.
 Plummet|Drop weight|A hanging weight falls straight down. Every drop adds 15 kg and widens the weight.
 Poles|Magnetic field|Opposite poles draw another field line every cast. Polarity alternates.
 Undertow|Breaker|A curling wave sweeps from side to side. The curl gets bigger each crossing.
 Rush|Oncoming traffic|Rows of arrows race in opposite directions. Add a lane each pass.
-Vortex|Spiral drain|Add a quarter turn to a spinning drain that draws fighters and shots inward.
+Vortex|Twister|Send a growing tornado toward the rival. It sucks fighters and shots into its damaging core.
 Tecton|Shifting plates|A broken shelf rolls across the board. Another plate splits off each time.
 Crack|Shatter|A fracture forks from the predicted impact. Each strike adds another branch.
 Flint|Strike sparks|A new spark joins each strike. The shower falls back down and burns.
 Auger|Corkscrew|A drill grows another helical tooth as it bores through the arena.
-Drift|Crystal fracture|A six-pointed ice crystal bursts into more shards each cast.
+Drift|Crystal fracture|A six-pointed ice crystal bursts into shards. The celestial stag gallops across the arena.
 Radish|Harvest|An extra radish pops out of the ground every harvest.
-Zenith|Total eclipse|Spin a sun glaive to cut shots and cast an expanding eclipse.
-Flare|Sun wheel|One more tongue of fire unfurls from the rotating sun each cast.
+Zenith|Solar combo|Slash once to slow the rival, then turn and strike back with a longer, stronger sweep.
+Flare|Sun lance|A thin aiming ray becomes a blazing solar beam. Each cast increases the width.
 Slice|Scissors|Snip shots and open a giant pair of shears across the target.
 Surge|High voltage|Each surge raises the voltage and moves the electrodes farther apart.
 Solo|Solo notes|Music notes jump between staff lines. Add a beat each phrase.
@@ -31,11 +31,11 @@ Dealer|Fan the deck|Throw three aces. The middle card deals a growing ring of ca
 Skip|Skip stones|One stone makes more skips across the board on every throw.
 Flak|Flying armor|Armor plates orbit, then fly apart. Grow one more plate each cast.
 Lucky|Sevens|One more reel drops into the row each spin. Watch for the sevens to line up.
-Toot|All aboard|A train crosses on a winding track. One more car joins every trip.
+Toot|Lay tracks|Build a rail line each cast. Gain 14% speed per line up to 198%. Grand Junction sends trains along the tracks.
 Cinder|Meteor shower|One extra meteor falls from above with each shower.
 Cubit|Ice snake|A chain of ice cubes undulates across the arena. Add one cube each wave.
-Tether|Wrecking balls|Swing a chain to drag the rival under a growing row of wrecking balls.
-Tilt|Pinball table|A tipping plank bats shots away. One new peg joins the board each turn.
+Tether|Blue mace|Swing a sapphire mace. Hook the rival beneath a growing rack of swinging weights.
+Tilt|Multiball|Launch more ricocheting pinballs. The jackpot ball lights five bumpers and bursts at 500 for 34 damage.
 Rollo|Runaway wheel|A giant tire rolls across the target’s lane. It gets taller each pass.
 Trio|Three jaws|Three jaws snap shut from different sides. Each cast lengthens the blades.
 Centurion|Marching ranks|A shield wall marches across the board. Add a soldier each march.
@@ -55,4 +55,4 @@ Molt|Shed skins|Each molt leaves another skin along the recent path. The shells 
 Gum|Sticky strings|Stretch gum from the arena to the moving body. Each cast adds a strand.
 Jitter|Blink relay|A flash jumps between decoys. Each cast adds a new stop.
 Loop|Traveling spring|A traveling spring gains a loop each sweep and rebounds shots.
-Knuckle|Spring hook|A wider glove swings out on an extending cuff and launches its target.
+Knuckle|Spring hook|Box with twin gloves and punch out on a spring. Each cast widens the hook.

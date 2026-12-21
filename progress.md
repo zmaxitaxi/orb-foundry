@@ -4741,3 +4741,7 @@ Original prompt: Add a way to simulate 100+ tournaments so I can see which orbs 
 ## Orb Arsenal sound release
 
 Linked the bundled player from Home and Battle Lab. The shipped bank contains 54 attacks, 54 ultimates and eight contact cues. Rebuild watch.html with python3 source/bundle.py from orb-battle/arena after updating source/takes.mjs.
+
+## Timed ultimates and 20 fighter redesigns
+
+Arsenal ultimates recharge every eight simulation seconds. Tied casts serialize by seed, while damage and counters still upgrade regular attacks. New seeded replays cover Drift/Anchor, Toot/Arc, Nova/Tilt and Lance/Mason. All four local exports passed full media checks. Corrected a shadowed canvas variable in the ship splash and checked the final score, splash and joust frames. Browser playback, 116 recordings, attack tests and replay checks passed. Next balance pass should expand the opponent sample for Nova, Anchor and Doodle.

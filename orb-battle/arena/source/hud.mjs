@@ -68,18 +68,15 @@ export function edgeText(c,plain,p,text,y,size,col,outline=6,limit=420,inset=4){
  pixels(c,text,p.i?900-inset-w/2:inset+w/2,y,size,col,outline,limit)
 }
 export function meter(c,plain,p,n,active,col){
- const spent=p.ultimateUsed&&!active,full=p.power===60
- const left=p.i?460:0,ink='#0a0816',light=spent?'#9b9daf':full?'#ffcd35':col
+ const remaining=Math.max(0,p.readyAt-n),full=!remaining
+ const left=p.i?460:0,ink='#0a0816',light=full?'#ffcd35':col
  const fill=(x,y,w,h,b)=>{c.fillStyle=b;c.fillRect(left+x,y,Math.round(w),h)}
  fill(-3,925,446,60,ink)
- fill(3,931,434,48,spent?'#333444':'#555569')
- const len=434*(active?1-active.progress:spent?0:p.power/60)
+ fill(3,931,434,48,'#555569')
+ const len=434*(active?1-active.progress:1-remaining/960)
  fill(3,931,len,48,light)
- if(!spent){
-  fill(3,931,len,6,'#ffffff66')
-  for(let j=1;j<=2;j++)fill(j*145,970,5,9,ink)
- }
- const text=active?'ULTIMATE!':spent?'':full?'READY':String(p.power)
- edgeText(c,plain,p,p.spec.ultimate.toUpperCase(),955,32,spent?'#aaadbf':'#fffde9',5,active?258:315,12)
+ fill(3,931,len,6,'#ffffff66')
+ const text=active?'ULTIMATE!':full?'READY':(Math.ceil(remaining/12)/10).toFixed(1)+'s'
+ edgeText(c,plain,p,p.spec.ultimate.toUpperCase(),955,32,'#fffde9',5,active?258:315,12)
  if(text)(plain?smoothLabel:pixels)(c,text,left+220+(p.i?-1:1)*(active?139:167),955,33,'#fffde9',5,active?142:86)
 }

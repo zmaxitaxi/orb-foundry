@@ -3,13 +3,13 @@ Scope|Crosshairs|A rifle round plants crosshairs that snap shut from farther awa
 Hiss|Sidewinder|The serpent grows another section each time it crosses the board.
 Toad|Lily leap|Another lily pad joins the crossing. A frog lands on each one.
 Achoo|Pollen cloud|Each sneeze spreads the cloud into another row of spores.
-Pip|Apple tree|An extra fruit grows on the tree and drops from the canopy.
+Pip|Orchard|Catch one apple per cast to heal 4 HP. Catch up to two Windfall apples for 3 HP each.
 Buzz|Honey hive|Each swarm builds another hexagonal cell. Avoid the golden edges.
 Chime|Wind chimes|Each new hanging bell plays a higher note as it swings.
 Snip|Haircut|A comb travels across the board with more cutting teeth each pass.
-Brine|Harpoon net|A returning trident closes a growing ring of barbs around its catch.
+Brine|Harpoon net|Throw a returning gold trident. Barbs close around its catch. The ultimate hurls a colossal trident.
 Lux|Light tunnel|Another reflecting panel joins the zigzag light tunnel.
-Anchor|Drag the anchor|Hurl a chained anchor to pull the rival into a sweeping hook.
+Anchor|Winch|Throw an anchor and reel yourself to it. Ram the enemy on the way. Drop a ship for the ultimate.
 Floe|Icebergs|One extra iceberg drifts in from alternating sides.
 Mitt|Catch and pitch|A catching mitt sweeps through a wider arc and bats shots away.
 Daub|Paint roller|A widening roller paints a wet stripe across the board.
@@ -22,23 +22,23 @@ Seedling|Dandelion|The seed head releases more parachutes each time.
 Stack|Domino run|Another domino joins the chain reaction each cast.
 Triad|Three corners|Three interlocking triangles grow farther apart as they rotate.
 Quake|Seismograph|A traveling tremor adds another peak to the fault line.
-Lance|Joust|Thrust the spear to shove a rival into a longer joust.
+Lance|Joust|Lower the lance, rear back and ride through the target. Upgrades increase charge speed.
 Doze|Counting sheep|One more sheep jumps the fence each time Doze falls asleep.
 Rift|Torn space|Reap incoming shots and tear a widening seam across the arena.
 Twirl|Ribbon dance|The ribbon gains another flowing bend with each performance.
 Pixel|Pixel invader|Burst fire paints a falling invader. Upgrades add bullets.
 Amp|Amplifier|Two speakers send out increasingly tall sound waves.
 Curl|Curling stones|A new curling stone slides into the house every round.
-Arc|Rainbow bridge|One more color joins a rainbow that arches across the board.
+Arc|Rainbow flight|Send twin rainbows along a random axis. Four streams split from center for the ultimate.
 Crust|Pizza slicer|Each turn adds a slice to a spinning pizza. The missing slice is safe.
 Drop|Drip ceiling|Another stalactite grows overhead before the ceiling drops.
 Crash|Head on|Two cars collide in the middle and scatter more debris each time.
-Mason|Flying arch|Build a rotating arch of bricks around the predicted catch. Each course adds two blocks.
+Mason|Flying arch|Swing the brick hammer and build a rotating arch to block incoming shots.
 Buzzcut|Lawn mower|A wider mower cuts a path across the arena.
 Penny|Coin fountain|Another spinning coin joins the fountain every toss.
 Knot|Clover knot|Add a lobe to a continuous knot that spins around the rival.
 Pogo|Springboard|A trampoline bounces higher every round.
-Nova|Supernova|The star explodes into more fragments that fall back into its core.
+Nova|Star square|Plant four stars per cast. They pulse together and each successful pulse adds damage. Supernova detonates the stars.
 Dawn|Sunrise|A wider sun rises from below the horizon.
 Ton|Heavy lift|Add another pair of weight plates to a falling barbell.
 Nibble|Bite marks|A longer row of little jaws snaps shut in sequence.
@@ -50,5 +50,5 @@ Grove|Seed arrow|A seed arrow grows an extra bamboo branch toward the arena cent
 Nacre|Pearl fan|A scallop opens to reveal another pearl on its rim.
 Bastion|Drawbridge|A longer drawbridge falls into place in front of the castle.
 Flush|House of cards|Each deal adds a pair of cards to the collapsing roof.
-Fold|Origami flock|A paper crane unfolds into a larger flock every flight.
+Fold|Origami|Cycle through cutting cranes, shoving frogs and freezing boats. Higher levels launch more folds.
 Dune|Sand trap|More scarabs spiral down into the heart of a sand trap.

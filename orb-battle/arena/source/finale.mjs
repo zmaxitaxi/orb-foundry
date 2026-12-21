@@ -13,9 +13,10 @@ export function finaleParts(z,time){
  const circle=(a,b,r,w=10,color=h,from=0,len=T)=>path(32,t=>[a+r*cos(from+len*t),b+r*sin(from+len*t)],w,color)
  const drop=(i,delay=.07)=>sat((u-i*delay)*1.6)**2
  switch(p.name){
- case 'Dusk':
-  for(let j of [-1,1])circle(450+j*(560-575*v),450,302,26,h,u*T,PI*1.35)
-  break
+ case 'Dusk':{
+  orb(x,148,127,h,'moon')
+  bar(x,208,x,208+730*sat(u*5),44+104*v)
+  break}
  case 'Zenith':
   each(4,i=>{let a=PI*i/2+u*PI,r=656-568*v;W(x+r*cos(a),y+r*sin(a),124,a+PI);bar(x+r*cos(a),y+r*sin(a),x+(r+200)*cos(a),y+(r+200)*sin(a),16,'#ffe98d')})
   break
@@ -63,9 +64,10 @@ export function finaleParts(z,time){
    let f=(u-.54)/.46;orb(x+j*f*(196+163*i),875-4*f*(1-f)*(295+196*sin(i*2)),42,h,'rock',i+u*12)
   })
   break}
- case 'Zip':
-  for(let j of [-1,1]){bar(450,935*q,450+j*450*(1-q),900,16);each(8,i=>{if(i*115<935*q)bar(450,i*115,450+j*78,i*115+34,14)})}
-  W(450,935*q,68,PI/2);break
+ case 'Zip':{
+  const f=sat((u-.32)*3.7)
+  orb(x,y,252,h,'trap');parts[0].live=f>.72
+  break}
  case 'Scope':
   circle(x,y,588*(1-u)+33,12)
   if(u>.64){bar(0,y,900,y,22);bar(x,0,x,900,22)}break
@@ -87,18 +89,26 @@ export function finaleParts(z,time){
   each(4,i=>{let a=112+i*226,b=150+82*sin(8*u+i),f=sat(1.78*u-i*.24);W(a,b,75);if(f>0&&f<1)circle(a,b,667*f,12,h,.74,1.66)})
   break
  case 'Brine':{
-  ring(6,(a,i)=>{
-   let f=a+u*2.7,d=495-309*v
-   const point=(angle,r)=>[450+r*cos(angle),450+r*sin(angle)]
-   bar(...point(f,d),...point(f+T/6,d),9)
-   bar(...point(f,d),...point(f-1,d*.37),8)
-  })
+  const a=Math.atan2(y-o.y,x-o.x),d=1560*u-50
+  const thrust=(f,k)=>[o.x+cos(a)*f-sin(a)*k,o.y+sin(a)*f+cos(a)*k]
+  bar(...thrust(d-486,0),...thrust(d,0),26)
+  for(let j of [-1,1])bar(...thrust(d-221,j*108),...thrust(d-37,j*108),28)
   break}
- case 'Anchor':
-  for(let j of [-1,1]){let a=450+j*380*cos(PI*u),b=125+635*v;bar(450,-44,a,b,10);W(a,b,106,j*(u-.5))}break
- case 'Toot':
-  for(let j of [-1,1])each(4,i=>{let a=450+j*(1250*u-604-i*128);orb(a,450+j*128+66*sin(a*.009),62,h,'train',j===1?0:PI)})
-  break
+ case 'Anchor':{
+  const b=-345+1050*sat(u/.72)**2
+  bar(156,b,744,b,113)
+  if(u>.70)for(let j of [-1,1]){
+   const f=(u-.7)/.30
+   bar(450+j*145,823,450+j*(185+348*f),834-382*sin(PI*f),52)
+  }
+  break}
+ case 'Toot':{
+  const rails=z.rails??[{y:450,sign:1}]
+  rails.forEach((rail,k)=>each(4,i=>{
+   const h=rail.sign,d=(u-.047*k)*(1450+min(550,p.casts*67))-90-i*105
+   orb(h===1?d:900-d,rail.y,57,h===1?'#f34350':'#295acb',i?'car':'engine',h===1?0:PI)
+  }))
+  break}
  case 'Wisp':{
   const points=[[46,188],[218,138],[338,311],[466,352],[822,319],[749,632],[451,620],[466,352]]
   each(7,i=>{let [a,b]=points[i],[c,d]=points[i+1],f=sat(u*9-i);if(f){bar(a,b,a+(c-a)*f,b+(d-b)*f,13);orb(a,b,46,h,'star',u*4)}});break}
@@ -118,9 +128,12 @@ export function finaleParts(z,time){
   break
  case 'Pixel':
   each(4,i=>each(6,j=>{if(['011110','101101','111111','010010'][i][j]==='1')orb(165+112*j+82*sin(12*u),i*101-348+1124*u,45,h,'block')}));break
- case 'Arc':
-  for(let j of [-1,1])each(6,i=>path(22,t=>[900*t,450+j*(450-(777-28*i)*sin(PI*t)*v)],11,rainbow[i]))
-  break
+ case 'Arc':{
+  ring(4,a=>each(6,i=>path(22,t=>{
+   const d=t*615*sat(u*2.2),k=sin(t*PI)*96+(i-2.5)*19
+   return [450+cos(a)*d-sin(a)*k,450+sin(a)*d+cos(a)*k]
+  },11,rainbow[i])))
+  break}
  case 'Crash':
   for(let i of [-1,1]){const b=449*abs(1-2*u);orb(450+i*(b+55),y,86,h,'train',i===1?PI:0)}
   if(u>.5)ring(11,a=>orb(450+(u-.5)*1200*cos(a),y+(u-.5)*1200*sin(a),27,h,'block',a+u*6));break
@@ -131,9 +144,14 @@ export function finaleParts(z,time){
    if(i%2===(j+1)/2)orb(a+j*140,b,69,h,'brick')
   })
   break}
- case 'Nova':
-  path(5,t=>[450+433*v*cos(2*T*t+u),450+433*v*sin(2*T*t+u)],15)
-  ring(5,a=>orb(450+433*v*cos(a+u),450+433*v*sin(a+u),62,h,'star',a+u));break
+ case 'Nova':{
+  const stars=z.stars??[{x:x-147,y:y-147},{x:x+147,y:y-147},{x:x+147,y:y+147},{x:x-147,y:y+147}]
+  stars.forEach((m,i)=>{
+   const f=sat((u-.14-.105*Math.floor(i/4))*2.05)
+   orb(m.x,m.y,22+122*sin(f*PI),h,'burst',f)
+   parts.at(-1).live=f>.06&&f<.91
+  })
+  break}
  case 'Butter':{
   each(8,i=>{
    const f=sat(u*1.7-i*.094)
@@ -158,19 +176,38 @@ export function finaleParts(z,time){
   }
   each(12,i=>{let b=((u*2+i/12)%1-.5)*620;W(...pt(b*.44*sin(i*43),b),25,u*8)})
   break}
- case 'Doodle':
-  path(64,t=>[450+374*sin(T*t*u*3),450+316*sin(T*t*u*2)],13)
-  W(450+374*sin(T*u*3),450+316*sin(T*u*2),63,-.6);break
+ case 'Doodle':{
+  // Each pen follows a distinct closed contour. Unfinished ink has no hitbox.
+  const shapes=[
+   [[-1,-.25],[-.9,-.9],[-.4,-.53],[.36,-.53],[.84,-.92],[1,.08],[.66,.65],[0,.85],[-.71,.6],[-1,-.25]],
+   [[-.17,-1],[.79,-1],[.14,-.15],[.84,-.15],[-.51,1],[-.16,.19],[-.82,.19],[-.17,-1]],
+   [[-1,.14],[-1,-.55],[-.47,0],[0,-1],[.47,0],[1,-.55],[.85,.64],[-.85,.64],[-1,.14]],
+   [[-1,.4],[-.45,-.06],[-.29,-.74],[.09,-1],[.38,-.76],[.49,-.05],[1,.4],[.29,.3],[0,1],[-.31,.3],[-1,.4]],
+   [[0,1],[-1,-.12],[-.88,-.73],[-.44,-.94],[0,-.52],[.44,-.94],[.88,-.73],[1,-.12],[0,1]],
+   Array.from({length:11},(_,i)=>[cos(i*PI/5-PI/2)*(i%2?.46:1),sin(i*PI/5-PI/2)*(i%2?.46:1)])]
+  ;(z.sketches||[0,1,2]).forEach((id,j)=>{
+   const pts=shapes[id],g=sat(u*2.15-j*.52)*(pts.length-1),cx=[225,675,450][j],cy=[251,292,650][j]
+   for(let i=0;i<g;i++){
+    let [a,b]=pts[i],[c,d]=pts[i+1],r=sat(g-i)
+    bar(cx+170*a,cy+170*b,cx+170*(a+(c-a)*r),cy+170*(b+(d-b)*r),15,['#fa5371','#16becb','#a466ef'][j])
+    parts.at(-1).pen=r<1
+   }
+  })
+  break}
  case 'Skitter':
   ring(8,(a,i)=>{let b=450+241*cos(a+.48),d=450+241*sin(a+.48),r=426-246*sin(u*7+i)**2;bar(450,450,b,d,10);bar(b,d,450+r*cos(a),450+r*sin(a),17)});break
  case 'Poles':
   for(let j of [-1,1]){W(450+j*349,450,87,j===1?PI:0);each(6,i=>{let f=(u+i/6)%1;orb(100+700*f,450+j*331*sin(PI*f)*v,31,j===1?'#ff607b':'#64eaff','block',u*6)})}
   break
- case 'Vortex':
-  for(let j of [-1,1])path(62,t=>[450+j*470*t*cos(8*t+u*6),450+j*470*t*sin(8*t+u*6)],17)
-  break
- case 'Drift':
-  each(18,i=>orb((i*227+770*u)%1040-66,((i*157+1090*u)%1050)-75,41,h,'flake',i+u*5));break
+ case 'Vortex':{
+  orb(450+275*cos(T*u),450+182*sin(2*T*u),106+54*v,h,'storm')
+  break}
+ case 'Drift':{
+  const side=z.dir||1,a=450+side*(1530*u-765),b=max(475,min(627,y))+32*sin(8*PI*u)
+  bar(a-side*133,b,a+side*95,b,100)
+  bar(a+side*95,b,a+side*172,b-143,66)
+  for(let j of [-1,1])bar(a+side*j*95,b+45,a+side*j*(140+79*sin(8*PI*u)),b+192,28)
+  break}
  case 'Slice':
   for(let j of [-1,1]){let a=j*(.08+.74*(1-v));bar(56,y,56+895*cos(a),y+895*sin(a),23);circle(56,y-j*79,48,14)}
   break
@@ -180,9 +217,14 @@ export function finaleParts(z,time){
  case 'Tether':
   each(3,i=>{const a=1.57+1.13*cos(PI*2*u+i*.82),b=450+657*cos(a),d=657*sin(a);bar(450,0,b,d,9);W(b,d,89,u*6)})
   break
- case 'Tilt':
-  each(6,i=>orb(450+409*sin(u*7+i*4),450+412*2/PI*Math.asin(sin(u*12+i)),52,h))
-  break
+ case 'Tilt':{
+  const score=min(500,100*Math.floor(u*195/28)),f=sat((u*195-140)/55)
+  const points=[[450,760],[120,237],[756,506],[121,661],[780,156],[450,450]]
+  const k=min(4,score/100),g=sat((u*195-k*28)/28)
+  const [a,b]=points[k],[c,d]=points[k+1]
+  orb(a+(c-a)*g,b+(d-b)*g,48+f*556,h,'jackpot',score)
+  parts[0].live=score===500
+  break}
  case 'Inky':
   each(7,i=>{let b=drop(i,.05);orb(86+118*i,78+710*b,32+61*b,h,'ink',i)});break
  case 'Prism':

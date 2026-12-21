@@ -4,13 +4,13 @@ Open [the standalone simulator](watch.html) in a browser or run `node serve.mjs`
 
 **Arsenal · 54** limits both cards, shuffle and featured battles to the curated roster. **All · 143** also offers the other 89 classic characters. Switching back keeps eligible choices. A link to a classic fighter opens the full list automatically. The pool is a filter. A given fighter has the same rules in both lists.
 
-Arsenal fighters bounce harmlessly on body contact. Damage comes from attacks. For example, Foil cuts with the blade and Pack attacks with pups. Search **weapon** for the 24 equipment users or **creature** for the 30 fighters with innate abilities. These categories describe the fighting style, including machines among the creatures. Classic fighters can still inflict their original contact damage in a mixed fight.
+Ordinary Arsenal body contact is harmless. Anchor can ram during an active chain pull. Damage comes from attacks. For example, Foil cuts with the blade and Pack attacks with pups. Search **weapon** for the 24 equipment users or **creature** for the 30 fighters with innate abilities. These categories describe the fighting style, including machines among the creatures. Classic fighters can still inflict their original contact damage in a mixed fight.
 
 ## Comparing the same fight
 
 Press **P** for plain bodies with smooth, centered HP and bold sans-serif labels. Press again for detailed fighters with pixel lettering. **L** switches between night and a white arena with a gray surround. Both controls work during playback and pause. Weapons, attacks, charge, sound and simulation time carry through. Try [Ember vs Drift](http://127.0.0.1:8748/?a=Ember&b=Drift&seed=6&plain=1&light=1) or see the [four views](review/comparison.png). Add `--plain` and/or `--light` to an export command for the same options.
 
-See [30 creature designs](review/creatures.png), [attacks](review/creature-attacks.png) and the [move list](configs/creatures.txt). The meter shows charge until an ultimate starts, then drains during the attack. A banner and sound cue identify the caster.
+See [30 creature designs](review/creatures.png), [attacks](review/creature-attacks.png) and the [move list](configs/creatures.txt). The meter fills on a timer and shows the seconds remaining. During the attack it shows remaining action time. A banner and sound cue identify the caster.
 
 ## Attack timing
 
@@ -21,7 +21,9 @@ See [30 creature designs](review/creatures.png), [attacks](review/creature-attac
 
 ## How power works
 
-Earn one charge for each point dealt, half a charge for each point taken and three for a recognized counter. Marks at 20 and 40 add a level to the regular ability up to its cap. For example, Fold sends more cranes, Halo widens its orbit, Foil extends the blade, Pack speeds up its sharks and Thorn grows longer quills. A cast can still improve the original stat independently. At 60 each fighter gets one ultimate. The first to fill casts first, with lower HP and seed breaking simultaneous ties. A fighter can be knocked out before a queued move fires.
+Each Arsenal fighter readies an ultimate after eight seconds of simulation time. The clock restarts at the start of each ultimate. Pausing freezes the clock. A ready fighter waits through stuns, silence, grapples and the other fighter's ultimate. The earlier deadline goes first, with the seed deciding ties. A fighter can be knocked out before a queued move fires.
+
+Combat points upgrade the regular attacks independently. Each point dealt grants one, damage taken grants half, and counters give three. Upgrades at 20 and 40 persist through successive ultimates.
 
 The ultimate symbol appears at the locked aim point for 44 ticks. Live geometry then plays for 195 ticks. Some patterns affect the entire board. The bright phase can hit once. Fading shapes cannot deal a second hit. Other existing hazards stay live. Both fighters keep moving throughout. Matches use a 120 Hz fixed step. A damage increase at 35 seconds and equal pressure starting at 42 seconds resolve stalls.
 
@@ -75,6 +77,12 @@ The reel script checks the decoded frames, audio duration and true peaks and cut
 
 ## Featured duels and sound
 
-Try Rift vs Grove 2 for a view through the seam into space, Crypt vs Bang 41 for a skull procession against a rotating piano, Dune vs Drift 18 for an hourglass against fracturing ice, or Knuckle vs Brine 6 for a spring hook against a closing net. All four are available in the featured menu. Plain mode adds small exterior silhouettes to 14 fighters and keeps HP clear. The 24 handheld weapons have individual fittings.
+Try Rift vs Grove 2 for a view through the seam into space, Crypt vs Bang 41 for a skull procession against a rotating piano, Dune vs Drift 18 for an hourglass against a celestial stag, or Knuckle vs Brine 6 for a spring hook against a golden trident. All four are available in the featured menu. Plain mode adds small exterior silhouettes to 14 fighters and keeps HP clear. The 24 handheld weapons have individual fittings.
 
 The included ElevenLabs bank covers all 54 Arsenal fighters, wall rebounds, body collisions and damage. [Sound notes](SOUND.md) explain the mix and sample-free fallback. Run `node source/bank-test.mjs` to verify real event routing in either build.
+
+## Timed ultimate replays
+
+[Drift vs Anchor](watch.html?a=Drift&b=Anchor&seed=2&pool=arsenal&light=1&plain=1&banner=0) pairs the stag with the falling ship. [Toot vs Arc](watch.html?a=Toot&b=Arc&seed=4&pool=arsenal&light=1&plain=1&banner=0) shows rails building up before the trains arrive. [Nova vs Tilt](watch.html?a=Nova&b=Tilt&seed=12&pool=arsenal&light=1&plain=1&banner=0) pits a star grid against pinball. [Lance vs Mason](watch.html?a=Lance&b=Mason&seed=35&pool=arsenal&light=1&plain=1&banner=0) shows the mounted charge and brick hammer.
+
+Run `node source/redesign-test.mjs` to check recurring deadlines, tie order and special attack interactions.

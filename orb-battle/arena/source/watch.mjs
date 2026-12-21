@@ -24,8 +24,17 @@ let run,playing=false,post=0,carry=0,prev=performance.now(),ac,bus,enabled=true,
 const elite=everyone.filter(n=>roster[n].weapon)
 let names,featured
 const lineup=[
- ['Dusk','Zenith',10,'Moonfall'],
+ ['Dusk','Zenith',24,'Moonfall'],
  ['Fold','Bloom',16,'Paper garden'],
+ ['Drift','Anchor',2,'Stag vs ship'],
+ ['Nova','Tilt',12,'Stars vs jackpot'],
+ ['Toot','Arc',4,'Rainbow express'],
+ ['Lance','Mason',35,'Joust the fortress'],
+ ['Knuckle','Tether',32,'Gloves vs mace'],
+ ['Brine','Fold',19,'Gold vs paper'],
+ ['Pip','Zip',18,'Trapped orchard'],
+ ['Flare','Vortex',30,'Solar storm'],
+ ['Doodle','Ember',39,'Sketch vs fire'],
  ['Rift','Grove',2,'World split'],
  ['Crypt','Bang',41,'Grave march'],
  ['Mason','Butter',12,'Fortress'],
@@ -266,7 +275,7 @@ function choose(i){
 }
 function select(name){pair[editing]=name;dialog.close();reset(fresh())}
 window.advanceTime=advance
-window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate,playing,seed:run.seed,tick:run.n,post,winner:pair[run.winner]||null,done:run.done,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
+window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate,playing,seed:run.seed,tick:run.n,post,winner:pair[run.winner]||null,done:run.done,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({name:p.name,x:p.x,y:p.y,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,ultimateSeconds:Math.max(0,p.readyAt-run.n)/HZ,ultimates:p.ultimates,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
 await loadArt(async svg=>{let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img})
 $('#go').disabled=false
 $('#left').onclick=()=>choose(0);$('#right').onclick=()=>choose(1)
