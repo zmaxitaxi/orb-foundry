@@ -43,7 +43,7 @@ try{
  assert.equal(trial.course,'Sprint')
  assert(winner.startsWith(trial.winner<0?'Draw':trial.lanes[trial.winner].name))
  await click('raceSetup')
- await page.selectOption('#lane0 select','Drill')
+ await page.click('#lane0 .choose');await page.click('[data-name="Drill"]')
  await click('swapR')
  assert.equal((await state()).lanes[1].name,'Drill')
  await click('goHome')
