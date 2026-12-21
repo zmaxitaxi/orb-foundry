@@ -4767,3 +4767,5 @@ Added 12 escalating race signatures, four bounce piano arrangements, preset high
 Replaced per-flight gravity with analytical wall and floor contacts, damped camera follow, rolling and multi-body impacts. Added twelve original racers, widened both layouts, matched Battle's winner timing and expanded collision music to eleven non-looping scores. Continue song carries the note offset into a new seed. Pop reductions use original synth voices and are not verified note-for-note transcriptions.
 
 Checked 9,936 matchups, 864 solo/pair comparisons, custom walls, audio, source and standalone dashboard controls, and H.264/AAC exports. Sprint still favors Drill and Fuse. Marathon favors Grow and Tempo. No catch-up force or Battle tuning was introduced.
+
+Relays now replace fighters on the knockout tick. The winning lineup includes all team members, with a single team result in both aspect ratios. Verified four consecutive switches, replay, team status, portrait MP4 and landscape finishes.

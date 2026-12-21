@@ -51,7 +51,7 @@ const queues=[0,1].map(i=>(params.get('q'+i)||'').split(',').slice(0,11).map(ite
 if(['60','120'].includes(params.get('size')))$('#size').value=params.get('size')
 const team=i=>[entry(pair[i],hp[i],sizes[i]),...mode==='duel'?[]:queues[i]]
 function settings(seed){
- return {together:simultaneous(),wide:mode==='long',seed,inset:mode==='long'?+$('#size').value:0,teams:[team(0),team(1)]}
+ return {relay:mode==='relay'||mode==='long'&&!together,together:simultaneous(),wide:mode==='long',seed,inset:mode==='long'?+$('#size').value:0,teams:[team(0),team(1)]}
 }
 function put(i,j,v){
  if(j)queues[i][j-1]=v
@@ -425,7 +425,7 @@ function refresh(){
  $('#skip').hidden=match.over
  $('#download').hidden=!match.over&&!exportJob
  const elapsed=(match.tick/HZ).toFixed(1)+'s'
- $('#status').textContent=post>=186?(run.winner<0?'Draw':(run.squads||match.round>1?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):hasStarted?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
+ $('#status').textContent=post>=186?(run.winner<0?'Draw':(match.config.relay?'Team 0'+(run.winner+1):run.squads?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):hasStarted?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
 }
 function toggle(){
  closePops()
@@ -475,7 +475,7 @@ function frame(t){
  advance(ms);requestAnimationFrame(frame)
 }
 window.advanceTime=advance
-window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate||run.balls.find(p=>p.spell?.ultimate)?.spec.ultimate,playing,seed:match.config.seed,tick:run.n,post,together:match.config.together,winner:run.squads&&run.winner>=0&&run.done?"Team "+(run.winner+1):run.balls[run.winner]?.name||null,done:match.over,round:match.round,mode,upNext:run.upNext,elapsed:match.tick,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({team:p.team,slot:p.slot,name:p.name,x:p.x,y:p.y,radius:p.r,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,ultimateSeconds:Math.max(0,p.readyAt-run.n)/HZ,ultimates:p.ultimates,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
+window.render_game_to_text=()=>JSON.stringify({view,pool:names.length,ultimate:run.finale?.p.spec.ultimate||run.balls.find(p=>p.spell?.ultimate)?.spec.ultimate,playing,seed:match.config.seed,tick:run.n,post,together:match.config.together,winner:match.config.relay&&run.done&&run.winner>=0?"Team 0"+(run.winner+1):run.squads&&run.winner>=0&&run.done?"Team "+(run.winner+1):run.balls[run.winner]?.name||null,done:match.over,round:match.round,mode,upNext:run.upNext,elapsed:match.tick,coordinates:'900 square from top left, y down',fighters:run.balls.map(p=>({team:p.team,slot:p.slot,name:p.name,x:p.x,y:p.y,radius:p.r,hp:p.hp,weapon:p.spec.weapon,style:p.spec.style,power:p.power,ultimateSeconds:Math.max(0,p.readyAt-run.n)/HZ,ultimates:p.ultimates,rank:p.rank,casts:p.casts,banks:p.banks,stat:p.stat,counter:p.caption?.until>run.n?p.caption.title:null,moons:p.orbit.length})),attacks:run.shots.map(m=>[m.model||m.type,m.x,m.y]),zones:run.zones.map(z=>z.design||z.style||z.type),enabled,voice})
 await loadArt(async svg=>{let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();return img})
 $('#go').disabled=false
 

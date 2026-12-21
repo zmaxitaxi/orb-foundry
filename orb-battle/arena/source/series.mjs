@@ -4,7 +4,7 @@ import {paint} from './art.mjs'
 import {pixels,smoothLabel} from './hud.mjs'
 
 export function series(config){
- const m={config:structuredClone(config),at:[0,0],tick:0,round:0,events:[],history:[],post:0,over:false}
+ const m={config:structuredClone(config),at:[0,0],tick:0,round:0,events:[],history:[],over:false}
  if(config.wide&&config.together&&config.teams.some(team=>team.length>1)){
   m.round=1
   m.s=setup(null,null,config.seed,{inset:config.inset,squads:config.teams})
@@ -19,21 +19,42 @@ function spawnPair(m){
  for(const p of s.balls){
   const old=prev?.balls[p.i]
   if(old?.hp){
-   for(const key of ['hp','power','rank','phase','blinks','reach','ultimates'])if(old[key]!=null)p[key]=old[key]
+   for(const key of ['x','y','vx','vy','angle','hp','power','rank','phase','blinks','reach','ultimates'])if(old[key]!=null)p[key]=old[key]
+   p.trail=old.trail.slice()
    p.readyAt=Math.max(0,old.readyAt-prev.n)
   }
   for(const k of ['x','y'])p[k]=Math.min(900-p.r-s.inset,Math.max(p.r+s.inset,p[k]))
  }
- m.s=s;m.post=0
+ if(prev){
+  // Pick the clearest entry on the home rail. Even at maximum radius
+  // and inset, allow the opposite rail if the survivor pins the corner.
+  for(const p of s.balls)if(!prev.balls[p.i].hp){
+   const other=s.balls[1-p.i],lo=s.inset+p.r,hi=900-lo
+   let best=-Infinity
+   for(const x of p.i?[hi,lo]:[lo,hi]){
+    for(const y of [450,lo,hi]){
+     const clearance=Math.hypot(other.x-x,other.y-y)-other.r-p.r
+     const score=Math.min(190,clearance)-Math.abs(y-p.y)*.06
+     if(score>best){best=score;p.entry={x,y}}
+    }
+    if(best>0)break
+   }
+   Object.assign(p,p.entry)
+   const angle=Math.atan2(other.y-p.y,other.x-p.x)
+   p.vx=1.62*p.v*Math.cos(angle);p.vy=1.62*p.v*Math.sin(angle)
+  }
+  // Move attached satellites and initial clones with their owner.
+  for(const p of s.balls){
+   for(const o of p.orbit){o.x=p.x+o.u;o.y=p.y+o.v}
+   for(const o of s.shots)if(o.p===p){o.x=p.x;o.y=p.y}
+  }
+ }
+ m.s=s
 }
 export function tick(m){
  if(m.over)return
  m.tick++
  const s=m.s
- if(s.done){
-  if(++m.post>=100){m.at=m.next;spawnPair(m)}
-  return
- }
  const start=s.events.length
  step(s)
  for(const e of s.events.slice(start))m.events.push({...e,n:m.tick})
@@ -48,11 +69,17 @@ export function tick(m){
  m.over=out.some(Boolean)
  m.history.push(s.balls.map(p=>[p.name,p.hp]))
  if(m.over)s.winner=out[0]?out[1]?-1:1:0
- else if(m.events.at(-1)?.kind==='finish')m.events.at(-1).kind='slam'
+ else{
+  if(m.events.at(-1)?.kind==='finish')m.events.at(-1).kind='slam'
+  m.at=m.next
+  spawnPair(m)
+ }
 }
 const frames=new WeakMap()
 export function drawSeries(c,m,post,view){
- const {s,config}=m,wide=config.wide,delay=m.over?post:Math.min(26,m.post)
+ const {s,config}=m,wide=config.wide
+ const relay=!s.squads&&(config.relay||config.teams.some(t=>t.length>1))
+ const delay=m.over&&!relay?post:0
  let buffer=c
  if(wide){
   if(!frames.has(c)){
@@ -92,13 +119,54 @@ export function drawSeries(c,m,post,view){
  const z=s.balls.find(p=>p.spell?.ultimate&&s.n-p.spell.origin<90)
  if(wide&&view.banner&&s.finale&&!s.done&&s.n-s.finale.born<60)text(c,s.finale.p.spec.ultimate.toUpperCase(),mid,101,67,s.finale.p.c,12,830)
  if(!s.done&&view.banner&&z)text(c,z.spec.ultimate.toUpperCase(),mid,wide?101:248,67,z.c,12,830)
- if(!m.over&&s.done){
-  const incoming=s.upNext.filter((_,i)=>!s.balls[i].hp)
-  text(c,'ENTER  '+incoming.join(' + '),mid,wide?540:928,67,'#fff',11,740)
+ if(relay&&m.over)relayFinish(c,m,post,view,text)
+ if(m.over&&post>64&&s.squads){
+  text(c,s.winner<0?'DRAW':'TEAM 0'+(s.winner+1)+' WINS',mid,540,68,'#ffe875',12,790)
  }
- if(m.over&&post>64&&config.teams.some(t=>t.length>1)){
-  text(c,s.winner<0?'DRAW':'TEAM 0'+(s.winner+1)+' WINS',mid,s.squads?540:wide?235:720,68,'#ffe875',12,790)
+}
+
+// Portrait art is rendered with the same painter as the lineup selector.
+// Cache only this match's portraits so the export never waits on image loads.
+const podiums=new WeakMap()
+function relayFinish(c,m,post,view,text){
+ const q=Math.max(0,Math.min(1,(post-18)/46))
+ if(!q)return
+ const {width:w,height:h}=c.canvas,mid=w/2,cy=h/2
+ const win=m.s.winner,team=m.config.teams[win]||[]
+ const fg=view.light?'#161727':'#f9f9ff'
+ c.save()
+ c.globalAlpha=q*q*(3-2*q)
+ c.fillStyle=view.light?'#f5f5f8':'#090916'
+ c.fillRect(0,0,w,h)
+ const cols=Math.min(m.config.wide?6:3,team.length)||1,rows=Math.ceil(team.length/cols)
+ const stride=Math.min(m.config.wide?360:302,(w-100)/cols)
+ const pitch=Math.min(318,(h-310)/Math.max(1,rows))
+ const top=cy-(rows*pitch+158)/2
+ text(c,win<0?'DRAW':'TEAM 0'+(win+1)+' WINS',mid,win<0?cy:top+60,106,fg,0,w*.86)
+ if(!podiums.has(m))podiums.set(m,new Map())
+ const art=podiums.get(m)
+ for(const [j,{name}] of team.entries()){
+  const row=Math.floor(j/cols),count=Math.min(cols,team.length-row*cols)
+  const x=mid+(j%cols-(count-1)/2)*stride
+  const y=top+158+pitch*(row+.42)
+  if(!art.has(name)){
+   const image=document.createElement('canvas')
+   image.width=image.height=216
+   const pose=setup(name,'Maw',9)
+   pose.balls[0].angle=-.68;pose.balls[0].next=240;pose.n=23
+   pose.balls[1].y=pose.balls[0].y-140
+   paint(image.getContext('2d'),pose,0,true)
+   art.set(name,image)
+  }
+  const t=Math.max(0,Math.min(1,(post-27-j*4)/37))
+  const scale=1+2.7*(t-1)**3+1.7*(t-1)**2
+  const size=Math.min(stride*.98,pitch*.91)*scale
+  c.save();c.globalAlpha*=t;c.imageSmoothingEnabled=false
+  c.drawImage(art.get(name),x-size/2,y-size/2,size,size)
+  text(c,name,x,y+pitch*.42,Math.min(48,pitch*.19),roster[name].c,7,stride*.88)
+  c.restore()
  }
+ c.restore()
 }
 
 function teamPanels(c,s,text,fg,light){

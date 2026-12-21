@@ -6,10 +6,18 @@ import {sound} from './audio.mjs'
 import {roster} from './roster.mjs'
 const config={teams:[[{name:'Foil',hp:1},{name:'Nova',hp:301}],[{name:'Ember',hp:200},{name:'Pip',hp:25}]],seed:3,inset:60}
 const game=series(config)
-while(!game.s.done)tick(game)
-const survivor=game.s.balls[1],elapsed=game.s.n
-assert.equal(game.s.winner,1)
-while(game.round===1)tick(game)
+const first=game.s
+while(!first.done)tick(game)
+const survivor=first.balls[1],elapsed=first.n
+assert.equal(first.winner,1)
+assert.equal(game.round,2)
+assert.equal(game.tick,elapsed)
+assert.equal(game.s.n,0)
+assert.equal(game.s.balls[1].x,survivor.x)
+assert.equal(game.s.balls[1].y,survivor.y)
+const incoming=game.s.balls[0]
+assert(incoming.entry&&Math.hypot(incoming.vx,incoming.vy)>incoming.v)
+assert(Math.hypot(incoming.x-survivor.x,incoming.y-survivor.y)>=incoming.r+survivor.r)
 assert.equal(game.s.balls[1].hp,survivor.hp)
 assert.equal(game.s.balls[1].readyAt,Math.max(0,survivor.readyAt-elapsed))
 assert.equal(game.s.balls[0].hp,301)
@@ -52,3 +60,25 @@ if(process.argv.includes('--benchmark')){
   console.log(name,wins,'wins',kills/36,'kills',dur/36,'seconds')
  }
 }
+
+// Every handoff shares its tick with the KO, including the last reserve.
+const relay=series({relay:true,seed:3,teams:[
+ [{name:'Foil',hp:1},{name:'Nova',hp:5},{name:'Ember',hp:180}],
+ [{name:'Pack',hp:12},{name:'Thorn',hp:10},{name:'Nectar',hp:8}]
+]})
+let handoffs=0
+while(!relay.over&&relay.tick<20000){
+ const previous=relay.s
+ tick(relay)
+ if(previous.done&&!relay.over){
+  handoffs++
+  assert.notEqual(relay.s,previous)
+  assert.equal(relay.s.n,0)
+  assert(relay.s.balls.some(p=>p.entry))
+  assert.equal(relay.events.at(-1).kind,'slam')
+ }
+}
+assert.equal(handoffs,4)
+assert.equal(relay.s.winner,0)
+assert.equal(relay.events.filter(e=>e.kind==='finish').length,1)
+assert.deepEqual(relay.config.teams[0].map(p=>p.name),['Foil','Nova','Ember'])
