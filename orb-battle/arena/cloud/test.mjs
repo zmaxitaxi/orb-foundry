@@ -10,6 +10,8 @@ try{
  page.setDefaultTimeout(7000)
  let callbackURL,injected=false,seenCloud=false,denied=false,profile=null,rows=[]
  let mine=null,post=null
+ const owned={ref:null,mine:true,listed:false,battle:'Dusk',race:'Bolt',followers:0,saved:1,votes:0}
+ const studio={ref:'studio',handle:'orb_studio',listed:true,battle:'Dusk',race:'Bolt',followers:0,following:false}
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',async route=>{
@@ -40,7 +42,27 @@ try{
    post={id:'test-post',game:p_game,config:p_config,posted:new Date().toISOString(),mine:true,liked:false,likes:0}
    return respond(post.id)
   }
-  if(url.pathname.endsWith('/rpc/orb_discover')){
+  if(url.pathname.endsWith('/rpc/orb_creator')){
+   const {p_ref,p_game}=req.postDataJSON()
+   return respond({posts:post?.game===p_game?1:0,orbs:2,likes:0,recent:0,supporters:0,...(p_ref==='studio'?studio:owned)})
+  }
+  if(url.pathname.endsWith('/rpc/orb_directory')){
+   return respond([studio])
+  }
+  if(url.pathname.endsWith('/rpc/orb_follow')){
+   const {p_ref,p_want}=req.postDataJSON()
+   assert.equal(p_ref,'studio')
+   studio.following=p_want
+   studio.followers=Number(p_want)
+   return respond(studio.followers)
+  }
+  if(url.pathname.endsWith('/rpc/orb_edit_creator')){
+   const {p_handle,p_battle,p_race,p_listed}=req.postDataJSON()
+   if(p_handle==='taken')return respond({code:'23505'},409)
+   Object.assign(owned,{ref:'owned',handle:p_handle,battle:p_battle,race:p_race,listed:p_listed})
+   return respond(owned.ref)
+  }
+  if(url.pathname.endsWith('/rpc/orb_feed')){
    const {p_game,p_sort,p_search}=req.postDataJSON()
    return respond(post?.game===p_game&&!p_search&&(p_sort!=='liked'||post.liked)?[post]:[])
   }
@@ -148,6 +170,40 @@ try{
   await page.waitForSelector(race?'body.discover:not(.racing)':'body.discover.racing')
   await page.click('#racer')
   await page.waitForSelector(race?'body.discover.racing':'body.discover:not(.racing)')
+  await page.click('#myProfile')
+  await page.waitForSelector('.privateStats')
+  await page.click('.creatorActions .cta')
+  if(!race){
+   assert.equal(await page.inputValue('#creatorHandle'),'')
+   assert(!await page.isChecked('#listCreator'))
+   await page.fill('#creatorHandle','taken')
+   await page.click('#creatorEdit .cta')
+   await page.waitForSelector('#editError:text("taken")')
+   await page.fill('#creatorHandle','TestPilot')
+   await page.click('.iconChoices [aria-label="Arc"]')
+   await page.click('.iconChoices [aria-label="Prism"]')
+  }
+  await page.click('#listCreator')
+  await page.click('#creatorEdit .cta')
+  await page.waitForSelector('#creatorEdit',{state:'hidden'})
+  await page.waitForSelector(race?'.creatorName small:text("Private profile")':'.creatorName small:text("Public creator")')
+  assert.equal(await page.textContent('.creatorName h1'),'@testpilot')
+  assert.equal(owned.battle,'Arc')
+  assert.equal(owned.race,'Prism')
+  assert.equal(owned.listed,!race)
+  assert.equal(await page.locator('.copyCreator').count(),race?0:1)
+  await page.click('.profileBack')
+  await page.click('[data-sort=creators]')
+  await page.click('.creatorRow')
+  await page.click('.creatorActions .cta')
+  await page.waitForSelector('.audience:text("1 follower")')
+  await page.click('.profileBack')
+  await page.click('#myProfile')
+  await page.click('.followingList')
+  await page.click('#followList .creatorRow')
+  await page.click('.creatorActions .cta')
+  await page.waitForSelector('.audience:text("0 followers")')
+  await page.click('.profileBack')
   await page.click('#postFromSaved')
   await page.waitForSelector('#cloudShelf .profileName')
   await page.click('.publishSave')
@@ -157,6 +213,11 @@ try{
   await page.click('#postActions .cta')
   await page.waitForSelector('.feedCard')
   assert.equal(post.game,race?'race':'battle')
+  await page.click('#myProfile')
+  await page.waitForSelector('.badge.earned')
+  assert.equal(await page.locator('.badge.earned').count(),1)
+  await page.click('.profileBack')
+  await page.waitForSelector('.feedCard')
   await page.click('.heart')
   await page.waitForSelector('.heart[aria-pressed=true]')
   await page.click('[data-sort=liked]')
@@ -188,5 +249,5 @@ try{
   await page.waitForSelector('#savedList article')
  }
  assert.deepEqual(errors,[])
- console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry guest preservation, sign-in return, voting, vote replacement and matchup launch, publish confirmation, likes, search, challenge playback and unpublishing with intercepted requests.')
+ console.log('Passed opt-in, Google PKCE, profile, private backup, deduplication, removal, offline retry guest preservation, sign-in return, voting, vote replacement and matchup launch, profile editing, privacy, follows, achievements, publish confirmation, likes, search, challenge playback and unpublishing with intercepted requests.')
 }finally{await browser.close()}

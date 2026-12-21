@@ -1,3 +1,4 @@
+import {creators} from './creators.mjs'
 // Community is an overlay on the studio's library route. It never draws to the game canvas.
 export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery}){
  const $=s=>document.querySelector(s)
@@ -19,6 +20,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
  group.id='discovery'
  group.setAttribute('aria-label','Community matchups')
  $('#shelf').after(group)
+ const gallery={show,sort:'trending',ref:null}
  const nav=button('','',()=>show())
  nav.id='openDiscover'
  nav.innerHTML=people+'<span>Community</span>'
@@ -94,7 +96,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
  function publish(c){
   const type=game()
   if((c.mode==='race')!==racerSite())return
-  open('Publish '+type+'?','<h3 id="publicPair"></h3><p>Everyone can play and share these settings. Your name, email, result and video stay private. You can unpublish from My posts.</p><div id="postActions"></div>')
+  open('Publish '+type+'?','<h3 id="publicPair"></h3><p>Everyone can play and share these settings. If your creator profile is public, your handle will appear on this post. Your email, result and video stay private. You can unpublish from My posts.</p><div id="postActions"></div>')
   $('#publicPair').textContent=pair(c).join(' vs ')+' · '+label(c)
   $('#publicPair').before(poster(c))
   const actions=$('#postActions')
@@ -126,29 +128,39 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
  }
  document.addEventListener('publishMatch',e=>publish(e.detail))
  let version=0
- function show(sort='trending'){
+ const profiles=creators({group,shelf,open,modal,make,button,icon,profile,portrait,circuit,show,copy,racerSite})
+ document.addEventListener('resumeDiscovery',()=>show(gallery.sort,gallery.ref))
+ function show(sort='trending',ref=null){
+  gallery.sort=sort
+  gallery.ref=ref
   enterDiscovery()
   const race=racerSite(),type=game(),typePlural=race?'races':'battles'
+  if(ref)history.replaceState(history.state,'','?creator='+encodeURIComponent(ref)+(race?'&mode=race':''))
   const view=++version
   const current=()=>view===version&&active()
   group.innerHTML=`
    <div class="feedHead"><div><h1>Community <em>${typePlural}</em></h1>
    <p>Play a matchup or challenge a friend to pick the winner.</p></div>
-   <button class="cta" id="postFromSaved">＋ Publish from Saved</button></div>
+   <div class="feedLinks"><button id="myProfile">My profile</button><button class="cta" id="postFromSaved">＋ Publish from Saved</button></div></div>
    <div class="feedTools"><div role="group" aria-label="Browse matchups" id="feedTabs"></div>
    <label>${icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6')}<input type="search" id="feedSearch" placeholder="Search by orb" aria-label="Search by orb" maxlength="80"></label></div>
    <p id="feedHint"></p>
    <div id="feedGrid"></div><div id="feedState" role="status"></div>`
+  $('#myProfile').onclick=()=>show('new','me')
   $('#postFromSaved').onclick=()=>{
    showSaved()
    if($('#savedList article'))shelf.notify('Choose Publish on a saved '+type+'.')
   }
   const grid=$('#feedGrid'),state=$('#feedState'),tabs=$('#feedTabs'),search=$('#feedSearch')
-  let request=0,delay,client
-  const filters={trending:'Trending',new:'Newest',liked:'Liked',mine:'My posts'}
-  const hints={trending:'Most likes in the last 7 days · Newest first on ties',new:'Recently published '+typePlural,liked:'Your liked '+typePlural,mine:'Your published '+typePlural}
+  let request=0,delay,client,ownProfile=false
+  const filters={trending:'Trending',new:'Newest',following:'Following',liked:'Liked',mine:'My posts',creators:'Creators'}
+  const hints={following:'Latest posts from creators you follow',creators:'Find a creator across both games',trending:'Most likes in the last 7 days · Newest first on ties',new:'Recently published '+typePlural,liked:'Your liked '+typePlural,mine:'Your published '+typePlural}
   for(const [key,title] of Object.entries(filters)){
-   const tab=button('',title,()=>{sort=key;load()})
+   const tab=button('',title,()=>{
+    if(key==='creators'||sort==='creators')search.value=''
+    gallery.sort=sort=key
+    load()
+   })
    tab.dataset.sort=key
    tabs.append(tab)
   }
@@ -172,7 +184,12 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
    const teams=[c.q0,c.q1].map(q=>q?q.split(',').length+1:1)
    const description=race?(c.shape==='wide'?'Wide':'Portrait'):c.mode==='relay'||c.mode==='long'?teams.join(' vs '):
     (c.hp0||'100')===(c.hp1||'100')?(c.hp0||'100')+' HP':(c.hp0||'100')+' / '+(c.hp1||'100')+' HP'
-   const info=make('span','',by+' · '+description)
+   const info=make('span','cardCredit',post.ref?'':by+' · '+description)
+   if(post.ref){
+    const who=button('authorLink',post.studio?'Orb Studio':'@'+post.handle,()=>show('new',post.ref))
+    who.prepend(profiles.avatar(post.avatar,race))
+    info.append(who,' · '+description)
+   }
    info.title='Published '+date+' · Seed '+(c.seed??c.raceSeed)
    details.append(info)
    const like=button('heart','',async()=>{
@@ -182,7 +199,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
      post.likes=await client.react(post.id,post.liked?'unlike':'like')
      post.liked=!post.liked
      update()
-     if(sort==='liked'&&!post.liked&&current())load()
+     if(current()&&(ref||sort==='liked'&&!post.liked))load()
     }catch{shelf.notify('Couldn’t update your like. Try again.')}
     finally{like.disabled=false}
    })
@@ -227,17 +244,39 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
    const ready=()=>current()&&id===request
    for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.sort===sort)
    $('#feedHint').textContent=hints[sort]
+   if(!ref){
+    search.placeholder=sort==='creators'?'Search by handle':'Search by orb'
+    search.setAttribute('aria-label',search.placeholder)
+    grid.classList.toggle('creatorList',sort==='creators')
+   }
    if(!offset)grid.replaceChildren()
    state.textContent='Loading '+typePlural+'…'
    try{
     client=await shelf.connect()
     const user=await client.user()
     if(!ready())return
-    if(!user&&(sort==='mine'||sort==='liked')){
-     state.replaceChildren(make('p','','Sign in to see your '+(sort==='mine'?'posts.':'likes.')),button('cta','Sign in',()=>profile()))
+    if(!user&&(ref==='me'||sort==='mine'||sort==='liked'||sort==='following')){
+     if(ref)profiles.message('Sign in to open your creator profile.',()=>profile(),'Sign in')
+     else state.replaceChildren(make('p','','Sign in to see your '+(sort==='mine'?'posts':sort==='following'?'following feed':'likes')+'.'),button('cta','Sign in',()=>profile()))
      return
     }
-    const rows=await client.discover(type,sort,search.value.trim().replace(/\s+vs\.?\s+/i,' '),offset)
+    if(ref&&!offset){
+     const creator=await client.creator(ref,type)
+     if(!ready())return
+     if(!creator){profiles.message('This profile is private or unavailable.',()=>show('creators'),'Find creators');state.replaceChildren();return}
+     ownProfile=creator.mine
+     profiles.render(creator,client,user)
+    }
+    if(sort==='creators'){
+     const matches=await client.directory(search.value.trim().replace(/^@/,''),false,offset)
+     if(!ready())return
+     state.replaceChildren()
+     for(const creator of matches.slice(0,12))grid.append(profiles.row(creator))
+     if(matches.length>12)state.append(button('','Show more',()=>load(offset+12)))
+     if(!grid.children.length)state.textContent='No creators found. Try another handle.'
+     return
+    }
+    const rows=await client.discover(type,sort,search.value.trim().replace(/\s+vs\.?\s+/i,' '),offset,ref)
     if(!ready())return
     state.replaceChildren()
     for(const row of rows.slice(0,12)){
@@ -249,6 +288,14 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
     }
     if(rows.length>12)state.append(button('','Show more',()=>load(offset+12)))
     if(!grid.children.length){
+     if(ownProfile){
+      state.append(make('p','','Share a saved '+type+' to start your collection.'),button('cta','Open Saved',showSaved))
+      return
+     }
+     if(sort==='following'&&!search.value.trim()){
+      state.append(make('p','','Follow creators to see their '+typePlural+' here.'),button('','Find creators',()=>show('creators')))
+      return
+     }
      const searching=!!search.value.trim()
      state.append(make('p','',searching?'No matching orbs.':sort==='mine'?'Publish a saved '+type+' to see it here.':sort==='liked'?'Like a matchup to keep it here.':'No matchups yet.'))
      if(searching)state.append(button('','Clear search',()=>{search.value='';load();search.focus()}))
@@ -258,11 +305,18 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
     if(ready())state.replaceChildren(make('p','','Couldn’t load matchups.'),button('','Retry',()=>load(offset)))
    }
   }
+  if(ref){
+   group.querySelector('.feedHead').replaceWith(make('div','creatorHeader'))
+   group.querySelector('.feedTools').hidden=true
+   $('#feedHint').hidden=true
+  }
   load()
  }
- if(raceParams.get('discover')==='1')show()
+ if(raceParams.has('creator'))show('new',raceParams.get('creator')||'me')
+ else if(raceParams.get('discover')==='1')show()
  else if(['0','1'].includes(raceParams.get('challenge'))&&raceParams.get('play')==='1'&&!document.body.matches('.library,.home,.preferences,.dashboard,.browsing')){
   const c=Object.fromEntries(racerSite()?new URLSearchParams(location.search):battleQuery())
   question(c,Number(raceParams.get('challenge')))
  }
+ return gallery
 }

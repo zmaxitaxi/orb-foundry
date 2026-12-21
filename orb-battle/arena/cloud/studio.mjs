@@ -149,7 +149,7 @@ export function studioCloud({project,publicKey,build,callback}){
    const info=document.createElement('p')
    info.innerHTML='New saves sync automatically. Guest saves stay here until you back them up. <a href="https://orb-battle-ground.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://orb-battle-ground.vercel.app/terms" target="_blank" rel="noopener">Terms</a>'
    const erase=button('Delete account',()=>{
-    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Public posts, likes and votes will also be deleted. Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
+    if(window.prompt('Permanently delete your Orb Studio account, profile and all cloud replays for both games? Your creator profile, follows, posts, likes and votes will also be deleted. Browser saves and your Google account will stay. Type DELETE to confirm.')!=='DELETE')return
     run(async n=>{
      const {user}=checked(await db.auth.getUser())
      if(user.id!==owner.id)throw Error('Account changed')
@@ -232,8 +232,12 @@ export function studioCloud({project,publicKey,build,callback}){
  const observe=fn=>db.auth.onAuthStateChange((event,session)=>fn(session?.user))
  const user=async()=>checked(await db.auth.getSession()).session?.user
  const call=async(name,args)=>checked(await db.rpc(name,args))
- const discover=(p_game,p_sort,p_search,p_offset)=>call('orb_discover',{p_game,p_sort,p_search,p_offset})
+ const discover=(p_game,p_sort,p_search,p_offset,p_ref=null)=>call('orb_feed',{p_game,p_sort,p_search,p_offset,p_ref})
+ const creator=(p_ref,p_game)=>call('orb_creator',{p_ref,p_game})
+ const directory=(p_search,p_only_following,p_offset)=>call('orb_directory',{p_search,p_only_following,p_offset})
+ const follow=(p_ref,p_want)=>call('orb_follow',{p_ref,p_want})
+ const editCreator=(p_handle,p_battle,p_race,p_listed)=>call('orb_edit_creator',{p_handle,p_battle,p_race,p_listed})
  const publish=(p_game,p_config)=>call('orb_publish',{p_game,p_config})
  const react=(p_id,p_action)=>call('orb_react',{p_id,p_action})
- return {mount,save,signIn,poll,observe,user,discover,publish,react}
+ return {mount,save,signIn,poll,observe,user,discover,publish,react,creator,directory,follow,editCreator}
 }

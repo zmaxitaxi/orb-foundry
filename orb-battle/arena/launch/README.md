@@ -12,7 +12,7 @@ python3 launch/build.py "$stage" &&
 node source/saved-test.mjs https://orb-battle-ground.vercel.app/
 ```
 
-Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. All four SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
+Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. All five SQL migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
 
 Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for Studio browser failure events. Logs contain category labels only from the reporter. Do not send error strings or replay links. Roll back by promoting the previous verified deployment in the Vercel project. This does not roll back the database.
 
@@ -44,3 +44,11 @@ The fourth SQL migration adds public setups and likes. /community opens battles 
 Publishing creates an independent copy from Saved after confirmation. The database allows up to 12 retained posts per account from the last 24 hours, deduplicates identical configurations per account, and accepts only known settings and orb names. Update the allowlists when adding new content. Trending ranks by likes from the last seven days then posting time. Only the total number of likes, the caller's own like and ownership flags, Studio designation, timestamp, settings and post ID appear in the feed.
 
 Run the browser tests in cloud/README.md against both entry points. Their intercepted requests cover Community without publishing real posts or likes. Verify production with read-only browsing and guest challenges.
+
+## Creator profiles
+
+The fifth migration keeps Google identity and Saved display names separate from the public handle. No account becomes public on signup or publication. Studio picks belong to the official studio profile. Following a public creator works across games. A private creator's published posts remain available without attribution. A user's following list is visible only to that user.
+
+Use /?creator=me for your personal Battle view or /?creator=me&mode=race for Racer. Share links use a stable public reference, never an account ID. The creator directory lists only opted-in profiles. Icons are chosen from the same allowed set in the migration and source/creators.mjs. Stats and badge progress use current public posts per game and exclude self-likes. No tracking was added to the simulator.
+
+Run node launch/check-creators.mjs against the public site for read-only checks and node cloud/test.mjs with a local server for intercepted private flows.

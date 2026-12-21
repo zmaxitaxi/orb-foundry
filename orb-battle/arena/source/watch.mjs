@@ -1,5 +1,5 @@
 import {community} from './community.mjs'
-import {savedRuns} from './saved.mjs?v=143'
+import {savedRuns} from './saved.mjs?v=144'
 import {crossover} from './crossover.mjs'
 import {createPicker} from './picker.mjs'
 import {backdrop} from './scenery.mjs?v=131'
@@ -615,7 +615,7 @@ function switchSite(){
  if(race)circuit.leave()
  else circuit.enter()
  home()
- if(keepFeed)$('#openDiscover').click()
+ if(keepFeed)document.dispatchEvent(new Event('resumeDiscovery'))
  if(!still.matches)stopCrossover=crossover(!race,origin,track)
 }
 $('#racer').onclick=switchSite
@@ -640,7 +640,7 @@ function openPreferences(){
 function closePreferences(){
  if(returnTo==='home')home()
  else if(returnTo==='catalog')showCatalog()
- else if(returnTo==='discover')$('#openDiscover').click()
+ else if(returnTo==='discover')document.dispatchEvent(new Event('resumeDiscovery'))
  else if(returnTo==='library')showSaved()
  else if(racerSite())toRace(returnTo==='dashboard')
  else studioPage()

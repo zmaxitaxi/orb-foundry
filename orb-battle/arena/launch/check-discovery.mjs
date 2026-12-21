@@ -8,7 +8,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.setDefaultTimeout(12000)
- await page.route('**/*.supabase.co/**',route=>new URL(route.request().url()).pathname.endsWith('/rpc/orb_discover')?route.continue():route.abort())
+ await page.route('**/*.supabase.co/**',route=>new URL(route.request().url()).pathname.endsWith('/rpc/orb_feed')?route.continue():route.abort())
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}))
  for(const race of [false,true]){
   await page.goto(root+(race?'race-community':'community'))

@@ -18,7 +18,7 @@ export function savedRuns(){
  let cloud
  function connect(){
   const moduleURL=new URL('cloud/studio.mjs',location.href)
-  cloud??=import(moduleURL.href+'?v=143').then(m=>m.studioCloud({project,publicKey,build,callback}))
+  cloud??=import(moduleURL.href+'?v=144').then(m=>m.studioCloud({project,publicKey,build,callback}))
   return cloud
  }
  const key=racing=>'orb-studio.v1.'+(racing?'races':'battles')

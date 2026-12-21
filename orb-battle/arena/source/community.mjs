@@ -60,8 +60,9 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
    if(!modal.open||!target.isConnected)return
    identify(user)
    if(user){
-    open('My account','<p id="identityLine"></p><button class="cta" id="manageSaves">Saved '+(racerSite()?'races':'battles')+' &amp; account settings</button><p class="fine">Manage your display name, backups and account in Saved.</p><footer>'+policies+'</footer>')
+    open('My account','<p id="identityLine"></p><button class="cta" id="myCreator">My creator profile</button><button id="manageSaves">Saved '+(racerSite()?'races':'battles')+' &amp; account settings</button><p class="fine">Manage your display name, backups and account in Saved.</p><footer>'+policies+'</footer>')
     $('#identityLine').textContent=user.email
+    $('#myCreator').onclick=()=>{modal.close();gallery.show('new','me')}
     $('#manageSaves').onclick=()=>{
      modal.close()
      showSaved()
@@ -78,7 +79,7 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
     $('#community .googleEntry').onclick=async e=>{
      e.currentTarget.disabled=true
      try{
-      if(!back&&body.matches('.discover'))sessionStorage.setItem(resume,page())
+      if(!back&&body.matches('.discover'))sessionStorage.setItem(resume,JSON.stringify({game:page(),ref:gallery.ref,sort:gallery.sort}))
       else sessionStorage.removeItem(resume)
       if(back)sessionStorage.setItem(key,page())
       else sessionStorage.removeItem(key)
@@ -189,22 +190,22 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
    update(data)
   }catch{if(modal.open&&(target.isConnected||$('#ballotList')))fail(ballot)}
  }
- discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery})
+ const gallery=discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery})
  account.onclick=()=>profile()
  vote.onclick=ballot
  if(raceParams.has('vote'))ballot()
  // Restore the account badge only when a session exists. Leave guest loads local.
  try{
-  const resumeFeed=raceParams.has('code')&&sessionStorage.getItem(resume)===page()
+  const resumeFeed=raceParams.has('code')&&JSON.parse(sessionStorage.getItem(resume)||'null')
   sessionStorage.removeItem(resume)
   const returning=raceParams.has('code')&&sessionStorage.getItem(key)===page()
   if(raceParams.has('code'))sessionStorage.removeItem(key)
   if(raceParams.has('code')||Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){
    shelf.connect().then(client=>client.observe(user=>{
     identify(user)
-    if(user&&resumeFeed&&!vote.dataset.returned){
+    if(user&&resumeFeed?.game===page()&&!vote.dataset.returned){
      vote.dataset.returned='1'
-     setTimeout(()=>$('#openDiscover').click(),0)
+     setTimeout(()=>gallery.show(resumeFeed.sort,resumeFeed.ref),0)
     }
     if(user&&returning&&!modal.open&&!vote.dataset.returned){
      vote.dataset.returned='1'

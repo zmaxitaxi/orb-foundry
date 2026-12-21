@@ -691,3 +691,131 @@ body:not(.discover) #discovery,body.discover #shelf,body.discover #studioTools #
  header:has(#studioTools){column-gap:3px}
 }
 #savedList .startFromSaved{display:block;margin:16px auto 0;padding:10px 18px;border:1px solid var(--line);color:var(--pop)}
+
+/* Creator pages use the same gallery and portraits as the matchup browser. */
+.feedLinks,.profileBar,.creatorActions,.cardCredit,#discovery .authorLink,.creatorRow,.creatorHero,.badge,.medals h2{display:flex;align-items:center}
+.feedLinks,.creatorActions{gap:10px}
+#discovery .feedLinks button{white-space:nowrap;min-height:46px}
+#community #manageSaves{width:100%;margin-top:10px;padding:12px}
+.cardCredit{gap:5px}
+.creatorOrb{width:38px;height:38px;object-fit:contain;image-rendering:pixelated}
+#discovery .authorLink,#discovery .followingList,#discovery .profileBack{color:var(--pop);border:none;background:none;padding:0;min-height:26px;font-size:13px}
+#discovery .authorLink{gap:4px;max-width:155px;overflow:hidden;white-space:nowrap}
+.authorLink img{width:26px;height:26px}
+#discovery .authorLink:hover,#discovery .followingList:hover,#discovery .profileBack:hover{text-decoration:underline;text-underline-offset:3px}
+.creatorList{display:grid;gap:10px}
+.creatorList .creatorRow{background:var(--panel);color:inherit;gap:14px;border:1px solid var(--line);padding:15px 16px;text-align:left;width:100%;min-width:0}
+.creatorRow .creatorOrb{width:58px;height:58px}
+.creatorRow>span{min-width:0}
+.creatorRow strong{display:block;overflow-wrap:anywhere;font-size:16px}
+.creatorRow small{display:block;font:13px system-ui;color:var(--muted);margin-top:5px}
+.creatorRow .arrow{margin-left:auto;font-size:20px;color:var(--pop)}
+.creatorRow:hover{border-color:var(--pop);transform:translateY(-2px)}
+#followList{margin-top:16px}
+#followState{text-align:center;margin-top:20px}
+.profileBar{justify-content:space-between;margin-bottom:16px}
+.profileBar strong,.creatorName>small{font:800 11px system-ui;text-transform:uppercase;letter-spacing:.13em}
+.profileBar strong{color:var(--muted)}
+.creatorHero{isolation:isolate;position:relative;overflow:hidden;padding:28px clamp(16px,3vw,44px);gap:clamp(16px,2vw,28px);background:radial-gradient(ellipse at 12% 55%,#8b4829 0,transparent 40%),linear-gradient(105deg,#3d1915,#241113 66%,#5d251b);color:#ffeac8;border:1px solid #996638;border-radius:16px 16px 0 0;--pop:#ffd088}
+.creatorHero:before,.creatorHero:after{content:'';position:absolute;z-index:-1;pointer-events:none}
+.creatorHero:before{inset:8px;border:1px solid #ffd39236;border-radius:10px 10px 0 0}
+.creatorHero:after{bottom:-33px;right:-12%;width:77%;height:68%;transform:skewY(-7deg);background:radial-gradient(ellipse 36% 83% at 50% 110%,#0c0307 97%,#ffbf69 98%,transparent 100%) 0 0/54px 73px;box-shadow:0 -6px #c48a53,0 -10px #311211,0 -13px #7b5e3e;opacity:.32}
+.racing .creatorHero{background:radial-gradient(ellipse at 10% 20%,#384358,transparent 53%),linear-gradient(116deg,#171925 60%,#3c1821 60%,#23181f 84%,#b32a26 84%);border-color:#64404c;--pop:#ff9586;color:#fff}
+.racing .creatorHero:before{inset:0;border:none;border-radius:0;background:repeating-linear-gradient(116deg,transparent 0 14px,#fffbfb0a 15px 17px)}
+.racing .creatorHero:after{background:repeating-conic-gradient(#fff5 0 25%,transparent 0 50%) 0/48px 48px;transform:skew(-26deg) rotate(-5deg);height:72px;box-shadow:none;opacity:.46}
+.crest{width:132px;aspect-ratio:1;position:relative;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#9a4826,#32140d 68%);border:3px double #f2bf74;outline:1px solid #fbc27666;outline-offset:5px;box-shadow:0 12px 28px #0004}
+.crest .creatorOrb{width:108%;height:108%;position:absolute;filter:drop-shadow(0 8px 7px #0007)}
+.racing .crest{outline-color:#ff6b5880;border-color:#ff786a;background:radial-gradient(#3b4c6c,#101322)}
+.creatorName{flex:1;min-width:0}
+.creatorName>small{color:var(--pop)}
+.creatorName h1{font:750 clamp(22px,3.5vw,46px)/1.12 system-ui;margin:6px 0 10px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.creatorName .audience{font:600 14px system-ui}
+#discovery .followingList{margin-left:18px}
+#discovery .creatorActions button{min-height:44px;padding:11px 17px}
+#discovery .copyCreator,#discovery .creatorActions [aria-pressed=true]{border:1px solid #fff5;color:white;background:#100b11ad}
+#discovery .copyCreator:hover{border-color:white}
+.creatorStats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);margin:0;border:1px solid var(--rim);border-top:0;border-radius:0 0 16px 16px;padding:20px 0}
+.creatorStats div{display:flex;flex-direction:column-reverse;align-items:center;gap:4px}
+.creatorStats div+div{border-left:1px solid var(--rim)}
+.creatorStats dt,.badge small,.badgeNote,.privateStats{color:var(--muted);font:13px/1.45 system-ui}
+.creatorStats dd{font:750 27px/1.1 system-ui;font-variant-numeric:tabular-nums;margin:0}
+.privateStats{text-align:right;margin:9px 0}
+.medals,.postsHeading{margin:28px 0 14px}
+.medals h2,.postsHeading{font:750 22px system-ui;letter-spacing:-.03em}
+.medals h2{gap:12px;margin:0 0 15px}
+.medals h2 span{font:700 14px system-ui;color:var(--pop)}
+.medalRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.badge{border:1px solid var(--rim);border-radius:10px;gap:10px;padding:15px 10px;background:var(--panel)}
+.badge>div{flex:1}
+.badge.earned{background:linear-gradient(130deg,color-mix(in srgb,var(--pop) 14%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--pop) 40%,transparent)}
+.stamp{height:41px;width:37px;display:grid;place-items:center;flex:none;clip-path:polygon(50% 0,98% 22%,98% 72%,50% 100%,2% 72%,2% 22%);color:var(--muted);background:var(--flat)}
+.earned .stamp{background:linear-gradient(#ffe7a8,#d98732);color:#4a2210}
+.racing .earned .stamp{background:linear-gradient(#ff7161,#c1231c);color:white}
+#discovery .stamp svg{width:21px;height:21px}
+.badge strong{font:700 14px/1.2 system-ui}
+.badge small{display:block;font-size:11px;margin-top:4px}
+.badge .badgeProgress{font-weight:700}
+.earned .badgeProgress{color:var(--pop)}
+.medalMeter{display:block;border-radius:5px;background:var(--rim);height:4px;overflow:hidden;margin-top:10px}
+.medalMeter i{display:block;background:var(--pop);height:100%}
+.badgeNote{margin:10px 0 0;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ .medalMeter i{animation:fillMedal .55s ease-out;transform-origin:left}
+ .crest .creatorOrb{animation:crestIdle 3s ease-in-out infinite}
+ @keyframes fillMedal{from{transform:scaleX(0)}}
+ @keyframes crestIdle{50%{translate:0 -4%;rotate:3deg}}
+}
+#creatorEdit{margin-top:18px;font:650 14px system-ui}
+#creatorHandle{display:block;width:100%;margin:6px 0;padding:11px;font:16px system-ui;color:white;background:#0003;border:1px solid #fff4;border-radius:7px}
+#handleHelp,#community #visibilityHelp{font:12px/1.4 system-ui;color:var(--muted)}
+#community #visibilityHelp{margin:6px 0 14px}
+.iconSet{padding:0;border:0;margin:16px 0;min-width:0}
+.iconChoices{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:7px}
+#community .iconChoices button{background:#ffffff08;border:1px solid var(--line);padding:0;aspect-ratio:1;min-width:0;display:grid;place-items:center}
+#community .iconChoices button:is([aria-pressed=true],:hover){border-color:var(--pop);background:#fff2}
+#community .iconChoices img{width:100%;height:auto}
+.visibilityChoice{display:flex;gap:8px;align-items:center;cursor:pointer}
+.visibilityChoice input{width:18px;height:18px;accent-color:var(--action)}
+#community #editError{color:#ff9185;margin:8px 0;font-size:13px}
+@media(max-width:1150px){
+ .medalRow{grid-template-columns:repeat(3,1fr)}
+ #feedTabs button{padding-inline:10px}
+}
+@media(max-width:985px){
+ .feedTools{flex-wrap:wrap;gap:10px}
+ .feedTools label{order:-1;width:100%}
+ #feedSearch{flex:1}
+ #feedTabs{width:100%}
+ #feedTabs button{flex:1;white-space:nowrap;padding-inline:5px}
+ #discovery .feedHead{flex-wrap:wrap}
+ .creatorActions{flex-direction:column;align-items:stretch}
+ .crest{width:104px}
+}
+@media(max-width:700px){
+ .creatorHero{flex-wrap:wrap;padding:22px 18px 18px;gap:16px}
+ .creatorActions{flex-direction:row;width:100%}
+ .creatorActions button{flex:1}
+ .creatorName h1{font-size:23px}
+ .crest{width:78px}
+ .creatorStats{padding:14px 0}
+ .creatorStats dd{font-size:22px}
+ .creatorStats dt{font-size:11px;text-align:center}
+ .medalRow{grid-template-columns:1fr 1fr;gap:8px}
+ .badge{align-items:flex-start;flex-direction:column;gap:5px;padding:12px}
+ .badge>div{width:100%}
+ .badge:last-child{grid-column:span 2;flex-direction:row;gap:12px;align-items:center}
+ .stamp{width:30px;height:32px}
+ #feedTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ #feedTabs button{padding:8px 2px}
+ .feedLinks{width:100%}
+ .feedLinks button{flex:auto}
+ #discovery .feedLinks button{font-size:13px;padding:8px;min-height:42px}
+ .privateStats{font-size:12px}
+}
+@media(max-width:480px){
+ .iconChoices{grid-template-columns:repeat(4,1fr)}
+ #community .iconChoices img{max-width:46px}
+ #discovery .creatorActions button{font-size:13px;padding-inline:6px}
+ .creatorStats{grid-template-columns:1fr 1fr;gap:14px 0}
+ .creatorStats div:nth-child(3){border-left:0}
+}
