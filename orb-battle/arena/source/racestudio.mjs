@@ -1,4 +1,4 @@
-import {race,racers,goals,raceTick} from './race.mjs'
+import {race,racers,goals,raceTick,validLayers} from './race.mjs'
 import {raceDraw,raceOrb} from './raceart.mjs'
 import {raceSound} from './raceaudio.mjs'
 import {movie} from './movie.mjs'
@@ -37,7 +37,20 @@ export function installRace({params,pause,restore}){
  #circuit.landscape .lane small{display:none}
  #raceTools{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}
  #raceTools>*{padding:9px 11px;font-size:14px}
+ #featuredR{width:120px}
  #raceTools input{width:113px}
+ #layersR{width:min(470px,94vw);max-height:92dvh;padding:22px}
+ #layersR h2{margin:0;font-size:24px}
+ #layersR p{color:var(--muted);font-size:14px;margin:10px 0}
+ #layersR .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #layersR .bar input{width:100%;padding:9px}
+ #layersR label{min-width:0;display:grid;gap:4px;font-size:12px;color:var(--muted)}
+ #layersR .bar button{align-self:end;white-space:nowrap}
+ #wallRows{max-height:40dvh;overflow:auto;margin:14px 0 8px;padding-right:5px}
+ #wallRows>div{gap:6px;font-size:13px;color:var(--muted);display:grid;grid-template-columns:63px 1fr 40px;align-items:center;padding-bottom:5px}
+ #wallRows input{font-size:15px;padding:9px 12px;font-variant-numeric:tabular-nums}
+ #wallRows button{padding:8px}
+ #layerError{color:#eb7459;min-height:17px;font-size:13px}
  #raceInfo{color:var(--muted);text-align:center;grid-column:1/-1;font-size:13px}
  #raceLaunch{margin-top:-8px;width:100%;padding:8px}#launch:has(#raceLaunch){top:78%;gap:12px}
  @media(max-width:1050px){header>nav button{padding:10px 11px}}
@@ -60,9 +73,19 @@ export function installRace({params,pause,restore}){
  section.innerHTML=[0,1].map(i=>`<div class="lane" id="lane${i}"><small>LANE 0${i+1}</small><select aria-label="Racer ${i+1}">${options}</select><button class="trackIcon" aria-label="Next racer in lane ${i+1}"><img alt=""></button><strong></strong><p></p></div>`).join('')+`
  <div id="track"><canvas width="1080" height="1920" aria-label="Block race"></canvas><button id="drive"></button></div>
  <div id="raceTools"><select id="shape" aria-label="Video format"><option value="short">Shorts · 9:16</option><option value="wide">Long form · 16:9</option></select><select id="course" aria-label="Goal"><option value="Sprint">Sprint · 1K</option><option value="Classic">Classic · 1M</option><option value="Marathon">Marathon · 1T</option></select>
+ <button id="editR">Layers</button>
+ <select id="songR" aria-label="Bounce piano"><option value="fx">Effects only</option><optgroup label="Bounce piano"><option value="elise">♫ Für Elise</option><option value="joy">♫ Ode to Joy</option><option value="canon">♫ Canon in D</option><option value="star">♫ Twinkle Twinkle</option></optgroup></select>
+ <select id="featuredR" aria-label="Featured races"><option value="">Highlights…</option></select>
  <button id="shuffleR">Shuffle</button><button id="again">Replay</button><button id="newR">New seed</button><input id="rSeed" type="number" min="0" max="4294967295" aria-label="Race seed">
  <button id="resultR">Skip to finish</button><button id="expandR">Full screen</button><button class="cta" id="saveR" hidden>Download MP4</button><button id="abortR" hidden>Cancel</button></div>
- <div id="raceInfo" role="status"></div>`
+ <div id="raceInfo" role="status"></div>
+ <dialog id="layersR" aria-labelledby="layerTitle">
+ <div class="bar"><h2 id="layerTitle">Layer strength</h2><button id="closeLayers" aria-label="Close layer editor">×</button></div>
+ <p>Both lanes share the same layers. Edit any value or generate a sequence up to 1 trillion HP.</p>
+ <div class="bar"><label>First HP<input type="number" id="firstR" min="1" value="10"></label><label>Multiply by<input type="number" id="growthR" min="1" step=".1" value="3"></label><label>Layers<input type="number" id="countR" min="1" max="32" value="10"></label><button id="generateR">Fill</button></div>
+ <div id="wallRows"></div><div id="layerError" role="alert"></div>
+ <div class="bar"><button id="addWall">＋ Layer</button><button id="defaultWalls">Reset</button><button class="cta" id="applyWalls">Apply</button></div>
+ </dialog>`
  body.append(section)
  const canvas=$('#track canvas'),ctx=canvas.getContext('2d'),drive=$('#drive'),info=$('#raceInfo')
  const selectors=Array.from(section.querySelectorAll('.lane select')),course=$('#course'),seed=$('#rSeed')
@@ -70,6 +93,58 @@ export function installRace({params,pause,restore}){
  course.value=Object.hasOwn(goals,params.get('course'))?params.get('course'):'Classic'
  const shape=$('#shape')
  shape.value=params.get('shape')==='wide'?'wide':'short'
+ const song=$('#songR'),editor=$('#layersR'),rows=$('#wallRows'),error=$('#layerError')
+ song.value=['elise','joy','canon','star','fx'].includes(params.get('song'))?params.get('song'):'elise'
+ const incoming=params.get('layers')?.split('.').map(Number)
+ let custom=validLayers(incoming)?incoming:null
+ function markLayers(){
+  $('#editR').textContent=custom?'Layers · '+custom.length:'Layers'
+  course.options[3].hidden=!custom
+  if(custom)course.value='Custom'
+ }
+ course.add(new Option('Custom','Custom'))
+ let preset=course.value
+ markLayers()
+ const values=()=>Array.from(rows.querySelectorAll('input'),x=>Number(x.value))
+ function fillWalls(list){
+  error.textContent=''
+  rows.replaceChildren()
+  list.forEach((v,i)=>{
+   const row=document.createElement('div')
+   row.innerHTML='<span>Layer '+(i+1)+'</span><input type="number" min="1" max="1000000000000" aria-label="Layer '+(i+1)+' HP"><button aria-label="Remove layer '+(i+1)+'">−</button>'
+   row.querySelector('input').value=v
+   const del=row.querySelector('button')
+   del.disabled=list.length===1
+   del.onclick=()=>fillWalls(values().filter((_,j)=>j!==i))
+   rows.append(row)
+  })
+  $('#addWall').disabled=list.length>=32
+ }
+ $('#editR').onclick=()=>{
+  if(live)toggle()
+  fillWalls(m.walls);$('#firstR').value=m.walls[0];$('#countR').value=m.walls.length
+  editor.showModal();rows.scrollTop=0
+ }
+ $('#closeLayers').onclick=()=>editor.close()
+ $('#defaultWalls').onclick=()=>{
+  const defaults=race({...m.config,layers:null,course:preset}).walls
+  fillWalls(defaults)
+  $('#firstR').value=defaults[0];$('#countR').value=defaults.length
+ }
+ $('#addWall').onclick=()=>{
+  const list=values();list.push(Math.min(1e12,list.at(-1)*2))
+  fillWalls(list);rows.lastChild.querySelector('input').focus()
+ }
+ $('#generateR').onclick=()=>{
+  const a=+$('#firstR').value,g=+$('#growthR').value,k=+$('#countR').value
+  if(!Number.isInteger(k)||k<1||k>32||!validLayers([a])||g<1||!Number.isFinite(g)){error.textContent='Use 1–32 layers, whole HP and a multiplier of at least 1.';return}
+  fillWalls(Array.from({length:k},(_,j)=>Math.min(1e12,Math.round(a*g**j))))
+  rows.scrollTop=0
+ }
+ $('#applyWalls').onclick=()=>{
+  if(!validLayers(values())){error.textContent='Each layer needs 1 to 1 trillion whole HP.';return}
+  custom=values();markLayers();editor.close();reset()
+ }
  const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
  seed.value=params.has('raceSeed')?+params.get('raceSeed')>>>0:params.get('mode')==='race'&&params.has('seed')?+params.get('seed')>>>0:44
  const view={night:params.get('night')==='1'}
@@ -77,7 +152,8 @@ export function installRace({params,pause,restore}){
  let animation,battleQuery,m,active=false,live=false,mute=false,last,carry,post,ac,limiter,job
  function sync(){
   if(!active||!location.protocol.startsWith('http'))return
-  const q=new URLSearchParams({mode:'race',racer0:selectors[0].value,racer1:selectors[1].value,shape:shape.value,course:course.value,raceSeed:seed.value,night:+view.night})
+  const q=new URLSearchParams({mode:'race',racer0:selectors[0].value,racer1:selectors[1].value,shape:shape.value,course:preset,song:song.value,raceSeed:seed.value,night:+view.night})
+  if(custom)q.set('layers',custom.join('.'))
   history.replaceState({battleQuery},'','?'+q)
  }
  function buttons(){
@@ -98,7 +174,7 @@ export function installRace({params,pause,restore}){
   const wide=shape.value==='wide'
   section.classList.toggle('landscape',wide)
   canvas.width=wide?1920:1080;canvas.height=wide?1080:1920
-  m=race({wide,names:selectors.map(e=>e.value),course:course.value,seed:+seed.value})
+  m=race({wide,names:selectors.map(e=>e.value),course:preset,layers:custom,song:song.value==='fx'?null:song.value,seed:+seed.value})
   for(const l of m.lanes){
    const lane=$('#lane'+l.i),icon=document.createElement('canvas')
    icon.width=icon.height=360
@@ -143,7 +219,31 @@ export function installRace({params,pause,restore}){
   el.onchange=reset
   $('#lane'+i+' button').onclick=()=>{el.selectedIndex=(el.selectedIndex+1)%el.length;reset()}
  }
- shape.onchange=course.onchange=seed.onchange=reset
+ course.onchange=()=>{if(course.value==='Custom')return;custom=null;preset=course.value;markLayers();reset()}
+ const featured=$('#featuredR')
+ const picks=[
+  ['Flare','Halo',14,'wide','elise'],
+  ['Fibonacci','Golden Ratio',69,'short','joy'],
+  ['Pack','Drill',65,'short','canon'],
+  ['Square','Dice',31,'wide','star']
+ ]
+ picks.forEach(([a,b,,,track],i)=>featured.add(new Option(a+' vs '+b+' · '+song.querySelector('[value="'+track+'"]').textContent,i)))
+ featured.onchange=()=>{
+  if(featured.value==='')return
+  const [a,b,id,format,track]=picks[+featured.value]
+  featured.selectedIndex=0
+  selectors[0].value=a;selectors[1].value=b;seed.value=id
+  custom=null;preset=course.value='Classic';markLayers()
+  shape.value=format;song.value=track
+  reset();toggle()
+ }
+ shape.onchange=seed.onchange=reset
+ song.onchange=()=>{
+  const selected=song.value==='fx'?null:song.value
+  m.config.song=selected
+  for(const e of m.events)e.song=selected
+  sync()
+ }
  $('#rSound').onclick=()=>{mute=!mute;if(mute)ac?.suspend();else if(live)audio();buttons()}
  $('#rLight').onclick=()=>{view.night=!view.night;sync();draw();buttons()}
  $('#expandR').onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen()
@@ -157,7 +257,7 @@ export function installRace({params,pause,restore}){
  }
  $('#abortR').onclick=()=>job?.abort()
  $('#saveR').onclick=async()=>{
-  const session=m
+  const session={...m,config:{...m.config},events:m.events.map(e=>({...e}))}
   job=new AbortController();buttons()
   try{
    const blob=await movie(session,{...view},v=>info.textContent='Rendering '+v+'%',job.signal,{series:race,tick:raceTick,drawSeries:raceDraw,sound:raceSound})
@@ -184,9 +284,9 @@ export function installRace({params,pause,restore}){
    pause()
    for(const btn of nav.querySelectorAll('button:not(#racer)'))btn.setAttribute('aria-pressed','false')
    document.title='Orb Racer · Block race'
-   window.onkeydown=e=>{if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
+   window.onkeydown=e=>{if(editor.open)return;if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyF')$('#expandR').click()}
    window.advanceTime=advance
-   window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
+   window.render_game_to_text=()=>JSON.stringify({mode:'race',wide:m.config.wide,layers:m.walls,song:song.value,playing:live,seed:m.config.seed,course:course.value,tick:m.tick,done:m.over,winner:m.winner,coordinates:'lane local pixels, y down from top',lanes:m.lanes.map(l=>({name:l.name,cleared:l.level,hp:l.hp,balls:l.balls.map(b=>({x:b.x,y:b.y-l.scroll,power:Math.round(b.power)}))}))})
    if(!m)reset();else {sync();buttons();draw()}
    last=performance.now();animation=requestAnimationFrame(frame)
   }else{

@@ -43,3 +43,28 @@ for(const [name,values] of Object.entries(expected)){
  assert.deepEqual(wide.history,m.history)
  assert.deepEqual(wide.events,m.events)
 }
+
+const custom={names:['Drill','Pack'],course:'Classic',layers:[1,75,50,800,5000,90000,1e6],seed:65}
+for(const layers of [[],[0],[-1],[1.2],[1e12+1],Array(33).fill(1)])assert.throws(()=>race({...custom,layers}))
+function finish(config){
+ const m=race(config)
+ while(!m.over&&m.tick<40000)raceTick(m)
+ assert(m.over)
+ return m
+}
+const dry=finish(custom)
+assert.deepEqual(dry.walls,custom.layers)
+for(const song of ['elise','star','joy','canon']){
+ const m=finish({...custom,song})
+ assert.deepEqual(m.history,dry.history)
+ assert.equal(m.tick,dry.tick)
+ const notes=m.events.filter(e=>e.note!=null)
+ assert(notes.length>=10)
+ for(const [j,e] of notes.entries()){
+  assert.equal(e.note,j)
+  if(j)assert(e.n-notes[j-1].n>=14)
+ }
+ for(const e of [notes[0],notes[8],m.events.at(-1)])assert(raceSound(e).every(a=>a.every(Number.isFinite)&&a.some(x=>x>.01)))
+}
+for(const name of names)for(const v of [1,1e12])finish({...custom,names:[name,name],layers:Array(32).fill(v)})
+console.log('Custom layers, all four piano arrangements and sound-independent results passed.')

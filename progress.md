@@ -4759,3 +4759,5 @@ Long form now offers simultaneous teams and relay switching. Tested team targeti
 ### Orb Racer studio
 
 Added an independent 12-racer simulation, both portrait and landscape export, original stereo impact cues and an animated tab switch. Reviewed the EarClacks Fibonacci vs Golden Ratio opening, middle and closing stretch. Both lanes share the same downward scroll. Race-only timing sweep covers 792 seeded matchups per distance. Verified four 60 fps MP4 exports, mobile layout, return to the previous battle, and reload from race URLs. Racer tests live under arena/source.
+
+Added 12 escalating race signatures, four bounce piano arrangements, preset highlights and custom layer editing. Verified seeded race outcomes are independent of music, including 32-layer courses.

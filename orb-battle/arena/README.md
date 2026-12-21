@@ -115,3 +115,24 @@ Press Play, then tap the race to pause or resume. Replay keeps the seed, New see
 - Race tuning, ability progression, wall health and fixed-step physics are in `source/race.mjs`. Launch timing varies by course and racer. There is no position-based boost. Never use battle tuning for racers.
 - `source/raceart.mjs` draws both aspect ratios. `source/raceaudio.mjs` synthesizes contact, wall, ability, break and finish cues. Preview and export consume the same events.
 - Run `node source/race-test.mjs` for the 2,376-race sweep, replay and sound checks. Run `node source/race-ui-test.mjs` with the local server active for the control and tab tests.
+
+#### Musical races and custom courses
+
+**Highlights** starts four seeded races. **Layers** edits 1–32 shared walls with integer strength up to 1 trillion each. Change individual values, or set the first HP, multiplier and layer count and press **Fill**. **Apply** starts a fresh setup using that course. Selecting a preset returns to its default layers. The link stores the custom list, underlying timing preset, racers, music, format and seed.
+
+The two lanes advance one synthesized piano melody. Hits within 14 ticks share a note. The arrangement follows the actual rhythm of the race, so the tempo varies. Choose Für Elise, Ode to Joy, Canon in D, Twinkle Twinkle or Effects only. The soundtrack selector works during a race and after the finish for MP4 export.
+
+| Racer | Watch for |
+|---|---|
+| Fibonacci | Two terms merge on descent. The addition is shown above the lane. |
+| Golden Ratio | A golden spiral sweeps wider with each power of φ. |
+| Double | Two echoes reunite on alternating fast and slow arcs. |
+| Square | Nested frames rotate a quarter turn as the base doubles. |
+| Factorial | A ticking dial counts the factors on increasingly heavy jumps. |
+| Dice | Each throw shows the multiplier and changes the sideways speed. |
+| Bolt | Wall contact doubles charge and lengthens the lightning wake. |
+| Halo | Its satellite gains reach and orbital speed. |
+| Drill | The drill gets extra taps at 100 and 10,000 power. |
+| Pack | The first split makes three racers, then a fourth joins at layer seven. |
+| Flare | The descending beam gains width and bonus damage with each jump. |
+| Grow | The body and collision radius expand together, with a deeper impact. |
