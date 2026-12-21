@@ -15,8 +15,6 @@ button:disabled{opacity:.46;cursor:default}
 header,main{width:min(96%,1700px);margin:auto}
 header{height:90px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--line);gap:10px}
 .brand{display:flex;gap:11px;align-items:center;font:21px Impact,"Arial Black","Avenir Next Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px}
-.logo{display:inline-block;width:30px;height:30px;background:#d5ff57;border-radius:50%;transform:rotate(-18deg);position:relative;box-shadow:inset 0 -4px #97bf2c}
-.logo:before{content:'';position:absolute;left:10px;top:8px;background:#11121a;width:4px;height:11px;box-shadow:8px 0 #11121a}
 .row,nav,summary{display:flex;align-items:center;gap:8px}
 nav{gap:4px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
 nav button{border:0;color:var(--muted);padding:10px 19px}
@@ -72,8 +70,6 @@ header{border:0}
 .brand{font:clamp(19px,2vw,30px) var(--big);letter-spacing:.1px;gap:4px;white-space:nowrap}
 .brand b{font-weight:400;transform:skew(-9deg);transition:color .2s}
 .brand b:last-child{color:var(--pop)}
-.logo{margin-right:7px;transition:transform .46s cubic-bezier(.2,.95,.3,1.45)}
-.brand:hover .logo{transform:rotate(342deg) scale(1.14)}
 .brand:hover b{animation:bounce .48s both}
 .brand:hover b:nth-child(3){animation-delay:.07s}
 .brand:hover b:last-child{animation-delay:.14s}
@@ -747,14 +743,60 @@ header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;bac
 .identity .brand,.home .identity .brand{font:clamp(16px,1.45vw,23px) var(--big);text-decoration:none;gap:9px}
 .identity .brand b,.home .identity .brand b{transform:none;color:var(--pop)}
 .identity .brand:after,.home .identity .brand:after,.racing .identity .brand:after{display:none}
-.identity .brand .logo{
- background:linear-gradient(120deg,#fff0b3,#d28a39);box-shadow:none;transform:none;border-radius:0;margin:0;width:34px;height:39px;
- clip-path:polygon(8% 32%,0 24%,19% 6%,50% 0,81% 6%,100% 24%,92% 32%,72% 18%,54% 14%,54% 22%,75% 27%,89% 45%,89% 77%,64% 96%,64% 65%,83% 57%,83% 49%,55% 56%,55% 100%,45% 100%,45% 56%,17% 49%,17% 57%,36% 65%,36% 96%,11% 77%,11% 45%,25% 27%,46% 22%,46% 14%,28% 18%)
+/* Both marks have a fixed footprint so their motion never pushes the wordmark. */
+.identity .brand .logo{display:block;width:57px;height:60px;flex:none}
+.racing .identity .brand .logo{width:96px;height:52px}
+.logo svg{display:block;width:100%;height:100%;overflow:visible;stroke:none;fill:initial;stroke-width:initial}
+.logo .formula,.racing .logo .champion{display:none}
+.racing .logo .formula{display:block}
+.hop,.salute{transform-origin:40px 76px}
+.helmet{transform-origin:40px 42px}
+.plume{transform-origin:40px 28px}
+.eyes{transform-origin:40px 54px}
+.orbShadow{transform-origin:40px 78px}
+.glint{transform-origin:23px 33px}
+.suspension{transform-origin:72px 57px}
+.driver{transform-origin:72px 40px}
+.wheel{transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){
+ .hop{animation:orbHop 2.7s infinite}
+ .helmet{animation:helmetSettle 2.7s infinite}
+ .plume{animation:plumeSway 1.35s infinite ease-in-out}
+ .eyes{animation:orbBlink 4.3s infinite}
+ .orbShadow{animation:orbShadow 2.7s infinite}
+ .glint{animation:brassFlash 3.5s infinite}
+ .brand:is(:hover,:focus-visible) .salute{animation:salute .62s ease-out}
+ .wheel{animation:tireSpin .44s linear infinite}
+ .suspension{animation:roadRide .32s ease-in-out infinite}
+ .driver{animation:corner .98s ease-in-out infinite}
+ .asphalt{animation:roadDash .29s linear infinite}
+ .air{animation:slipstream .46s linear infinite}
+ .brand:is(:hover,:focus-visible) .air{animation-duration:.21s}
+ .brand:is(:hover,:focus-visible) .asphalt{animation-duration:.14s}
+ .brand:is(:hover,:focus-visible) .wheel{animation-duration:.23s}
 }
-.identity .logo:before,.identity .logo:after{display:none}
+@keyframes orbHop{
+ 0%,12%,57%,100%{transform:none}
+ 18%{transform:scale(1.09,.87)}
+ 22%{transform:translateY(-6px) scale(.95,1.05)}
+ 30%{transform:translateY(-11px) rotate(-6deg)}
+ 39%{transform:scale(1.12,.84)}
+ 46%{transform:translateY(-5px) rotate(3deg)}
+ 52%{transform:scale(1.04,.95)}
+}
+@keyframes helmetSettle{0%,16%,57%,100%{transform:none}30%{transform:translateY(-3px) rotate(5deg)}39%{transform:translateY(2px)}43%{transform:translateY(-4px) rotate(-4deg)}50%{transform:rotate(2deg)}}
+@keyframes plumeSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg) skewX(-7deg)}}
+@keyframes orbBlink{0%,66%,70%,100%{transform:none}68%{transform:scaleY(.08)}}
+@keyframes orbShadow{0%,18%,39%,52%,100%{transform:none;opacity:.65}30%,46%{transform:scaleX(.62);opacity:.22}}
+@keyframes brassFlash{0%,65%,82%,100%{transform:scale(0);opacity:0}73%{transform:rotate(90deg);opacity:1}}
+@keyframes salute{0%,100%{transform:none}25%{transform:rotate(11deg) scale(1.09)}60%{transform:rotate(-5deg) scale(.98)}}
+@keyframes tireSpin{to{transform:rotate(360deg)}}
+@keyframes roadRide{0%,100%{transform:translateY(0)}25%{transform:translateY(-1.6px) rotate(.9deg)}62%{transform:translateY(.8px) rotate(-.8deg)}}
+@keyframes corner{0%,100%{transform:translate(-2px,0) rotate(-7deg)}50%{transform:translate(3px,1px) rotate(6deg)}}
+@keyframes roadDash{to{stroke-dashoffset:56}}
+@keyframes slipstream{to{stroke-dashoffset:50}}
 .racing .identity .brand{font-size:27px}
 .racing .identity .brand b{color:white;transform:skew(-10deg)}
-.racing .identity .brand .logo{width:43px;height:29px;clip-path:polygon(0 0,100% 0,56% 100%,30% 100%,63% 24%,0 24%,0 39%,49% 39%,37% 63%,0 63%);background:var(--action)}
 #racer{padding:8px 3px;background:none;border:none}
 #racer i{display:block;width:38px;height:21px;background:var(--action);border-radius:20px;padding:4px;transition:background .25s}
 #racer i:before{content:'';display:block;background:#241312;border-radius:50%;width:13px;height:13px;transition:translate .3s}
@@ -837,7 +879,8 @@ body.preferences main,.racing #battlePrefs,body:not(.racing) #racePrefs,.prefRow
 @media(max-width:720px){
  .identity{gap:4px}
  .identity .brand,.home .identity .brand{font-size:clamp(12px,3.9vw,17px);gap:5px}
- .identity .brand .logo{width:25px;height:30px}
+ .identity .brand .logo{width:40px;height:43px}
+ .racing .identity .brand .logo{width:72px;height:39px}
  .racing .identity .brand{font-size:23px}
  header>nav{display:flex;gap:2px}
  header>nav button{font-size:clamp(11px,3.1vw,14px);padding:10px 2px}
@@ -886,7 +929,72 @@ body.racing #intro h1:after{inset:104% 5% auto}
 <body class="home">
 <header>
 <div class="identity">
-<a href="./" id="goHome" class="brand" aria-label="Orb Battle Ground"><span class="logo"></span><b>Orb Battle Ground</b></a>
+<a href="./" id="goHome" class="brand" aria-label="Orb Battle Ground"><span class="logo" aria-hidden="true">
+ <svg class="champion" viewBox="0 0 80 84">
+  <defs>
+   <radialGradient id="emberFace" cx=".34" cy=".3" r=".72"><stop stop-color="#ff8661"/><stop offset=".52" stop-color="#e83827"/><stop offset=".85" stop-color="#a41525"/><stop offset="1" stop-color="#560e1a"/></radialGradient>
+   <linearGradient id="brass"><stop stop-color="#9e5219"/><stop offset=".23" stop-color="#ffd36a"/><stop offset=".45" stop-color="#fff4b3"/><stop offset=".77" stop-color="#e6992f"/><stop offset="1" stop-color="#a14c12"/></linearGradient>
+   <linearGradient id="crest" x2="0" y2="1"><stop stop-color="#ff6345"/><stop offset=".5" stop-color="#fa2330"/><stop offset="1" stop-color="#831028"/></linearGradient>
+  </defs>
+  <ellipse class="orbShadow" cx="40" cy="78" rx="23" ry="3" fill="#0e0406" opacity=".65"/>
+  <g class="salute">
+   <g class="hop">
+    <circle cx="40" cy="51" r="25" fill="url(#emberFace)" stroke="#3b0b12" stroke-width="3"/>
+    <path d="M24 64q13 16 31 1" stroke="#ff7050" stroke-width="2" fill="none"/>
+    <g class="eyes" fill="#fffbd5" stroke="#4e0c13" stroke-width="2">
+     <path d="M23 48l13 5q1 8-7 6t-6-11M57 48l-13 5q-1 8 7 6t6-11"/>
+    </g>
+    <g class="helmet">
+     <g class="plume">
+      <path d="M34 29Q31 17 10 28L14 17l-7 5Q17 7 32 9l-3-3q30-3 34 17l-14 7z" fill="url(#crest)" stroke="#6a111a" stroke-width="2"/>
+      <path d="M15 18q12-11 31-7M52 14l5 6" stroke="#ff9872" stroke-width="3" fill="none"/>
+      <path d="M31 30l-2-6q11-7 23-1l-3 7" fill="url(#brass)" stroke="#662d12" stroke-width="2"/>
+     </g>
+     <path d="M14 50Q12 26 39 24q29 0 27 26l3 9-12 12-5-9 7-4 1-12-16 5-4 14-4-14-16-5 1 12 7 4-5 9-12-12z" fill="url(#brass)" stroke="#59220d" stroke-width="2.5"/>
+     <path d="M16 41q24-9 48 0L40 50z" fill="#a3541e"/>
+     <path d="M14 40l26 7 26-7-2 5-24 7-24-7z" fill="#fff0a9"/>
+     <path d="M40 24l5 15-5 9-5-9z" fill="#c87418"/>
+     <path d="M40 24v21l-5-6zM19 37q4-8 14-9l-5 7z" fill="#fff9d2"/>
+     <path class="glint" d="M23 23l2 8 7 2-7 2-2 8-2-8-7-2 7-2z" fill="white"/>
+    </g>
+   </g>
+  </g>
+ </svg>
+ <svg class="formula" viewBox="0 0 150 76">
+  <defs>
+   <radialGradient id="pilot" cx=".35" cy=".22" r=".78"><stop stop-color="#e4ffff"/><stop offset=".45" stop-color="#65eaff"/><stop offset=".84" stop-color="#1589db"/><stop offset="1" stop-color="#102554"/></radialGradient>
+   <linearGradient id="livery" x2="0" y2="1"><stop stop-color="#ff7c4e"/><stop offset=".46" stop-color="#ff3626"/><stop offset="1" stop-color="#ac0a21"/></linearGradient>
+   <g id="slick">
+    <circle r="16" fill="#070911" stroke="#737a8a" stroke-width="2"/>
+    <circle r="12.5" fill="none" stroke="#ffb441" stroke-width="2" stroke-dasharray="27 5 8 3"/>
+    <circle r="8" fill="#252c3c" stroke="#818c9f" stroke-width="1.5"/>
+    <path d="M-7 0H7M0-7V7" stroke="#d5e1eb" stroke-width="2"/>
+    <circle r="3.6" fill="#ff4332"/>
+   </g>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+   <path class="asphalt" d="M0 70h150" stroke="#dae9ff" stroke-width="2.5" stroke-dasharray="23 13 7 13"/>
+   <path class="air" d="M0 19h50M0 30h30M0 46h20M0 57h30" stroke="#ff5b41" stroke-width="3" stroke-dasharray="18 32"/>
+  </g>
+  <g class="suspension">
+   <path d="M24 30H14L9 16h25l3 6H24l5 18" fill="url(#livery)" stroke="#ff6f4b" stroke-width="2"/>
+   <g class="driver">
+    <circle cx="72" cy="28" r="20" fill="url(#pilot)" stroke="#111728" stroke-width="3"/>
+    <path d="M61 19q5-8 15-6" fill="none" stroke="white" stroke-width="3.5"/>
+    <path d="M65 24l27-2q3 14-10 16l-18-3z" fill="#071328" stroke="#a4faff" stroke-width="1.8"/>
+    <path d="M71 26l8 3-1 5q-7 0-7-8m19 0-6 3v5q6-1 6-8" fill="#fcffff"/>
+   </g>
+   <path d="M24 41l19-19 9 1 11 17 22 1 9-6 43 15 3 9H24z" fill="url(#livery)" stroke="#ff653d" stroke-width="2"/>
+   <path d="M42 32l19 11h31l7-3 18 6-26-1-16 9H42z" fill="#fff6e9"/>
+   <path d="M43 40l18 6h17l-8 7H42z" fill="#202631"/>
+   <path d="M35 59h108v5H40z" fill="#8d9bad"/>
+   <path d="M124 49h19l4 13h-24z" fill="#ff3626"/>
+   <path d="M129 54h14" stroke="white" stroke-width="3"/>
+  </g>
+  <g transform="translate(35 50)"><use class="wheel" href="#slick"/></g>
+  <g transform="translate(111 51) scale(.93)"><use class="wheel" href="#slick"/></g>
+ </svg>
+</span><b>Orb Battle Ground</b></a>
 <button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i></button></div>
 <nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
@@ -11996,9 +12104,6 @@ function installRace({params,pause,restore,pick}){
  body.racing main,body:not(.racing) #circuit{display:none!important}
  #settingsButton{justify-self:end;display:flex;gap:6px}
  .racing .brand b:last-child{color:#66cbb5}body.light.racing .brand b:last-child{color:#216658}
- .racing .logo{background:#52edc2;box-shadow:inset 0 -4px #16ae91;transform:rotate(15deg)}
- .racing .logo:before{left:6px;top:8px;width:20px;height:9px;box-shadow:none;border-radius:2px 2px 10px 10px;background:linear-gradient(110deg,#161830 36%,white 37% 44%,#161830 45%)}
- .racing .logo:after{content:'';position:absolute;width:20px;height:3px;top:14px;left:-16px;background:currentColor;box-shadow:4px -6px currentColor,7px 6px currentColor}
  #circuit{width:min(95%,1150px);margin:12px auto 22px;display:grid;grid-template-columns:1fr minmax(290px,min(42vw,calc((100dvh - 242px)*.5625))) 1fr;align-items:center;gap:16px 3vw}
  #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:9/16;border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
  #track canvas{top:0;width:100%;height:100%;left:0}
@@ -12151,7 +12256,7 @@ function installRace({params,pause,restore,pick}){
  const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
  seed.value=params.has('raceSeed')?+params.get('raceSeed')>>>0:params.get('mode')==='race'&&params.has('seed')?+params.get('seed')>>>0:44
  const view={night:params.get('night')==='1'}
- const original={key:window.onkeydown,text:window.render_game_to_text,advance:window.advanceTime,title:document.title,word:brand.innerHTML}
+ const original={key:window.onkeydown,text:window.render_game_to_text,advance:window.advanceTime,title:document.title,word:brand.querySelector('b').textContent}
  let animation,battleQuery,m,active=false,live=false,mute=false,last,carry,post,ac,limiter,job
  function sync(){
   if(!active||!location.protocol.startsWith('http'))return
@@ -12401,9 +12506,8 @@ function installRace({params,pause,restore,pick}){
   tab.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
   tab.setAttribute('aria-label',tab.title)
   brand.setAttribute('aria-label',on?'Orb Racer':'Orb Battle Ground')
-  brand.innerHTML=on?'<span class="logo"></span><b>Orb Racer</b>':original.word
+  brand.querySelector('b').textContent=on?'Orb Racer':original.word
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   brand.querySelector('.logo').animate([{transform:'translateX(-12px) rotate(-280deg) scale(.6)'},{transform:'translateX(9px) rotate(30deg) scale(1.16)',offset:.72},{}],{duration:550,easing:'ease-out'})
    for(const el of brand.querySelectorAll('b'))el.animate([{opacity:0,transform:'translateX(-23px) skew(-28deg)'},{}],{duration:410,easing:'ease-out'})
   }
   if(on){

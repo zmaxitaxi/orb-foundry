@@ -11,9 +11,6 @@ export function installRace({params,pause,restore,pick}){
  body.racing main,body:not(.racing) #circuit{display:none!important}
  #settingsButton{justify-self:end;display:flex;gap:6px}
  .racing .brand b:last-child{color:#66cbb5}body.light.racing .brand b:last-child{color:#216658}
- .racing .logo{background:#52edc2;box-shadow:inset 0 -4px #16ae91;transform:rotate(15deg)}
- .racing .logo:before{left:6px;top:8px;width:20px;height:9px;box-shadow:none;border-radius:2px 2px 10px 10px;background:linear-gradient(110deg,#161830 36%,white 37% 44%,#161830 45%)}
- .racing .logo:after{content:'';position:absolute;width:20px;height:3px;top:14px;left:-16px;background:currentColor;box-shadow:4px -6px currentColor,7px 6px currentColor}
  #circuit{width:min(95%,1150px);margin:12px auto 22px;display:grid;grid-template-columns:1fr minmax(290px,min(42vw,calc((100dvh - 242px)*.5625))) 1fr;align-items:center;gap:16px 3vw}
  #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:9/16;border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
  #track canvas{top:0;width:100%;height:100%;left:0}
@@ -166,7 +163,7 @@ export function installRace({params,pause,restore,pick}){
  const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]
  seed.value=params.has('raceSeed')?+params.get('raceSeed')>>>0:params.get('mode')==='race'&&params.has('seed')?+params.get('seed')>>>0:44
  const view={night:params.get('night')==='1'}
- const original={key:window.onkeydown,text:window.render_game_to_text,advance:window.advanceTime,title:document.title,word:brand.innerHTML}
+ const original={key:window.onkeydown,text:window.render_game_to_text,advance:window.advanceTime,title:document.title,word:brand.querySelector('b').textContent}
  let animation,battleQuery,m,active=false,live=false,mute=false,last,carry,post,ac,limiter,job
  function sync(){
   if(!active||!location.protocol.startsWith('http'))return
@@ -416,9 +413,8 @@ export function installRace({params,pause,restore,pick}){
   tab.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
   tab.setAttribute('aria-label',tab.title)
   brand.setAttribute('aria-label',on?'Orb Racer':'Orb Battle Ground')
-  brand.innerHTML=on?'<span class="logo"></span><b>Orb Racer</b>':original.word
+  brand.querySelector('b').textContent=on?'Orb Racer':original.word
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   brand.querySelector('.logo').animate([{transform:'translateX(-12px) rotate(-280deg) scale(.6)'},{transform:'translateX(9px) rotate(30deg) scale(1.16)',offset:.72},{}],{duration:550,easing:'ease-out'})
    for(const el of brand.querySelectorAll('b'))el.animate([{opacity:0,transform:'translateX(-23px) skew(-28deg)'},{}],{duration:410,easing:'ease-out'})
   }
   if(on){

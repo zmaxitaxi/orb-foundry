@@ -15,8 +15,6 @@ button:disabled{opacity:.46;cursor:default}
 header,main{width:min(96%,1700px);margin:auto}
 header{height:90px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--line);gap:10px}
 .brand{display:flex;gap:11px;align-items:center;font:21px Impact,"Arial Black","Avenir Next Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px}
-.logo{display:inline-block;width:30px;height:30px;background:#d5ff57;border-radius:50%;transform:rotate(-18deg);position:relative;box-shadow:inset 0 -4px #97bf2c}
-.logo:before{content:'';position:absolute;left:10px;top:8px;background:#11121a;width:4px;height:11px;box-shadow:8px 0 #11121a}
 .row,nav,summary{display:flex;align-items:center;gap:8px}
 nav{gap:4px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
 nav button{border:0;color:var(--muted);padding:10px 19px}
@@ -72,8 +70,6 @@ header{border:0}
 .brand{font:clamp(19px,2vw,30px) var(--big);letter-spacing:.1px;gap:4px;white-space:nowrap}
 .brand b{font-weight:400;transform:skew(-9deg);transition:color .2s}
 .brand b:last-child{color:var(--pop)}
-.logo{margin-right:7px;transition:transform .46s cubic-bezier(.2,.95,.3,1.45)}
-.brand:hover .logo{transform:rotate(342deg) scale(1.14)}
 .brand:hover b{animation:bounce .48s both}
 .brand:hover b:nth-child(3){animation-delay:.07s}
 .brand:hover b:last-child{animation-delay:.14s}
@@ -723,11 +719,76 @@ body.wide:not(.ready) main{row-gap:0}
  .quick label{grid-column:1/-1;justify-content:center;border:none;padding:6px 0}
 }
 </style>
-<link rel="stylesheet" href="themes.css?v=132">
+<link rel="stylesheet" href="themes.css?v=133">
 <body class="home">
 <header>
 <div class="identity">
-<a href="./" id="goHome" class="brand" aria-label="Orb Battle Ground"><span class="logo"></span><b>Orb Battle Ground</b></a>
+<a href="./" id="goHome" class="brand" aria-label="Orb Battle Ground"><span class="logo" aria-hidden="true">
+ <svg class="champion" viewBox="0 0 80 84">
+  <defs>
+   <radialGradient id="emberFace" cx=".34" cy=".3" r=".72"><stop stop-color="#ff8661"/><stop offset=".52" stop-color="#e83827"/><stop offset=".85" stop-color="#a41525"/><stop offset="1" stop-color="#560e1a"/></radialGradient>
+   <linearGradient id="brass"><stop stop-color="#9e5219"/><stop offset=".23" stop-color="#ffd36a"/><stop offset=".45" stop-color="#fff4b3"/><stop offset=".77" stop-color="#e6992f"/><stop offset="1" stop-color="#a14c12"/></linearGradient>
+   <linearGradient id="crest" x2="0" y2="1"><stop stop-color="#ff6345"/><stop offset=".5" stop-color="#fa2330"/><stop offset="1" stop-color="#831028"/></linearGradient>
+  </defs>
+  <ellipse class="orbShadow" cx="40" cy="78" rx="23" ry="3" fill="#0e0406" opacity=".65"/>
+  <g class="salute">
+   <g class="hop">
+    <circle cx="40" cy="51" r="25" fill="url(#emberFace)" stroke="#3b0b12" stroke-width="3"/>
+    <path d="M24 64q13 16 31 1" stroke="#ff7050" stroke-width="2" fill="none"/>
+    <g class="eyes" fill="#fffbd5" stroke="#4e0c13" stroke-width="2">
+     <path d="M23 48l13 5q1 8-7 6t-6-11M57 48l-13 5q-1 8 7 6t6-11"/>
+    </g>
+    <g class="helmet">
+     <g class="plume">
+      <path d="M34 29Q31 17 10 28L14 17l-7 5Q17 7 32 9l-3-3q30-3 34 17l-14 7z" fill="url(#crest)" stroke="#6a111a" stroke-width="2"/>
+      <path d="M15 18q12-11 31-7M52 14l5 6" stroke="#ff9872" stroke-width="3" fill="none"/>
+      <path d="M31 30l-2-6q11-7 23-1l-3 7" fill="url(#brass)" stroke="#662d12" stroke-width="2"/>
+     </g>
+     <path d="M14 50Q12 26 39 24q29 0 27 26l3 9-12 12-5-9 7-4 1-12-16 5-4 14-4-14-16-5 1 12 7 4-5 9-12-12z" fill="url(#brass)" stroke="#59220d" stroke-width="2.5"/>
+     <path d="M16 41q24-9 48 0L40 50z" fill="#a3541e"/>
+     <path d="M14 40l26 7 26-7-2 5-24 7-24-7z" fill="#fff0a9"/>
+     <path d="M40 24l5 15-5 9-5-9z" fill="#c87418"/>
+     <path d="M40 24v21l-5-6zM19 37q4-8 14-9l-5 7z" fill="#fff9d2"/>
+     <path class="glint" d="M23 23l2 8 7 2-7 2-2 8-2-8-7-2 7-2z" fill="white"/>
+    </g>
+   </g>
+  </g>
+ </svg>
+ <svg class="formula" viewBox="0 0 150 76">
+  <defs>
+   <radialGradient id="pilot" cx=".35" cy=".22" r=".78"><stop stop-color="#e4ffff"/><stop offset=".45" stop-color="#65eaff"/><stop offset=".84" stop-color="#1589db"/><stop offset="1" stop-color="#102554"/></radialGradient>
+   <linearGradient id="livery" x2="0" y2="1"><stop stop-color="#ff7c4e"/><stop offset=".46" stop-color="#ff3626"/><stop offset="1" stop-color="#ac0a21"/></linearGradient>
+   <g id="slick">
+    <circle r="16" fill="#070911" stroke="#737a8a" stroke-width="2"/>
+    <circle r="12.5" fill="none" stroke="#ffb441" stroke-width="2" stroke-dasharray="27 5 8 3"/>
+    <circle r="8" fill="#252c3c" stroke="#818c9f" stroke-width="1.5"/>
+    <path d="M-7 0H7M0-7V7" stroke="#d5e1eb" stroke-width="2"/>
+    <circle r="3.6" fill="#ff4332"/>
+   </g>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+   <path class="asphalt" d="M0 70h150" stroke="#dae9ff" stroke-width="2.5" stroke-dasharray="23 13 7 13"/>
+   <path class="air" d="M0 19h50M0 30h30M0 46h20M0 57h30" stroke="#ff5b41" stroke-width="3" stroke-dasharray="18 32"/>
+  </g>
+  <g class="suspension">
+   <path d="M24 30H14L9 16h25l3 6H24l5 18" fill="url(#livery)" stroke="#ff6f4b" stroke-width="2"/>
+   <g class="driver">
+    <circle cx="72" cy="28" r="20" fill="url(#pilot)" stroke="#111728" stroke-width="3"/>
+    <path d="M61 19q5-8 15-6" fill="none" stroke="white" stroke-width="3.5"/>
+    <path d="M65 24l27-2q3 14-10 16l-18-3z" fill="#071328" stroke="#a4faff" stroke-width="1.8"/>
+    <path d="M71 26l8 3-1 5q-7 0-7-8m19 0-6 3v5q6-1 6-8" fill="#fcffff"/>
+   </g>
+   <path d="M24 41l19-19 9 1 11 17 22 1 9-6 43 15 3 9H24z" fill="url(#livery)" stroke="#ff653d" stroke-width="2"/>
+   <path d="M42 32l19 11h31l7-3 18 6-26-1-16 9H42z" fill="#fff6e9"/>
+   <path d="M43 40l18 6h17l-8 7H42z" fill="#202631"/>
+   <path d="M35 59h108v5H40z" fill="#8d9bad"/>
+   <path d="M124 49h19l4 13h-24z" fill="#ff3626"/>
+   <path d="M129 54h14" stroke="white" stroke-width="3"/>
+  </g>
+  <g transform="translate(35 50)"><use class="wheel" href="#slick"/></g>
+  <g transform="translate(111 51) scale(.93)"><use class="wheel" href="#slick"/></g>
+ </svg>
+</span><b>Orb Battle Ground</b></a>
 <button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i></button></div>
 <nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
@@ -828,4 +889,4 @@ body.wide:not(.ready) main{row-gap:0}
 </div>
 </div>
 </dialog>
-<script type="module" src="source/watch.mjs?v=132"></script></html>
+<script type="module" src="source/watch.mjs?v=133"></script></html>
