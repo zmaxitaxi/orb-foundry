@@ -30,6 +30,8 @@ try{
   await snap('grid')
   await page.click('#featured')
   await page.locator('#pairs a').first().click()
+  await page.waitForURL(/vs=black-hole/)
+  await page.waitForFunction(()=>typeof window.advanceTime==='function' && JSON.parse(window.render_game_to_text()).lanes[1]==='black-hole')
   await page.click('#go')
   await page.evaluate(()=>window.advanceTime(60000))
   await page.click('#saveRace')

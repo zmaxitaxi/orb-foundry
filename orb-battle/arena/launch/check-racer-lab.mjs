@@ -13,6 +13,8 @@ try {
   await page.click('#featured',{timeout:5000})
   assert.equal(await page.locator('#pairs a').count(),5)
   await page.locator('#pairs a').first().click()
+  await page.waitForURL(/vs=black-hole/)
+  await page.waitForFunction(()=>typeof window.advanceTime==='function' && JSON.parse(window.render_game_to_text()).lanes[1]==='black-hole')
   await page.click('#pick0')
   await page.click('[data-scope=all]')
   assert.equal(await page.locator('#options button').count(),96)
