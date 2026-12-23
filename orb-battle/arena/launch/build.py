@@ -47,9 +47,12 @@ page = page.replace('<title>',preloads+'''<meta name="orb-project" content="http
 <link rel="stylesheet" href="/daily.css"><link rel="stylesheet" href="/picks.css"><script type="module" src="/picks.mjs"></script><script src="/daily.js"></script><script src="/signals.js"></script><script src="/client.js"></script><title>''')
 page = page.replace('<body class="home">','''<body class="home">
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
+lab_page = public/'racer-lab/index.html'
+lab_meta = ''.join(re.findall(r'<meta name="orb-(?:project|publishable-key)"[^>]+>',page))
+lab_page.write_text(lab_page.read_text().replace('<title>',lab_meta+'<script src="/signals.js"></script><title>'))
 links = '''<nav class="studioLinks" aria-label="Challenges and creators">
 <a href="/?daily=1">Daily challenge</a><a href="/rank">Rankings</a>
-<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a><a href="/racer-lab/">Race Lab · 96</a></nav>'''
+<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a></nav>'''
 anchor = '</div></div>\n</section>\n<section id="catalog"'
 assert anchor in page
 page = page.replace(anchor, '</div>'+links+anchor[6:])

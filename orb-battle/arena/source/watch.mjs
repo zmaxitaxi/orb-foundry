@@ -1,3 +1,4 @@
+import {displayName} from './display-names.mjs'
 import {community} from './community.mjs'
 import {savedRuns} from './saved.mjs?v=144'
 import {crossover} from './crossover.mjs'
@@ -23,7 +24,9 @@ const shelf=savedRuns()
 const raceParams=new URLSearchParams(location.search)
 const everyone=Object.keys(roster).sort(),params=raceParams.get('mode')==='race'&&history.state?.battleQuery
  ?new URLSearchParams(history.state.battleQuery):raceParams
-const view={plain:params.get('plain')==='1',light:params.get('light')==='1',banner:params.get('banner')!=='0',hybrid:haveTakes&&params.get('hybrid')!=='0'}
+const freshDuel=!params.has('plain')&&!params.has('light')&&!params.has('a')&&!params.has('b')&&!params.has('q0')
+const view={plain:freshDuel||params.get('plain')==='1',light:freshDuel||params.get('light')==='1',banner:params.get('banner')!=='0',hybrid:haveTakes&&params.get('hybrid')!=='0'}
+const presentation=()=>({...view,displayName,broadcast:view.plain&&view.light&&mode==='duel'})
 if(!haveTakes)$('#hybrid').style.display='none'
 // Setup shortcuts and Settings share a single set of handlers.
 const quickControls=document.querySelectorAll('#battleQuick [data-control]')
@@ -42,10 +45,10 @@ function appearance(){
 appearance()
 for(const key of Object.keys(view))$('#'+key).onclick=()=>{
  view[key]=!view[key];appearance()
- if(run){syncURL();drawSeries(ctx,match,post,view);previewBattle()}
+ if(run){syncURL();drawSeries(ctx,match,post,presentation());previewBattle()}
 }
 const fresh=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-const lookup=(key,fallback)=>everyone.find(n=>n.toLowerCase()===key?.toLowerCase())||fallback
+const lookup=(key,fallback)=>everyone.find(n=>n.toLowerCase()===key?.toLowerCase())||everyone.find(n=>displayName(n).toLowerCase()===key?.toLowerCase())||fallback
 let pair=[lookup(params.get('a'),'Dusk'),lookup(params.get('b'),'Zenith')]
 let run,playing=false,post=0,carry=0,prev=performance.now(),ac,bus,enabled=true,voice=false,editing=0
 const elite=everyone.filter(n=>roster[n].weapon)
@@ -85,7 +88,7 @@ function inspect(i,j){
  const v=team(i)[j],f=roster[v.name]
  focusName=v.name
  $('#avatar').src=portrait(v.name)
- $('#title').textContent=v.name
+ $('#title').textContent=displayName(v.name)
  $('#rule').textContent=f.rule
  $('#slot').textContent='TEAM 0'+(i+1)+'  /  '+(simultaneous()?'FIGHTER '+(j+1):j?'RESERVE '+j:'STARTER')
  $('#detail').textContent=f.detail+(f.ultimate?' Ultimate · '+f.ultimate+'.':'')
@@ -121,7 +124,7 @@ function openPicker(i,j){
   title:'Choose an orb · Team '+(i+1),
   filters:['All','Arsenal','Creatures','Classic',...(mode==='long'?['Bosses']:[])],
   current:team(i)[j]?.name,total:pool.length,plural:'orbs',
-  placeholder:'Search orbs or abilities',portrait,rule:n=>roster[n].rule,
+  placeholder:'Search orbs or abilities',displayName,portrait,rule:n=>roster[n].rule,
   search:(filter,q)=>searchOrbs(pool,filter,clean(q)),
   choose:n=>{
    if(!bosses.includes(n)&&!names.includes(n))rosterMode(true)
@@ -140,7 +143,7 @@ function searchOrbs(pool,filter,query){
   const f=roster[n]
   const type=orbType(n)
   if(filter!=='All'&&filter!==type&&!(filter==='Arsenal'&&f.weapon))return false
-  return clean([n,f.rule,f.ultimate,f.detail,f.weapon,type,type==='Arsenal'?'weapon':'',f.key,f.title].join(' ')).includes(query)
+  return clean([n,displayName(n),f.rule,f.ultimate,f.detail,f.weapon,type,type==='Arsenal'?'weapon':'',f.key,f.title].join(' ')).includes(query)
  })
 }
 for(const modal of [dialog,picker,$('#bio')])modal.addEventListener('click',e=>{
@@ -169,8 +172,8 @@ function studio(){
   backdrop($('#arena .scenery').children[i],lead.name,roster[lead.name].c,lore[lead.name].motif,i)
   el.innerHTML=`<h2>Team 0${i+1}</h2>
    <button class="hero" aria-label="Choose team ${i+1} orb"><img alt="" src="${portrait(lead.name)}"></button>
-   <button class="choose" aria-label="Change ${lead.name}"><img alt="" src="${portrait(lead.name)}"><span>${lead.name}</span></button>
-   <div class="lineup">${list.map(({name,hp,radius},j)=>`<button id="${j?'slot'+i+'-'+j:i?'right':'left'}" class="orb ${j?'reserve':'starter'}" aria-label="Edit ${name}, ${hp} HP, radius ${radius}" data-slot="${j}"><img alt="" src="${portrait(name)}"><strong>${name}</strong><small>${hp} HP · ${radius} px</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>`).join('')}</div>
+   <button class="choose" aria-label="Change ${displayName(lead.name)}"><img alt="" src="${portrait(lead.name)}"><span>${displayName(lead.name)}</span></button>
+   <div class="lineup">${list.map(({name,hp,radius},j)=>`<button id="${j?'slot'+i+'-'+j:i?'right':'left'}" class="orb ${j?'reserve':'starter'}" aria-label="Edit ${displayName(name)}, ${hp} HP, radius ${radius}" data-slot="${j}"><img alt="" src="${portrait(name)}"><strong>${displayName(name)}</strong><small>${hp} HP · ${radius} px</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>`).join('')}</div>
    ${mode!=='duel'&&list.length<12?'<button class="add">＋ Add orb</button>':''}`
   el.querySelector('.choose').onclick=el.querySelector('.hero').onclick=()=>openPicker(i,0)
   for(const b of el.querySelectorAll('.orb'))b.onclick=e=>e.target.matches('img')&&!document.body.matches('.ready')?openPicker(i,+b.dataset.slot):inspect(i,+b.dataset.slot)
@@ -215,14 +218,14 @@ $('#raid').onchange=()=>{
 $('#skip').onclick=()=>{
  if(playing)toggle()
  while(!match.over)tick(match)
- run=match.s;post=186;drawSeries(ctx,match,post,view);refresh()
+ run=match.s;post=186;drawSeries(ctx,match,post,presentation());refresh()
 }
 $('#cancel').onclick=()=>exportJob?.abort()
 $('#download').onclick=async()=>{
  const job=exportJob=new AbortController(),btn=$('#download'),m=match
  btn.disabled=true;$('#cancel').hidden=false
  try{
-  const blob=await movie(m,{...view},v=>btn.textContent='Rendering '+v+'%',job.signal)
+  const blob=await movie(m,presentation(),v=>btn.textContent='Rendering '+v+'%',job.signal)
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob);a.download=m.config.teams.map(q=>m.s.squads?q.map(v=>v.name).join('-'):q[0].name).join('-vs-')+'-'+m.config.seed+'.mp4'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -331,7 +334,7 @@ function rosterMode(full){
  $('#elite').setAttribute('aria-pressed',!full)
  featured=lineup.filter(([a,b])=>names.includes(a)&&names.includes(b))
  menu.replaceChildren(new Option('Featured battles…',''))
-featured.forEach(([a,b,seed,title],j)=>menu.add(new Option(title+' · '+a+' vs '+b,String(j))))
+featured.forEach(([a,b,seed,title],j)=>menu.add(new Option(title+' · '+displayName(a)+' vs '+displayName(b),String(j))))
 }
 function changeMode(full){
  if(full===(names===everyone))return
@@ -413,7 +416,7 @@ function play(e){
 function speak(){
  window.speechSynthesis?.cancel();let v=window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('en'))
  if(!v){voice=false;$('#voice').textContent='Voice unavailable';return}
- const phrase=new SpeechSynthesisUtterance(match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '));phrase.voice=v;phrase.rate=1.08;speechSynthesis.speak(phrase)
+ const phrase=new SpeechSynthesisUtterance(match.config.teams.map(t=>t.map(p=>displayName(p.name)).join(' and ')).join(' versus '));phrase.voice=v;phrase.rate=1.08;speechSynthesis.speak(phrase)
 }
 let hasStarted=false
 function refresh(){
@@ -445,7 +448,7 @@ function refresh(){
  $('#skip').hidden=match.over
  $('#download').hidden=!match.over&&!exportJob
  const elapsed=(match.tick/HZ).toFixed(1)+'s'
- $('#status').textContent=post>=186?(run.winner<0?'Draw':(match.config.relay?'Team 0'+(run.winner+1):run.squads?'Team '+(run.winner+1):run.balls[run.winner].name)+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):hasStarted?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
+ $('#status').textContent=post>=186?(run.winner<0?'Draw':(match.config.relay?'Team 0'+(run.winner+1):run.squads?'Team '+(run.winner+1):displayName(run.balls[run.winner].name))+' wins')+' · '+elapsed:playing?(run.squads?'Live team battle':'Live simulation · Round '+match.round):hasStarted?'Paused · '+elapsed:'Ready · '+(mode==='long'?'Landscape':'Shorts')+' · Seed '+match.config.seed
  shelf.bind($('#keepBattle'),false,post>=186?{
   query:String(battleQuery()),type:mode==='long'?'Long form':mode==='relay'?'Team relay':'Duel',result:$('#status').textContent
  }:null)
@@ -478,8 +481,8 @@ function reset(seed,start=false,inPlayer=false){
  menu.selectedIndex=1+featured.findIndex(([a,b,seed])=>pair[0]===a&&pair[1]===b&&match.config.seed===seed)
  $('#quickSeed').value=$('#seed').value=match.config.seed
  syncURL()
- canvas.setAttribute('aria-label',match.config.teams.map(t=>t.map(p=>p.name).join(' and ')).join(' versus '))
- drawSeries(ctx,match,0,view);refresh();previewBattle()
+ canvas.setAttribute('aria-label',match.config.teams.map(t=>t.map(p=>displayName(p.name)).join(' and ')).join(' versus '))
+ drawSeries(ctx,match,0,presentation());refresh();previewBattle()
  if(start)toggle()
 }
 function advance(ms){
@@ -489,7 +492,7 @@ function advance(ms){
  while(carry>=1&&post<186){if(!match.over)tick(match);else post++;carry--}
  if(run!==match.s||match.over&&$('#download').hidden){run=match.s;refresh()}
  if(ms<250)for(let e of match.events.slice(before))play(e)
- drawSeries(ctx,match,post,view)
+ drawSeries(ctx,match,post,presentation())
  if(post>=186){playing=false;refresh()}
 }
 function frame(t){
@@ -509,9 +512,9 @@ $('#go').onclick=()=>{toggle();$('#go').focus({preventScroll:true})}
 canvas.onclick=e=>{
  if(!match.tick&&!playing&&!document.fullscreenElement){
   const rect=canvas.getBoundingClientRect(),wide=match.config.wide
-  const scale=wide?916/1032:1
-  const x=((e.clientX-rect.left)*canvas.width/rect.width-(wide?444:90))*scale-(wide?8:0)
-  const y=((e.clientY-rect.top)*canvas.height/rect.height-(wide?24:478))*scale-(wide?8:0)
+  const broadcast=presentation().broadcast,scale=wide?916/1032:broadcast?896/948:1
+  const x=((e.clientX-rect.left)*canvas.width/rect.width-(wide?444:broadcast?66:90))*scale-(wide?8:broadcast?-2:0)
+  const y=((e.clientY-rect.top)*canvas.height/rect.height-(wide?24:broadcast?466:478))*scale-(wide?8:broadcast?-2:0)
   const p=run.balls.find(v=>Math.hypot(v.x-x,v.y-y)<=v.r+10)
   if(p)return inspect(p.team,p.slot)
  }
@@ -654,7 +657,8 @@ document.addEventListener('keydown',e=>{
 $('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=e=>{e.preventDefault();if(!body.matches('.home'))home()}
 $('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences,.library'))toRace()}
-$('#makeRace').onclick=()=>{toRace();circuit.setup()}
+$('#makeRace').onclick=()=>location.assign(new URL('racer-lab/',location.href))
+$('#musicRace').onclick=()=>{toRace();circuit.setup()}
 $('#raceStats').onclick=$('#showStats').onclick=()=>{if(!body.matches('.dashboard'))toRace(true)}
 $('#create').onclick=()=>{studioPage();reset(match.config.seed)}
 $('#watch').onclick=()=>{
@@ -707,7 +711,7 @@ function renderCatalog(){
  $('#total').textContent=results.length+' of '+allOrbs.length+' orbs'
  const cards=$('#cards')
  clearPortraits(cards)
- cards.innerHTML=results.map(n=>`<button data-id="${n}" style="--accent:${roster[n].c}">${idlePortrait(n)}${n}<small>${roster[n].rule}</small></button>`).join('')||'<p>No matches. Try a different filter.</p>'
+ cards.innerHTML=results.map(n=>`<button data-id="${n}" style="--accent:${roster[n].c}">${idlePortrait(n)}${displayName(n)}<small>${roster[n].rule}</small></button>`).join('')||'<p>No matches. Try a different filter.</p>'
  for(const el of cards.querySelectorAll('.idle'))observer.observe(el)
 }
 function leaveCatalog(){
@@ -734,7 +738,7 @@ $('#cards').onclick=e=>{
  bio.style.setProperty('--accent',f.c)
  $('#display').innerHTML=idlePortrait(n)
  $('#kind').textContent=orbType(n)+'  /  '+health(n)+' HP'
- $('#bioName').textContent=n
+ $('#bioName').textContent=displayName(n)
  $('#story').textContent=lore[n].story
  $('#move').textContent=f.rule
  $('#description').textContent=f.detail+(f.ultimate?' Ultimate · '+f.ultimate+'.':'')

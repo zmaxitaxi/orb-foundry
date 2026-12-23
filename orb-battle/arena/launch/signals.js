@@ -2,7 +2,8 @@
  const $=s=>document.querySelector(s)
  const meta=n=>$('meta[name="orb-'+n+'"]').content
  const q=new URLSearchParams(location.search), feed=location.pathname.startsWith('/watch')
- const game=()=>document.body?.classList.contains('racing')||(!document.body||feed||hub||ranking)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
+ const racer=location.pathname.startsWith('/racer-lab')
+ const game=()=>racer||document.body?.classList.contains('racing')||(!document.body||feed||hub||ranking)&&(q.get('mode')==='race'||q.get('site')==='racer')?'race':'battle'
  const hub=location.pathname.startsWith('/play')||location.pathname.startsWith('/picks')
  const ranking=location.pathname.startsWith('/rank')
  const landing=ranking?'rankings':hub?'library':feed?'feed':window.orbDailyActive?'daily':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
@@ -61,6 +62,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('error',()=>log('error'))
  if(!q.has('code')&&!(hub&&q.has('v')))log('open')
+ if(racer)return
  if(feed||hub||ranking){
   document.addEventListener('click',event=>{
    const a=event.target.closest('a')

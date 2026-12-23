@@ -16,7 +16,7 @@ export function createPicker(dialog){
    image.alt=''
    image.src=options.portrait(name)
    const label=document.createElement('span'),detail=document.createElement('small')
-   label.textContent=name
+   label.textContent=options.displayName?.(name)??name
    detail.textContent=options.rule(name)
    label.append(detail)
    button.append(image,label)

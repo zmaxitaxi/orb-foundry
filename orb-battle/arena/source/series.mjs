@@ -1,3 +1,4 @@
+import {broadcast} from './broadcast.mjs'
 import {setup,step} from './fight.mjs'
 import {roster} from './roster.mjs'
 import {paint} from './art.mjs'
@@ -79,6 +80,7 @@ const frames=new WeakMap()
 export function drawSeries(c,m,post,view){
  const {s,config}=m,wide=config.wide
  const relay=!s.squads&&(config.relay||config.teams.some(t=>t.length>1))
+ if(view.broadcast&&!wide&&!relay&&!s.squads)return broadcast(c,m,post,view,drawSeries)
  const delay=m.over&&!relay?post:0
  let buffer=c
  if(wide){

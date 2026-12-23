@@ -1,3 +1,4 @@
+import {displayName} from "/__BASE__source/display-names.mjs"
 import {releases} from './releases.mjs'
 import {recommendations} from './recommend.mjs'
 import {savedRuns} from '/__BASE__source/saved.mjs'
@@ -40,7 +41,7 @@ async function engine(){
   wave=e=>sound({...e,hybrid:view.hybrid}).map(ch=>ch.map(compress))
   const entry=(name,hp,r)=>({name,hp:name==='Rime'?1:Math.max(1,Math.min(9999,+hp||roster[name].health||100)),radius:Math.min(144,Math.max(26,+r||roster[name].radius||54))})
   make=c=>{
-   view={light:c.light==='1',plain:c.plain==='1',hybrid:haveTakes&&c.hybrid!=='0',banner:c.banner!=='0'}
+   view={broadcast:c.light==='1'&&c.plain==='1',displayName,light:c.light==='1',plain:c.plain==='1',hybrid:haveTakes&&c.hybrid!=='0',banner:c.banner!=='0'}
    const relay=c.mode==='relay'
    const teams=[c.a,c.b].map((name,i)=>[entry(name,c['hp'+i],c['r'+i]),...relay&&c['q'+i]?c['q'+i].split(',').slice(0,11).map(x=>entry(...x.split('.'))):[]])
    return battle.series({wide:false,inset:0,together:false,relay,teams,seed:+c.seed>>>0})
@@ -146,7 +147,7 @@ function show(i,replay=false,swiped=false){
  const next=make(c)
  index=i;model=next;carry=post=watched=0;reported=false
  const query=String(new URLSearchParams(c))
- const title=[c.a||c.racer0,c.b||c.racer1].join(' vs ')
+ const title=[c.a?displayName(c.a):c.racer0,c.b?displayName(c.b):c.racer1].join(' vs ')
  $('h1').textContent=title
  $('#author').href='/?'+(item.ref?'creator='+encodeURIComponent(item.ref):'discover=1')+mode
  $('#edit').href='/?'+query

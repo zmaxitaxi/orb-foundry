@@ -1,3 +1,4 @@
+import {displayName} from './display-names.mjs'
 // Store replay recipes, not video blobs. Each studio uses its own local shelf.
 export function savedRuns(){
  const $=s=>document.querySelector(s)
@@ -111,7 +112,7 @@ export function savedRuns(){
     try{img.src=portrait(name)}catch{continue}
     row.firstChild.append(img)
    }
-   row.querySelector('h2').textContent=names.join(' vs ')
+   row.querySelector('h2').textContent=(racing?names:names.map(displayName)).join(' vs ')
    row.querySelector('small').textContent=item.type+' · '+new Date(item.date).toLocaleDateString()
    row.querySelector('p').textContent=item.result+' · Seed '+q.get(racing?'raceSeed':'seed')
    const [play,result,copy,forget]=row.querySelectorAll('button')
@@ -126,7 +127,7 @@ export function savedRuns(){
    play.onclick=()=>location.assign(link('replay'))
    result.onclick=()=>location.assign(link('result'))
    copy.hidden=!/^https?:$/.test(location.protocol)
-   copy.setAttribute('aria-label','Copy link to '+names.join(' vs '))
+   copy.setAttribute('aria-label','Copy link to '+(racing?names:names.map(displayName)).join(' vs '))
    copy.onclick=async()=>{
     const url=link()
     try{
@@ -143,7 +144,7 @@ export function savedRuns(){
     publish.onclick=()=>document.dispatchEvent(new CustomEvent('publishMatch',{detail:Object.fromEntries(q)}))
     forget.before(publish)
    }
-   if(remote)forget.setAttribute('aria-label','Remove cloud copy of '+names.join(' vs '))
+   if(remote)forget.setAttribute('aria-label','Remove cloud copy of '+(racing?names:names.map(displayName)).join(' vs '))
    forget.onclick=()=>{
     if(remote)return remove(item)
     try{

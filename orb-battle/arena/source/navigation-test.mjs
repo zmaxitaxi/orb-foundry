@@ -102,7 +102,7 @@ try{
  assert.equal((await state()).fighters[0].name,'Arc')
  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
  await page.click('#racer')
- await click('makeRace')
+ await click('musicRace')
  await page.selectOption('#shape','wide')
  for(const width of [375,1320]){
   await page.setViewportSize({width,height:820})

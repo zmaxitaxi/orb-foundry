@@ -30,7 +30,48 @@ for (const race of featured) {
  link.textContent=label(race[0])+' vs '+label(race[1])
  $('#pairs').append(link)
 }
-$('#featured').onclick=()=>$('#presets').showModal()
+const savedKey='orb-racer-saves-v1'
+function saved(){
+ try{
+  const list=JSON.parse(localStorage.getItem(savedKey)||'[]')
+  return list.filter(v=>typeof v==='string'&&v.startsWith('?')).slice(0,50)
+ }catch{return []}
+}
+function saveList(list){
+ try{localStorage.setItem(savedKey,JSON.stringify(list));return true}
+ catch{return false}
+}
+function updateSave(){
+ const b=$('#saveRace')
+ b.hidden=mode!=='duel'||!m.finished
+ b.disabled=saved().includes(raceLink(args).search)
+ b.textContent=b.disabled?'Saved':'Save'
+}
+$('#saveRace').onclick=()=>{
+ const link=raceLink(args).search
+ if(saveList([link,...saved().filter(v=>v!==link)].slice(0,50)))updateSave()
+ else $('#saveRace').textContent='Storage full'
+}
+function bookmarks(){
+ const list=saved()
+ $('#bookmarks').hidden=!list.length
+ $('#mine').replaceChildren()
+ for(const query of list){
+  const [a,b,,n]=parseRace(new URLSearchParams(query))
+  const row=document.createElement('div'),link=document.createElement('a'),remove=document.createElement('button')
+  link.href=query
+  link.textContent=label(a)+' vs '+label(b)+' · '+n
+  remove.textContent='Remove'
+  remove.setAttribute('aria-label','Remove '+link.textContent)
+  remove.onclick=()=>{if(saveList(list.filter(q=>q!==query))){bookmarks();updateSave()}}
+  row.append(link,remove);$('#mine').append(row)
+ }
+}
+$('#featured').onclick=()=>{
+ if(playing)toggle()
+ bookmarks()
+ $('#presets').showModal()
+}
 const name=k=>(skin?.racer===k?skin.name:label(k))+(k==='scissor'?' + Speedster':'')
 let mode='duel',course=1,seed=1,m,r,args,playing=false,tick=0,after=0,bank=0,prev=0,sound=true,ctx,log=[],champ='trifecta',wins=0,bracket,round,heat,advancers,won
 const remember=()=>{try{localStorage.setItem('orb-crown-v1',JSON.stringify([champ,wins]))}catch{}}
@@ -56,6 +97,7 @@ function paint(){
  $('#timer').textContent=(tick/120).toFixed(2)+' s'
 }
 function controls(){
+ updateSave()
  $('#signal').textContent=m.finished?'FINISH':playing?'RACING':tick?'PAUSED':'ON GRID'
  $('#go').textContent=m.finished?(mode==='cup'?(won?'New cup':'Next heat →'):mode==='king'?'Next challenger →':'Race again ↻'):playing?'Pause Ⅱ':tick?'Resume ▶':'Start race ▶'
  lanes.forEach((l,i)=>l.disabled=playing||mode==='cup'||(mode==='king'&&(!i||m.finished)))
@@ -91,6 +133,7 @@ function change(newMode){
  prepare(...(mode==='cup'?bracket.slice(0,2):mode==='king'?[champ,'duplicator']:[skin?.racer||initial[0],initial[1]]))
 }
 function record(){
+ window.orbLog?.('finish',{racer0:args[4],racer1:args[5]})
  const winner=args[m.winner.raceTeamIndex??+m.winner.id.at(-1)]
  playing=false
  if(mode==='cup'){
@@ -120,6 +163,7 @@ function toggle(){
   prepare(args[0],args[1])
  }
  if(playing)hush();else if(sound&&!tick)announce(ctx,args)
+ if(!playing&&!tick)window.orbLog?.('start',{racer0:args[4],racer1:args[5]})
  playing=!playing;prev=performance.now();controls()
 }
 function step(ms){

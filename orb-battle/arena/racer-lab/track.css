@@ -60,3 +60,16 @@ dialog input{background:#090a10;border:1px solid #383945;color:#fff;border-radiu
 #pairs a::after{content:"→";color:#ff6653}
 #pairs a:hover,#pairs a:focus-visible{background:#3a3038}
 @media(max-width:480px){#featured{font-size:11px;padding:8px}header .logo{font-size:16px}header .logo svg{width:32px}}
+header .logo{margin-right:auto}
+header #featured{background:transparent;padding:8px 14px}
+header a:last-child{padding:9px 12px}
+#presets{overflow:auto;max-height:85svh}
+#presets h3{font:700 12px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#ff826b;margin:22px 0 10px}
+#mine>div{display:flex;align-items:center;border-bottom:1px solid #ffffff20;gap:8px}
+#mine a{padding:16px 0;flex:1}
+#mine button,#saveRace{padding:7px 10px;font-size:13px}
+#saveRace{background:#ff4936;border-color:#ff6958}
+body{background:linear-gradient(112deg,transparent 60%,#ff432a0d 60% 63%,transparent 63% 64%,#ff432a08 64% 68%,transparent 68%),radial-gradient(ellipse at 75% 55%,#321a23,transparent 55%),#0b0e15}
+#go{border-radius:10px;background:linear-gradient(115deg,#e93020 0 82%,#fa4535 82% 87%,#e93020 87% 89%,#fa4535 89%);color:white}
+#go:hover{filter:brightness(1.14)}
+@media(max-width:750px){header #featured,header a:last-child,#saveRace{padding:6px;font-size:11px}}

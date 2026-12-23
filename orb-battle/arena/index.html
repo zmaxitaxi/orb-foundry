@@ -539,7 +539,7 @@ body.dashboard.light{--panel:#161a27;--flat:#191e2d;--line:#373e55;--muted:#adb6
 body{--action:var(--lime);--depth:#8baa35}
 body.racing{--action:#88ffe3;--depth:#389b94;--pop:#88ffe3}
 body.light.racing{--pop:#12675b}
-body:not(.racing) :is(#makeRace,#watchRace,#showStats),body.racing :is(#create,#browse,#watch),
+body:not(.racing) :is(#makeRace,#musicRace,#watchRace,#showStats),body.racing :is(#create,#browse,#watch),
 body:not(.preferences) #preferences,body.preferences #circuit,.ready #battlePlayer,.gridStart #racePlayer{display:none!important}
 #launch{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;display:grid;justify-items:center;gap:20px;width:min(94%,360px)}
 #launch button,#raceActions button,#settingsButton,#donePrefs{display:flex;justify-content:center;align-items:center;gap:9px;white-space:nowrap}
@@ -716,6 +716,10 @@ body.wide:not(.ready) main{row-gap:0}
  .ready #battleQuick,.gridStart #raceQuick{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 14px;margin-top:12px}
  .quick label{grid-column:1/-1;justify-content:center;border:none;padding:6px 0}
 }
+@font-face{font-family:Impact;src:url(racer-lab/barlow-condensed-latin-900-normal.woff);font-display:swap}
+body.racing #launch .row{gap:6px}
+body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
+@media(max-width:540px),(max-height:520px){body.racing #launch .row svg{display:none}body.racing #launch .row button{padding-inline:3px;font-size:11px}}
 </style>
 <link rel="stylesheet" href="themes.css?v=144">
 <body class="home">
@@ -788,7 +792,7 @@ body.wide:not(.ready) main{row-gap:0}
  </svg>
 </span><b>Orb Battle Ground</b></a>
 <button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i><span>Orb Racer</span></button></div>
-<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Race</button><button id="raceStats">Scaling</button><button id="savedTab">Saved</button></nav>
+<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Music race</button><button id="raceStats">Scaling</button><button id="savedTab">Saved</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
 <div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav></div>
@@ -866,7 +870,7 @@ body.wide:not(.ready) main{row-gap:0}
 </div>
 <div class="row">
 <button id="browse"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Orb catalog</button>
-<button id="showStats"><svg viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg>Power scaling</button>
+<button id="musicRace">Music race</button><button id="showStats"><svg viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg>Power scaling</button>
 <button class="watch" id="watch">Watch a fight</button>
 <button class="watch" id="watchRace">Watch a race</button>
 </div></div>

@@ -56,7 +56,7 @@ export async function loadArt(load,names=Object.keys(roster)){
   sprites[name]=frames
  }))
 }
-export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=true}={}){
+export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light=false,banner=true,displayName=name=>name}={}){
  const [A,B]=s.balls,n=s.n+post,T=n/HZ
  const matchColor=!s.squads&&[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
  const line=(x,y,u,v,col,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
@@ -827,6 +827,8 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   }
   if(plain){
    const radius=p.r*(1+.81*ease)
+   // B1 circles are painted with their HP on the high-resolution layer.
+   if(circles)return
    // Keep the number clear. All identifying marks sit behind the body.
    local(x,y,0,()=>{
     c.scale(radius/54,radius/54)
@@ -1750,7 +1752,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
  const tone=p=>p.i&&matchColor?(parseInt(A.c.slice(1,3),16)>202?ice:'#ff689a'):p.c
  for(let p of s.balls){
   if(s.squads)continue
-  caption(p,p.name,s.upNext?.[p.i]?-99:-63,70,tone(p),9,412)
+  caption(p,displayName(p.name),s.upNext?.[p.i]?-99:-63,70,tone(p),9,412)
   if(s.upNext?.[p.i])alpha(.60,()=>caption(p,'NEXT  '+s.upNext[p.i],-34,32,tone(p),4,412))
  }
  if(banner&&s.finale&&!s.done)ultimateBanner(s.finale)
@@ -1838,7 +1840,13 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   const q=clamp((post-28)/56),ease=q*q*(3-2*q)
   for(const p of s.balls)if(p.hp>0){
    const r=p.r*(1+.81*ease)
-   label(p.hp,p.x+(450-p.x)*ease,p.y+(404-p.y)*ease,r*1.08,'#ffffff',r*.119,1.61*r)
+   const x=p.x+(450-p.x)*ease,y=p.y+(404-p.y)*ease
+   if(circles){
+    dot(x,y,r+2,ink)
+    dot(x,y,r-3,tone(p))
+    if(!s.done&&n-p.hit<11)alpha(.45*(1-(n-p.hit)/11),()=>dot(x,y,r-3,white))
+   }
+   label(p.hp,x,y,r*1.08,'#ffffff',r*.119,1.61*r)
   }
  }
  if(!s.done){
@@ -1858,7 +1866,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,light=false,banner=
   }
  }else if(post>61)alpha((post-61)/24,()=>{
   let p=s.balls[s.winner]
-  label(p?p.name.toUpperCase()+' WINS':'DRAW',450,p?628:450,104,p?tone(p):white,9,790)
+  label(p?displayName(p.name).toUpperCase()+' WINS':'DRAW',450,p?628:450,104,p?tone(p):white,9,790)
   if(p)label(p.hp+' HP',450,723,62,white)
  })
  if(s.inset){

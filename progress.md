@@ -4791,3 +4791,7 @@ Classic solo medians now span 27.0–54.7 s across eight seeds and both lanes. U
 ## Race Lab
 - Added the independent 96-racer builder and five featured races to the launch build. Existing Studio simulation and publishing workflow remain unchanged.
 - Checked npm test (245 passed) and launch/check-racer-lab.mjs at 375 and 1280 pixels, including the Purple Sun vs Black Hole finish at tick 3262.
+
+## Git-based Shorts and Studio
+- Shared the B1 portrait painter and R1 modules between the website and scripts/shorts. Preserved the existing simulation, legacy music races, link IDs and receipt history.
+- Ran 245 root tests, seven simulated release days, three offline encodes plus retry, and desktop/mobile Studio navigation, playback and local save tests.

@@ -819,3 +819,13 @@ body:not(.discover) #discovery,body.discover #shelf,body.discover #studioTools #
  .creatorStats{grid-template-columns:1fr 1fr;gap:14px 0}
  .creatorStats div:nth-child(3){border-left:0}
 }
+
+/* Maintain contrast on the parchment setup screen and leave the scene visible. */
+body.ready.light:not(.racing) #studioTools :is(button,#settingsButton){
+ background:#fff9ed;color:#642713;border-color:#b68c59
+}
+body.ready #arena .vs{z-index:2;opacity:1;color:#fff0bc;text-shadow:0 3px #732603,0 4px 12px #230606;pointer-events:none}
+@media(max-width:600px) and (min-height:690px){
+ body.ready #arena .team{padding-top:clamp(28px,14cqh,73px)}
+ body.ready #arena .vs{transform:translateY(-5cqh) skew(-6deg)}
+}
