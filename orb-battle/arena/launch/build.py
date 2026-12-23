@@ -20,8 +20,11 @@ files = [Path('source')/name for name in sorted(modules)]
 files += [Path('themes.css'), Path('source/mux.LICENSE'), *sorted(Path('fonts').glob('*'))]
 tag = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
 base = 'static/'+tag+'/'
+lab = Path('racer-lab')
+for pattern in ('*.mjs','index.html','track.css','LICENSE','*.woff','legacy/*.js','race-audio/*.wav','race-audio/*.mp3'):
+    files.extend(sorted(lab.glob(pattern)))
 for file in files:
-    target = public/base/file
+    target = public/file if lab in file.parents else public/base/file
     target.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy(file,target)
 (public/'cloud').mkdir()
@@ -46,7 +49,7 @@ page = page.replace('<body class="home">','''<body class="home">
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
 links = '''<nav class="studioLinks" aria-label="Challenges and creators">
 <a href="/?daily=1">Daily challenge</a><a href="/rank">Rankings</a>
-<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a></nav>'''
+<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a><a href="/racer-lab/">Race Lab · 96</a></nav>'''
 anchor = '</div></div>\n</section>\n<section id="catalog"'
 assert anchor in page
 page = page.replace(anchor, '</div>'+links+anchor[6:])

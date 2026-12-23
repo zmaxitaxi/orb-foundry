@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racer • Orb Studio</title>
+<link rel="stylesheet" href="/racer-lab/track.css"><body><header><a href="/?mode=race" class="logo"><svg width="52" height="36" viewBox="0 0 52 36" aria-hidden="true"><path fill="#ff4936" d="M0 6h34L19 30H7L19 13H0zm36 0h12L32 30H21z"/><circle cx="33" cy="17" r="10" fill="white" stroke="#111218" stroke-width="3"/><path d="M26 15h15l-3 5h-9z"/></svg>ORB <i>RACER</i></a><button id="featured">Featured races</button><a href="/?mode=race">Studio ↗</a></header>
+<main><section class="panel"><div class="kicker">ORB STUDIO &nbsp; / &nbsp; RACE CONTROL</div><h1>Build a race</h1>
+<div id="modes" role="group" aria-label="Race series"><button data-mode="duel">Duel</button><button data-mode="cup">Suns vs Bombs</button><button data-mode="king">King of the Hill</button></div>
+<p id="hint"></p>
+<div id="drivers"><label><span id="lane0">01 &nbsp; TOP LANE</span><button class="pick" id="pick0"></button><select hidden id="a" aria-label="Top lane"></select></label><label><span id="lane1">02 &nbsp; BOTTOM LANE</span><button class="pick" id="pick1"></button><select hidden id="b" aria-label="Bottom lane"></select></label></div>
+<div class="line"><strong id="stage">Course</strong><div><button id="copy">Copy link</button><button id="reset">Reset</button></div></div>
+<div id="walls"></div><div id="layers"></div>
+<div class="line action"><button id="go">Start race ▶</button><button id="sound" aria-pressed="true">Sound on</button></div>
+<div id="result" aria-live="polite"></div>
+<div id="record"></div></section>
+<section id="monitor"><div class="tele"><span id="signal">ON GRID</span><span id="timer">00.00</span></div><canvas width="1080" height="1920" aria-label="Live head-to-head race"></canvas><div id="foot"><span>4 LAYERS</span><span>120 HZ SIM</span></div></section>
+</main>
+<dialog id="presets" aria-labelledby="presetTitle">
+<div class="line"><h2 id="presetTitle">Featured races</h2><button data-close aria-label="Close">✕</button></div>
+<div id="pairs"></div></dialog>
+<dialog id="chooser" aria-labelledby="chooseTitle">
+<div class="line"><h2 id="chooseTitle">Choose racer</h2><button data-close aria-label="Close">✕</button></div>
+<input id="search" type="search" placeholder="Search all 96 racers" aria-label="Search all 96 racers">
+<div id="scope"><button data-scope="core">Starters · 48</button><button data-scope="reserve">Reserves · 48</button><button data-scope="all">All · 96</button></div>
+<div id="options"></div></dialog>
+<dialog id="editor" aria-labelledby="wallTitle"><form id="wallForm">
+<div class="line"><h2 id="wallTitle">Wall strength</h2><button type="button" data-close aria-label="Close">✕</button></div>
+<p>Set the four walls for both lanes, from top to bottom.</p>
+<label>Wall 1<input type="number" inputmode="numeric" required min="1" max="1000000000" step="1"></label><label>Wall 2<input type="number" inputmode="numeric" required min="1" max="1000000000" step="1"></label><label>Wall 3<input type="number" inputmode="numeric" required min="1" max="1000000000" step="1"></label><label>Wall 4<input type="number" inputmode="numeric" required min="1" max="1000000000" step="1"></label>
+<button class="save">Apply course</button></form></dialog><script type="module" src="/racer-lab/track.mjs"></script></body></html>

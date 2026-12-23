@@ -4787,3 +4787,7 @@ Shorts now have a 104 px center gap at 1080 px and more vertical space between l
 ## Racer pace and ability growth
 
 Classic solo medians now span 27.0–54.7 s across eight seeds and both lanes. Use source/race-pacing.mjs for the table. The picker supports Fast, Steady, Slow and Variable. Keep the spread, exact sequences, shared gravity and one note per layer bounce. All 9,936 simulated races, 864 paired analysis comparisons, all 18 melody checks, picker tests and saved replay tests passed. Classic seed 44 with METAMORPHOSIS gave 146 notes for Portal vs Halo and 56 for Echo vs Dice, verified against decoded MP4 audio. Replaying an older setup uses new balance.
+
+## Race Lab
+- Added the independent 96-racer builder and five featured races to the launch build. Existing Studio simulation and publishing workflow remain unchanged.
+- Checked npm test (245 passed) and launch/check-racer-lab.mjs at 375 and 1280 pixels, including the Purple Sun vs Black Hole finish at tick 3262.
