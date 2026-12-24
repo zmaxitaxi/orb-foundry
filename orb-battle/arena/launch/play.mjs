@@ -48,6 +48,8 @@ function filter(mode){
  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
  show()
 }
+filter(game)
+status.textContent="Finding matchups…"
 try{
  videos=await releases()
  const requested=params.get('v')

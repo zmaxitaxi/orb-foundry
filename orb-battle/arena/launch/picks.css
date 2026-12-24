@@ -1,4 +1,4 @@
-.picks{background:radial-gradient(ellipse at 0 38%,#472112,transparent 65%),radial-gradient(ellipse at 100% 38%,#112e49,transparent 65%),#090910}
+.picks{background:radial-gradient(ellipse at 0 38%,#472112,transparent 65%),radial-gradient(ellipse at 100% 38%,#431920,transparent 65%),#090910}
 .picks main{max-width:1040px;margin:auto;text-align:center;padding:clamp(18px,6vh,72px) 4vw 18px}
 .picks h1{font:italic clamp(58px,9vw,112px)/1 Barlow,sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:5px 0}
 .picks h1 em{color:#ffca71}
@@ -21,7 +21,7 @@
 #doubleResult p{margin:0 0 16px}
 #doubleResult a,#doubleResult button{display:block;border-radius:10px;padding:12px;width:100%;font:700 15px system-ui;margin-top:8px;text-decoration:none}
 #doubleResult a{background:#ffd088;color:#161216}
-.racing #doubleResult a{background:#8fe9ff}
+.racing #doubleResult a{background:#ff907e}
 #doubleResult .stay{border:none;background:none;color:#ddd}
 .pickInvite{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;margin-top:20px;background:linear-gradient(110deg,#482918,#142f47);border:1px solid #ffffff30;border-radius:15px;text-decoration:none}
 .pickInvite strong{font:italic 25px Barlow;text-transform:uppercase}

@@ -1,5 +1,5 @@
 """Run from arena after building cloud/supabase.mjs. Stage only browser assets."""
-import hashlib, re, shutil, sys
+import json, hashlib, re, shutil, sys
 from pathlib import Path
 out = Path(sys.argv[1]).resolve()
 assert out != Path.cwd() and not (out / 'public').exists(), 'Use an empty staging folder'
@@ -47,9 +47,20 @@ page = page.replace('<title>',preloads+'''<meta name="orb-project" content="http
 <link rel="stylesheet" href="/daily.css"><link rel="stylesheet" href="/picks.css"><script type="module" src="/picks.mjs"></script><script src="/daily.js"></script><script src="/signals.js"></script><script src="/client.js"></script><title>''')
 page = page.replace('<body class="home">','''<body class="home">
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
+# Reuse the home page mascots without loading the game on standalone pages.
+mascots = re.search(r'<span class="logo" aria-hidden="true">(.*?)</span>',page,re.S)[1]
+# Avoid colliding with the rankings progress crest.
+mascots = mascots.replace('id="crest"','id="helmetCrest"').replace('url(#crest)','url(#helmetCrest)')
+mark = '<span class="studioMark" aria-hidden="true">'+mascots+'</span>'
+brand = '<span class="studioBrand">'+mark+'<span>Orb Studio</span></span>'
+theme = Path('themes.css').read_text()
+motion = theme[theme.index('.hop,.salute{'):theme.index('.racing .identity .brand{font-size:27px}')]
+(public/'brand.css').write_text(motion+Path('launch/brand.css').read_text())
+aliases = dict(re.findall(r"(\w+): '([^']+)'",Path('source/display-names.mjs').read_text()))
+assert aliases.get('Zenith')=='The Sun'
 lab_page = public/'racer-lab/index.html'
 lab_meta = ''.join(re.findall(r'<meta name="orb-(?:project|publishable-key)"[^>]+>',page))
-lab_page.write_text(lab_page.read_text().replace('<title>',lab_meta+'<script src="/signals.js"></script><title>'))
+lab_page.write_text(lab_page.read_text().replace('<!--studio-mark-->',mark).replace('<title>',lab_meta+'<script src="/signals.js"></script><title>'))
 links = '''<nav class="studioLinks" aria-label="Challenges and creators">
 <a href="/?daily=1">Daily challenge</a><a href="/rank">Rankings</a>
 <a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a></nav>'''
@@ -60,17 +71,18 @@ page = page.replace(anchor, '</div>'+links+anchor[6:])
 for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
     content = Path('launch/'+slug+'.html').read_text()
     (public/(slug+'.html')).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Orb Studio</title>
-<style>body{{margin:auto;background:#100f14;color:#e3ddd6;font:17px/1.65 system-ui;max-width:650px;padding:6vh 6vw}}a{{color:#ffca80}}h1{{font: bold clamp(36px,7vw,64px) Georgia;color:#ffedd5;margin-bottom:0}}h2{{font-size:21px;margin:36px 0 4px}}p{{margin:6px 0 18px}}footer{{border-top:1px solid #51423d;padding-top:24px;margin-top:44px}}small{{color:#b7b0ad}}</style>
-<a href="/">← Orb Studio</a><main><h1>{title}</h1><small>Effective December 21, 2026</small>{content}</main>
+<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/brand.css">
+<body class="legal"><header><a href="/">{brand}</a><span class="tag">Site information</span></header><main><h1>{title}</h1><small>Effective December 21, 2026</small>{content}</main>
 <footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/zmaxitaxi/orb-foundry/issues">Contact the team</a><p>Issues are public. Please leave out personal information.</p></footer></html>''')
 print(tag,len(modules))
 meta = ''.join(re.findall('<meta name="orb-[^>]+>',page))
 for slug,title in [('picks','Double Pick'),('rank','Creator rankings'),('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
     body=Path(f'launch/{slug}.html').read_text()
+    body=body.replace("← Orb Studio",brand)
     share = """<link rel="canonical" href="https://orb-battle-ground.vercel.app/picks">
 <meta name="description" content="Pick the winners of one orb battle and one race. Play free, then challenge a friend to beat your score.">
 <meta property="og:title" content="Double Pick · Can you call both winners?">
-<meta property="og:description" content="Crash vs Thorn. Factorial vs Golden Ratio. Play both rounds without signing in.">
+<meta property="og:description" content="Crash vs Spikey. Factorial vs Golden Ratio. Play both rounds without signing in.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://orb-battle-ground.vercel.app/picks">
 <meta property="og:image" content="https://orb-battle-ground.vercel.app/double-pick.png">
@@ -78,10 +90,10 @@ for slug,title in [('picks','Double Pick'),('rank','Creator rankings'),('admin',
     (public/f'{slug}.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{meta}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {share}<title>{title} · Orb Studio</title>
-<link rel="stylesheet" href="/studio.css"></head><body class="{slug}">{body}
+<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/brand.css"></head><body class="{slug}">{body}
 <script type="module" src="/{slug}.mjs"></script></body></html>''')
 for name in ['picks.css','picks.mjs','daily.js','daily.css','recommend.mjs','recommend.css','rank.mjs','rank.css','releases.mjs','studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
-    (public/name).write_text(Path('launch',name).read_text().replace('__BASE__',base))
+    (public/name).write_text(Path('launch',name).read_text().replace('__BASE__',base).replace('__BATTLE_LABELS__',json.dumps(aliases)))
 
 # Include just the unmodified simulation imports needed to check published durations.
 modules.clear()

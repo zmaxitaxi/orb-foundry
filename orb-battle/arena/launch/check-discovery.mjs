@@ -13,7 +13,7 @@ try{
  for(const race of [false,true]){
   await page.goto(root+(race?'race-community':'community'))
   await page.waitForSelector('.feedCard')
-  const orb=race?'Golden Ratio':'Zenith'
+  const orb=race?'Golden Ratio':'The Sun'
   await page.fill('#feedSearch',orb)
   await page.waitForFunction(name=>[...document.querySelectorAll('.feedCard h2')].length>0&&[...document.querySelectorAll('.feedCard h2')].every(e=>e.textContent.includes(name)),orb)
   assert(!await page.locator('.cardActions').first().evaluate(row=>row.textContent.includes('<svg')))

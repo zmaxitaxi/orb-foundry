@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{color-scheme:dark;--gold:#ffcf87;--wash:#4b251d;--display:Cinzel,Georgia;--line:#ffffff20;--mute:#bbb9c4;margin:0;background:radial-gradient(ellipse at 50% -310px,var(--wash),transparent 700px),#0c0c11;color:#fffcf6;font:500 15px/1.5 system-ui;min-height:100dvh}
-.racing{--gold:#68e3ff;--wash:#173455;--display:Barlow,Impact}
+.racing{--gold:#ff806b;--wash:#381a20;--display:Barlow,Impact}
 button,select,nav a,dialog a{font:inherit;font-weight:650;font-size:14px;color:inherit;background:#ffffff09;border:1px solid var(--line);border-radius:11px;padding:10px 16px;cursor:pointer;text-decoration:none;transition:background .18s,transform .18s}
 select{background-color:#1d1e26}
 button:hover,a:hover,select:hover{color:var(--gold);border-color:var(--gold)}
@@ -48,8 +48,8 @@ footer{margin-top:30px}
 .watch header{height:58px;background:none;border:0;flex-shrink:0;position:relative}
 .watch button,.watch a{padding:0;color:white;gap:6px;font-size:15px;text-decoration:none;border:none;background:none;min-height:44px}
 .watch main{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
-#back,#audio{position:absolute;min-width:44px}
-#back{left:3vw;color:var(--gold);font:22px Barlow;text-transform:uppercase}
+.watch #back,.watch #audio{position:absolute;min-width:44px}
+.watch #back{left:3vw;color:var(--gold);font:22px Barlow;text-transform:uppercase}
 #audio{right:3vw}
 #audio[aria-pressed=true] .muted,#audio[aria-pressed=false] .audible{display:none}
 #channels{gap:24px}
@@ -93,7 +93,7 @@ dialog p{margin:12px 0}
 dialog button{width:100%}
 dialog .accent{color:black;background:var(--gold)}
 @media(max-width:720px),(max-aspect-ratio:4/5){
- #back span,#steps{display:none}
+ .watch #back span,#steps{display:none}
  .watch header{height:52px}
  #clip{--rail:53px;width:min(100cqw,calc(56.25cqh + 40px));padding-left:8px}
  #info{left:14px}

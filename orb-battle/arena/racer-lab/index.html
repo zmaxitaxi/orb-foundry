@@ -1,6 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racer • Orb Studio</title>
-<link rel="stylesheet" href="/racer-lab/track.css"><body><header><a href="/?site=racer" class="logo"><svg width="52" height="36" viewBox="0 0 52 36" aria-hidden="true"><path fill="#ff4936" d="M0 6h34L19 30H7L19 13H0zm36 0h12L32 30H21z"/><circle cx="33" cy="17" r="10" fill="white" stroke="#111218" stroke-width="3"/><path d="M26 15h15l-3 5h-9z"/></svg>ORB <i>RACER</i></a><button id="featured" aria-haspopup="dialog">Matchups</button><a href="/?site=racer">Home</a></header>
-<main><section class="panel"><div class="kicker">ORB RACER &nbsp; / &nbsp; 96 RACERS</div><h1>Race control</h1>
+<link rel="stylesheet" href="/racer-lab/track.css"><link rel="stylesheet" href="/brand.css"><body class="racing raceControl"><header>
+<a href="/?site=racer" class="logo studioBrand" aria-label="Orb Racer home"><!--studio-mark--><span>Orb <i>Racer</i></span></a>
+<nav aria-label="Orb Racer"><a aria-current="page" href="/racer-lab/">Race</a><a href="/?mode=race">Music race</a><a href="/?mode=race&amp;scaling=1">Scaling</a></nav>
+<button id="featured" aria-haspopup="dialog">Matchups</button><a class="switchGame" href="/" aria-label="Switch to Orb Battle">Orb Battle ⇄</a></header>
+<main><section class="panel"><div class="kicker">ORB RACER &nbsp; / &nbsp; 96 RACERS</div><h1>Build a race</h1>
 <div id="modes" role="group" aria-label="Race series"><button data-mode="duel">Duel</button><button data-mode="cup">Suns vs Bombs</button><button data-mode="king">King of the Hill</button></div>
 <p id="hint"></p>
 <div id="drivers"><label><span id="lane0">01 &nbsp; TOP LANE</span><button class="pick" id="pick0"></button><select hidden id="a" aria-label="Top lane"></select></label><label><span id="lane1">02 &nbsp; BOTTOM LANE</span><button class="pick" id="pick1"></button><select hidden id="b" aria-label="Bottom lane"></select></label></div>
@@ -13,8 +16,8 @@
 </main>
 <dialog id="presets" aria-labelledby="presetTitle">
 <div class="line"><h2 id="presetTitle">Matchups</h2><button data-close aria-label="Close">✕</button></div>
-<h3>Featured races</h3><div id="pairs"></div>
-<section id="bookmarks" hidden><h3>Saved on this device</h3><div id="mine"></div></section></dialog>
+<section id="bookmarks" hidden><h3>Saved on this device</h3><div id="mine"></div></section>
+<h3>Featured races</h3><div id="pairs"></div></dialog>
 <dialog id="chooser" aria-labelledby="chooseTitle">
 <div class="line"><h2 id="chooseTitle">Choose racer</h2><button data-close aria-label="Close">✕</button></div>
 <input id="search" type="search" placeholder="Search all 96 racers" aria-label="Search all 96 racers">

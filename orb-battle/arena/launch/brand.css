@@ -1,0 +1,60 @@
+/* The crest and racing car use the same paths and motion as Studio home. */
+.studioBrand{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:900 17px Cinzel,Georgia,serif;color:#ffda96;text-decoration:none}
+.studioMark{display:inline-flex;width:46px;flex:none;transition:transform .24s ease}
+.studioMark svg{display:block;width:100%;height:auto;overflow:visible}
+.studioMark .formula,.racing .studioMark .champion{display:none}
+.racing .studioMark .formula{display:block}
+.racing .studioMark{width:82px}
+.racing .studioBrand{color:#fff;font:italic 24px Barlow,Impact,sans-serif;text-transform:uppercase}
+.racing .studioBrand i{color:#ff5244}
+@media(prefers-reduced-motion:no-preference){
+ header a:hover .studioMark{transform:translateY(-2px) scale(1.07)}
+ header a:hover .air{animation-duration:.21s}
+ header a:hover .salute{animation:salute .62s ease-out}
+}
+body.racing:is(.play,.rank) h1{font:italic clamp(38px,6vw,68px)/1 Barlow,Impact;text-transform:uppercase}
+body.racing:is(.play,.rank) nav [aria-current],body.racing:is(.play,.rank) [aria-pressed=true],.release.racing .accent,.rank.racing .accent{color:white;background:#d42c20}
+body:is(.play,.rank,.picks,.legal,.admin) header{background:#0d0e14;border-bottom:1px solid #ffffff1f}
+body:is(.play,.rank,.picks,.legal,.admin) header>a:first-child{display:inline-flex;align-items:center;min-height:44px}
+.legal main,.legal footer{width:min(680px,90vw);margin:auto}
+.legal main{padding:clamp(30px,6vw,70px) 0 16px;font:16px/1.7 system-ui;color:#e9e4de}
+.legal main h1{font:900 clamp(30px,6vw,48px)/1.1 Cinzel,Georgia,serif;color:#ffdda2;margin:0 0 10px}
+.legal h2{font:700 21px system-ui;margin:34px 0 8px;color:white}
+.legal p{margin:0 0 16px}
+.legal a{color:var(--gold)}
+.legal footer{padding:24px 0;border-top:1px solid var(--line);color:var(--mute)}
+.legal footer p{margin-top:12px}
+.raceControl header{gap:20px;background:#0d0e14}
+.raceControl header nav{display:flex;gap:6px;position:absolute;left:50%;transform:translateX(-50%)}
+.raceControl header nav a{color:#bbc1ca;font-size:14px;padding:14px 16px;border-bottom:2px solid transparent}
+.raceControl header nav a[aria-current],.raceControl header nav a:hover{color:#fff;border-bottom-color:#ff4535;background:linear-gradient(transparent,#ff4d3720)}
+.raceControl header .switchGame{font-size:13px;color:#ffd38d}
+.raceControl .kicker{color:#ff8975}
+.raceControl #modes button[aria-pressed=true]{background:#d72c21;color:white}
+.raceControl #go{font-style:italic}
+@media(max-width:1000px){
+ .raceControl header{gap:8px;padding-inline:3%}
+ .raceControl header nav{position:static;transform:none;margin-right:auto}
+ .raceControl header nav a{padding:12px 8px;font-size:13px}
+ .raceControl .studioMark{width:58px}
+}
+@media(max-width:750px){
+ .raceControl header nav{display:none}
+ .raceControl header .studioBrand{font-size:20px}
+ .raceControl header .switchGame{font-size:11px}
+ .raceControl header{height:54px}
+}
+@media(max-width:560px){
+ .studioMark{width:35px}
+ .racing .studioMark{width:52px}
+ .studioBrand{font-size:13px;gap:5px}
+ .racing .studioBrand{font-size:18px}
+ body:is(.play,.rank,.picks,.legal,.admin) header{height:60px;padding:7px 3.5vw}
+ .rank header nav{gap:4px}
+ .rank header nav a{font-size:12px;padding:10px 9px;white-space:nowrap}
+ .legal header .tag,.picks header .tag,.admin header .tag{font-size:10px;letter-spacing:.08em}
+}
+@media(max-width:370px){
+ .rank header .studioBrand>span:last-child,.play header .studioBrand>span:last-child,.raceControl header .studioBrand>span:last-child{display:none}
+ .raceControl header .studioMark{width:68px}
+}

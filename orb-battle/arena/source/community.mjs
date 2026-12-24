@@ -1,3 +1,4 @@
+import {displayName} from './display-names.mjs'
 import {discovery} from './discovery.mjs'
 // Website controls only. An unconfigured offline export still plays shared matches.
 export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery}){
@@ -143,7 +144,7 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
     row.className='ballotRow'
     row.innerHTML='<div class="pollPair"><img alt=""><img alt=""></div><div class="voteInfo"><strong></strong><div class="voteTrack"><i></i></div><small></small></div><button></button><a aria-label="Play this matchup" title="Play this matchup"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg></a>'
     row.querySelectorAll('img').forEach((img,j)=>img.src=pics(pair[j]))
-    const name=pair.join(' vs ')
+    const name=(race?pair:pair.map(displayName)).join(' vs ')
     row.querySelector('strong').textContent=name
     const link=row.querySelector('a')
     link.href='?'+q

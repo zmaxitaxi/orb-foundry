@@ -353,8 +353,8 @@ body:has(#catalog:not([hidden])) #circuit{display:none!important}
 }
 #raceActions #drive{font-size:23px}
 body.home #circuit,body.dashboard #circuit,body:not(.dashboard) #scaling,
-body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
-.racing header>nav button:not(#raceSetup,#raceStats,#savedTab,#goHome){display:none!important}
+body:not(.racing) #raceBuilder,body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
+.racing header>nav button:not(#raceBuilder,#raceSetup,#raceStats,#savedTab,#goHome){display:none!important}
 .brand:after{content:'';display:block;border-radius:20px;width:37px;height:20px;background:radial-gradient(circle at 10px 10px,#11142a 6px,transparent 7px),var(--lime)}
 .racing .brand:after{background:radial-gradient(circle at 27px 10px,#11142a 6px,transparent 7px),#88ffe3}
 .brand:after{margin-left:9px;scale:.9}
@@ -405,7 +405,7 @@ body:not(.racing) #raceSetup,body:not(.racing) #raceStats,
  header>nav{grid-template-columns:repeat(6,1fr)}
  header>nav button{grid-column:span 2}
  header>nav #long,header>nav #stageTab{grid-column:span 3}
- .racing header>nav{grid-template-columns:repeat(3,1fr)}
+ .racing header>nav{grid-template-columns:repeat(4,1fr)}
  .racing header>nav button{grid-column:auto}
  .racing #intro h1{font-size:18vw;top:24%}
  #layersR .bar button{padding:8px 6px;font-size:12px}
@@ -792,7 +792,7 @@ body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
  </svg>
 </span><b>Orb Battle Ground</b></a>
 <button id="racer" role="switch" aria-checked="false" aria-label="Orb Racer"><i></i><span>Orb Racer</span></button></div>
-<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceSetup">Music race</button><button id="raceStats">Scaling</button><button id="savedTab">Saved</button></nav>
+<nav><button id="duel">Duel</button><button id="relay">Team relay</button><button id="long">Long form</button><button id="stageTab">Orb catalog</button><button id="raceBuilder">Race</button><button id="raceSetup">Music race</button><button id="raceStats">Scaling</button><button id="savedTab">Saved</button></nav>
 <button id="settingsButton" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Settings</span></button></header>
 <main>
 <div id="arena"><div class="scenery" aria-hidden="true"><div></div><div></div></div><section class="team" id="team0"></section><div class="vs">VS</div><section class="team" id="team1"></section><nav id="format" aria-label="Long form rules" hidden><button id="together">Fight together</button><button id="sequential">Relay</button><button id="fill">＋ 2 vs 2</button></nav></div>

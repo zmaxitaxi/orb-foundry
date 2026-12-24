@@ -3,6 +3,7 @@
  if(params.get('daily')!=='1'||params.has('play')||params.has('code')||params.has('error')||location.hash)return
  window.orbDailyActive=true
  const race=params.get('mode')==='race', game=race?'race':'battle'
+ const label=name=>race?name:(__BATTLE_LABELS__[name]||name)
  const day=86400000, index=Math.floor(Date.now()/day)
  const iso=i=>new Date(i*day).toISOString().slice(0,10)
  const today=iso(index)
@@ -279,7 +280,7 @@
     save()
     synced=false
     show(winner===pick?'Called it!':'Daily complete',
-     (winner?winner+' wins.':'It’s a draw.')+(repeat?' Today’s mark is already yours.':' You earned today’s mark.'),
+     (winner?label(winner)+' wins.':'It’s a draw.')+(repeat?' Today’s mark is already yours.':' You earned today’s mark.'),
      `<a href="/?daily=1${race?'':'&mode=race'}">Try the ${race?'battle':'race'} daily →</a>
      <button id="dailyReturn">Back to results</button>`)
     $('#dailyReturn').onclick=()=>modal.close()
@@ -290,7 +291,7 @@
   }
   read()
   show('Pick a winner','',
-   '<div id="dailyPicks"><button>'+a+'</button><b>VS</b><button>'+b+'</button></div>')
+   '<div id="dailyPicks"><button>'+label(a)+'</button><b>VS</b><button>'+label(b)+'</button></div>')
   // Reuse the same consent control as Settings. A streak never requires analytics.
   const consent=$('select.studioConsent')
   if(consent&&!consent.disabled&&consent.value!=='off'){

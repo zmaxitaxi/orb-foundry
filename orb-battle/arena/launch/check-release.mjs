@@ -41,6 +41,16 @@ try{
   await page.click('header .logo')
   await page.click('#musicRace')
   await page.waitForSelector('#drive')
+  await page.click('#savedTab')
+  await page.waitForSelector('#raceBookmarks a:has-text("Purple Sun vs Black Hole")')
+  await page.click('#raceBookmarks a:last-child')
+  await page.waitForSelector('#presets[open] #mine a')
+  assert(!new URL(page.url()).searchParams.has('saved'))
+  for(const mode of ['','?mode=race']){
+   await page.goto(origin+'/rank'+mode)
+   const back=await page.locator('#back').boundingBox(),tabs=await page.locator('header nav').boundingBox()
+   assert(back.x+back.width<=tabs.x)
+  }
   assert.deepEqual(errors,[])
   console.log(width,'ok')
   await page.close()

@@ -657,7 +657,7 @@ document.addEventListener('keydown',e=>{
 $('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=e=>{e.preventDefault();if(!body.matches('.home'))home()}
 $('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences,.library'))toRace()}
-$('#makeRace').onclick=()=>location.assign(new URL('racer-lab/',location.href))
+$('#raceBuilder').onclick=$('#makeRace').onclick=()=>location.assign(new URL('racer-lab/',location.href))
 $('#musicRace').onclick=()=>{toRace();circuit.setup()}
 $('#raceStats').onclick=$('#showStats').onclick=()=>{if(!body.matches('.dashboard'))toRace(true)}
 $('#create').onclick=()=>{studioPage();reset(match.config.seed)}

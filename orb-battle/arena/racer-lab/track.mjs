@@ -13,6 +13,11 @@ const courses=[[100,250,500,1000],[5000,10000,50000,100000],[1000,10000,1000000,
 const modes={duel:'Pick two racers and a course. Break all four walls and cross the checkered line first.',cup:'Four Suns take on four Bombs. Each surviving racer advances to the next round.',king:'The winner holds the crown. Pick a challenger to try to end their streak.'}
 const seeds=['purple-sun','time-bomb','blue-sun','reality-bomb','phase-two-sun','antimatter-bomb','phase-three-sun','hydrogen-bomb']
 const query=new URLSearchParams(location.search)
+if(query.has('saved')){
+ const clean=new URL(location.href)
+ clean.searchParams.delete('saved')
+ history.replaceState(null,'',clean)
+}
 let initial=parseRace(query)
 const skin=ids.includes(query.get('racer'))&&/^[a-z][a-z0-9 ]{2,21}$/i.test(query.get('concept')||'')&&/^[a-f0-9]{6}$/i.test(query.get('color')||'')?{name:query.get('concept'),racer:query.get('racer'),color:'#'+query.get('color')}:null
 const featured = [
@@ -192,3 +197,5 @@ $('#sound').onclick=()=>{sound=!sound&&enableSound();if(!sound)hush();else if(pl
 onkeydown=e=>{if(e.code==='Space'&&!$('dialog[open]')&&e.target===document.body){e.preventDefault();toggle()}}
 const refresh=initBuilder()
 change(mode);document.fonts.ready.then(paint);requestAnimationFrame(animate)
+
+if(query.get('saved')==='1')$('#featured').click()

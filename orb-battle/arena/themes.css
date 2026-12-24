@@ -829,3 +829,9 @@ body.ready #arena .vs{z-index:2;opacity:1;color:#fff0bc;text-shadow:0 3px #73260
  body.ready #arena .team{padding-top:clamp(28px,14cqh,73px)}
  body.ready #arena .vs{transform:translateY(-5cqh) skew(-6deg)}
 }
+#raceBookmarks{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0;padding:16px;border-radius:14px;border:1px solid #ffffff24;background:linear-gradient(110deg,#321922,#131722)}
+#raceBookmarks h2{margin:0;color:white;font:italic 23px var(--big);text-transform:uppercase}
+#raceBookmarks small{color:#c3c6d2}
+#raceBookmarks a{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;color:white;background:#ffffff0b;border-radius:9px;font-size:14px;text-decoration:none;font-weight:650}
+#raceBookmarks a:last-child{color:#ff9887;margin-left:auto}
+#raceBookmarks a:hover{background:#ffffff19}

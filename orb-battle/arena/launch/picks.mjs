@@ -1,3 +1,4 @@
+import {displayName as showName} from '/__BASE__source/display-names.mjs'
 const $=s=>document.querySelector(s)
 const q=new URLSearchParams(location.search)
 const picks=document.body.classList.contains('picks')
@@ -69,7 +70,7 @@ if(picks){
    dialog.innerHTML='<small></small><h2 id="doubleTitle"></h2><p></p><a></a><button class="stay">View results</button>'
    dialog.querySelector('small').textContent='Double Pick · '+(i?'Final score':'Round 1 of 2')
    dialog.querySelector('h2').textContent=i?score+' / 2 correct':correct?'You called it!':'Missed the duel'
-   dialog.querySelector('p').textContent=(winner?winner+' won.':'Draw.')+' You picked '+names[code[i]]+'.'
+   dialog.querySelector('p').textContent=(winner?showName(winner)+' won.':'Draw.')+' You picked '+showName(names[code[i]])+'.'
    const next=dialog.querySelector('a')
    next.textContent=i?'Try today’s daily →':'Open race →'
    next.href=i?'/?daily=1&mode=race':play(code+score)

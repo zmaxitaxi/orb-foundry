@@ -1,3 +1,9 @@
+import {displayName,aliases} from './display-names.mjs'
+function searchTerm(value,game){
+ if(game==='race')return value
+ const oldNames=new Map(Object.entries(aliases).map(([key,label])=>[label.toLowerCase(),key]))
+ return value.split(/\s+vs\.?\s+/i).map(n=>oldNames.get(n.toLowerCase())||n).join(' vs ')
+}
 import {creators} from './creators.mjs'
 // Community is an overlay on the studio's library route. It never draws to the game canvas.
 export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery}){
@@ -30,9 +36,10 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
  const active=()=>document.body.matches('.discover')
  const game=()=>racerSite()?'race':'battle'
  const pair=c=>c.mode==='race'?[c.racer0,c.racer1]:[c.a,c.b]
+ const labels=c=>c.mode==='race'?pair(c):pair(c).map(displayName)
  const label=c=>c.mode==='race'?(c.layers?'Custom · '+c.layers.split('.').length+' layers':c.course||'Classic'):
   c.mode==='long'?(c.format==='teams'?'Long form · Teams':'Long form · Relay'):c.mode==='relay'?'Team relay':'Duel'
- const name=(c,i)=>c.mode==='long'||c.mode==='relay'?'Team '+(i+1):pair(c)[i]===pair(c)[1-i]?(i?'Right':'Left'):pair(c)[i]
+ const name=(c,i)=>c.mode==='long'||c.mode==='relay'?'Team '+(i+1):pair(c)[i]===pair(c)[1-i]?(i?'Right':'Left'):labels(c)[i]
  function url(c,pick){
   const query=new URLSearchParams(c)
   query.set('play','1')
@@ -59,7 +66,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
   return art
  }
  function question(c,recipient){
-  const names=pair(c)
+  const names=labels(c)
   open(recipient==null?'Challenge a friend':'Matchup challenge','<p class="challengeText"></p><div id="prediction"></div>')
   const choices=$('#prediction')
   choices.before(poster(c))
@@ -97,7 +104,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
   const type=game()
   if((c.mode==='race')!==racerSite())return
   open('Publish '+type+'?','<h3 id="publicPair"></h3><p>Everyone can play and share these settings. If your creator profile is public, your handle will appear on this post. Your email, result and video stay private. You can unpublish from My posts.</p><div id="postActions"></div>')
-  $('#publicPair').textContent=pair(c).join(' vs ')+' · '+label(c)
+  $('#publicPair').textContent=labels(c).join(' vs ')+' · '+label(c)
   $('#publicPair').before(poster(c))
   const actions=$('#postActions')
   const submit=button('cta','Publish to Community',async()=>{
@@ -171,7 +178,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
   }
   function card(post,user){
    const c=post.config
-   const title=pair(c).join(' vs ')
+   const title=labels(c).join(' vs ')
    const item=make('article','feedCard')
    const art=poster(c)
    const go=make('a','feedPlay')
@@ -276,7 +283,7 @@ export function discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,r
      if(!grid.children.length)state.textContent='No creators found. Try another handle.'
      return
     }
-    const rows=await client.discover(type,sort,search.value.trim().replace(/\s+vs\.?\s+/i,' '),offset,ref)
+    const rows=await client.discover(type,sort,searchTerm(search.value.trim(),type).replace(/\s+vs\.?\s+/i,' '),offset,ref)
     if(!ready())return
     state.replaceChildren()
     for(const row of rows.slice(0,12)){

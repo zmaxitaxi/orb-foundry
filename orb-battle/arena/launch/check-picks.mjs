@@ -29,7 +29,7 @@ try{
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
  }
  await p.screenshot({path:'/tmp/100wide.png'})
- await p.click('label:has-text("Thorn")')
+ await p.click('label:has-text("Spikey")')
  await p.click('label:has-text("Factorial")')
  await p.click('form button')
  for(const race of [false,true]){

@@ -80,14 +80,47 @@ export function savedRuns(){
    if(active())panel.textContent='Cloud backup unavailable. Browser saves still work.'
   })
  }
+ // Race Control stores local matchup links separately from Studio's cloud recipes.
+ function raceBookmarks(racing){
+  document.querySelector('#raceBookmarks')?.remove()
+  if(!racing)return 0
+  try{
+   const rows=JSON.parse(localStorage.getItem('orb-racer-saves-v1')||'[]')
+   if(!Array.isArray(rows))return 0
+   const links=rows.filter(s=>typeof s==='string'&&s.startsWith('?')).slice(0,50)
+   if(!links.length)return 0
+   const panel=document.createElement('section')
+   panel.id='raceBookmarks'
+   panel.innerHTML='<h2>Race matchups</h2><small>Saved on this device</small>'
+   const more=document.createElement('a')
+   more.href='/racer-lab/?saved=1'
+   more.textContent='Manage all ('+links.length+') →'
+   panel.append(more)
+   $('#shelf>p').before(panel)
+   import('/racer-lab/ids.mjs').then(({ids,label})=>{
+    for(const query of links.slice(0,3)){
+     const q=new URLSearchParams(query),a=q.get('pick'),b=q.get('vs')
+     if(!ids.includes(a)||!ids.includes(b))continue
+     const link=document.createElement('a')
+     link.href='/racer-lab/'+query
+     link.textContent=label(a)+' vs '+label(b)
+     panel.insertBefore(link,more)
+    }
+   }).catch(()=>{})
+   return links.length
+  }catch{return 0}
+ }
  function render(racing,portrait,remote,remove){
   const list=$('#savedList')
+  const bookmarks=raceBookmarks(racing&&!remote)
   const title=racing?'races':'battles'
   $('#shelfTitle').textContent='Saved '+title
-  $('#shelf>p').textContent=remote?'Private cloud copies. Open a result to download its MP4.':'Replays are stored in this browser. Open a result to download its MP4.'
+  $('#shelf>p').textContent=remote?'Private cloud copies. Open a result to download its MP4.':racing?'Music race replays are stored in this browser. Open a result to download its MP4.':'Replays are stored in this browser. Open a result to download its MP4.'
   list.replaceChildren()
   let items
   try{items=remote||read(racing)}catch{list.textContent='Saved runs are unavailable. Check browser storage.';return}
+  list.hidden=!!bookmarks&&!items.length
+  if(list.hidden)return
   if(!items.length){
    list.className='empty'
    list.textContent=remote?'No cloud copies for this version. Back up your browser saves to see them here.':'No saved '+title+' yet. Finish a '+(racing?'race':'battle')+' and choose Save '+(racing?'race':'battle')+'.'
