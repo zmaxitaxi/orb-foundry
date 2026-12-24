@@ -23,7 +23,9 @@ export async function announce(ctx,args){
  const g=generation
  effect(ctx,"launch",.32)
  quietUntil=ctx.currentTime+3
- const words=await Promise.all([args[0],'versus',args[1]].map(id=>sample(ctx,id+'.mp3')))
+ const featured=args[0]==='purple-sun'&&args[1]==='black-hole'
+ const intro=featured?await sample(ctx,'pit-lane.mp3'):null
+ const words=intro?[intro]:await Promise.all([args[0],'versus',args[1],'pick-winner'].map(id=>sample(ctx,id+'.mp3')))
  if(g!==generation)return
  let t=ctx.currentTime+.02
  for(const b of words)if(b){trigger(ctx,b,t,.85);t+=b.duration+.018}
