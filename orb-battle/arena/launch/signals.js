@@ -7,29 +7,49 @@
  const hub=location.pathname.startsWith('/play')||location.pathname.startsWith('/picks')
  const ranking=location.pathname.startsWith('/rank')
  const landing=ranking?'rankings':hub?'library':feed?'feed':window.orbDailyActive?'daily':q.has('play')?'matchup':q.has('discover')||q.has('creator')?'community':'studio'
+ // Keep this in sync with the one-tap layout in ui/theme.css, including landscape phones.
+ const mobile=()=>innerWidth<=820||window.matchMedia?.('(pointer:coarse) and (max-height:500px)').matches
  const locked=navigator.globalPrivacyControl||navigator.doNotTrack==='1'
  const store=(s,k,v)=>{try{return v===undefined?s.getItem(k):v===null?s.removeItem(k):s.setItem(k,v)}catch{}}
- const pref=()=>locked?'off':store(localStorage,'orb.metrics')||'session'
+ const pref=()=>{try{return locked?'off':store(localStorage,'orb.metrics')||'session'}catch{return 'off'}}
  const rpc=(method,data)=>fetch(meta('project')+'/rest/v1/rpc/'+method,{method:'POST',keepalive:true,
   headers:{apikey:meta('publishable-key'),'content-type':'application/json'},body:JSON.stringify(data)})
- // A test URL marks this tab only. A private dashboard setting covers the whole browser.
- if(q.get('internal')==='1'){
-  store(sessionStorage,'orb.testing','1')
-  const url=new URL(location.href)
-  url.searchParams.delete('internal')
-  history.replaceState(history.state,'',url)
- }
- const internal=()=>navigator.webdriver||store(sessionStorage,'orb.testing')==='1'||store(localStorage,'orb.internal')==='1'
- window.orbInternal=internal
- let pending=[],timer,sid,source,campaign
- async function send(batch){
-  // Do not attach identity to event data. Only use an existing session for
-  // server-side owner exclusion. Never retry a failed signed request as guest.
-  const project=meta('project')
-  const key='sb-'+new URL(project).hostname.split('.')[0]+'-auth-token'
-  if(!localStorage.getItem(key))return rpc('orb_log',{batch})
+ const internal=window.orbInternal
+ const project=meta('project')
+ const key='sb-'+new URL(project).hostname.split('.')[0]+'-auth-token'
+ let pending=[],timer,sid,source,campaign,entryTime,interacted=false,quick=false
+ let authClient
+ async function client(){
   const {studioClient}=await import('/cloud/studio.mjs?v=145')
-  const db=studioClient(project,meta('publishable-key'))
+  return studioClient(project,meta('publishable-key'))
+ }
+ // A login can follow a guest arrival in this very tab. The server can
+ // disqualify that visit without attaching account identifiers to events.
+ async function checkOwner(db){
+  const last=+store(sessionStorage,'orb.last')
+  const prior=last>Date.now()-1800000?store(sessionStorage,'orb.sid'):null
+  const {data,error}=await db.rpc('orb_screen_visit',{p_sid:prior})
+  if(!error&&data===true){
+   window.orbOwnerBrowser()
+   pending=[]
+   if(prior===store(sessionStorage,'orb.sid'))store(sessionStorage,'orb.sid',null)
+  }
+ }
+ const signed=()=>{try{return !!localStorage.getItem(key)}catch{return false}}
+ if(!internal()&&(signed()||q.has('code'))){
+  authClient=client()
+  authClient.then(db=>{
+   db.auth.onAuthStateChange((event,session)=>{
+    if(session&&(event==='INITIAL_SESSION'||event==='SIGNED_IN'))setTimeout(()=>checkOwner(db).catch(()=>{}),0)
+   })
+  }).catch(()=>{})
+ }
+ async function send(batch){
+  if(!store(localStorage,key)){
+   if(!batch.some(event=>event.signed))return rpc('orb_log',{batch})
+   return
+  }
+  const db=await (authClient??=client())
   const {data,error}=await db.auth.getSession()
   if(error||!data.session||internal()||pref()==='off')return
   if(pref()!=='return')for(const event of batch)delete event.visitor
@@ -48,10 +68,13 @@
    flush()
    source=null;campaign=null
    sid=crypto.randomUUID()
+   interacted=false
+   store(sessionStorage,'orb.arrived',Date.now())
    store(sessionStorage,'orb.sid',sid)
    store(sessionStorage,'orb.source',null)
    store(sessionStorage,'orb.campaign',null)
   }
+  entryTime=+store(sessionStorage,'orb.arrived')||Date.now()
   store(sessionStorage,'orb.last',Date.now())
   if(!source){
    const ref=document.referrer&&new URL(document.referrer).hostname
@@ -73,15 +96,28 @@
    const name=v=>v&&/^[a-z0-9 ]{1,32}$/i.test(v)?v:null
    const format=racer?({duel:'race',cup:'cup',king:'king'}[$('#modes [aria-pressed=true]')?.dataset?.mode]||'race'):
     feed?'feed':game()==='race'?'music':c.mode==='relay'?'relay':c.mode==='long'?'long':'duel'
-   pending.push({screened:true,format,activity,sid,visitor,source,campaign,
+   const wait=activity==='start'?Math.min(3600,Math.max(0,Math.round((Date.now()-entryTime)/1000))):undefined
+   const event={v:2,screened:true,format,activity,sid,visitor,source,campaign,wait_seconds:wait,quick:activity==='start'&&quick,
     surface:landing==='daily'&&activity!=='open'&&!window.orbDailyActive?'studio':
-     document.body?.classList.contains('discover')?'community':landing,game:game(),device:innerWidth<760?'mobile':'desktop',
-    a:name(c.a||c.racer0),b:name(c.b||c.racer1),seconds})
+     document.body?.classList.contains('discover')?'community':landing,game:game(),device:mobile()?'mobile':'desktop',
+    a:name(c.a||c.racer0),b:name(c.b||c.racer1),seconds}
+   // Local guard only. The database derives membership from auth.uid().
+   Object.defineProperty(event,'signed',{value:signed()})
+   pending.push(event)
+   if(activity==='start')quick=false
    if(pending.length>=15)flush()
    else timer??=setTimeout(()=>{timer=null;flush()},3000)
   }catch{}
  }
  window.orbLog=log
+ document.addEventListener('click',e=>{
+  if(!e.isTrusted||internal()||pref()==='off')return
+  quick=!!e.target.closest('#quickBattle,#quickRace')
+  if(!interacted||+store(sessionStorage,'orb.last')<=Date.now()-1800000){
+   log('engage')
+   interacted=true
+  }
+ },true)
  addEventListener('pagehide',flush)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('error',()=>log('error'))
@@ -256,8 +292,8 @@
     if(choice.value!=='return')store(localStorage,'orb.visitor',null)
     if(choice.value!=='return')for(const event of pending)delete event.visitor
     if(choice.value==='off'){
-     pending=[];sid=source=campaign=null
-     for(const k of ['orb.sid','orb.last','orb.source','orb.campaign','orb.recommend.battle','orb.recommend.race'])store(sessionStorage,k,null)
+     pending=[];interacted=quick=false;sid=source=campaign=null
+     for(const k of ['orb.sid','orb.last','orb.arrived','orb.source','orb.campaign','orb.recommend.battle','orb.recommend.race'])store(sessionStorage,k,null)
     }
     document.querySelectorAll('select.studioConsent').forEach(el=>el.value=choice.value)
    }

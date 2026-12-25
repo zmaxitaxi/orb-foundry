@@ -258,3 +258,45 @@ dialog .accent{color:black;background:var(--gold)}
  button,select,nav a,dialog a,.cover img{transition:none}
  .cover:hover img{transform:none}
 }
+
+/* Keep a playable matchup in the first phone viewport, even without thumbnails. */
+@media(max-width:760px), (max-height:500px) and (max-width:950px){
+ .play main{padding-top:18px}
+ .play h1{font-size:clamp(24px,7vw,33px);margin:4px 0}
+ .play main>p{margin:5px 0 12px;font-size:14px;line-height:1.4}
+ .play main .pickInvite{margin-top:10px;padding:8px 12px;min-height:44px}
+ .play .pickInvite strong{font-size:20px}
+ .play #filters{margin:14px 0;gap:8px}
+ .play #filters button,.play .release nav a{min-height:44px}
+ .play #releases{gap:12px;grid-template-columns:1fr}
+ .play .release{display:grid;grid-template-columns:30% 1fr;align-items:stretch;border-radius:12px}
+ .play .release .summary{min-width:0;padding:12px}
+ .play .release .cover{aspect-ratio:auto;text-decoration:none}
+ .play .release .cover:has(img[hidden]):before{display:none}
+ .play .playmark{width:36px;height:36px;font-size:15px}
+ .play .release h2{font-size:18px;line-height:1.15;margin:4px 0 10px;overflow-wrap:anywhere}
+ .play .release small{font-size:10px;letter-spacing:.07em}
+ .play .release nav{gap:6px;justify-content:start}
+ .play .release nav a{font-size:12px;padding:6px 8px}
+}
+@media(max-width:369px){
+ .play .release{grid-template-columns:25% 1fr}
+ .play .release .summary{padding:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .play main{padding-top:8px}
+ .play main>small,.play main>p{display:none}
+ .play h1{display:inline-block;line-height:42px}
+ .play main .pickInvite{float:right;margin:0}
+ .play #filters{margin:6px 0;flex-wrap:nowrap}
+ .play #filters input{min-width:0;flex:1}
+ .play .release .summary{padding-block:7px}
+}
+@media(min-width:951px) and (max-height:900px){
+ .play main{padding-top:24px}
+ .play h1{font-size:42px;margin-block:5px}
+ .play #filters{margin-block:16px}
+ .play main .pickInvite{margin-top:12px;padding-block:10px}
+ .play .release .summary{padding:14px 18px}
+ .play .release h2{margin-bottom:10px;font-size:25px}
+}

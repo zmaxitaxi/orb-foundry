@@ -15,10 +15,10 @@ try{
  await db.exec(`create role anon; create role authenticated; create schema auth;
  create table auth.users(id uuid primary key,last_sign_in_at timestamptz default now(),deleted_at timestamptz,is_anonymous boolean default false,created_at timestamptz default now());
  create table public.orb_posts(user_id uuid,game text,created_at timestamptz);
- create table public.orb_votes(game text,week_start date);
- create table public.orb_replays(game text,created_at timestamptz);
- create function auth.uid() returns uuid language sql as $$select current_setting('test.uid',true)::uuid$$;`)
- for(const file of ['20261221000600_insights','20261221000900_single_owner','20261224000100_dashboard_access','20261225000100_audience']){
+ create table public.orb_votes(user_id uuid,game text,week_start date);
+ create table public.orb_replays(user_id uuid,game text,created_at timestamptz);
+ create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;`)
+ for(const file of ['20261221000600_insights','20261221000900_single_owner','20261221001000_video_visits','20261221001100_daily','20261221001300_growth','20261221001400_first_players','20261224000100_dashboard_access','20261225000100_audience','20261225000200_first_play']){
   await db.exec(readFileSync('cloud/supabase/migrations/'+file+'.sql','utf8'))
  }
  await db.exec(`insert into auth.users values ('${owner}'),('${member}');
@@ -31,6 +31,8 @@ try{
  const denied=sql=>assert.rejects(db.query(sql),e=>e.code==='42501')
  await db.exec('set role anon')
  await denied(access)
+ await denied('select orb_screen_visit(null)')
+ await denied('select * from orb_excluded_visits')
  await denied(report)
  await denied(audience)
  await denied(players)
@@ -40,6 +42,10 @@ try{
  await denied('select * from public.orb_admins')
  await denied('select * from public.orb_feedback')
  await denied('select * from public.orb_events')
+ await denied('select * from public.orb_excluded_visits')
+ await denied("select orb_growth('all',30)")
+ await denied("select orb_first_players(30)")
+ await denied("select orb_youtube_visits(30)")
  await denied(report)
  await denied(audience)
  await denied(players)
@@ -47,17 +53,27 @@ try{
  await as(owner)
  assert.equal((await db.query(access)).rows[0].result,true)
  await db.query(report)
- const event={sid:member,format:'duel',a:'Ember',b:'Drift',game:'battle',activity:'start',source:'direct',device:'desktop',surface:'studio',screened:true}
+ const event={v:2,sid:member,format:'duel',a:'Ember',b:'Drift',game:'battle',activity:'start',source:'direct',device:'desktop',surface:'studio',screened:true}
  const log=values=>db.query('select public.orb_log($1)',[JSON.stringify(values)])
- await log([event])
+ await log([{...event,sid:owner}])
  assert.equal((await db.query(audience)).rows[0].result.sessions,0)
  await as(member)
- await log([event,event])
+ await log([{...event,wait_seconds:9,quick:true},event])
  await log([{...event,sid:owner,screened:false}])
+ await db.exec(`reset role;
+ insert into public.orb_replays values ('${owner}','battle',now()),('${member}','battle',now());
+ insert into public.orb_daily_completions values ('${member}','battle',current_date);
+ insert into public.orb_events(sid,source,game,activity,surface,device) values ('${owner}','youtube','battle','start','studio','mobile');
+ set role authenticated;`)
  await as(owner)
  const actual=(await db.query(audience)).rows[0].result
- assert.deepEqual(actual,{users:1,newUsers:1,signedIn:1,sessions:1,playing:1,battle:1,race:0,browsers:0,visitors:0,linked:0,legacy:1})
+ assert.deepEqual(actual,{participants:1,quiet:0,memberPlays:1,mobile:0,mobilePlays:0,quick:1,medianSeconds:9,users:1,newUsers:1,signedIn:1,sessions:1,playing:1,battle:1,race:0,browsers:0,visitors:0,linked:0,legacy:1})
  assert.equal((await db.query("select public.orb_audience('race',7) as result")).rows[0].result.sessions,0)
+ assert.equal((await db.query(report)).rows[0].result.sessions,1)
+ assert.equal((await db.query(report)).rows[0].result.saves,1)
+ assert.equal((await db.query("select orb_growth('all',30) as r")).rows[0].r.sessions.total,1)
+ assert.equal((await db.query("select orb_youtube_visits(30) as r")).rows[0].r.total,null)
+ assert.equal((await db.query("select orb_first_players(30) as r")).rows[0].r.starts,1)
  console.log('PostgreSQL guest, member, sole owner and protected reports passed')
  const counts=(await db.query(players)).rows[0].result
  assert.equal(counts.usage.repeat,1)
@@ -91,11 +107,58 @@ try{
  assert.equal(usage.played,6)
  assert.equal(usage.saved,1)
  assert.equal(usage.sessions,7)
+ // Reproduce anonymous arrival → sign-in → delayed pagehide, including an
+ // attempted member flag from a guest and batches from a preview and a bot.
+ const sid='10000000-0000-0000-0000-000000000004'
+ const guest={...event,sid,member_session:true,device:'mobile',source:'youtube'}
+ const headers=(origin,agent)=>db.query("select set_config('request.headers',$1,false)",[JSON.stringify({origin,'user-agent':agent})])
+ const live='https://orb-battle-ground.vercel.app'
+ const screen="select orb_screen_visit('"+sid+"') as allowed"
+ const before=(await db.query(audience)).rows[0].result
+ await as('')
+ await db.exec('set role anon')
+ await headers('http://127.0.0.1:8943','Safari')
+ await log([guest])
+ await headers(live,'HeadlessChrome/131')
+ await log([guest])
+ await headers(live,'Mobile Safari')
+ await log([{...guest,v:1}])
+ await log([guest,{...guest,sid:owner}])
+ await db.exec('set role authenticated')
+ await as(owner)
+ assert.deepEqual((await db.query(audience)).rows[0].result,before)
+ await as('')
+ await db.exec('set role anon')
+ await log([{...guest,activity:'open'},{...guest,activity:'engage'},guest])
+ await db.exec('set role authenticated')
+ await as(member)
+ assert.equal((await db.query(screen)).rows[0].allowed,false)
+ await as(owner)
+ const during=(await db.query(audience)).rows[0].result
+ assert.equal(during.playing,before.playing+1)
+ assert.equal(during.mobilePlays,before.mobilePlays+1)
+ assert.equal(during.memberPlays,before.memberPlays)
+ assert.equal((await db.query(screen)).rows[0].allowed,true)
+ await as('')
+ await db.exec('set role anon')
+ await log([guest])
+ await db.exec('set role authenticated')
+ await as(owner)
+ assert.deepEqual((await db.query(audience)).rows[0].result,{...before,legacy:before.legacy+1})
+ assert.equal((await db.query(report)).rows[0].result.sessions,before.sessions)
+ assert.equal((await db.query(players)).rows[0].result.usage.sessions,before.sessions)
+ console.log('Passed guest, bot, preview, forged membership, owner login and late batch filtering')
  for(const [width,height,home,filter] of [[1366,768,'/','battle'],[390,844,'/?site=racer','racer']]){
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'})
   page.setDefaultTimeout(25000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(()=>{
+   window.orbFixture=true
+   Object.defineProperty(navigator,'userAgent',{value:'Account test browser'})
+   Object.defineProperty(navigator,'webdriver',{get:()=>false})
+  })
+  const confirmed=[]
   let id=owner,checks=0,reports=0,fail=false
   await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url()),path=url.pathname
@@ -110,6 +173,11 @@ try{
     return route.fulfill({status:302,headers:{location:dest.href}})
    }
    if(path.endsWith('/token'))return route.fulfill({json:{user,access_token:id,refresh_token:'fixture',expires_in:3600,token_type:'bearer'}})
+   if(path.endsWith('/orb_screen_visit')){
+    assert.equal(req.headers().authorization,'Bearer '+id)
+    if(id===owner)confirmed.push(req.postDataJSON().p_sid)
+    return route.fulfill({json:id===owner})
+   }
    if(path.endsWith('/user'))return route.fulfill({json:user})
    if(path.endsWith('/logout'))return route.fulfill({status:204})
    if(path.endsWith('/orb_dashboard_access')||path.endsWith('/orb_insights')||path.endsWith('/orb_audience')||path.endsWith('/orb_player_report')){
@@ -157,10 +225,17 @@ try{
   }
   for(id of [owner,member]){
    await visit()
+   const guestSid=await page.evaluate(()=>sessionStorage.getItem('orb.sid'))
+   assert(guestSid)
    await page.click('#studioAccount')
    await page.click('#community .googleEntry')
    await page.waitForSelector('#cloudShelf button:text("Sign out")')
+   if(id===owner){
+    await page.waitForFunction(()=>localStorage.getItem('orb.internal')==='1')
+    assert(confirmed.includes(guestSid))
+   }
    await visit()
+   assert.equal(await page.evaluate(()=>window.orbInternal()),id===owner)
    await page.waitForSelector('#studioAccount.member')
    const count=reports
    const menu=async()=>{
@@ -180,7 +255,8 @@ try{
     assert(!await page.isVisible('#tabs'))
     if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE+'/overview'+width+'.jpg',fullPage:true})
     await page.click('.exclusions summary')
-    await page.check('.exclusions input')
+    assert(await page.isChecked('.exclusions input'))
+    assert.match(await page.innerText('#report'),/Signed-in play/)
     assert.equal(await page.evaluate(()=>localStorage.getItem('orb.internal')),'1')
     await page.uncheck('.exclusions input')
     await page.click('text=Detailed reports')

@@ -1,5 +1,7 @@
 # Orb Battle Ground · Arsenal
 
+**Hosted websites** · See the [Orb Battle Ground and Orb Racer guide](launch/README.md) for local previews, mobile entry points, visitor counting and releases.
+
 Open [the standalone simulator](watch.html) in a browser or run `node serve.mjs` in this folder and visit [the featured duel](http://127.0.0.1:8748/?a=Brine&b=Zenith&seed=22). Open a team dropdown to search the roster. Tap a fighter or its arena preview to inspect its moves, hear the sound cues and edit health or size. The center button starts the fight. Click the arena during play to pause or resume. Settings includes presets, sound, view options and the seed.
 
 **Arsenal · 54** limits both cards, shuffle and featured battles to the curated roster. **All · 143** also offers the other 89 classic characters. Switching back keeps eligible choices. A link to a classic fighter opens the full list automatically. The pool is a filter. A given fighter has the same rules in both lists.

@@ -10,6 +10,8 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*.supabase.co/**',r=>r.abort())
  await page.addInitScript(()=>{
+  window.orbFixture=true
+  Object.defineProperty(navigator,'userAgent',{value:'Mobile browser fixture'})
   Object.defineProperty(navigator,'webdriver',{get:()=>false})
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.invite=url}}})
   const fetch0=window.fetch

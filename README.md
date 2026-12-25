@@ -1,5 +1,7 @@
 # Orb Foundry
 
+**Hosted websites** · See the [Orb Battle Ground and Orb Racer guide](orb-battle/arena/launch/README.md) for local previews, mobile entry points, visitor counting and releases.
+
 **Releases** · Review [Patch Notes](https://orb-battle-ground.vercel.app/patch-notes) on every push to main. Follow the [release checklist](orb-battle/arena/launch/README.md#patch-notes-on-main) for both websites.
 
 **Orb Racer** · One layer bounce = one beat. Only physical orb landings on a layer advance the shared score. See [melody timing and tests](orb-battle/arena/SOUND.md#orb-racer-melody-timing).

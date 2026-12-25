@@ -34,6 +34,12 @@ function HomeActions() {
     <div id="launch">
       <p className="homeLead">Pick your fighters and watch them battle.</p>
       <div className="primary">
+        <Button id="quickBattle" size="lg">
+          <Play aria-hidden="true" /> Play battle
+        </Button>
+        <Button id="quickRace" size="lg">
+          <Play aria-hidden="true" /> Quick race
+        </Button>
         <Button id="create" size="lg">
           Create battle <ArrowRight data-icon="inline-end" />
         </Button>

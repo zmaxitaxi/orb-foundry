@@ -6,7 +6,7 @@ Review the outgoing changes for player-visible Orb Battle Ground and Orb Racer r
 
 ## Studio traffic during testing
 
-Use a fresh test tab with `?internal=1` (or `&internal=1`) on the first Studio URL when visiting production for QA, including Codex browser sessions. Keep tests in that tab and mark every new test tab. Never turn off the owner's own preferences. Use loopback fixtures for telemetry tests. See [visitor counting](orb-battle/arena/launch/README.md#visitor-counting).
+For every Codex production check, open a fresh tab with `?internal=codex` (or `&internal=codex`) on the first Studio URL. Human QA can use `?internal=1`. Use `internal=1` for both until the first-play migration and matching website build ship. Keep tests in that tab and mark every new test tab. Never turn off the owner's own preferences. Use loopback fixtures for telemetry tests. See [visitor counting](orb-battle/arena/launch/README.md#visitor-counting).
 
 ## Workspace Snapshot
 
