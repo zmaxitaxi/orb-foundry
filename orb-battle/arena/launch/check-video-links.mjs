@@ -18,6 +18,8 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(()=>{
+  window.orbFixture=true
+  Object.defineProperty(navigator,'userAgent',{value:'Mobile browser fixture'})
   Object.defineProperty(navigator,'webdriver',{get:()=>false})
   const send=window.fetch
   window.fetch=(url,args)=>{
@@ -29,8 +31,9 @@ try{
   }
  })
  let fake=false
- await page.route('**/api/releases',r=>fake?r.abort():r.continue())
- await page.route('**/*.supabase.co/**',r=>r.request().url().endsWith('/orb_videos')?(fake?r.fulfill({json:fixtures}):r.continue()):r.abort())
+ await page.route('**/api/releases',r=>fake?r.abort():r.fulfill({json:fixtures}))
+ await page.route('**/*.supabase.co/**',r=>r.request().url().endsWith('/orb_videos')?r.fulfill({json:fixtures}):r.abort())
+ await page.route('https://i.ytimg.com/**',r=>r.abort())
  await page.goto(root+'play?src=youtube&campaign=profile')
  await page.waitForSelector('.release')
  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))

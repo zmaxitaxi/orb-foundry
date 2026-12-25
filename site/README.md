@@ -1,3 +1,7 @@
+# Course lab
+
+**Hosted websites** · See the [Orb Battle Ground and Orb Racer guide](../orb-battle/arena/launch/README.md) for local previews, mobile entry points, visitor counting and releases.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

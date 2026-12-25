@@ -83,7 +83,7 @@ function playerReport(d){
  el('h2','From first visit to another round',heading)
  el('p','Filtered Studio traffic only · UTC · Today is partial.',heading)
  if(!u.sessions){
-  el('p','No filtered sessions yet. Earlier activity is available in Studio and Growth.',heading)
+  el('p','No filtered sessions in this period.',heading)
   return
  }
  const fraction=(a,b)=>b?num(a)+' / '+num(b)+' · '+pct(a,b):'—'
@@ -158,17 +158,41 @@ function overview(d){
  const metrics=[['Sessions',num(d.sessions),'Visits, including guests'],
   ['Play sessions',num(d.playing),'Started a battle or race'],
   ['Play rate',pct(d.playing,d.sessions),'Sessions that started a game'],
-  ['Unique visitors',d.linked?num(d.visitors):'—',d.linked?num(d.browsers)+' played · Opt-in only':'No opt-in visits yet']]
+  ['Opt-in browsers',d.linked?num(d.visitors):'—',d.linked?num(d.browsers)+' played · Opt-in only':'No opt-in visits yet']]
  if(d.sessions)cards(metrics)
  else el('p','Waiting for visits with internal traffic filters enabled.',root,'historyNote')
  const detail=el('div','',root,'auditInfo')
  if(d.sessions&&game.value==='all')el('p','Play sessions by game · Battle '+num(d.battle)+' · Racer '+num(d.race)+'. A session can include both.',detail)
  if(d.sessions)el('p','Visitor tracking covers '+num(d.linked)+' of '+num(d.sessions)+' sessions'+'. Session-only guests cannot be counted individually.',detail)
- if(d.legacy)el('p','Unfiltered sessions in Studio and Growth only · '+num(d.legacy),detail)
+ if(d.participants!=null)el('p','Accounts with a cloud save or daily completion · '+num(d.participants)+' in this period, excluding the owner.',detail)
+ if(d.legacy)el('p','Historical or excluded sessions omitted · '+num(d.legacy),detail)
+ if(d.sessions&&d.memberPlays!=null){
+  const split=el('section','',root,'growthSplit')
+  const measures=(title,items)=>{
+   const box=el('article','',split)
+   el('h2',title,box)
+   for(const [label,value] of items){
+    const line=el('div','',box,'measure')
+    el('span',label,line)
+    el('b',value,line)
+   }
+  }
+  measures('Visits before play',[
+   ['No click or start',num(d.quiet)],
+   ['Clicked without starting',num(d.sessions-d.quiet-d.playing)],
+   ['Mobile starts',num(d.mobilePlays)+' / '+num(d.mobile)+' visits'],
+   ['Median time to first start',d.medianSeconds==null?'—':num(d.medianSeconds)+'s']])
+  measures('Play sessions',[
+   ['Signed-in play',num(d.memberPlays)],
+   ['Guest play only',num(d.playing-d.memberPlays)],
+   ['Used one-tap play',num(d.quick)],
+   ['All play sessions',num(d.playing)]])
+ }
  const privacy=el('details','',root,'exclusions')
  el('summary','How counting works & test traffic',privacy)
  el('p','A registered user is a non-owner account that has signed in. Guests can play without an account. Sessions expire after 30 minutes of inactivity. One person can use multiple browsers or sessions.',privacy)
- el('p','Studio skips signed-in owner activity, WebDriver and marked test tabs. Unmarked signed-out visits may still count. Use ?internal=1 on the first page of a test tab to exclude the tab until it closes.',privacy)
+ el('p','A signed-in start takes priority over guest starts in the same visit. Clicks include taps and keyboard activation. Time to play includes navigation and is capped at one hour. Visits are not verified people.',privacy)
+ el('p','The owner, preview builds, known automation and marked QA tabs are excluded. Use ?internal=codex or ?internal=1 on the first URL of every test tab. Unmarked guests can still include staff and bots.',privacy)
  const label=el('label','',privacy)
  const input=el('input','',label)
  input.type='checkbox'
@@ -179,8 +203,8 @@ function overview(d){
  input.onchange=()=>{
   try{
    if(input.checked)localStorage.setItem('orb.internal','1')
-   else localStorage.removeItem('orb.internal')
-   status.textContent=input.checked?'Browser excluded from Studio activity.':'Normal activity settings restored.'
+   else localStorage.setItem('orb.internal','0')
+   status.textContent=input.checked?'Browser excluded from Studio activity.':'Signed-out activity can count again. Signed-in owner activity stays excluded.'
   }catch{input.checked=!input.checked;status.textContent='Could not save this setting.'}
  }
 }
@@ -208,7 +232,7 @@ function studio(d){
  el('p','UTC · Sessions expire after 30 minutes of inactivity. Results include skips. Feed time counts active playback.')
  table('Playback',['Game / entry','Starts','Results','Saves','Shares','Avg feed seconds'],d.games?.map(x=>[x.game+' / '+x.surface,x.starts,x.finishes,x.saves,x.shares,x.seconds]))
  table('Acquisition',['Source','Campaign','Sessions','Reached result'],d.sources?.map(x=>[x.source,x.campaign,x.sessions,pct(x.active,x.sessions)]))
- cards([['All accounts incl. owner',num(d.accounts),num(d.newAccounts)+' new'],['Community posts',num(d.posts),'Excludes Studio picks'],['Cloud saves',num(d.saves),'Signed-in players'],['Remixes',num(e.remix||0),'From the feed']])
+ cards([['Registered accounts',num(d.accounts),num(d.newAccounts)+' new'],['Community posts',num(d.posts),'Excludes Studio picks'],['Cloud saves',num(d.saves),'Signed-in players'],['Remixes',num(e.remix||0),'From the feed']])
  action('Explore retention →',()=>$('#growthTab').click())
  table('Recorded actions',['Event','Count'],Object.entries(e).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k==='export'?'export requests':k,n]))
 }
@@ -349,9 +373,19 @@ async function load(){
    })
    return
   }
+  // Direct admin visits may confirm an owner after a guest landing in this tab.
+  if(!window.orbInternal()){
+   const prior=sessionStorage.getItem('orb.sid')
+   if(prior&&+sessionStorage.getItem('orb.last')>Date.now()-1800000){
+    const screened=await db.rpc('orb_screen_visit',{p_sid:prior})
+    if(id!==revision)return
+    if(screened.data===true)sessionStorage.removeItem('orb.sid')
+   }
+  }
   const {data,error}=await db.rpc(page===6?'orb_audience':page===5?'orb_player_report':page===4?'orb_growth':'orb_insights',{p_game:page===3?'all':game.value,p_days:+days.value})
   if(id!==revision)return
   if(error)throw Error(error.code==='42501'?'Owner access required. Switch accounts in Saved.':'Reports are unavailable. Please retry.')
+  window.orbOwnerBrowser()
   $('#controls').hidden=$('#views').hidden=false
   $('#tabs').hidden=page===6
   views.forEach((v,i)=>v.setAttribute('aria-pressed',i===Number(page!==6)))
@@ -367,7 +401,7 @@ async function load(){
    }
   }
   else studio(data)
-  if(id===revision&&page!==6&&page!==5&&page!==3)el('p','Detailed reports include historical activity before internal traffic filtering.',root,'historyNote')
+  if(id===revision&&page!==6&&page!==5&&page!==3)el('p','Studio sessions exclude legacy and internal traffic. Watching a feed clip alone does not count as play.',root,'historyNote')
  }catch(e){if(id===revision){root.textContent=e.message;action('Retry',load)}}finally{if(id===revision)$('#reload').disabled=false}
 }
 const views=Array.from($('#views').querySelectorAll('button'))
@@ -433,7 +467,7 @@ function growth(d){
   el('h2','Waiting for opt-in visits',empty)
   el('p','Session totals still include anonymous visits. Cross-day metrics require “Include return visits” in Settings → Feedback & privacy. Session-only visits never count as new or returning browsers.',empty)
  }
- const counts=[['Started a run or clip',s.played],['Played and reached a result',s.results],['Saved',s.saved],['Shared',s.shared],['Opened YouTube',s.outbound]]
+ const counts=[['Started a simulation',s.played],['Played and reached a result',s.results],['Saved',s.saved],['Shared',s.shared],['Opened YouTube',s.outbound]]
  const split=el('section','',root,'growthSplit')
  function meters(title,rows,total,note){
   const box=el('article','',split)

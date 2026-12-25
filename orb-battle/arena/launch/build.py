@@ -28,7 +28,8 @@ def visit(name):
 visit('watch.mjs')
 files = [Path('source')/name for name in sorted(modules)]
 files += [Path('themes.css'), Path('source/mux.LICENSE'), *sorted(Path('fonts').glob('*'))]
-tag = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
+sound_loader = Path('launch/entry-audio.mjs').read_text()
+tag = hashlib.sha256(b'first-play-v1'+sound_loader.encode()+b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
 base = 'static/'+tag+'/'
 lab = Path('racer-lab')
 for pattern in ('*.mjs','index.html','track.css','LICENSE','*.woff','legacy/*.js','race-audio/*.wav','race-audio/*.mp3'):
@@ -37,6 +38,30 @@ for file in files:
     target = public/file if lab in file.parents else public/base/file
     target.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy(file,target)
+# Split only the deployed browser bank. Keep the full source bank for offline
+# tools and verify exact key/value coverage before accepting the staged output.
+bank=public/base/'source/takes.mjs'
+sounds=json.loads(bank.read_text().removeprefix('export const takes=').strip().rstrip(';'))
+opening={}
+packs={}
+for key,sample in sounds.items():
+    fighter=key.split('.')[0]
+    if fighter in ('Dusk','Zenith') or re.fullmatch(r'(bank|hit|clack)\d+',fighter):
+        opening[key]=sample
+    else:
+        assert re.fullmatch('[a-zA-Z0-9]+',fighter)
+        packs.setdefault(fighter,{})[key]=sample
+paths={}
+for fighter,samples in packs.items():
+    path=bank.with_name('sound-'+fighter+'.mjs')
+    path.write_text('export default '+json.dumps(samples))
+    paths[fighter]='./'+path.name
+bank.write_text(sound_loader.replace('__OPENING_SOUNDS__',json.dumps(opening)).replace('__SOUND_FILES__',json.dumps(paths)))
+rebuilt=dict(opening)
+for path in paths.values():
+    rebuilt.update(json.loads((bank.parent/path).read_text().removeprefix('export default ')))
+assert rebuilt==sounds and 'Dusk' in opening and 'Zenith' in opening
+print('Website sound bank',len(sounds),'samples,',bank.stat().st_size,'opening bytes')
 (public/'cloud').mkdir()
 for module in ['studio.mjs','supabase.mjs']:
     shutil.copy('cloud/'+module, public/'cloud')
@@ -45,6 +70,7 @@ hook = 'return {mount,save,signIn,poll,observe,user,'
 assert hook in studio.read_text()
 studio.write_text(studio.read_text().replace(hook, 'if(window.orbDailyActive)window.orbDailyClient={user,daily:args=>call("orb_daily",args)}; '+hook))
 shutil.copy('launch/client.js',public)
+shutil.copy('launch/traffic.js',public)
 shutil.copy('launch/double-pick.png',public)
 page = Path('index.html').read_text().replace('href="themes.css','href="/'+base+'themes.css').replace('src="source/watch','src="/'+base+'source/watch')
 preloads = ''.join(f'<link rel="modulepreload" href="/{base}source/{name}">' for name in [
@@ -138,4 +164,6 @@ for file in Path('launch/lib').glob('*.mjs'):
 for path in [*public.glob('*.html'),lab_page]:
     html=path.read_text()
     assert '<body ' in html
+    html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><script src="/traffic.js"></script>',1)
+    assert '/traffic.js' in html
     path.write_text(html.replace('<body ',f'<link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/controls.css"><script defer src="/controls.js"></script><body data-design="{design}" ',1))

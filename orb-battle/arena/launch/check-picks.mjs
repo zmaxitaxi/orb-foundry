@@ -9,6 +9,8 @@ try{
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  await p.route('**/*.supabase.co/**',r=>r.abort())
  await p.addInitScript(()=>{
+  window.orbFixture=true
+  Object.defineProperty(navigator,'userAgent',{value:'Mobile browser fixture'})
   Object.defineProperty(navigator,'webdriver',{get:()=>false})
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}})
   const send=window.fetch

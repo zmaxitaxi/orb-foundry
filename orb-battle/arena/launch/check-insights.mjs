@@ -9,6 +9,8 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.setDefaultTimeout(30000)
  await page.addInitScript(()=>{
+  window.orbFixture=true
+  Object.defineProperty(navigator,'userAgent',{value:'Mobile browser fixture'})
   Object.defineProperty(navigator,'webdriver',{get:()=>false})
   const send=window.fetch
   window.events=[]
