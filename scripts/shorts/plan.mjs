@@ -1,3 +1,5 @@
+import {voiced} from '../../orb-battle/arena/racer-lab/pit-lane.mjs'
+import {stages} from '../../orb-battle/arena/racer-lab/phases.mjs'
 import {series,tick} from '../../orb-battle/arena/source/series.mjs'
 import {requireArsenal} from '../arena-planner.mjs'
 import assert from 'node:assert/strict'
@@ -72,25 +74,31 @@ import {createHash} from 'node:crypto'
 const fighters=fs.readFileSync(new URL('../../orb-battle/arena/configs/arsenal.txt',import.meta.url),'utf8').trim().split(/\r?\n/).map(l=>l.split('|')[0])
 import {displayName} from '../../orb-battle/arena/source/display-names.mjs'
 const readJSON=file=>JSON.parse(fs.readFileSync(new URL(file,import.meta.url)))
-const courses=[...readJSON('bank.json'),...readJSON('extra.json'),...readJSON('courses.json'),...readJSON('new.json')].filter(row=>!row.slice(0,2).some(id=>['batman','godzilla','flash'].includes(id)))
+const courses=[...readJSON('phase-courses.json'),...readJSON('bank.json'),...readJSON('extra.json'),...readJSON('courses.json'),...readJSON('new.json')].filter(row=>voiced(...row)&&!row.slice(0,2).some(id=>['batman','godzilla','flash'].includes(id)))
 import {label,theme} from '../../orb-battle/arena/racer-lab/ids.mjs'
 export const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
 export const pair=names=>[...names].sort().join('|').toLowerCase()
 export function raceCandidate([a,b,ls],seed){
     const names=[label(a),label(b)]
-    const m=sim(a,b,ls,seed), breaks=[[],[]]
+    const m=sim(a,b,ls,seed), breaks=[[],[]], upgrades=[]
     if(m.fighters.some((p,i)=>p.raceOrbId!==[a,b][i]))return
     let n=0
     while(!m.finished&&n<39*120){
         stepSimulation(m,1/120); n++
-        for(const e of m.events.splice(0))if(e.type==='race-layer-break')breaks[+e.fighterId.at(-1)].push(n)
+        for(const e of m.events.splice(0)){
+            if(e.type==='race-layer-break')breaks[+e.fighterId.at(-1)].push(n)
+            if(e.type==='race-phase')upgrades.push({tick:n,id:e.raceOrbId,level:e.level})
+        }
     }
     if(!m.finished||n<18.8*120||breaks.some(t=>t.length!==4))return
     const gap=Math.abs(breaks[0][3]-breaks[1][3])
     if(gap>120)return
+    // Show both upgrades in full and keep them clear of the call and finish.
+    if(upgrades.length!==2*[a,b].filter(id=>stages[id]).length)return
+    if(upgrades.some((u,i)=>u.tick<576||u.tick>n-174||(i&&u.tick-upgrades[i-1].tick<110)))return
     return {game:'race',names,tick:n,winner:+m.winner.id.at(-1),args:[a,b,ls,seed,...names],
-        config:{wide:false,music:false,course:ls.map(x=>x.toLocaleString('en-US')).join(' → ')},
-        metrics:{layers:4,seconds:n/120,breaks,gap}}
+        config:{ruleset:'R1-phases',wide:false,music:false,course:ls.map(x=>x.toLocaleString('en-US')).join(' → ')},
+        metrics:{layers:4,seconds:n/120,breaks,gap,upgrades}}
 }
 export function select(game,date,excluded=new Set(),recent=new Set(),used=new Set(),policy={}){
     const racing=game==='race'

@@ -4804,3 +4804,9 @@ Classic solo medians now span 27.0–54.7 s across eight seeds and both lanes. U
 
 - Enabled the reviewed 54-fighter rules and Colosseum voice in the B1 publishing path. Kept the existing slot keys, receipt version, replay IDs, Racer renderer and music settings. Website release and deployment remain separate.
 - Verified the four review seeds, 2,916 ordered voice calls, the roster and contact tests, seven days of offline selection and a full three-Short mock run including retry. Compared 54 older duels and preserved the original Purple Sun limit outside the signature rules.
+
+## Orb Racer phase release
+
+Original prompt: Make the remaining phases affect gameplay, push main and deploy the website. Provide the YouTube switch to Grokbot.
+
+Custom Racer and R1 share nine phase abilities, rendering, cues and a checked Pit Lane name bank. Music race and V19 remain separate. Re-run scripts/shorts/check-phases.mjs, check.mjs and sample-day.mjs from the repository root before switching publishers. Existing scheduled or claimed uploads remain in place.

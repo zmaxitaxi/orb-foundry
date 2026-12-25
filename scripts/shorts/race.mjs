@@ -16,7 +16,7 @@ const args=plan.args
  let frames=Math.ceil(tick/2)+90,buf=new Float32Array(frames*1600),who=+m.winner.id.at(-1)
  fs.writeFileSync(key+'.json',JSON.stringify({args,tick,who,breaks:ev.filter(e=>e.type==='race-layer-break').map(e=>[e.fighterId,e.time])}));console.log(key,tick,m.winner.id,[...new Set(ev.map(e=>e.type))])
  mix(buf,ev,args)
- fs.writeFileSync(key+'.raw',Buffer.from(buf.map(v=>.78*Math.tanh(v*1.4)).buffer))
+ fs.writeFileSync(key+'.raw',Buffer.from(buf.buffer))
  let ff=spawn('ffmpeg',('-y -loglevel error -blocksize 65536 -f rawvideo -pix_fmt rgba -s 1080x1920 -framerate 60 -i - -f f32le -ar 48000 -ac 2 -i '+key+'.raw -c:v libx264 -preset veryfast -threads 3 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart ../video.mp4').split(' '),{stdio:['pipe','ignore','inherit']})
  let done=once(ff,'close'),s=sim(...args),n=0
  for(let f=0;f<frames;f++){

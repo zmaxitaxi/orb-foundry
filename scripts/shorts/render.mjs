@@ -1,3 +1,4 @@
+import {verifyRaceCall} from './race-call.mjs'
 import {execFileSync} from 'node:child_process'
 import {mkdtempSync,readFileSync,rmSync,renameSync} from 'node:fs'
 import {join,resolve} from 'node:path'
@@ -16,6 +17,7 @@ export function render(plan,dir){
         assert(Math.abs(v.duration-a.duration)<.025)
         const audio=execFileSync('ffmpeg',['-nostdin','-v','error','-xerror','-i',file,'-map','0:v','-f','null','-','-map','0:a','-f','s16le','-'],{maxBuffer:Math.ceil((plan.tick/120+3)*192000)})
         assert(audio.some(b=>b!==0),'Silent audio')
+        if(plan.game==='race')verifyRaceCall(plan.args,new Int16Array(audio.buffer,audio.byteOffset,audio.byteLength/2))
         renameSync(file,out)
     }finally{rmSync(tmp,{recursive:true,force:true})}
 }

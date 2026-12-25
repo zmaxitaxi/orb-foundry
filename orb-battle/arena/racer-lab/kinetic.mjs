@@ -33,18 +33,6 @@ export function kinetic(r){
   c.save();c.beginPath();c.rect(b.x+4,b.y+4,b.width-8,floor-b.y-5);c.clip()
   c.lineCap='round';c.lineJoin='round'
   if(!front){
-   if(id==='orbital'&&p.raceOrbiters>9){
-    const u=sat((p.raceOrbiters-9)/20)
-    c.globalAlpha=u
-    const sky=c.createRadialGradient(x,y,z*.5,x,y,b.width*.75)
-    sky.addColorStop(0,'#254c82');sky.addColorStop(1,'#111e45')
-    c.fillStyle=sky;c.fillRect(b.x,b.y,b.width,floor-b.y)
-    for(let i=0;i<42;i++){
-     const a=t*.35+i*2.4,r=z*(2.96+((i*47)%29)*.44)
-     c.globalAlpha=u*(.56+.4*Math.cos(2*t+i))
-     dot(c,'#c8faff',x+Math.cos(a)*r,y+Math.sin(a)*r,1.4+i%3*.74)
-    }
-   }
    if(id==='whirlwind'){
     const u=sat((p.raceWhirlwindRotationSpeed-1)/11)
     if(u>.05){

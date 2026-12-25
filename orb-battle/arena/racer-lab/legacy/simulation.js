@@ -1,3 +1,4 @@
+import {phase, growthImpact, baseCriticalShare, criticalShare, drainStep, inheritShare, jetGain, ringSpeed} from "../phases.mjs";
 import {
   WORLD_CUP_COUNTRIES,
   WORLD_CUP_MODE,
@@ -767,7 +768,7 @@ export const RACE_ANTIMATTER_POST_SECOND_COOLDOWN_SECONDS = 5;
 export const RACE_BREAKER_INITIAL_CRIT_CHANCE = 1;
 export const RACE_BREAKER_CRIT_CHANCE_PER_BOUNCE = 1;
 export const RACE_BREAKER_MAX_CRIT_CHANCE = 100;
-export const RACE_BREAKER_CRIT_MAX_HEALTH_FRACTION = 0.5;
+export const RACE_BREAKER_CRIT_MAX_HEALTH_FRACTION = baseCriticalShare;
 export const RACE_PROGRESSIVE_INITIAL_DAMAGE = 1;
 export const RACE_PROGRESSIVE_DAMAGE_MULTIPLIER = 5;
 export const RACE_PROGRESSIVE_INTERVAL_SECONDS = 15;
@@ -1114,7 +1115,7 @@ const RACE_SNAKE_GROWTH_INTERVAL_SECONDS = 0.5;
 const RACE_SNAKE_SPLIT_AFTER_FULL_GROWTHS = 3;
 const RACE_SNAKE_TAIL_DAMAGE_INTERVAL_SECONDS = 0.25;
 const RACE_SNAKE_TAIL_DAMAGE_PER_ORB = 2;
-const RACE_VAMPIRE_STEAL_GAIN = 0.01;
+
 const RACE_TURRET_SPAWN_SECONDS = 4;
 const RACE_TURRET_INITIAL_DURATION = 3;
 const RACE_TURRET_DURATION_GAIN = 0.2;
@@ -14629,6 +14630,7 @@ function emitEvent(sim, type, detail = {}) {
     time: sim.time,
     gameplayMode: sim.gameplayMode,
     ...detail,
+    ...(type === "race-bounce" && fighter?.raceOrbId === "vampire" ? {stealAfterBounce: fighter.raceVampireStealPercent} : {}),
     fighterType: detail.fighterType || fighter?.type,
     sourceType: detail.sourceType || source?.type,
     targetType: detail.targetType || target?.type,
@@ -14981,6 +14983,12 @@ export function stepOrbRace(sim, dt) {
     advanceRaceBatmanDefenses(sim, raceEventStartId);
     updateRaceOrbitalLineHits(sim);
     updateRaceWhirlwindLineHits(sim);
+    for (const racer of sim.fighters) {
+      const tier = phase(racer);
+      if (tier <= (racer.racePhase || 0)) continue;
+      racer.racePhase = tier;
+      emitEvent(sim, "race-phase", {fighterId: racer.id, raceOrbId: racer.raceOrbId, level: tier + 1});
+    }
     updateRaceTeamDamageRates(sim);
   }
 }
@@ -15372,14 +15380,20 @@ function advanceRaceBouncer(sim, racer) {
     raceVy: -Math.max(0.12, raceBounceLaunchVelocity(racer) * 0.7),
     raceTravelSpeed: speed,
   };
-  racer.raceBouncerOrbs.push(mini);
-  emitEvent(sim, "race-bouncer-spawn", {
-    fighterId: racer.id,
-    raceOrbId: racer.raceOrbId,
-    orbId: mini.id,
-    lifetimeBounces: mini.raceLifetimeBounces,
-    damage: mini.raceDamage,
-  });
+  const batch = phase(racer) + 1;
+  for (let slot = 0; slot < batch; slot++) {
+    const child = slot === 0 ? mini : {
+      ...mini, id: racer.id + "-bouncer-" + (++racer.raceBouncerSequence),
+      raceVx: slot === 1 ? -mini.raceVx : mini.raceVx * .13,
+      raceVy: slot === 1 ? mini.raceVy : -Math.hypot(mini.raceVx, mini.raceVy),
+      raceLifetimeBounces: 4,
+    };
+    racer.raceBouncerOrbs.push(child);
+    emitEvent(sim, "race-bouncer-spawn", {
+      fighterId: racer.id, raceOrbId: racer.raceOrbId, orbId: child.id,
+      lifetimeBounces: child.raceLifetimeBounces, damage: child.raceDamage, batch, slot,
+    });
+  }
 }
 
 function raceBlueSunLaserSegmentsFor(racer, time) {
@@ -19976,7 +19990,7 @@ export function raceOrbitalOrbPosition(racer, index, time = 0) {
     2.25 + Math.min(orbiters, RACE_ORBITAL_ORBS_PER_RING) * 0.012
   );
   const ringRadius = firstRingRadius;
-  const angle = (Number(time) || 0) * 3 + (ringSlot / ringOrbCount) * TAU;
+  const angle = (Number(time) || 0) * ringSpeed(racer) + (racer.raceOrbitOffset || 0) + (ringSlot / ringOrbCount) * TAU;
   const offsetX = Math.cos(angle) * ringRadius;
   const offsetY = Math.sin(angle) * ringRadius;
   return {
@@ -20830,7 +20844,7 @@ export function resolveRaceBounce(sim, racer, orb = racer, layerIndexOverride = 
         || 0,
     );
     damage = breakerCriticalHit
-      ? originalLayerHealth * RACE_BREAKER_CRIT_MAX_HEALTH_FRACTION + 1
+      ? originalLayerHealth * criticalShare(racer) + 1
       : 1;
   }
   if (orb === racer && racer.raceOrbId === "square-root") {
@@ -21492,7 +21506,7 @@ function applyRaceBounceProgress(
     racer.raceSpeed += flashRampMultiplier;
     rampRaceVerticalVelocity(
       racer,
-      RACE_SPEEDSTER_VERTICAL_SPEED_GAIN * flashRampMultiplier,
+      RACE_SPEEDSTER_VERTICAL_SPEED_GAIN * flashRampMultiplier * (racer.raceOrbId === "speed" ? jetGain(racer) : 1),
       layerIndex,
     );
     racer.raceBounceHeight += RACE_SPEEDSTER_HEIGHT_GAIN * flashRampMultiplier;
@@ -21521,7 +21535,7 @@ function applyRaceBounceProgress(
     );
   }
   if (mainOrb && (raceHasAbility(racer, "grower") || racer.raceOrbId === "rgb")) {
-    const growthMultiplier = racer.raceOrbId === "rgb" ? 2 : 1;
+    const growthMultiplier = racer.raceOrbId === "grower" ? 1.575 : racer.raceOrbId === "rgb" ? 2 : 1;
     racer.raceOrbScale = Math.min(
       raceGrowerMaxScaleForLayer(layerIndex),
       racer.raceOrbScale + RACE_GROWTH_PER_BOUNCE * growthMultiplier,
@@ -21537,7 +21551,7 @@ function applyRaceBounceProgress(
     );
   }
   if (mainOrb && racer.raceOrbId === "vampire") {
-    racer.raceVampireStealPercent = Math.min(1, racer.raceVampireStealPercent + RACE_VAMPIRE_STEAL_GAIN);
+    racer.raceVampireStealPercent = Math.min(1, Math.round((racer.raceVampireStealPercent + drainStep(racer)) * 1000) / 1000);
   }
   if (mainOrb && racer.raceOrbId === "turret") {
     racer.raceTurretDuration += RACE_TURRET_DURATION_GAIN;
@@ -21620,7 +21634,14 @@ function applyRaceBounceProgress(
   }
   racer.raceBounceFlash = 0.22;
   if (racer.raceOrbId !== "lazer") racer.raceBounceEffects.push({ x: orb.raceX, y: orb.raceY, age: 0 });
-  if (mainOrb && raceHasAbility(racer, "orbital")) racer.raceOrbiters += 1;
+  if (mainOrb && raceHasAbility(racer, "orbital")) {
+    // Keep satellite positions continuous when the rotation rate changes.
+    const rate = ringSpeed(racer);
+    racer.raceOrbiters += 1;
+    if (rate !== ringSpeed(racer)) {
+      racer.raceOrbitOffset = (racer.raceOrbitOffset || 0) + sim.time * (rate - ringSpeed(racer));
+    }
+  }
   if (racer.raceOrbId === "duplicator" && isNumberLineBounce) {
     orb.raceDuplicateBounces = (orb.raceDuplicateBounces || 0) + 1;
     if (orb.raceDuplicateBounces % racerDef.duplicateEvery === 0) {
@@ -21642,8 +21663,12 @@ function applyRaceBounceProgress(
   if (mainOrb && racer.raceOrbId === "ricochet" && orb.raceBounces % RACE_RICOCHET_FIRE_EVERY === 0) {
     spawnRaceRicochet(sim, racer);
   }
-  if (mainOrb && racer.raceOrbId === "sawblade" && orb.raceBounces % RACE_SAWBLADE_FIRE_EVERY === 0) {
-    spawnRaceSawblade(sim, racer);
+  if (mainOrb && racer.raceOrbId === "sawblade") {
+    racer.raceBladeCharge = (racer.raceBladeCharge || 0) + 1;
+    if (racer.raceBladeCharge >= RACE_SAWBLADE_FIRE_EVERY - phase(racer)) {
+      racer.raceBladeCharge = 0;
+      spawnRaceSawblade(sim, racer);
+    }
   }
   if (mainOrb && raceHasAbility(racer, "gravity")) {
     racer.raceGravityLevel += 1;
@@ -21886,6 +21911,7 @@ export function composedRaceDamage(racer, channel = "body", orb = racer) {
       ? Math.max(0, Number(orb?.raceDamage ?? racer?.raceDamage) || 0)
       : 0;
   }
+  if (racer?.raceOrbId === "grower" && orb === racer) return Math.round(racer.raceDamage * growthImpact(racer));
   if (racer?.raceOrbId === "breaker") return 1;
   if (racer?.raceOrbId === "progressive") {
     return Math.max(
@@ -22648,7 +22674,7 @@ function spawnRaceDuplicate(sim, racer, source) {
     raceVx: source.raceVx + Math.cos(angle) * sim.raceRng.range(0.7, 1.25),
     raceVy: source.raceVy + Math.sin(angle) * sim.raceRng.range(0.35, 0.8),
     raceTravelSpeed: racer.raceTravelSpeed,
-    raceDamage: 1,
+    raceDamage: 1 + Math.floor(racer.raceDamage * inheritShare({raceOrbId: "duplicator", raceDuplicates: racer.raceDuplicates + 1})),
     raceBounces: 0,
     raceDuplicateBounces: 0,
   };
@@ -23102,19 +23128,20 @@ function spawnRaceCommanderBombVolley(sim, racer) {
 function spawnRaceCommanderMissile(sim, racer) {
   const drone = raceCommanderDronePosition(racer, 1, sim.time);
   const damage = 50 * (1 + Math.floor((racer.raceBounces || 0) / 3));
-  racer.raceCommanderProjectiles.push({
-    id: `${racer.id}-command-missile-${racer.raceCommanderMissiles + 1}`,
+  const count = 1 + phase(racer);
+  for (let i = 0; i < count; i++) racer.raceCommanderProjectiles.push({
+    id: `${racer.id}-command-missile-${racer.raceCommanderMissiles + 1 + i}`,
     kind: "missile",
     x: clamp(drone.x, 0.025, 0.975),
     y: Math.max(0.025, drone.y),
-    vx: 0,
+    vx: (i - (count - 1) / 2) * 0.32,
     vy: 0.34,
     radius: 0.028,
     damage,
     completed: false,
   });
-  racer.raceCommanderMissiles += 1;
-  emitEvent(sim, "race-commander-missile", { fighterId: racer.id, damage });
+  racer.raceCommanderMissiles += count;
+  emitEvent(sim, "race-commander-missile", { fighterId: racer.id, damage, count });
 }
 
 function advanceRaceCommander(sim, racer, dt) {

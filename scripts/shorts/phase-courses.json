@@ -1,0 +1,21 @@
+[
+  ["speed", "vampire", [200, 500, 1000, 16950], 4],
+  ["speed", "commander", [50, 250, 500, 6550], 4],
+  ["speed", "bouncer", [50, 250, 500, 4850], 31],
+  ["vampire", "commander", [50, 250, 500, 6800], 4],
+  ["vampire", "bouncer", [50, 250, 500, 6950], 4],
+  ["vampire", "grower", [50, 100, 300, 500], 4],
+  ["vampire", "needle", [50, 100, 300, 975], 4],
+  ["vampire", "turret", [50, 100, 300, 925], 31],
+  ["vampire", "meteor", [50, 250, 500, 3675], 31],
+  ["commander", "bouncer", [50, 250, 500, 4225], 4],
+  ["commander", "meteor", [200, 500, 1000, 3075], 4],
+  ["grower", "sawblade", [50, 250, 500, 525], 31],
+  ["grower", "piercer", [50, 250, 500, 525], 4],
+  ["grower", "meteor", [500, 1200, 3000, 3450], 4],
+  ["sawblade", "piercer", [50, 250, 500, 525], 4],
+  ["duplicator", "needle", [50, 250, 500, 975], 4],
+  ["duplicator", "boomerang", [50, 250, 500, 1150], 4],
+  ["duplicator", "meteor", [50, 250, 500, 4100], 4],
+  ["breaker", "boomerang", [100, 250, 500, 1000], 31]
+]

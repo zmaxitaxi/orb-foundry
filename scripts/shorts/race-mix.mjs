@@ -1,3 +1,4 @@
+import {raceCall} from './race-call.mjs'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {ids} from '../../orb-battle/arena/racer-lab/ids.mjs'
@@ -17,37 +18,53 @@ function decode(file){
 import {synth,cues} from '../../orb-battle/arena/racer-lab/synthesis.mjs'
 export function mix(buf,ev,args){
  if(!args.slice(0,2).every(id=>ids.includes(id)))throw Error('Unknown racer')
- let intro=.065
+ const {voice}=raceCall(args)
+ const intro=voice.length/hz
  const end=ev.find(e=>e.type==='race-finish')?.time??Infinity
- function play(s,t,lane,gain,speed=1,voice=false,laser=false){
+ function play(s,t,lane,gain,speed=1,laser=false){
   const n=Math.floor(s.length/speed)
   for(let k=0,q=Math.round(t*hz)*2;k<n&&q<buf.length;k++,q+=2){
    if(q<0)continue
    const now=q/(2*hz)
-   const duck=voice?1:Math.min(1,.34+Math.max(0,now-intro)*3.9)
+
    const tail=laser?Math.min(1,Math.max(0,(end-now)*10)):1
-   const v=s[Math.floor(k*speed)]*gain*duck*tail*Math.min(1,k/28,(n-k)/300)
+   const v=s[Math.floor(k*speed)]*gain*tail*Math.min(1,k/28,(n-k)/300)
    const pan=(lane<0?0:lane===0?-.115:.115)+(laser?.26*Math.sin(k/hz*5.68):0)
    buf[q]+=v*(1-pan);buf[q+1]+=v*(1+pan)
   }
   return n/hz
  }
- for(const id of [args[0],'versus',args[1]])intro+=play(decode(id+'.mp3'),intro,-1,.77,1.025,true)+.025
- if(!ev.length)return intro
  play(synth('launch'),0,-1,1.23)
  const last=new Map()
  for(const e of ev){
+  if(e.type==='race-phase')continue
   if(e.type.endsWith('-sun-start'))play(synth('windup'),e.time-1.24,+e.fighterId.at(-1),.65)
   if(e.type==='race-finish'){
-   play(decode('world-cup-ko.wav'),e.time,-1,1.08,1,true)
+   play(decode('world-cup-ko.wav'),e.time, -1,.63)
    break
   }
-  cues(e,last,(id,gain,rate,i)=>play(synth(id),e.time,i,gain,rate,false,id==='laser'))
+  cues(e,last,(id,gain,rate,i)=>play(synth(id),e.time,i,gain,rate,id==='laser'))
  }
  // Short cross-channel reflections give the dry strikes a shared room.
  for(let j=0;j<buf.length;j++){
-  if(j>2978)buf[j]+=.104*buf[(j-2978)^1]
-  if(j>5184)buf[j]+=.064*buf[j-5184]
+  if(j>2978)buf[j]+=.043*buf[(j-2978)^1]
+  if(j>5184)buf[j]+=.022*buf[j-5184]
+ }
+ // Keep the announcer and upgrade stings out of the strike reflections.
+ for(let j=0;j<buf.length;j++)buf[j]=.78*Math.tanh(buf[j]*1.4)
+ for(const e of ev)if(e.type==='race-phase'&&e.time<end){
+  play(decode('phase'+e.level+'.wav'),Math.ceil(e.time*60-1e-6)/60,-1,e.level===2?.235:.266)
+ }
+ assertIntro(end, intro)
+ for(let i=0;i<buf.length;i+=2){
+  const gain=.24+.76*Math.min(1,Math.max(0,(i/2-voice.length)/16800))
+  for(let ch=0;ch<2;ch++){
+   const mixed=buf[i+ch]*gain+(voice[i/2]||0)
+   buf[i+ch]=Math.max(-.96,Math.min(.96,mixed))
+  }
  }
  return intro
+}
+function assertIntro(finish,seconds){
+ if(finish<=seconds+.35)throw Error('Race ends during announcement')
 }

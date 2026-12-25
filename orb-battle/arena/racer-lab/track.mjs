@@ -185,7 +185,7 @@ function step(ms){
 }
 function animate(t){step(Math.max(0,Math.min(100,t-prev)));prev=t;requestAnimationFrame(animate)}
 window.advanceTime=step
-window.render_game_to_text=()=>JSON.stringify({mode,playing,tick,round,heat,champ,wins,won,lanes:args.slice(0,2),seed,course:args[2],sound,walls:m.fighters.map(p=>p.raceLayerIndex),result:$('#result').textContent})
+window.render_game_to_text=()=>JSON.stringify({mode,playing,tick,round,heat,champ,wins,won,lanes:args.slice(0,2),seed,course:args[2],sound,phases:m.fighters.map(p=>(p.racePhase||0)+1),walls:m.fighters.map(p=>p.raceLayerIndex),result:$('#result').textContent})
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(mode!==b.dataset.mode)change(b.dataset.mode)}
 for(const [i,text] of ['1,000','100,000','1 billion','Custom'].entries()){
  const b=document.createElement('button');b.textContent=text;if(i===3)b.id='custom';else b.onclick=()=>{course=i;prepare(...args.slice(0,2))};$('#walls').append(b)

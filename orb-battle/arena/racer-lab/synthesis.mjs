@@ -1,3 +1,4 @@
+import {stages} from './phases.mjs'
 import {reserveNumbers} from './reserve-count.mjs'
 import {groups} from './lineup.mjs'
 const arithmeticIds=new Set([...groups.Numbers.split(' '),...reserveNumbers])
@@ -79,19 +80,22 @@ export function cues(e,last,play){
  const vary=1+.033*Math.sin(137*t+3*i)
  const owner=e.raceOrbId||e.raceAbilityIds?.[0]
  const custom=triggers(owner,e)
- if(custom&&gate(signature(owner),type==='race-bounce'?.108:.185)){
+ // Children share a lane budget. Volleys should not stack a voice per projectile.
+ const upgraded=Object.hasOwn(stages,owner)
+ const spacing=({speed:.94,bouncer:.86,commander:.74})[owner]??(upgraded?.38:type==='race-bounce'?.108:.185)
+ if(custom&&gate(signature(owner),spacing)){
   const bounce=type==='race-bounce'
   const gain=bounce?(e.surface==='number-line'?.42:.20):type.endsWith('-sun-start')?.29:.49
   const step=bounce&&arithmeticIds.has(owner)?Math.min(1,Math.log2(1+Math.max(0,e.damage||0))/14):0
-  send(signature(owner),gain*(1+.14*step),vary*(1+(e.layerIndex||0)*.035+.19*step))
+  send(signature(owner),gain*(upgraded?.58:1)*(1+.14*step),vary*(1+(e.layerIndex||0)*.035+.19*step))
  }
  if(type==='race-finish')return play('finish',.94,1,-1)
  if(type==='race-layer-break'){if(gate('break',.07))send('smash',.87,.91+.06*(e.layerIndex||0));return}
  if(type==='race-bounce'){
-  if(e.layerBroken||!gate('touch',.065))return
+  if(e.layerBroken||!gate('touch',upgraded?(owner==='speed'||owner==='bouncer'?.16:.105):.065))return
   const hard=e.surface==='number-line',blade=e.whirlwindSatelliteContact||e.whirlwindApplied
   const fx=blade?'blade':e.orbiterHits?'ring':hard?'hit':'rail'
-  send(fx,custom?(hard?.29:.13):hard?(blade?.44:.62):.29,(i?.93:1.06)*vary*(1+(e.layerIndex||0)*.05));return
+  send(fx,upgraded?(hard?.38:.105):custom?(hard?.29:.13):hard?(blade?.44:.62):.29,(i?.93:1.06)*vary*(1+(e.layerIndex||0)*.05));return
  }
  if(type.endsWith('-sun-start')){send('ignition',.82);send('laser',.48);return}
  if(type.endsWith('-sun-end'))return send('cut',.59)

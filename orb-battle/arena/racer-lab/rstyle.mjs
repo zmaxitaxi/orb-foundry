@@ -1,3 +1,5 @@
+import {installPhases} from './phase-art.mjs'
+import {phase,stages,criticalShare,drainStep,jetGain,growthImpact,inheritShare,ringSpeed} from './phases.mjs'
 import {arithmetic} from './math-readout.mjs'
 import {install} from './signatures.mjs'
 import {fracture} from './motion.mjs'
@@ -18,7 +20,7 @@ export function layout(r,args){
   const rgb=colors[i].slice(1).match(/../g)?.map(v=>parseInt(v,16))
   if(rgb?.length===3&&rgb[0]*.3+rgb[1]*.59+rgb[2]*.11<80)colors[i]='#'+rgb.map(v=>Math.round(v*.54+112).toString(16)).join('')
  }
- plain(r,skin);install(r)
+ plain(r,skin);install(r);installPhases(r)
  const state=[{},{}]
  // Keep live HP readable. The two edges contract on weakened walls and spread on strengthened ones.
  r.drawRaceRealityLayerShift=(c,effects,team,layer,x,y,w,h)=>{
@@ -61,6 +63,7 @@ export function layout(r,args){
  const snake=u=>({...u,raceY:project(u.raceY),raceSnakePath:u.raceSnakePath?.map(v=>({...v,y:project(v.y)}))})
  const surface=u=>u<.25?u:.25+(u-.25)*.75
  const mapped={...p,
+ raceCommanderProjectiles:p.raceCommanderProjectiles?.map(q=>({...q,y:surface(q.y)})),
  raceSourceY:p.raceY,
  raceCrusherCracks:[],
  raceHackerSpawnedOrbs:p.raceHackerSpawnedOrbs?.map(q=>({...q,raceY:project(q.raceY,rad*(q.raceMiniScale||1))})),
@@ -137,8 +140,26 @@ export function layout(r,args){
   const u=Math.min(1,Math.max(0,(t-state[i][key].at)/.21))
   return 56+6*Math.sin(Math.PI*u)*(1-u)
  }
+ if(stages[p.raceOrbId]){
+  const tier=phase(p)
+  const [metric,perk]={
+   speed:[stat,'Accel ×'+jetGain(p)],
+   orbital:['Orbs: '+p.raceOrbiters,'Spin ×'+ringSpeed(p)/3],
+   vampire:['Steal '+ +(100*p.raceVampireStealPercent).toFixed(1)+'%','+'+drainStep(p)*100+'% / bounce'],
+   breaker:['Crit: '+p.raceBreakerCritChance+'%','Break '+Math.round(criticalShare(p)*100)+'%'],
+   grower:[stat,'Impact ×'+growthImpact(p)],
+   duplicator:[stat,'Inherit '+Math.round(100*inheritShare(p))+'%'],
+   bouncer:['Minis: '+p.raceBouncerOrbs.length,(tier+1)+' / launch'],
+   commander:['Bombs: '+p.raceCommanderBombs,(tier+1)+(tier?' missiles':' missile')],
+   sawblade:['Shots: '+p.raceSawbladeShots,'Every '+(4-tier)+' bounces']
+  }[p.raceOrbId]
+  type(c,'Phase '+(tier+1),540,sy,pulse('phase',tier),stages[p.raceOrbId].colors[tier],w*.25,5)
+  type(c,metric,x,sy,51,color,w*.35,5,'left')
+  type(c,perk,x+w,sy,51,color,w*.35,5,'right')
+ }else{
  if(left)type(c,left,x,sy,pulse('stat',left),color,w*.42,5,'left')
  type(c,reading||(p.raceOrbId==='trifecta'?'Wave hit: ':p.raceOrbId==='whirlwind'?'Whirl: ':'Damage: ')+d,left?x+w:540,sy,pulse("read",reading||d),color,left?w*.56:w,5,left?'right':'center')
+ }
  if(!i&&!m.finished&&!r.isolatedLane){
  type(c,names[0],540,895,70,colors[0],780,7);type(c,'VS',540,959,43,'white',85,5);type(c,names[1],540,1018,70,colors[1],780,7)
  }

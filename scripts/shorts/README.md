@@ -21,3 +21,9 @@ The 3 PM slot generates new B1 Battle Shorts with `revision: "V19"` in the run r
 - Colosseum calls both names and “Pick your winner” over ducked effects. The local name bank needs no voice API. Decoded AAC must pass all four spoken cue checks. Output is 1080 by 1920 at 60 fps with stereo AAC. Paper retains the internal ID Fold.
 
 When updating the publishing checkout, keep the wrapper, the lock and both receipt paths intact. Stage the reviewed main commit separately and run the two offline checks above before switching an idle wrapper. Confirm the Battle revision in a dry run. Use the existing owner inventory check under the lock. Keep pending claims for reconciliation and do not upload rehearsal files.
+
+## Racer standard · R1-phases
+
+Keep the same two R1 slots, ownership keys, receipt root and collision checks. The new revision is visible in dry runs. The course selector requires both upgrades for every phase racer, separation from the call and finish, and the existing close finish. Replays made from older URLs still load the original setup but can finish differently. Battle stays on V19.
+
+Run `node scripts/shorts/check-phases.mjs` in addition to the offline checks above. It verifies course replays, mirrored launches and rejection of incomplete calls. Racer uses pinned Pit Lane samples for each name, versus and the closing prompt. A missing or changed sample or failed decoded voice check stops the encode. Only pairings with both names recorded are eligible. The site keeps existing complete calls for other matchups.
