@@ -193,3 +193,34 @@ dialog .accent{color:black;background:var(--gold)}
 .firstPlayers progress{width:100%;accent-color:var(--gold);height:14px;margin-top:12px}
 .firstPlayers .table{border:none;background:none;padding:0}
 .firstPlayers a{color:var(--gold)}
+
+/* Keep the audience summary separate from historical reports. */
+.admin #views{margin:26px 0 20px;border-bottom:1px solid var(--line);gap:16px}
+.admin #views button{background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:13px 5px}
+.admin #views [aria-pressed=true]{color:var(--gold);border-color:currentColor}
+.admin .audience{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:clamp(22px,4vw,42px);background:linear-gradient(112deg,var(--wash),#191820 78%)}
+.admin .audience strong{display:block;font-size:clamp(56px,7vw,78px);line-height:1.12;font-variant-numeric:tabular-nums;margin:6px 0}
+.admin .signins{border-left:1px solid var(--line);padding-left:10%}
+.admin .signins div,.scopeHeading,.exclusions label{display:flex;gap:14px;align-items:center}
+.admin .signins strong{font-size:26px;color:var(--gold);min-width:2ch}
+.admin .audience p,.auditInfo p,.historyNote,.exclusions p,.scopeHeading span{font:14px/1.55 system-ui;color:#c7c3ca}
+.admin .audience p,.exclusions p{margin-top:10px}
+.scopeHeading{justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.auditInfo p+p{margin-top:5px}
+.exclusions{border-top:1px solid var(--line);padding:16px 0}
+.exclusions summary{cursor:pointer;font-weight:650;color:var(--gold)}
+.exclusions label{margin-top:18px;font-size:14px;cursor:pointer}
+.exclusions input{width:18px;height:18px;accent-color:var(--gold)}
+@media(max-width:620px){
+ .admin .audience{grid-template-columns:1fr;gap:16px}
+ .admin .signins{border:0;border-top:1px solid var(--line);padding:10px 0 0}
+ .admin .signins div{justify-content:space-between;flex-direction:row-reverse}
+ .admin .signins strong{font-size:21px;min-width:0}
+ .admin #views{margin-block:15px;gap:10px}
+ .admin .scopeHeading{gap:4px}
+ .admin .cards small{letter-spacing:.06em;overflow-wrap:normal}
+}
+.admin .measure{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.admin .measure b{font-variant-numeric:tabular-nums;color:var(--gold);text-align:right}
+.admin .playerReport p{color:var(--mute);margin-top:6px}
+.admin #report .table table{font-variant-numeric:tabular-nums}

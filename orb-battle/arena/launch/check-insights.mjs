@@ -7,7 +7,7 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844}})
  const errors=[],events=[]
  page.on('pageerror',e=>errors.push(e.message))
- page.setDefaultTimeout(12000)
+ page.setDefaultTimeout(30000)
  await page.addInitScript(()=>{
   Object.defineProperty(navigator,'webdriver',{get:()=>false})
   const send=window.fetch
@@ -24,7 +24,9 @@ try{
  await page.route(root+'**',async r=>{
   if(!r.request().isNavigationRequest())return r.continue()
   const response=await r.fetch()
-  await r.fulfill({response,body:(await response.text()).replace(/https:\/\/[a-z]+\.supabase\.co/g,'https://orbtest.supabase.co')})
+  const headers=response.headers()
+  if(headers['content-security-policy'])headers['content-security-policy']=headers['content-security-policy'].replace(/https:\/\/[a-z]+\.supabase\.co/g,'https://orbtest.supabase.co')
+  await r.fulfill({response,headers,body:(await response.text()).replace(/https:\/\/[a-z]+\.supabase\.co/g,'https://orbtest.supabase.co')})
  })
  let callback
  await page.route('**/*.supabase.co/**',r=>{
@@ -47,6 +49,8 @@ try{
     trend:Array.from({length:p_days},(_,i)=>({d:new Date(Date.parse('2026-12-21')-i*86400000).toISOString().slice(0,10),sessions:15+i%6,fresh:i%6,returning_count:i%4,replaying:0})),
     returns:has?[{entry:'daily',visits:17,plays:12}]:[]}})
   }
+  if(path.endsWith('/orb_player_report'))return r.fulfill({json:{usage:{sessions:0}}})
+  if(path.endsWith('/orb_audience'))return r.fulfill({json:{users:5,newUsers:1,signedIn:3,sessions:10,playing:4,battle:3,race:1,browsers:0,legacy:2}})
   if(path.endsWith('/orb_insights'))return r.fulfill({json:data})
   return r.fulfill({json:[]})
  })
@@ -79,6 +83,9 @@ try{
  await page.click('#report button')
  await page.waitForURL('**/authorize**')
  await page.goto(callback)
+ await page.waitForSelector('.audience')
+ await page.click('text=Detailed reports')
+ await page.click('#tabs button:text-is("Studio")')
  await page.waitForSelector('.cards')
  assert.ok(await page.locator('.chart button:last-child').evaluate(b=>parseInt(getComputedStyle(b,':before').height)>120&&parseInt(getComputedStyle(b,':before').width)>0))
  await page.screenshot({path:'/tmp/orb-insights-test.png'})

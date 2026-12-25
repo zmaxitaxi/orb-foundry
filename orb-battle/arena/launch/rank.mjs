@@ -1,4 +1,4 @@
-import {createClient} from '/cloud/supabase.mjs'
+import {studioClient} from '/cloud/studio.mjs?v=145'
 const $=s=>document.querySelector(s)
 const racing=new URLSearchParams(location.search).get('mode')==='race'
 const game=racing?'race':'battle',mode=racing?'&mode=race':''
@@ -10,7 +10,7 @@ $('#series').textContent=title+' / Community'
 $('#back').href=racing?'/?site=racer':'/'
 $('#community').href='/?discover=1'+mode
 const meta=n=>$('meta[name=orb-'+n+']').content
-const db=createClient(meta('project'),meta('publishable-key'),{auth:{flowType:'pkce',detectSessionInUrl:false}})
+const db=studioClient(meta('project'),meta('publishable-key'))
 const profile=ref=>'/?creator='+encodeURIComponent(ref)+mode
 const num=n=>n.toLocaleString('en-US')
 const count=(n,label)=>num(n)+' '+label+(n===1?'':'s')

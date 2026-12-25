@@ -4,6 +4,10 @@
 
 Review the outgoing changes for player-visible Orb Battle Ground and Orb Racer releases. Follow the [Studio patch notes checklist](orb-battle/arena/launch/README.md#patch-notes-on-main). Include the public notes update in the same push as a player release, or in its release follow-up when a feature ships later. Keep unreleased experiments, private admin changes and internal work out of the public feed. A push alone does not deploy Studio.
 
+## Studio traffic during testing
+
+Use a fresh test tab with `?internal=1` (or `&internal=1`) on the first Studio URL when visiting production for QA, including Codex browser sessions. Keep tests in that tab and mark every new test tab. Never turn off the owner's own preferences. Use loopback fixtures for telemetry tests. See [visitor counting](orb-battle/arena/launch/README.md#visitor-counting).
+
 ## Workspace Snapshot
 
 - Product name: Orb Foundry. It is a static browser application for deterministic, portrait-first Social Battle recordings; there is no bundler, framework, or build step.

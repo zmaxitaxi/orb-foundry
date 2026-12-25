@@ -15,8 +15,14 @@ function entry({id,config,created_at,result}){
  return {id,type,result,date:Date.parse(created_at),query:String(new URLSearchParams(config))}
 }
 
+// Share the auth lock with signed-in analytics on this page.
+let client
+export function studioClient(project,publicKey){
+ return client??=createClient(project,publicKey,{auth:{flowType:'pkce',detectSessionInUrl:false}})
+}
+
 export function studioCloud({project,publicKey,build,callback}){
- const db=createClient(project,publicKey,{auth:{flowType:'pkce',detectSessionInUrl:false}})
+ const db=studioClient(project,publicKey)
  let callbackTask=callback?db.auth.exchangeCodeForSession(callback):null
  let refresh
  // Only new, explicit saves enter the queue. A different signed-in account

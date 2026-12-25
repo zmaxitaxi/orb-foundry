@@ -6,7 +6,7 @@ const root=$('#report'),game=$('#game'),days=$('#days')
 const params=new URLSearchParams(location.search)
 let callback=params.has('state')?{code:params.get('code'),state:params.get('state')}:null
 if(callback)history.replaceState(null,'','/admin#youtube')
-const routes=['','#matchups','#feedback','#youtube','#growth']
+const routes=['#studio','#matchups','#feedback','#youtube','#growth','#players','']
 let page=Math.max(0,routes.indexOf(location.hash)),revision=0
 const filter=new URLSearchParams(location.search)
 if(['battle','race'].includes(filter.get('game')))game.value=filter.get('game')
@@ -77,6 +77,114 @@ function graph(rows,series){
  }
  chooser.onchange()
 }
+function playerReport(d){
+ const u=d.usage,r=d.reach
+ const heading=el('div','',root,'playerReport')
+ el('h2','From first visit to another round',heading)
+ el('p','Filtered Studio traffic only · UTC · Today is partial.',heading)
+ if(!u.sessions){
+  el('p','No filtered sessions yet. Earlier activity is available in Studio and Growth.',heading)
+  return
+ }
+ const fraction=(a,b)=>b?num(a)+' / '+num(b)+' · '+pct(a,b):'—'
+ cards([['Started playing',pct(u.played,u.sessions),num(u.played)+' sessions'],
+ ['Finished without skipping',pct(u.results,u.played),num(u.results)+' play sessions'],
+ ['Played again',pct(u.repeat,u.played),'Two or more starts'],
+ ['Errors',pct(u.errors,u.sessions),num(u.errors)+' affected sessions']])
+ const daily=new Map(d.timeline.map(v=>[v.d,v]))
+ const series={Sessions:1,'Play sessions':2}
+ if(r.visitors)Object.assign(series,{'Visitors · opt-in':3,'Players · opt-in':4})
+ graph(Array.from({length:+days.value},(_,i)=>{
+  const date=new Date(Date.parse(d.today)-(days.value-1-i)*86400000).toISOString().slice(0,10)
+  const t=daily.get(date)
+  return [date,t?.visits||0,t?.plays||0,t?.browsers||0,t?.active||0]
+ }),series)
+ const split=el('section','',root,'growthSplit')
+ const metricList=(title,rows)=>{
+  const box=el('article','',split)
+  el('h2',title,box)
+  for(const [name,value] of rows){
+   const row=el('div','',box,'measure')
+   el('span',name,row)
+   el('b',value,row)
+  }
+ }
+ metricList('Play sessions',[
+  ['Skipped to a result',fraction(u.skip,u.played)],
+  ...(game.value==='all'?[['Tried both games',fraction(u.cross,u.played)]]:[]),
+  ['Daily challenge completed',num(u.daily)],['Feed sessions',num(u.feed)],
+  ['Feed to remix',fraction(u.remix,u.feed)],['Mean watch per ended clip',d.seconds==null?'—':num(d.seconds)+'s']])
+ metricList('Sessions with an action',[
+  ['Saved a replay',fraction(u.saved,u.sessions)],['Shared a link',fraction(u.shared,u.sessions)],
+  ['Requested an export',fraction(u.export,u.sessions)],['Published to Community',fraction(u.published,u.sessions)],
+  ['Voted',fraction(u.voted,u.sessions)]])
+ el('p','Play counts require a start. Feed views alone do not count. Finishes exclude sessions with a skip. Repeat starts can include tournament heats.',root,'historyNote')
+ const labels={duel:'Battle duel',long:'Long form',relay:'Team relay',music:'Music race',race:'Race Lab duel',cup:'Suns vs Bombs',king:'King of the Hill'}
+ table('Modes',['Format','Starts','Play sessions','Finished without skip'],d.formats?.map(f=>[labels[f.run_type]||'Other',f.starts,f.players,fraction(f.results,f.players)]))
+ const b=d.breakdowns||[]
+ for(const [kind,title] of [['source','Traffic sources'],['entry','First screen'],['device','Devices']]){
+  table(title,[title,'Sessions','Started','Finished','Played again','Errors'],b.filter(x=>x.kind===kind).map(x=>[
+   x.label,x.visits,fraction(x.plays,x.visits),fraction(x.results,x.plays),fraction(x.repeat,x.plays),fraction(x.errors,x.visits)]))
+ }
+ table('Top head-to-head matchups',['Game','Pair','Starts','Sessions','Finished without skip'],d.pairs?.map(x=>[x.game==='race'?'Racer':'Battle',x.a+' vs '+x.b,x.starts,x.visits,fraction(x.results,x.visits)]))
+ el('h2','Returning visitors',root)
+ if(!r.visitors){
+  el('p','No visitors opted into return tracking in this window. Session activity is still counted.',root,'historyNote')
+  return
+ }
+ cards([['Visitors',num(r.visitors),'Distinct opt-in browsers'],['First seen',num(r.new),'Up to 120 days of history'],
+  ['Returned',num(r.returning),'Visited on a later date'],['Active players',num(r.today)+' / '+num(r.week)+' / '+num(r.month),'Today / 7 days / 30 days']])
+ table('Played again after first play',['Return day','Eligible browsers','Returned','Retention'],d.retention.map(x=>['Day '+x.n,x.eligible,x.retained,pct(x.retained,x.eligible)]))
+ el('p','First play must be in the selected period. Only completed return days count. A dash means there is no eligible sample. First-seen and returning groups can overlap.',root,'historyNote')
+}
+
+function overview(d){
+ const panel=el('article','',root,'audience')
+ const hero=el('div','',panel)
+ el('small','Registered users',hero)
+ el('strong',num(d.users),hero)
+ el('p','All time across both games · Owner excluded',hero)
+ const summary=el('div','',panel,'signins')
+ for(const [value,label] of [[d.newUsers,'New accounts'],[d.signedIn,'Accounts signed in']]){
+  const line=el('div','',summary)
+  el('strong',num(value),line)
+  el('span',label,line)
+ }
+ el('p','Last '+days.value+' days · Both games',summary)
+ const scope=game.selectedOptions[0].textContent
+ const header=el('div','',root,'scopeHeading')
+ el('h2','Play activity',header)
+ el('span',scope+' · '+days.value+' days',header)
+ const metrics=[['Sessions',num(d.sessions),'Visits, including guests'],
+  ['Play sessions',num(d.playing),'Started a battle or race'],
+  ['Play rate',pct(d.playing,d.sessions),'Sessions that started a game'],
+  ['Unique visitors',d.linked?num(d.visitors):'—',d.linked?num(d.browsers)+' played · Opt-in only':'No opt-in visits yet']]
+ if(d.sessions)cards(metrics)
+ else el('p','Waiting for visits with internal traffic filters enabled.',root,'historyNote')
+ const detail=el('div','',root,'auditInfo')
+ if(d.sessions&&game.value==='all')el('p','Play sessions by game · Battle '+num(d.battle)+' · Racer '+num(d.race)+'. A session can include both.',detail)
+ if(d.sessions)el('p','Visitor tracking covers '+num(d.linked)+' of '+num(d.sessions)+' sessions'+'. Session-only guests cannot be counted individually.',detail)
+ if(d.legacy)el('p','Unfiltered sessions in Studio and Growth only · '+num(d.legacy),detail)
+ const privacy=el('details','',root,'exclusions')
+ el('summary','How counting works & test traffic',privacy)
+ el('p','A registered user is a non-owner account that has signed in. Guests can play without an account. Sessions expire after 30 minutes of inactivity. One person can use multiple browsers or sessions.',privacy)
+ el('p','Studio skips signed-in owner activity, WebDriver and marked test tabs. Unmarked signed-out visits may still count. Use ?internal=1 on the first page of a test tab to exclude the tab until it closes.',privacy)
+ const label=el('label','',privacy)
+ const input=el('input','',label)
+ input.type='checkbox'
+ label.append('Exclude this browser even when signed out')
+ const status=el('p','',privacy)
+ status.setAttribute('role','status')
+ try{input.checked=localStorage.getItem('orb.internal')==='1'}catch{input.disabled=true;status.textContent='Browser storage unavailable.'}
+ input.onchange=()=>{
+  try{
+   if(input.checked)localStorage.setItem('orb.internal','1')
+   else localStorage.removeItem('orb.internal')
+   status.textContent=input.checked?'Browser excluded from Studio activity.':'Normal activity settings restored.'
+  }catch{input.checked=!input.checked;status.textContent='Could not save this setting.'}
+ }
+}
+
 function studio(d){
  const e=d.events||{}
  if(page===2){
@@ -100,7 +208,7 @@ function studio(d){
  el('p','UTC · Sessions expire after 30 minutes of inactivity. Results include skips. Feed time counts active playback.')
  table('Playback',['Game / entry','Starts','Results','Saves','Shares','Avg feed seconds'],d.games?.map(x=>[x.game+' / '+x.surface,x.starts,x.finishes,x.saves,x.shares,x.seconds]))
  table('Acquisition',['Source','Campaign','Sessions','Reached result'],d.sources?.map(x=>[x.source,x.campaign,x.sessions,pct(x.active,x.sessions)]))
- cards([['Accounts · sitewide',num(d.accounts),num(d.newAccounts)+' new'],['Community posts',num(d.posts),'Excludes Studio picks'],['Cloud saves',num(d.saves),'Signed-in players'],['Remixes',num(e.remix||0),'From the feed']])
+ cards([['All accounts incl. owner',num(d.accounts),num(d.newAccounts)+' new'],['Community posts',num(d.posts),'Excludes Studio picks'],['Cloud saves',num(d.saves),'Signed-in players'],['Remixes',num(e.remix||0),'From the feed']])
  action('Explore retention →',()=>$('#growthTab').click())
  table('Recorded actions',['Event','Count'],Object.entries(e).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k==='export'?'export requests':k,n]))
 }
@@ -241,12 +349,16 @@ async function load(){
    })
    return
   }
-  const {data,error}=await db.rpc(page===4?'orb_growth':'orb_insights',{p_game:page===3?'all':game.value,p_days:+days.value})
+  const {data,error}=await db.rpc(page===6?'orb_audience':page===5?'orb_player_report':page===4?'orb_growth':'orb_insights',{p_game:page===3?'all':game.value,p_days:+days.value})
   if(id!==revision)return
   if(error)throw Error(error.code==='42501'?'Owner access required. Switch accounts in Saved.':'Reports are unavailable. Please retry.')
-  $('#controls').hidden=$('#tabs').hidden=false
+  $('#controls').hidden=$('#views').hidden=false
+  $('#tabs').hidden=page===6
+  views.forEach((v,i)=>v.setAttribute('aria-pressed',i===Number(page!==6)))
   root.replaceChildren()
-  if(page===3)await youtube(id)
+  if(page===6)overview(data)
+  else if(page===5)playerReport(data)
+  else if(page===3)await youtube(id)
   else if(page===4){
    growth(data)
    if(game.value==='all'){
@@ -255,10 +367,15 @@ async function load(){
    }
   }
   else studio(data)
+  if(id===revision&&page!==6&&page!==5&&page!==3)el('p','Detailed reports include historical activity before internal traffic filtering.',root,'historyNote')
  }catch(e){if(id===revision){root.textContent=e.message;action('Retry',load)}}finally{if(id===revision)$('#reload').disabled=false}
 }
+const views=Array.from($('#views').querySelectorAll('button'))
+views[0].onclick=()=>{page=6;load()}
+views[1].onclick=()=>{if(page===6)tabs[5].click()}
 const tabs=Array.from($('#tabs').querySelectorAll('button'))
 $('#tabs').insertBefore($('#growthTab'),tabs[1])
+$('#tabs').insertBefore($('#playersTab'),tabs[0])
 tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===page))
 tabs.forEach((b,i,all)=>b.onclick=()=>{
  page=i
@@ -270,7 +387,7 @@ game.onchange=days.onchange=$('#reload').onclick=load
 function clearReports(){
  revision++
  root.replaceChildren()
- $('#controls').hidden=$('#tabs').hidden=true
+ $('#controls').hidden=$('#tabs').hidden=$('#views').hidden=true
 }
 let account,initialized=false
 db.auth.onAuthStateChange((event,session)=>{

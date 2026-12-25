@@ -67,6 +67,19 @@ Run `node launch/check-dashboard.mjs http://127.0.0.1:8864 /path/to/pglite-proje
 
 The public page at `/patch-notes` uses short release commit IDs for version labels. Edit `launch/patch-notes.html` only for verified releases. Use `data-games="battle racer"` for shared entries. Both home pages and the notes page reuse `launch/social.html`.
 
+## Visitor counting
+
+Apply `20261225000100_audience.sql` after the dashboard access migration and before deploying these pages. It preserves previous events as unfiltered history. The new owner-only aggregates return no account, session or visitor IDs. The existing Studio and Growth reports retain their historical definitions and may include earlier internal activity.
+
+- **Overview** counts distinct non-owner signed-in accounts sitewide, including those who have never played. Last sign-in measures authentication, not daily use. An account created by a tester still counts unless it is the owner. Anonymous visits do not create accounts.
+- **Players** counts filtered activity across both games or one game. Sessions are tab-scoped with 30 minutes of inactivity. Starts exclude passive feed views. The finish metric is conservative and excludes sessions with a skip. Reported export clicks are requests, not proof of downloads. Feed duration uses clips with an end event. Cross-game measures a shared session with at least one start in each game.
+- **Visitors** are distinct opted-in browser IDs. Coverage is the share of sessions with at least one such ID. Opt-in is optional under Settings → Feedback & privacy → Studio insights. Multiple devices can count twice. A shared browser may combine people. Never add registered users to visitors. Day 1/7/30 requires play on that specific later UTC date, with complete observation days and a maximum 120-day lookback.
+- **Test traffic** is omitted going forward. Signed-in batches use the existing session and are discarded server-side for the owner. Use `?internal=1` for Codex and other testing even when signed out. The flag lasts for the tab. The dashboard checkbox persists in this browser across sign-outs. WebDriver is skipped. These are measurement controls, not bot detection or access controls. Unmarked guests may include staff or bots. Third-party platform analytics have separate definitions.
+
+For the weekly review, start with opt-in browsers that played in the last seven days and Day 7 play retention. Check coverage and eligible counts before interpreting a change. Compare Battle and Racer separately. If visitors arrive without starting, inspect first-screen and device rates. If starts rise but finishes fall, check skips, errors and the specific modes affected. When finishes are healthy, look for a second start, a saved replay, a shared link or a feed remix. Keep export requests distinct from successful downloads, and avoid treating a copied link as a new referral. Matchups are ranked by observed sessions, not estimated popularity.
+
+Run `node launch/check-traffic.mjs`, `node launch/check-dashboard.mjs <loopback-origin> <pglite-project>` and `node launch/check-insights.mjs <loopback-origin>/` from the arena directory.
+
 ## Insights and Watch
 
 Apply migrations in order through 01200. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.

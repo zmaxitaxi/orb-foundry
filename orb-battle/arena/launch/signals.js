@@ -12,11 +12,33 @@
  const pref=()=>locked?'off':store(localStorage,'orb.metrics')||'session'
  const rpc=(method,data)=>fetch(meta('project')+'/rest/v1/rpc/'+method,{method:'POST',keepalive:true,
   headers:{apikey:meta('publishable-key'),'content-type':'application/json'},body:JSON.stringify(data)})
+ // A test URL marks this tab only. A private dashboard setting covers the whole browser.
+ if(q.get('internal')==='1'){
+  store(sessionStorage,'orb.testing','1')
+  const url=new URL(location.href)
+  url.searchParams.delete('internal')
+  history.replaceState(history.state,'',url)
+ }
+ const internal=()=>navigator.webdriver||store(sessionStorage,'orb.testing')==='1'||store(localStorage,'orb.internal')==='1'
+ window.orbInternal=internal
  let pending=[],timer,sid,source,campaign
+ async function send(batch){
+  // Do not attach identity to event data. Only use an existing session for
+  // server-side owner exclusion. Never retry a failed signed request as guest.
+  const project=meta('project')
+  const key='sb-'+new URL(project).hostname.split('.')[0]+'-auth-token'
+  if(!localStorage.getItem(key))return rpc('orb_log',{batch})
+  const {studioClient}=await import('/cloud/studio.mjs?v=145')
+  const db=studioClient(project,meta('publishable-key'))
+  const {data,error}=await db.auth.getSession()
+  if(error||!data.session||internal()||pref()==='off')return
+  if(pref()!=='return')for(const event of batch)delete event.visitor
+  await db.rpc('orb_log',{batch})
+ }
  function flush(){
   clearTimeout(timer);timer=null
   if(pref()!=='return')for(const event of pending)delete event.visitor
-  if(pending.length&&pref()!=='off')rpc('orb_log',{batch:pending.splice(0)}).catch(()=>{})
+  if(pending.length&&pref()!=='off'&&!internal())send(pending.splice(0)).catch(()=>{})
   pending=[]
  }
  function session(){
@@ -44,12 +66,14 @@
  }
  function log(activity,c=Object.fromEntries(new URLSearchParams(location.search)),seconds){
   try{
-   if(pref()==='off'||navigator.webdriver)return
+   if(pref()==='off'||internal())return
    session()
    let visitor
    if(pref()==='return'){visitor=store(localStorage,'orb.visitor')||crypto.randomUUID();store(localStorage,'orb.visitor',visitor)}
    const name=v=>v&&/^[a-z0-9 ]{1,32}$/i.test(v)?v:null
-   pending.push({activity,sid,visitor,source,campaign,
+   const format=racer?({duel:'race',cup:'cup',king:'king'}[$('#modes [aria-pressed=true]')?.dataset?.mode]||'race'):
+    feed?'feed':game()==='race'?'music':c.mode==='relay'?'relay':c.mode==='long'?'long':'duel'
+   pending.push({screened:true,format,activity,sid,visitor,source,campaign,
     surface:landing==='daily'&&activity!=='open'&&!window.orbDailyActive?'studio':
      document.body?.classList.contains('discover')?'community':landing,game:game(),device:innerWidth<760?'mobile':'desktop',
     a:name(c.a||c.racer0),b:name(c.b||c.racer1),seconds})
@@ -62,7 +86,20 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('error',()=>log('error'))
  if(!q.has('code')&&!(hub&&q.has('v')))log('open')
- if(racer)return
+ if(racer){
+  document.addEventListener('click',e=>{
+   if(e.target.closest('#copy')){
+    const button=e.target.closest('#copy')
+    const copy=new MutationObserver(()=>{
+     if(button.textContent==='Copied'){log('share');copy.disconnect()}
+    })
+    copy.observe(button,{childList:true})
+    setTimeout(()=>copy.disconnect(),2500)
+   }
+   if(e.target.closest('#saveRace'))queueMicrotask(()=>{if($('#saveRace')?.disabled)log('save')})
+  },true)
+  return
+ }
  if(feed||hub||ranking){
   document.addEventListener('click',event=>{
    const a=event.target.closest('a')
@@ -94,7 +131,7 @@
    const resumePage=()=>{
     if(!$('#studioAccount.member'))return
     signed.disconnect()
-    if(['/watch','/watch?mode=race'].includes(resume)||/^\/admin(?:\?[a-z0-9=&]+)?(?:#(?:growth|feedback|matchups|youtube))?$/.test(resume))location.replace(resume)
+    if(['/watch','/watch?mode=race'].includes(resume)||/^\/admin(?:\?[a-z0-9=&]+)?(?:#(?:studio|players|growth|feedback|matchups|youtube))?$/.test(resume))location.replace(resume)
     else log('signin')
    }
    const signed=new MutationObserver(resumePage)

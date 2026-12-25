@@ -8,7 +8,7 @@
   }
   addEventListener('error', e => report(e.target === window ? 'runtime' : 'resource'), true)
   addEventListener('unhandledrejection', () => report('promise'))
-  if (!query.has('code') && !query.has('error') && !location.hash) {
+  if (!window.orbInternal?.() && !query.has('code') && !query.has('error') && !location.hash) {
     window.va = (...args) => (window.vaq ||= []).push(args)
     window.va('beforeSend', event => {
       const game = query.get('site') === 'racer' || query.get('mode') === 'race' ? 'race' : 'battle'
