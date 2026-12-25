@@ -26,8 +26,8 @@ export function titleScene(host, portraits) {
  }
  function landscape() {
   seed = 81
-  w = screen.width = sky.width = Math.round(host.clientWidth/2)
-  h = screen.height = sky.height = Math.round(host.clientHeight/2)
+  w = screen.width = sky.width = Math.round(screen.clientWidth/2)
+  h = screen.height = sky.height = Math.round(screen.clientHeight/2)
   ctx.imageSmoothingEnabled = false
   const c = sky.getContext('2d')
   colosseum(c,w,h,random)

@@ -2,6 +2,9 @@
 import json, hashlib, re, shutil, sys
 from pathlib import Path
 out = Path(sys.argv[1]).resolve()
+design = sys.argv[2] if len(sys.argv)>2 else 'dusk'
+if design not in ('ivory','dusk'):
+    sys.exit('Expected ivory or dusk')
 assert out != Path.cwd() and not (out / 'public').exists(), 'Use an empty staging folder'
 public = out/'public'
 public.mkdir(parents=True)
@@ -68,15 +71,10 @@ notes = Path('launch/patch-notes.html').read_text().replace('<!--social-->',soci
 (public/'patch-notes.html').write_text(notes)
 (public/'patch-notes.css').write_text(Path('launch/patch-notes.css').read_text().replace('__BASE__',base))
 shutil.copy('launch/patch-notes.mjs',public)
-links = '''<nav class="studioLinks" aria-label="Challenges and creators">
-<a href="/?daily=1">Daily challenge</a><a href="/rank">Rankings</a>
-<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a>
-<a class="notesBattle" href="/patch-notes?game=battle">Patch Notes</a>
-<a class="notesRacer" href="/patch-notes?game=racer">Patch Notes</a>
-''' + social + '</nav>'
-anchor = '</div></div>\n</section>\n<section id="catalog"'
+links = Path('launch/home-links.html').read_text().replace('<!--social-->',social)
+anchor = '<section id="catalog"'
 assert anchor in page
-page = page.replace(anchor, '</div>'+links+anchor[6:])
+page = page.replace(anchor, links+anchor)
 (public/'index.html').write_text(page.replace('Watch a fight','Watch feed').replace('Watch a race','Watch feed'))
 for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
     content = Path('launch/'+slug+'.html').read_text()
@@ -88,7 +86,11 @@ print(tag,len(modules))
 meta = ''.join(re.findall('<meta name="orb-[^>]+>',page))
 for slug,title in [('picks','Double Pick'),('rank','Creator rankings'),('admin','Insights'),('watch','Watch'),('play','Play from YouTube')]:
     body=Path(f'launch/{slug}.html').read_text()
-    body=body.replace("← Orb Studio",brand)
+    if slug in ('play','rank'):
+        product = '<span class="studioLabel">Orb Studio</span><span class="productLabel">Orb <em>Racer</em></span>'
+        body = body.replace("← Orb Studio",brand.replace('<span>Orb Studio</span>',product))
+    else:
+        body = body.replace("← Orb Studio",brand)
     share = """<link rel="canonical" href="https://orb-battle-ground.vercel.app/picks">
 <meta name="description" content="Pick the winners of one orb battle and one race. Play free, then challenge a friend to beat your score.">
 <meta property="og:title" content="Double Pick · Can you call both winners?">
@@ -115,3 +117,10 @@ for name in modules:
     shutil.copy(Path('source')/name,out/'source')
 for file in Path('launch/lib').glob('*.mjs'):
     (out/'lib'/file.name).write_text(file.read_text().replace('../../source/','../source/'))
+
+# Theme selection is a build choice, independent of the exported arena palette.
+(public/'shell.css').write_text(Path('launch/shell.css').read_text().replace('__BASE__',base))
+for path in [*public.glob('*.html'),lab_page]:
+    html=path.read_text()
+    assert '<body ' in html
+    path.write_text(html.replace('<body ',f'<link rel="stylesheet" href="/shell.css"><body data-design="{design}" ',1))

@@ -86,7 +86,85 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
  addEventListener('error',()=>log('error'))
  if(!q.has('code')&&!(hub&&q.has('v')))log('open')
+ // Feedback is sent only by explicit submission, even when analytics are off.
+ function bindFeedback(form){
+  const send=form.querySelector('button'),status=form.querySelector('[role=status]')
+  const field=form.querySelector('textarea')
+  field.oninput=()=>{status.textContent=''}
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(send.disabled)return
+   const message=field.value.trim()
+   if(message.length<3){status.textContent='Please enter at least three characters.';field.focus();return}
+   const category=form.querySelector('select')
+   const product=game()
+   send.disabled=field.disabled=category.disabled=true
+   status.textContent='Sending…'
+   try{
+    const res=await rpc('orb_send_feedback',{p_game:product,p_session:sid||crypto.randomUUID(),p_category:category.value,p_message:message})
+    if(!res.ok)throw Error()
+    form.reset()
+    status.textContent='Thanks for the feedback.'
+    log('feedback')
+   }catch{status.textContent='Could not send. Your draft is still here. Please try again later.'}
+   finally{send.disabled=field.disabled=category.disabled=false}
+  }
+ }
+ function feedback(){
+  const dialog=document.createElement('dialog')
+  dialog.id='giveFeedback'
+  dialog.setAttribute('aria-labelledby','feedbackTitle')
+  dialog.innerHTML=`<button type="button" aria-label="Close feedback" class="dismiss">×</button>
+   <small></small><h2 id="feedbackTitle">Give feedback</h2>
+   <form><label>Topic<select aria-label="Feedback category"><option>Suggestion</option><option>Bug</option><option>Orb idea</option><option>Other</option></select></label>
+   <label>Message<textarea aria-label="Feedback" required minlength="3" maxlength="500" placeholder="What worked well? What would you change?"></textarea></label>
+   <p>Only the team can see your message. Leave out personal details.</p>
+   <button type="submit">Send feedback</button><div role="status"></div></form>`
+  document.body.append(dialog)
+  const form=dialog.querySelector('form')
+  bindFeedback(form)
+  dialog.querySelector('.dismiss').onclick=()=>dialog.close()
+  dialog.onkeydown=e=>e.stopPropagation()
+  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z M8 9h8m-8 4h5"/></svg>'
+  const button=(label,cls)=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.className=cls
+   b.dataset.feedback=''
+   b.title=label
+   b.setAttribute('aria-label',label)
+   b.innerHTML=icon+'<span>'+label+'</span>'
+   return b
+  }
+  const opener=button('Give feedback','feedbackTool')
+  opener.id='openFeedback'
+  $('#studioTools').prepend(opener)
+  for(const id of ['keepBattle','keepRace','result']){
+   const anchor=$('#'+id)
+   if(!anchor)continue
+   const prompt=button(id==='keepBattle'?'Battle feedback':'Race feedback','resultFeedback')
+   const update=()=>{prompt.hidden=id==='result'?!anchor.textContent:anchor.hidden}
+   new MutationObserver(update).observe(anchor,{childList:true,attributeFilter:['hidden']})
+   update()
+   anchor.after(prompt)
+  }
+  let prior
+  for(const b of document.querySelectorAll('[data-feedback]')){
+   b.setAttribute('aria-haspopup','dialog')
+   b.onclick=()=>{
+    const product=game()
+    if(prior!==product&&!form.querySelector('button').disabled)form.reset()
+    prior=product
+    dialog.querySelector('small').textContent=product==='race'?'Orb Racer':'Orb Battle Ground'
+    dialog.querySelector('h2').textContent=b.classList.contains('resultFeedback')?(product==='race'?'How was the race?':'How was the battle?'):'Give feedback'
+    if(!form.querySelector('button').disabled)form.querySelector('[role=status]').textContent=''
+    dialog.showModal()
+    form.querySelector('textarea').focus()
+   }
+  }
+ }
  if(racer){
+  addEventListener('DOMContentLoaded',feedback)
   document.addEventListener('click',e=>{
    if(e.target.closest('#copy')){
     const button=e.target.closest('#copy')
@@ -181,17 +259,14 @@
     }
     document.querySelectorAll('select.studioConsent').forEach(el=>el.value=choice.value)
    }
-   form.onsubmit=async e=>{
-    e.preventDefault()
-    const button=form.querySelector('button'),status=form.querySelector('small')
-    button.disabled=true
-    try{
-     const res=await rpc('orb_send_feedback',{p_game:game(),p_session:sid||crypto.randomUUID(),p_category:form.querySelector('select').value,p_message:form.querySelector('textarea').value.trim()})
-     if(!res.ok)throw Error()
-     form.reset();status.textContent='Thanks for the feedback.';log('feedback')
-    }catch{status.textContent='Could not send. Check your message or try later.'}
-    finally{button.disabled=false}
-   }
+   bindFeedback(form)
+  }
+  feedback()
+  for(const a of document.querySelectorAll('[data-race-url]')){
+   const battle=a.getAttribute('href')
+   const sync=()=>{a.href=game()==='race'?a.dataset.raceUrl:battle}
+   new MutationObserver(sync).observe(document.body,{attributeFilter:['class']})
+   sync()
   }
  }
  const boot=new MutationObserver(ready)

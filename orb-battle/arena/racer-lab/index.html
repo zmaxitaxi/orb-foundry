@@ -1,9 +1,15 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racer • Orb Studio</title>
-<link rel="stylesheet" href="/racer-lab/track.css"><link rel="stylesheet" href="/brand.css"><body class="racing raceControl"><header>
-<a href="/?site=racer" class="logo studioBrand" aria-label="Orb Racer home"><!--studio-mark--><span>Orb <i>Racer</i></span></a>
-<nav aria-label="Orb Racer"><a aria-current="page" href="/racer-lab/">Race</a><a href="/?mode=race">Music race</a><a href="/?mode=race&amp;scaling=1">Scaling</a></nav>
-<button id="featured" aria-haspopup="dialog">Matchups</button><a class="switchGame" href="/" aria-label="Switch to Orb Battle">Orb Battle ⇄</a></header>
-<main><section class="panel"><div class="kicker">ORB RACER &nbsp; / &nbsp; 96 RACERS</div><h1>Build a race</h1>
+<link rel="stylesheet" href="/racer-lab/track.css"><link rel="stylesheet" href="/brand.css"><body class="racing raceControl"><header id="studioHeader">
+<div class="identity"><a href="/?site=racer" id="goHome" class="brand logo" aria-label="Orb Racer home"><!--studio-mark--><b>Orb <em>Racer</em></b></a>
+<a id="racer" href="/" aria-label="Switch to Orb Battle Ground"><i></i><span>Orb Battle</span></a></div>
+<nav aria-label="Orb Racer"><a aria-current="page" href="/racer-lab/">Race</a><a href="/?mode=race">Music race</a><a href="/?mode=race&amp;scaling=1">Scaling</a><a href="/?mode=race&amp;saved=1">Saved</a></nav>
+<div id="studioTools">
+<a href="/?mode=race&amp;discover=1" aria-label="Community" title="Community"><svg viewBox="0 0 24 24"><path d="M3 20v-2a6 6 0 0 1 12 0v2M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 4a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v2"/></svg><span>Community</span></a>
+<a href="/?site=racer&amp;vote=1" aria-label="Community vote" title="Community vote"><svg viewBox="0 0 24 24"><path d="m5 9 7-7 7 7-7 7zM5 13H4l-2 8h20l-2-8h-1M9 9l2 2 4-4"/></svg></a>
+<a href="/?site=racer&amp;account=1" aria-label="Account" title="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></a>
+<a href="/?mode=race&amp;settings=1" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M9 5 10 2h4l1 3 2 1 3-.3 2 3.6-2 2v2l2 2-2 3.4-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.4 2-2v-2l-2-2 2-3.6L7 6z"/><circle cx="12" cy="12" r="3.5"/></svg></a>
+</div></header>
+<main><section class="panel"><div class="kicker">ORB RACER &nbsp; / &nbsp; 96 RACERS</div><div class="builderTitle"><h1>Build a race</h1><button id="featured" aria-haspopup="dialog">Matchups</button></div>
 <div id="modes" role="group" aria-label="Race series"><button data-mode="duel">Duel</button><button data-mode="cup">Suns vs Bombs</button><button data-mode="king">King of the Hill</button></div>
 <p id="hint"></p>
 <div id="drivers"><label><span id="lane0">01 &nbsp; TOP LANE</span><button class="pick" id="pick0"></button><select hidden id="a" aria-label="Top lane"></select></label><label><span id="lane1">02 &nbsp; BOTTOM LANE</span><button class="pick" id="pick1"></button><select hidden id="b" aria-label="Bottom lane"></select></label></div>

@@ -135,7 +135,7 @@ try{
   }
   const links=async()=>{
    for(const [name,href] of [['YouTube','https://www.youtube.com/@OrbBattlegroundSimulator'],['TikTok','https://www.tiktok.com/@orbbattlegrounds']]){
-    const item=page.getByRole('link',{name:new RegExp(name)})
+    const item=page.getByRole('link',{name:'Orb Battlegrounds on '+name,exact:true})
     assert.equal(await item.getAttribute('href'),href)
     assert(await item.isVisible())
    }

@@ -16,6 +16,26 @@ Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.
 
 Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for Studio browser failure events. Logs contain category labels only from the reporter. Do not send error strings or replay links. Roll back by promoting the previous verified deployment in the Vercel project. This does not roll back the database.
 
+## Local design review
+
+Use a fresh staging directory for each alternative after building the cloud client. The optional design argument selects the page palette across navigation. The Light arena switch affects only the preview and game recording. Dusk is the build default pending review.
+
+```sh
+ivory=$(mktemp -d)
+dusk=$(mktemp -d)
+python3 launch/build.py "$ivory" ivory
+python3 launch/build.py "$dusk" dusk
+```
+
+Serve each staged `public` directory on loopback with clean URLs and the staged security headers. Run these checks against each origin. They use local browser fixtures and intercept external requests. A manual feedback submission can still reach the configured database.
+
+```sh
+node launch/check-navigation.mjs http://127.0.0.1:8891
+node launch/check-feedback.mjs http://127.0.0.1:8891
+```
+
+Check both homes at narrow and wide sizes. Verify the four Racer tabs across Race, Music race, Scaling and Saved. Confirm that feedback can be opened and dismissed on both homes and each result. Keep unreleased changes out of the public patch notes until release review.
+
 ## Matchup links and weekly polls
 
 On the computer holding the completed render, run the following from orb-battle/arena. The link generator reads one metadata file and prints a website URL. It never edits a post, invokes the uploader or reads credentials.

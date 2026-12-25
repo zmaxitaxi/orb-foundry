@@ -7,9 +7,9 @@ import {backdrop} from './scenery.mjs?v=131'
 import {sortable} from './order.mjs'
 import {scalingChart} from './analysis.mjs'
 import {speedway} from './speedway.mjs?v=131'
-import {installRace} from './racestudio.mjs?v=137'
+import {installRace} from './racestudio.mjs?v=138'
 import {lore,idleAnimation} from './lore.mjs?v=121'
-import {titleScene} from './home.mjs?v=131'
+import {titleScene} from './home.mjs?v=132'
 import {bosses} from './bosses.mjs'
 import {series,tick,drawSeries} from './series.mjs'
 import {movie} from './movie.mjs'
@@ -188,7 +188,7 @@ function studio(){
   if(add)add.onclick=e=>{e.stopPropagation();openPicker(i,list.length)}
  }
 }
-for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>{leaveCatalog();if(body.matches('.preferences,.library'))studioPage();if(mode!==id)setMode(id)}
+for(const id of ['duel','relay','long'])$('#'+id).onclick=()=>{leaveCatalog();if(body.matches('.home,.preferences,.library'))studioPage();if(mode!==id)setMode(id)}
 $('#together').onclick=()=>{if(!together){together=true;updateMatch()}}
 $('#sequential').onclick=()=>{if(together){together=false;updateMatch()}}
 $('#fill').onclick=()=>{
@@ -656,7 +656,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#watchRace').onclick=()=>{toRace();circuit.watch()}
 $('#goHome').onclick=e=>{e.preventDefault();if(!body.matches('.home'))home()}
-$('#raceSetup').onclick=()=>{if(racerSite()&&body.matches('.dashboard,.preferences,.library'))toRace()}
+$('#raceSetup').onclick=()=>{if(body.matches('.home'))$('#musicRace').click();else if(racerSite()&&body.matches('.dashboard,.preferences,.library'))toRace()}
 $('#raceBuilder').onclick=$('#makeRace').onclick=()=>location.assign(new URL('racer-lab/',location.href))
 $('#musicRace').onclick=()=>{toRace();circuit.setup()}
 $('#raceStats').onclick=$('#showStats').onclick=()=>{if(!body.matches('.dashboard'))toRace(true)}
@@ -807,3 +807,4 @@ else if(raceParams.get('savedRun')==='result')$(racerSite()?'#resultR':'#skip').
 else if(raceParams.get('savedRun')==='replay')$(racerSite()?'#drive':'#go').click()
 
 community({enterDiscovery,shelf,raceParams,racerSite,portrait,circuit,showSaved,battleQuery})
+if(raceParams.get('account')==='1')$('#studioAccount')?.click()

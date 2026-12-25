@@ -4,6 +4,7 @@
 <title>Orb Battle Ground · Battle Studio</title>
 <style>
 *{box-sizing:border-box}
+.homeLead{display:none}
 [hidden]{display:none!important}
 body{margin:0;background:#090a10;color:#f6f7ff;--panel:#14151f;--line:#2d303e;--muted:#a7a9bd;--pop:#d5ff57;--flat:#1b1d29;--shadow:#0008;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body.light{background:#eff0f4;color:#141523;--panel:#fff;--flat:#f3f4f8;--line:#d6d8e0;--muted:#5a5e70;--pop:#436900;--shadow:#18203d24}
@@ -723,7 +724,7 @@ body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
 </style>
 <link rel="stylesheet" href="themes.css?v=145">
 <body class="home">
-<header>
+<header id="studioHeader">
 <div class="identity">
 <a href="./" id="goHome" class="brand" aria-label="Orb Battle Ground"><span class="logo" aria-hidden="true">
  <svg class="champion" viewBox="0 0 80 84">
@@ -802,7 +803,7 @@ body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
 </div>
 <div id="battleQuick" class="quick" role="group" aria-label="Battle options">
 <button data-control="plain">Plain orbs</button>
-<button data-control="light">Light theme</button>
+<button data-control="light">Light arena</button>
 <button data-control="banner">Ultimate alert</button>
 <button data-control="sound">Sound</button>
 <label>Seed <input id="quickSeed" type="number" min="0" max="4294967295" required></label>
@@ -842,7 +843,7 @@ body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
    <label class="prefRow"><span>Featured battles</span><select id="featured" aria-label="Featured battles"></select></label>
    <label class="prefRow"><span>Battle seed</span><input id="seed" type="number" min="0" max="4294967295" required></label>
    <h2>Appearance</h2>
-   <div class="toggles switches"><button id="plain">Plain orbs</button><button id="light">Light theme</button><button id="banner">Ultimate alert</button></div>
+   <div class="toggles switches"><button id="plain">Plain orbs</button><button id="light">Light arena</button><button id="banner">Ultimate alert</button></div>
    <h2>Audio</h2>
    <div class="toggles switches"><button id="sound">Battle sounds</button><button id="voice">Announcer</button><button id="hybrid">Recorded FX</button></div>
    <p>Sound and announcer switches control the preview. Exported videos include battle effects.</p>
@@ -864,6 +865,7 @@ body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
 <section id="intro" aria-label="Home">
 <h1><span>Orb</span> <span>Battle</span> <span>Ground</span></h1>
 <div id="launch">
+<p class="homeLead">Pick your fighters and watch them battle.</p>
 <div class="primary">
 <button id="create">Create battle <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
 <button id="makeRace">Create race <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
@@ -896,4 +898,4 @@ body.racing #launch .row button{font-size:clamp(11px,1.3vw,14px)}
 </div>
 </div>
 </dialog>
-<script type="module" src="source/watch.mjs?v=144"></script></html>
+<script type="module" src="source/watch.mjs?v=145"></script></html>

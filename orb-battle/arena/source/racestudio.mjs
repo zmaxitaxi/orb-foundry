@@ -10,7 +10,6 @@ export function installRace({params,pause,restore,pick,shelf}){
  style.textContent=`
  body.racing main,body:not(.racing) #circuit{display:none!important}
  #settingsButton{justify-self:end;display:flex;gap:6px}
- .racing .brand b:last-child{color:#66cbb5}body.light.racing .brand b:last-child{color:#216658}
  #circuit{width:min(96%,1270px);margin:12px auto 22px;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,min(48vw,calc((100dvh - 265px)*1080/1420)),560px) minmax(0,1fr);align-items:center;gap:16px 3vw}
  #track{grid-column:2;grid-row:1;position:relative;aspect-ratio:1080/1420;border-radius:17px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
  #track canvas{top:0;width:100%;height:100%;left:0}
@@ -446,7 +445,14 @@ export function installRace({params,pause,restore,pick,shelf}){
   tab.title=on?'Switch to Orb Battle Ground':'Switch to Orb Racer'
   tab.setAttribute('aria-label',tab.title)
   brand.setAttribute('aria-label',on?'Orb Racer':'Orb Battle Ground')
-  brand.querySelector('b').textContent=on?'Orb Racer':original.word
+  const wordmark=brand.querySelector('b')
+  wordmark.textContent=on?'Orb ':original.word
+  if(on){
+   const name=document.createElement('em')
+   name.textContent='Racer'
+   wordmark.append(name)
+  }
+  brand.href=on?'?site=racer':'./'
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    for(const el of brand.querySelectorAll('b'))el.animate([{opacity:0,transform:'translateX(-23px) skew(-28deg)'},{}],{duration:410,easing:'ease-out'})
   }
