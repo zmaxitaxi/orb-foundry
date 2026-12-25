@@ -262,12 +262,15 @@
    bindFeedback(form)
   }
   feedback()
-  for(const a of document.querySelectorAll('[data-race-url]')){
-   const battle=a.getAttribute('href')
-   const sync=()=>{a.href=game()==='race'?a.dataset.raceUrl:battle}
-   new MutationObserver(sync).observe(document.body,{attributeFilter:['class']})
-   sync()
+  // Enable shortcuts only once their game matches the active home on first load.
+  const links=Array.from(document.querySelectorAll('[data-race-url]'),a=>[a,a.getAttribute('href')])
+  const sync=()=>{
+   const race=game()==='race'
+   for(const [a,battle] of links)a.href=race?a.dataset.raceUrl:battle
   }
+  new MutationObserver(sync).observe(document.body,{attributeFilter:['class']})
+  sync()
+  $('#destinations')?.removeAttribute('inert')
  }
  const boot=new MutationObserver(ready)
  boot.observe(document.documentElement,{subtree:true,childList:true})

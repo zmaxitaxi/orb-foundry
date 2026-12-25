@@ -98,6 +98,7 @@ try {
   await page.click('[data-mode=race]')
   await page.getByRole('link',{name:'Orb Studio home'}).click()
   await page.getByRole('link',{name:'Patch Notes'}).click()
+  await page.waitForURL('**/patch-notes?game=racer')
   await page.click('a[href="/rank?mode=race"]')
   await page.waitForSelector('#status button')
   assert.ok(await page.isHidden('#progress'))

@@ -6,7 +6,7 @@ The standalone Vercel project serves [Orb Studio](https://orb-battle-ground.verc
 npm ci --prefix cloud
 npm run build --prefix cloud
 stage=$(mktemp -d)
-python3 launch/build.py "$stage" &&
+python3 launch/build.py "$stage" dusk &&
   (cd "$stage" && vercel link --project orb-battle-ground --scope max-abac --yes &&
    vercel deploy --prod --scope max-abac --yes)
 node source/saved-test.mjs https://orb-battle-ground.vercel.app/
@@ -18,7 +18,7 @@ Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for 
 
 ## Local design review
 
-Use a fresh staging directory for each alternative after building the cloud client. The optional design argument selects the page palette across navigation. The Light arena switch affects only the preview and game recording. Dusk is the build default pending review.
+Use a fresh staging directory for each alternative after building the cloud client. The optional design argument selects the page palette across navigation. The Light arena switch affects only the preview and game recording. Dusk is the approved production theme and build default. Ivory is a local design alternative.
 
 ```sh
 ivory=$(mktemp -d)
