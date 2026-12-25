@@ -37,12 +37,14 @@ try{
  assert.equal(d.sessions.total,10)
  assert.equal(d.sessions.opted,9)
  assert.ok(!JSON.stringify(d).includes('visitor'))
+ // The rolling retention fixtures above can fall inside the campaign window.
+ const beforeCampaign=await campaign()
  await db.exec(`reset role; insert into orb_events(at_time,sid,visitor,source,campaign,game,activity,a,b,surface,device)
  select greatest(now(),timestamptz '2026-12-22 00:00:00+00'),auth.uid(),auth.uid(),'youtube','dp_library',game,'start',a,b,'matchup','mobile'
  from (values ('battle','Crash','Thorn'),('race','Factorial','Golden Ratio'),('race','Factorial','Golden Ratio')) t(game,a,b);
  set role authenticated;`)
  const stats=await campaign()
- assert.equal(stats.players,1)
+ assert.equal(stats.players,beforeCampaign.players+1)
  assert.equal(stats.sources[0].both_games,1)
  console.log('Passed access, opt-in, calendar maturity, cross-game, D1/7/30 and lookback checks')
 }finally{await db.close()}

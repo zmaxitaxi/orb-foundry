@@ -53,9 +53,17 @@ Use /?creator=me for your personal Battle view or /?creator=me&mode=race for Rac
 
 Run node launch/check-creators.mjs against the public site for read-only checks and node cloud/test.mjs with a local server for intercepted private flows.
 
+## Account menu and patch notes
+
+The existing sole owner is already registered. Apply the dashboard access migration `20261224000100_dashboard_access.sql` after the earlier migrations and before releasing the account menu. It changes no memberships and returns only the caller’s own access flag. A failed check hides the link. Report authorization remains in the database.
+
+Run `node launch/check-dashboard.mjs http://127.0.0.1:8864 /path/to/pglite-project` against a clean-URL staging server. The test runs real PostgreSQL access checks in memory and intercepts Google and Supabase requests locally.
+
+The public page at `/patch-notes` uses short release commit IDs for version labels. Edit `launch/patch-notes.html` only for verified releases. Use `data-games="battle racer"` for shared entries. Both home pages and the notes page reuse `launch/social.html`.
+
 ## Insights and Watch
 
-Apply migrations in order through 01200. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. Provision a verified owner UUID manually via the database administrator. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
+Apply migrations in order through 01200. The private dashboard at /admin checks the authenticated user against orb_admins inside the database on every report. No account email or elevated key belongs in the web build. Removing this row blocks subsequent reports. Event ingestion is public and session throttling is best effort. Treat counts as directional, particularly after traffic spikes. The feedback inbox is untrusted text.
 
 For referral reporting add src=youtube and a short campaign code to a normal site or matchup URL. No video title or user identities are needed. First-party session measurement is separate from Vercel diagnostics. Return measurement requires opting in under Settings. Skips also reach the result screen.
 

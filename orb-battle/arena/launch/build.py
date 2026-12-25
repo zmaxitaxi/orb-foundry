@@ -61,9 +61,17 @@ assert aliases.get('Zenith')=='The Sun'
 lab_page = public/'racer-lab/index.html'
 lab_meta = ''.join(re.findall(r'<meta name="orb-(?:project|publishable-key)"[^>]+>',page))
 lab_page.write_text(lab_page.read_text().replace('<!--studio-mark-->',mark).replace('<title>',lab_meta+'<script src="/signals.js"></script><title>'))
+social = Path('launch/social.html').read_text()
+notes = Path('launch/patch-notes.html').read_text().replace('<!--social-->',social).replace('<!--mark-->',mark)
+(public/'patch-notes.html').write_text(notes)
+(public/'patch-notes.css').write_text(Path('launch/patch-notes.css').read_text().replace('__BASE__',base))
+shutil.copy('launch/patch-notes.mjs',public)
 links = '''<nav class="studioLinks" aria-label="Challenges and creators">
 <a href="/?daily=1">Daily challenge</a><a href="/rank">Rankings</a>
-<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a></nav>'''
+<a href="/?daily=1&amp;mode=race">Daily challenge</a><a href="/rank?mode=race">Rankings</a>
+<a class="notesBattle" href="/patch-notes?game=battle">Patch Notes</a>
+<a class="notesRacer" href="/patch-notes?game=racer">Patch Notes</a>
+''' + social + '</nav>'
 anchor = '</div></div>\n</section>\n<section id="catalog"'
 assert anchor in page
 page = page.replace(anchor, '</div>'+links+anchor[6:])

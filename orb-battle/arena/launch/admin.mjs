@@ -267,8 +267,23 @@ tabs.forEach((b,i,all)=>b.onclick=()=>{
  load()
 })
 game.onchange=days.onchange=$('#reload').onclick=load
-db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.reload()})
-addEventListener('pagehide',()=>{root.replaceChildren()})
+function clearReports(){
+ revision++
+ root.replaceChildren()
+ $('#controls').hidden=$('#tabs').hidden=true
+}
+let account,initialized=false
+db.auth.onAuthStateChange((event,session)=>{
+ const next=session?.user?.id
+ const changed=event==='SIGNED_OUT'||(initialized&&next!==account)
+ initialized=true
+ account=next
+ if(changed){
+  clearReports()
+  setTimeout(load,0)
+ }
+})
+addEventListener('pagehide',clearReports)
 addEventListener('pageshow',e=>{if(e.persisted)load()})
 load()
 

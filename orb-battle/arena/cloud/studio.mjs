@@ -232,6 +232,7 @@ export function studioCloud({project,publicKey,build,callback}){
  const observe=fn=>db.auth.onAuthStateChange((event,session)=>fn(session?.user))
  const user=async()=>checked(await db.auth.getSession()).session?.user
  const call=async(name,args)=>checked(await db.rpc(name,args))
+ const dashboardAccess=()=>call('orb_dashboard_access',{})
  const discover=(p_game,p_sort,p_search,p_offset,p_ref=null)=>call('orb_feed',{p_game,p_sort,p_search,p_offset,p_ref})
  const creator=(p_ref,p_game)=>call('orb_creator',{p_ref,p_game})
  const directory=(p_search,p_only_following,p_offset)=>call('orb_directory',{p_search,p_only_following,p_offset})
@@ -239,5 +240,5 @@ export function studioCloud({project,publicKey,build,callback}){
  const editCreator=(p_handle,p_battle,p_race,p_listed)=>call('orb_edit_creator',{p_handle,p_battle,p_race,p_listed})
  const publish=(p_game,p_config)=>call('orb_publish',{p_game,p_config})
  const react=(p_id,p_action)=>call('orb_react',{p_id,p_action})
- return {mount,save,signIn,poll,observe,user,discover,publish,react,creator,directory,follow,editCreator}
+ return {mount,save,signIn,poll,observe,user,dashboardAccess,discover,publish,react,creator,directory,follow,editCreator}
 }

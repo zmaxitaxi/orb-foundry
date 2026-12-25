@@ -1,0 +1,48 @@
+@font-face{font-family:Cinzel;src:url(/__BASE__fonts/cinzel-latin-900-normal.woff2);font-display:swap}
+@font-face{font-family:Barlow;src:url(/__BASE__fonts/barlow-condensed-latin-900-normal.woff2);font-display:swap}
+*{box-sizing:border-box}
+body.notes{--pop:#ffd693;--glow:#56251d;--line:#ffffff21;--display:Cinzel,Georgia,serif;background:radial-gradient(ellipse 68% 470px at 68% 0,var(--glow),transparent),#100f15;color:#fff8ee;font:16px/1.55 system-ui;margin:0;min-height:100vh}
+body.notes.racing{--pop:#ff9584;--glow:#451b26;--display:Barlow,Impact,sans-serif;background-color:#0c1018}
+header,main{width:min(900px,90%);margin:auto}
+header,.mast,.orbSocial,nav,nav a,.orbSocial a,.return{display:flex;align-items:center}
+header,.mast{justify-content:space-between}
+header{min-height:74px;border-bottom:1px solid var(--line)}
+a{color:var(--pop);text-decoration:none;font:700 14px system-ui}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+a:focus-visible{outline:3px solid var(--pop);outline-offset:3px;border-radius:5px}
+.orbSocial{gap:16px}
+.orbSocial a,.return{min-height:44px;gap:8px;color:#fff2e0}
+.orbSocial svg{width:20px;height:20px;fill:currentColor}
+.mast{padding:46px 0 32px}
+.notes .studioMark{width:105px;margin-right:5%;filter:drop-shadow(0 12px 17px #0007)}
+.notes.racing .studioMark{width:210px}
+small{font:800 11px/1.4 system-ui;text-transform:uppercase;letter-spacing:.17em;color:var(--pop)}
+h1{font:clamp(34px,6vw,72px)/1.18 var(--display);letter-spacing:-.045em;margin:6px 0 0}
+.racing h1{text-transform:uppercase;font-size:clamp(38px,7vw,90px);font-style:italic;letter-spacing:-.02em}
+nav{gap:5px;border-bottom:1px solid var(--line)}
+nav a{min-height:48px;padding:0 19px;border-bottom:3px solid transparent;color:#c6bdc6}
+nav a[aria-current]{border-color:var(--pop);color:var(--pop)}
+article{display:grid;grid-template-columns:24% 1fr;gap:4%;padding:34px 0 38px;border-bottom:1px solid var(--line)}
+[hidden]{display:none!important}
+time{font-weight:700;font-size:15px}
+code{display:block;font:13px/2 monospace;color:#b9b2bd}
+h2{margin:6px 0;font:750 clamp(22px,3vw,29px)/1.2 system-ui;letter-spacing:-.03em}
+p{color:#d2cdd6;margin:10px 0 0;max-width:61ch}
+section a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px}
+[data-games="racer"] small{color:#ff9584}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){
+ header{min-height:64px}
+ .orbSocial{gap:0}
+ .orbSocial span{display:none}
+ .orbSocial a{width:44px;justify-content:center}
+ .mast{padding:28px 0 18px}
+ .notes .studioMark{width:17%;margin:0}
+ .notes.racing .studioMark{width:30%}
+ nav a{padding:0 12px}
+ article{display:block;padding:22px 0 16px}
+ article div{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+ time,code{font-size:13px}
+ p{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.studioMark *{animation:none!important}}

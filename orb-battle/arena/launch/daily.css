@@ -22,23 +22,31 @@
 @media(prefers-reduced-motion:reduce){#orbDaily,#orbDaily *{transition:none!important;animation:none!important;transform:none!important}}
 #orbDaily #dailyDismiss:focus-visible{outline:2px solid var(--gold);outline-offset:-7px;transform:none}
 
-#launch .studioLinks{display:flex;align-items:center;justify-content:center;width:100%;margin-block:-8px;gap:0}
-.studioLinks a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;color:#ffdaa5;font:700 14px system-ui;text-decoration:none;text-shadow:0 2px 5px #000}
-.studioLinks a:nth-child(odd)::before{content:"✦";font-size:18px}
-.studioLinks a:nth-child(even)::before{content:"";height:14px;border-left:1px solid #ffffff4a;position:relative;left:-8px}
-body.racing .studioLinks a{color:#f8faff}
-body:not(.racing) .studioLinks a:nth-child(n+3), body.racing .studioLinks a:nth-child(-n+2){display:none}
-#launch .studioLinks a:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-underline-offset:4px}
-@media(max-height:650px){body #launch{gap:10px;bottom:3%}#launch .studioLinks a{min-height:33px;font-size:13px}}
+#launch .studioLinks{
+ display:flex;align-items:center;justify-content:space-evenly;width:100%;margin-block:-8px;gap:0;
+ padding:0 3px;background:#130e11eb;color:#ffe2aa;border:1px solid #efba674d;border-radius:10px
+}
+body.racing #launch .studioLinks{background:#10141cef;color:#f6f7fb;border-color:#ffffff38}
+#launch .studioLinks a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;font:700 clamp(11px,3.1vw,12px) system-ui;color:inherit;text-decoration:none;white-space:nowrap}
+body:not(.racing) .studioLinks>a:is(:nth-child(3),:nth-child(4),.notesRacer),body.racing .studioLinks>a:is(:nth-child(1),:nth-child(2),.notesBattle){display:none!important}
+#launch .orbSocial{display:flex;align-items:center;border-left:1px solid #fff3;padding-left:3px}
+#launch .orbSocial span{display:none}
+#launch .orbSocial a{width:clamp(32px,10vw,40px)}
+#launch .orbSocial svg{width:19px;height:19px;fill:currentColor;stroke:none}
+#launch .studioLinks a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+#launch .studioLinks a:focus-visible,#community #adminDashboard:focus-visible{outline:3px solid var(--pop);outline-offset:-3px;border-radius:6px}
+#community #adminDashboard{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;border:1px solid var(--pop);color:var(--pop);font:700 15px system-ui;text-decoration:none;border-radius:8px}
+#community #adminDashboard:hover{text-decoration:underline}
+@media(max-height:650px){body #launch{gap:10px;bottom:3%}#launch .studioLinks a{min-height:36px}}
 @media (orientation:landscape) and (max-height:480px) and (min-width:540px){
  body.home #intro{min-height:320px}
  body.home #intro h1{font-size:min(6vw,10dvh);top:23%;white-space:nowrap}
  body.home #intro h1 span:last-child{display:inline-block}
- body.home #launch{width:min(96%,850px);grid-template-columns:1fr 1.35fr 1.3fr;align-items:center;bottom:4%;gap:6px}
+ body.home #launch{width:min(96%,850px);grid-template-columns:1fr 1.25fr 1.8fr;align-items:center;bottom:4%;gap:6px}
  body.home #launch .primary button{height:39px;font-size:clamp(12px,2.3vw,18px);gap:4px;padding:0}
  body.home #launch .row{gap:5px}
  body.home #launch .row button{font-size:clamp(10px,1.7vw,13px);height:40px;gap:3px}
- body.home #launch .studioLinks a{font-size:clamp(10px,1.7vw,13px);padding:0 6px;min-height:37px}
+ body.home #launch .studioLinks a{font-size:clamp(10px,1.7vw,13px);padding:0 2px;min-height:37px}
  body.home #launch .studioLinks a:before,body.home #launch .row svg{display:none}
 }
 body.home main{display:none!important}

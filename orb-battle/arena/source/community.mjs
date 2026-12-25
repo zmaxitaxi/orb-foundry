@@ -37,7 +37,10 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
  const vote=$('#weeklyVote')
  const key='orb-poll-return',resume='orb-discovery-return'
  const page=()=>racerSite()?'race':'battle'
+ let accountId
  function identify(user){
+  if(accountId!==user?.id&&modal.open&&$('#identityLine'))modal.close()
+  accountId=user?.id
   account.title=user?'My account':'Sign in'
   account.setAttribute('aria-label',account.title)
   account.querySelector('span').textContent=user?'Account':'Sign in'
@@ -62,7 +65,8 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
    identify(user)
    if(user){
     open('My account','<p id="identityLine"></p><button class="cta" id="myCreator">My creator profile</button><button id="manageSaves">Saved '+(racerSite()?'races':'battles')+' &amp; account settings</button><p class="fine">Manage your display name, backups and account in Saved.</p><footer>'+policies+'</footer>')
-    $('#identityLine').textContent=user.email
+    const identity=$('#identityLine')
+    identity.textContent=user.email
     $('#myCreator').onclick=()=>{modal.close();gallery.show('new','me')}
     $('#manageSaves').onclick=()=>{
      modal.close()
@@ -70,6 +74,15 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
      const details=$('#cloudShelf details')
      if(details){details.open=true;details.querySelector('summary').focus()}
     }
+    // Check on each open. A slow response must never outlive its user or dialog.
+    client.dashboardAccess().then(allowed=>{
+     if(allowed!==true||!modal.open||!identity.isConnected||accountId!==user.id)return
+     const link=document.createElement('a')
+     link.id='adminDashboard'
+     link.href='/admin'
+     link.textContent='Admin dashboard'
+     $('#manageSaves').after(link)
+    }).catch(()=>{}) // Other account features still work offline.
    }else{
     open(back?'Sign in to vote':'Sign in to Orb Studio',`
      <p>${back?'Return to this ballot after signing in to confirm your pick.':'Keep your battles and races in sync across devices and vote for the next matchup.'}</p>
@@ -192,6 +205,7 @@ export function community({enterDiscovery,shelf,raceParams,racerSite,portrait,ci
   }catch{if(modal.open&&(target.isConnected||$('#ballotList')))fail(ballot)}
  }
  const gallery=discovery({enterDiscovery,showSaved,portrait,circuit,racerSite,raceParams,open,modal,profile,shelf,copy,battleQuery})
+ modal.addEventListener('close',()=>$('#adminDashboard')?.remove())
  account.onclick=()=>profile()
  vote.onclick=ballot
  if(raceParams.has('vote'))ballot()
