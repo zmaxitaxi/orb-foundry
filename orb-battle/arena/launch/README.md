@@ -59,6 +59,12 @@ The existing sole owner is already registered. Apply the dashboard access migrat
 
 Run `node launch/check-dashboard.mjs http://127.0.0.1:8864 /path/to/pglite-project` against a clean-URL staging server. The test runs real PostgreSQL access checks in memory and intercepts Google and Supabase requests locally.
 
+## Patch notes on main
+
+1. Before every push to `main`, compare outgoing commits with the live site and the last public entry. Cover player-facing changes available to players now or shipping in the same verified deployment. Defer staged features until their release. Skip admin-only work, infrastructure, tests, bots and experiments such as V12.
+2. For each release, prepend a dated article to `launch/patch-notes.html` in a follow-up commit in the same push. Use the actual release date, short feature commit ID, correct game tags and concise player benefits. Group related changes and avoid duplicate entries. Never invent a public change for a maintenance push.
+3. Build a fresh staging site, verify All updates, Battle and Racer filters, and check both home links on desktop and mobile. Run the dashboard check above. When deployment is authorized, verify the entry on the live page. Record any pending releases in the handoff.
+
 The public page at `/patch-notes` uses short release commit IDs for version labels. Edit `launch/patch-notes.html` only for verified releases. Use `data-games="battle racer"` for shared entries. Both home pages and the notes page reuse `launch/social.html`.
 
 ## Insights and Watch

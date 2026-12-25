@@ -97,9 +97,14 @@ try{
   await page.getByRole('link',{name:'Patch Notes'}).click()
   await page.waitForSelector('nav a[href="?game='+filter+'"][aria-current]')
   await links()
-  for(const [label,n] of [['All updates',4],['Battle',3],['Racer',3]]){
+  const tags=await page.locator('article').evaluateAll(rows=>rows.map(row=>row.dataset.games.split(' ')))
+  for(const [label,game] of [['All updates',null],['Battle','battle'],['Racer','racer']]){
+   const n=tags.filter(values=>!game||values.includes(game)).length
+   assert(n>0)
    await page.getByRole('link',{name:label,exact:true}).click()
-   await page.waitForFunction(n=>document.querySelectorAll('article:not([hidden])').length===n,n)
+   await page.waitForSelector('nav a[aria-current]:text-is("'+label+'")')
+   assert.equal(await page.locator('article:visible').count(),n)
+   if(game)assert.equal(await page.locator('article:visible:not([data-games~="'+game+'"])').count(),0)
   }
   for(id of [owner,member]){
    await visit()

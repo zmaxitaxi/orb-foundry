@@ -1,5 +1,9 @@
 # Repository Guidelines
 
+## Before every push to main
+
+Review the outgoing changes for player-visible Orb Battle Ground and Orb Racer releases. Follow the [Studio patch notes checklist](orb-battle/arena/launch/README.md#patch-notes-on-main). Include the public notes update in the same push as a player release, or in its release follow-up when a feature ships later. Keep unreleased experiments, private admin changes and internal work out of the public feed. A push alone does not deploy Studio.
+
 ## Workspace Snapshot
 
 - Product name: Orb Foundry. It is a static browser application for deterministic, portrait-first Social Battle recordings; there is no bundler, framework, or build step.
