@@ -1,39 +1,71 @@
 import {series,tick} from '../../orb-battle/arena/source/series.mjs'
-import {roster} from '../../orb-battle/arena/source/roster.mjs'
+import {requireArsenal} from '../arena-planner.mjs'
+import assert from 'node:assert/strict'
 import {HZ} from '../../orb-battle/arena/source/fight.mjs'
 import fs from 'node:fs'
-function battleCandidate(names, seed, wide, hp, copies) {
+// The receipt family stays B1. The ruleset is part of the simulation digest,
+// independent of the publisher version and the existing retry / ownership tags.
+export const battleRevision = 'V19'
+export function assertBattle(plan) {
+    const {config, names} = plan
+    requireArsenal(names)
+    assert.equal(plan.game, 'battle')
+    assert.equal(plan.presentation, 'simple')
+    assert.equal(config.ruleset, battleRevision)
+    assert(config.impact && config.signature && config.specialists)
+    assert(!config.wide && !config.relay && !config.together && !config.inset)
+    assert.equal(new Set(names).size, 2)
+    assert.equal(names.length, 2)
+    const hp = config.teams[0][0].hp
+    assert([155,175,195,215].includes(hp))
+    assert.deepEqual(config.teams, names.map(name => [{name,hp,radius:54}]))
+    assert.deepEqual(plan.display, names.map(displayName))
+    assert(Number.isInteger(plan.tick) && plan.tick >= 1950 && plan.tick <= 4260)
+    assert([0,1].includes(plan.winner))
+}
+
+export function battleCandidate(names, seed) {
+    const hp = [155,175,195,215][seed % 4]
     const config = {
-        wide, seed, relay: wide, together: false, inset: 0,
-        teams: names.map(name => Array.from({length: copies}, () => ({
-            name, hp, radius: roster[name].radius || 54,
-        }))),
-    };
-    const match = series(config);
-    let leader = 0, leadChanges = 0, lastChange = 0;
-    while (!match.over && match.tick < (wide ? 240 : 45) * HZ) {
-        tick(match);
-        if (match.tick === 3 * HZ && !match.events.some(e => e.kind === 'hit')) return;
-        const [a, b] = match.s.balls;
-        const next = Math.sign(a.hp - b.hp + hp * (match.at[1] - match.at[0]));
-        if (leader && next && leader !== next) {
-            leadChanges++;
-            lastChange = match.tick;
-        }
-        if (next) leader = next;
+        ruleset:battleRevision, impact:true, signature:true, specialists:true,
+        wide:false, seed, relay:false, together:false, inset:0,
+        teams:names.map(name => [{name,hp,radius:54}]),
     }
-    const winner = match.s.winner;
-    if (!match.over || winner < 0 || match.tick < (wide ? 120 : 25) * HZ) return;
-    if (match.at.some(index => index !== copies - 1)) return;
-    const winnerHealthFraction = match.s.balls[winner].hp / hp;
-    const signatureMoments = match.events.filter(e => e.kind === 'ultimate').length;
-    if (winnerHealthFraction > .2 || signatureMoments < 4) return;
-    const firstHitSeconds = match.events.find(e => e.kind === 'hit').n / HZ;
+    const match = series(config)
+    let leader = 0, leadChanges = 0, lastChange = 0
+    while (!match.over && match.tick < 4260) {
+        tick(match)
+        if (match.tick === 230 && !match.events.some(e => e.kind === 'hit')) return
+        const [a,b] = match.s.balls
+        const next = Math.sign(a.hp - b.hp)
+        if (leader && next && leader !== next) {
+            leadChanges++
+            lastChange = match.tick
+        }
+        if (next) leader = next
+    }
+    const {winner,balls} = match.s
+    if (!match.over || winner < 0 || match.tick < 1950) return
+    // Passive fighters have no ultimate. Require a showcase from every caster.
+    if (balls.some(p => !p.specialist && !p.ultimates)) return
+    const winnerHealthFraction = balls[winner].hp / hp
+    if (winnerHealthFraction > .2 || leadChanges < 4) return
+    const hits = match.events.filter(e => e.kind === 'hit')
+    if (!hits.length) return
+    let last = 0, gap = 0
+    for (const e of hits) {
+        gap = Math.max(gap, e.n - last)
+        last = e.n
+    }
+    if (gap > 3 * HZ) return
     const metrics = {
-        seconds: match.tick / HZ, firstHitSeconds, signatureMoments, winnerHealthFraction,
-        leadChanges, lateReversal: lastChange > match.tick * .75, copies,
-    };
-    return {game: 'battle', names, config, tick: match.tick, winner, metrics};
+        seconds:match.tick / HZ, firstHitSeconds:hits[0].n / HZ,
+        signatureMoments:match.events.filter(e => e.kind === 'ultimate').length,
+        passiveFighters:balls.filter(p => p.specialist).length,
+        longestGapSeconds:gap / HZ, winnerHealthFraction, leadChanges,
+        lateReversal:lastChange > match.tick * .75, copies:1,
+    }
+    return {game:'battle',presentation:'simple',names,config,tick:match.tick,winner,metrics}
 }
 import {sim,stepSimulation} from './common.mjs'
 import {createHash} from 'node:crypto'
@@ -79,14 +111,14 @@ export function select(game,date,excluded=new Set(),recent=new Set(),used=new Se
         if(winner&&recent.has(pair(names)))break
         for(let j=0;j<(racing?5:3);j++){
             const seed=(racing&&row[3]&&j===2)?row[3]:(seedFor(row)+j)%999999+1
-            const p=racing?raceCandidate(row,seed):battleCandidate(names,seed,false,[180,200,220][seed%3],1)
+            const p=racing?raceCandidate(row,seed):battleCandidate(names,seed)
             if(++tried>400)break
             if(!p)continue
             const id=digest([game,p.args||p.config])
             if(used.has(id))continue
             const m=p.metrics
             if(!racing&&(!m.lateReversal||m.winnerHealthFraction<=0))continue
-            const score=racing?-m.gap:m.leadChanges*.28-m.winnerHealthFraction*21-m.firstHitSeconds*.6
+            const score=racing?-m.gap:m.leadChanges*.28-m.winnerHealthFraction*21-m.firstHitSeconds*.6-m.longestGapSeconds
             if(score+(racing?2*(1-rank/2**32)*60:0)>best){
                 best=score+(racing?2*(1-rank/2**32)*60:0)
                 winner={...p,auto:true,id,file:(racing?'R1':'B1')+'-'+date+'-'+names.join('-vs-').replaceAll(' ','-')+'.mp4'}
@@ -107,5 +139,6 @@ export function select(game,date,excluded=new Set(),recent=new Set(),used=new Se
     }
     winner.display=racing?winner.args.slice(4,6):winner.names.map(displayName)
     winner.file=(racing?'R1':'B1')+'-'+date+'-'+winner.display.join('-vs-').replaceAll(' ','-')+'.mp4'
+    if(!racing)assertBattle(winner)
     return winner
 }

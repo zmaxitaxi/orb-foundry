@@ -73,10 +73,10 @@ export function meter(c,plain,p,n,active,col){
  const fill=(x,y,w,h,b)=>{c.fillStyle=b;c.fillRect(left+x,y,Math.round(w),h)}
  fill(-3,925,446,60,ink)
  fill(3,931,434,48,'#555569')
- const len=434*(active?1-active.progress:1-remaining/960)
+ const len=434*(p.spent&&!active?0:active?1-active.progress:1-remaining/(p.interval||960))
  fill(3,931,len,48,light)
  fill(3,931,len,6,'#ffffff66')
- const text=active?'ULTIMATE!':full?'READY':(Math.ceil(remaining/12)/10).toFixed(1)+'s'
+ const text=p.spent&&!active?'':active?'ULTIMATE!':full?'READY':(Math.ceil(remaining/12)/10).toFixed(1)+'s'
  edgeText(c,plain,p,p.spec.ultimate.toUpperCase(),955,32,'#fffde9',5,active?258:315,12)
  if(text)(plain?smoothLabel:pixels)(c,text,left+220+(p.i?-1:1)*(active?139:167),955,33,'#fffde9',5,active?142:86)
 }

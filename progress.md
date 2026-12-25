@@ -4799,3 +4799,8 @@ Classic solo medians now span 27.0–54.7 s across eight seeds and both lanes. U
 ## Studio consistency review
 - Reviewed 30 guest routes and states at phone and desktop widths. Scoped the feed back-link rule, restored Racer navigation, shared animated brand assets, and unified Battle display labels without changing replay IDs.
 - Connected local Race Control saves to Saved. Verified desktop/mobile save and return, discovery and challenge playback, rankings, daily picks and prediction results.
+
+## V19 Battle Shorts
+
+- Enabled the reviewed 54-fighter rules and Colosseum voice in the B1 publishing path. Kept the existing slot keys, receipt version, replay IDs, Racer renderer and music settings. Website release and deployment remain separate.
+- Verified the four review seeds, 2,916 ordered voice calls, the roster and contact tests, seven days of offline selection and a full three-Short mock run including retry. Compared 54 older duels and preserved the original Purple Sun limit outside the signature rules.

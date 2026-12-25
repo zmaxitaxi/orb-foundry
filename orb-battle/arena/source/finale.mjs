@@ -1,3 +1,4 @@
+import {onRail} from './track.mjs'
 // Frozen aim point. Every entry emits the same capsules the painter reads.
 // No simulation random numbers consumed by animation or sampling.
 const {PI,sin,cos,abs,min,max,sqrt}=Math,T=2*PI
@@ -86,6 +87,15 @@ export function finaleParts(z,time){
   ring(6,(a,i)=>{a+=u;let r=154+276*abs(cos(u*PI));let b=x+r*cos(a),d=y+r*sin(a);bar(b,d,x+r*cos(a+T/6),y+r*sin(a+T/6),13);W(b,d,55,a+PI)})
   break
  case 'Chime':
+  if(z.peal){
+   each(4,i=>{
+    const elapsed=195*u-i*29,pivot=112+i*226
+    const a=.27*sin(elapsed*.049),x=pivot+150*sin(a),y=150*cos(a)
+    W(x,y,68,-a)
+    if(elapsed>0&&elapsed<106)circle(pivot,150,834*elapsed/106,12,h,.95,PI-1.9)
+   })
+   break
+  }
   each(4,i=>{let a=112+i*226,b=150+82*sin(8*u+i),f=sat(1.78*u-i*.24);W(a,b,75);if(f>0&&f<1)circle(a,b,667*f,12,h,.74,1.66)})
   break
  case 'Brine':{
@@ -103,6 +113,14 @@ export function finaleParts(z,time){
   }
   break}
  case 'Toot':{
+  if(z.route?.length>1){
+   const path=z.route,from=path[0].at,span=path.at(-1).at-from
+   each(5,i=>{
+    const b=onRail(path,from+(span+410)*u-100*i)
+    if(b)orb(b.x,b.y,50,h,i?'car':'engine',b.angle)
+   })
+   break
+  }
   const rails=z.rails??[{y:450,sign:1}]
   rails.forEach((rail,k)=>each(4,i=>{
    const h=rail.sign,d=(u-.047*k)*(1450+min(550,p.casts*67))-90-i*105

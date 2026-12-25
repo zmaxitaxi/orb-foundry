@@ -1,9 +1,19 @@
+import {masonry} from './masonry.mjs'
+import {starWeave} from './star-weave.mjs'
+import {finaleParts} from './finale.mjs'
+import {finishArt} from './finish-art.mjs'
+import {castArt} from './cast-art.mjs'
+import {drawStrikes,drawShot} from './strike-art.mjs'
+import {gardenRail} from './garden-rail.mjs'
+import {body} from './heraldry.mjs'
+import {drawGrip,loadouts} from './loadout.mjs'
 import {tuning} from './tuning.mjs'
 import {bossArt} from './bosses.mjs'
 import {effects} from './effects.mjs'
 import {pixels,meter,edgeText,smoothLabel} from './hud.mjs'
 import {creature} from './creatures.mjs'
-import {relic} from './regalia.mjs'
+import {relic as oldRelic,cleanRelic} from './regalia.mjs'
+import {imprint} from './contact-art.mjs'
 import {stance} from './action.mjs'
 import {roster} from './roster.mjs'
 import {enemy,weapons,HZ,dist,extension,CAPTURE} from './fight.mjs'
@@ -23,14 +33,38 @@ function surface(out,w,h){
  el.width=w;el.height=h
  return el.getContext('2d')
 }
-function stage(out,portrait){
- const side=portrait?72:300
+// Quantize only arena art. Keep circular fighters, HP and scoreboard at native resolution.
+const swatches=['151322','545369','a6bad1','ffffff','f14248','ff8241','ffc52e','fff58b',
+ 'ae6737','8ee941','2eb868','52edc9','59dfff','3286ec','5949be','b256ec','ff61b4']
+const colors=swatches.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)))
+const lookup=new Uint8Array(32768)
+function flatInk(c){
+ const side=c.canvas.width,frame=c.getImageData(0,0,side,side),d=frame.data
+ for(let i=0;i<d.length;i+=4){
+  const a=d[i+3]
+  if(a<32){d[i+3]=0;continue}
+  const r=d[i],g=d[i+1],b=d[i+2],k=(r>>3)*1024+(g>>3)*32+(b>>3)
+  if(!lookup[k]){
+   let best=Infinity
+   for(let j=0;j<colors.length;j++){
+    const [x,y,z]=colors[j],dist=((r|7)-x)**2+((g|7)-y)**2+((b|7)-z)**2
+    if(dist<best){best=dist;lookup[k]=j+1}
+   }
+  }
+  const color=colors[lookup[k]-1]
+  d[i]=color[0];d[i+1]=color[1];d[i+2]=color[2]
+  d[i+3]=a<185?a:255
+ }
+ c.save();c.resetTransform();c.putImageData(frame,0,0);c.restore()
+}
+function stage(out,portrait,chunky=false){
+ const side=portrait?72:chunky?225:300
  let layer=targets.get(out)
  if(!layer||layer.canvas.width!==side){layer=surface(out,side,side);targets.set(out,layer)}
  layer.setTransform(1,0,0,1,0,0)
  layer.clearRect(0,0,side,side)
- layer.scale(1/3,1/3)
- layer.lineCap='round';layer.lineJoin='round'
+ layer.scale(portrait?1/3:side/900,portrait?1/3:side/900)
+ layer.lineCap=chunky?'butt':'round';layer.lineJoin=chunky?'bevel':'round'
  return layer
 }
 // 8x8 hand-drawn silhouettes with a two-pixel bevel, an ink rim and a bottom shade.
@@ -57,8 +91,9 @@ export async function loadArt(load,names=Object.keys(roster)){
  }))
 }
 export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light=false,banner=true,displayName=name=>name}={}){
+ const relic=s.signature?cleanRelic:oldRelic
  const [A,B]=s.balls,n=s.n+post,T=n/HZ
- const matchColor=!s.squads&&[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
+ const matchColor=!s.signature&&!s.squads&&[1,3,5].reduce((d,j)=>d+Math.abs(parseInt(A.c.slice(j,j+2),16)-parseInt(B.c.slice(j,j+2),16)),0)<152
  const line=(x,y,u,v,col,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
  function local(x,y,a,fn){c.save();c.translate(x,y);if(a)c.rotate(a);fn();c.restore()}
  function alpha(a,fn){c.save();c.globalAlpha*=clamp(a);fn();c.restore()}
@@ -73,6 +108,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   path(pts,col)
  }
  function glow(x,y,r,col){
+  if(s.signature)return
   let g=c.createRadialGradient(x,y,0,x,y,r)
   g.addColorStop(0,col+'ad');g.addColorStop(1,col+'00');dot(x,y,r,g)
  }
@@ -82,7 +118,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   let img=sprites[name]?.[j];if(img)c.drawImage(img,x-r,y-r,r*2,r*2)
  }
  function trail(points,col,width,limit=11){
-  let arr=points.slice(-limit)
+  let arr=points.slice(s.signature?-4:-limit)
   for(let i=1;i<arr.length;i++){
    let f=i/arr.length,u=arr[i-1],v=arr[i]
    if(dist(u,v)<125)alpha(f*f*.52,()=>line(u.x,u.y,v.x,v.y,col,width*f))
@@ -297,12 +333,16 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   }
  }
  function grip(p){
-  const other=enemy(s,p),w=stance(p,other,n),id=p.name
+  if(s.signature&&!drawGrip(p,n))return
+  const other=enemy(s,p),w=p.arm??stance(p,other,n,s.signature),id=p.name
   if(id==='Knuckle'){
    for(let j of [-1,1]){
     const reach=w.active&&j===Math.sign(cos(w.angle))?w.length-17:78
     const a=w.active&&reach>100?w.angle:j<0?PI:0
-    fx.point(p,p.x+reach*cos(a),p.y+reach*sin(a)+7*sin(T*8+j),36,a,1,T,'glove')
+    if(s.signature)local(p.x+reach*cos(a),p.y+reach*sin(a)+7*sin(T*8+j),a,()=>{
+     c.translate(-78,0);relic(c,p,T,114,w.kick)
+    })
+    else fx.point(p,p.x+reach*cos(a),p.y+reach*sin(a)+7*sin(T*8+j),36,a,1,T,'glove')
    }
    return
   }
@@ -310,7 +350,9 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    local(p.moor.x,p.moor.y,PI/2,()=>{c.translate(-128,0);relic(c,p,T,152)})
    return
   }
-  if(id==='Lance'&&w.age<66){
+  if(s.signature&&id==='Rift')sweep(p,w.angle,w.length,.042)
+  if(s.signature&&w.active&&p.spec.style==='strike'&&id!=='Rift'&&id!=='Lance')sweep(p,w.angle,w.length,.033)
+  if(!s.signature&&id==='Lance'&&w.age<66){
    // A charging destrier leans into the pass, its feet alternating in pairs.
    local(p.x,p.y,0,()=>{
     c.scale(cos(p.bearing)<0?-1:1,1)
@@ -345,7 +387,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    }
    return
   }
-  if(w.active){
+  if(w.active&&!s.impact){
    const last=stance(p,other,n-10),delta=last.angle-w.angle
    if(abs(delta)>.12){
     const start=min(last.angle,w.angle),end=max(last.angle,w.angle)
@@ -361,7 +403,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    }
   }
   local(p.x,p.y,w.angle,()=>{
-   c.scale(1,w.age<43&&p.swingSide?p.swingSide:p.side)
+   c.scale(1,w.flip??(w.age<43&&p.swingSide?p.swingSide:p.side))
    if(w.age<32&&['Scope','Rivet'].includes(id)){
     const age=w.age/32
     local(95-99*age,-25-52*sin(age*PI),age*8,()=>{
@@ -377,7 +419,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
     glow(w.length,0,67*r,sun);star(w.length+6,0,43*r,sun,6)
     path([[w.length,-10],[w.length+84*r,0],[w.length,10]],white)
    }
-   if(w.active)star(w.length,0,11+7*w.kick,white)
+   if(w.active&&!s.impact)star(w.length,0,11+7*w.kick,white)
   })
  }
  function emblem(p,q){
@@ -581,6 +623,11 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   for(let i=0;i<5;i++)star(x+cos(i*2.51)*r,y+sin(i*2.51)*r,9+8*sin(T*6+i),sun)
  }
  function beam(d,r,night){
+  if(s.signature&&!night){
+   if(r<6){c.setLineDash([18,15]);line(0,0,d,0,ice,8);c.setLineDash([]);return}
+   line(0,0,d,0,'#3286ec',r*2);line(0,0,d,0,'#59dfff',r*1.5)
+   line(0,0,d,0,white,r*.75);star(0,0,r*1.7,ice,8,.5,T);return
+  }
   const fringe=night?'#7261ea':'#ef431b',middle=night?'#8edfff':'#ffb413'
   if(r<6){c.setLineDash([16,17]);line(0,0,d,0,fringe,6);return}
   for(const [color,f] of [[fringe,2],[middle,1.66],[white,1.06]])line(0,0,d,0,color,r*f)
@@ -592,6 +639,15 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   if(!night){star(0,0,r*1.72,sun,12,.62,T*4);dot(0,0,r*.82,white)}
  }
  function funnel(x,y,r){
+  if(s.signature)return local(x,y,0,()=>{
+   c.scale(r/100,r/100)
+   for(let j=0;j<5;j++){
+    const w=23+19*j,offset=13*sin(T*9-j*.92),y=82-j*39
+    dot(offset,y,w+7,ink,28);dot(offset,y,w,j%2?'#5949be':'#b256ec',21)
+    const x=offset+w*.58*sin(T*12+j)
+    line(x-10,y-4,x+10,y-4,white,9)
+   }
+  })
   local(x,y,0,()=>{
    c.scale(r/100,r/100)
    for(let i=0;i<12;i++){
@@ -712,14 +768,75 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    })
   }
  }
+ // Draw the storm on the live collision footprint. Jitter is tied to the game
+ // clock, so hitstop freezes the branches and a replay has identical forks.
+ function cloud(x,y,size,lit){
+  local(x,y,0,()=>{
+   c.scale(size,size)
+   for(const [r,col] of [[8,ink],[0,lit?'#9789ff':'#545369']]){
+    dot(-48,0,36+r,col);dot(1,-18,51+r,col);dot(49,0,34+r,col)
+    c.fillStyle=col;c.fillRect(-50,0,101,35+r)
+   }
+   line(-56,20,53,20,lit?white:'#b256ec',11)
+  })
+ }
+ function fork(pts,phase,width){
+  const lead=pts[0],tip=pts.at(-1)
+  for(const [col,w] of [[ink,width+9],[sun,width],[white,width*.42]])path(pts,null,col,w,false)
+  for(let i=2;i<pts.length-1;i+=3){
+   const [x,y]=pts[i],side=(i+phase)%2?1:-1
+   const branch=[[x,y],[x+side*38,y+12],[x+side*31,y+33],[x+side*70,y+54]]
+   path(branch,null,ink,14,false);path(branch,null,sun,8,false)
+  }
+  star(...tip,33,sun);star(...tip,18,white)
+ }
+ function storm(z,wait){
+  const phase=Math.floor((n-z.born)/10),pulse=(n-z.start)%54
+  const pts=Array.from({length:3},(_,i)=>[z.x+cos(z.a+i*TAU/3)*z.r,z.y+sin(z.a+i*TAU/3)*z.r])
+  const x=z.x,y=z.y,top=max(56,y-z.r-110)
+  // Ground sparks mark the contracting perimeter, leaving clear air between forks.
+  for(let i=0;i<3;i++){
+   const [u,v]=pts[i],[a,b]=pts[(i+1)%3]
+   for(const f of [.25,.5,.75])dot(u+(a-u)*f,v+(b-v)*f,5,wait?'#5949be':'#ffbf23')
+  }
+  for(const [u,v] of pts)dot(u,v,12,wait?'#5949be':sun)
+  if(!wait){
+   const target=enemy(s,z.p)
+   const hit=target.hit===n&&z.next>n
+   const tx=hit?target.x:x,ty=hit?target.y:y
+   const bolt=[[x,top]]
+   for(let i=1;i<8;i++){
+    const q=i/8
+    bolt.push([x+(tx-x)*q+sin(i*17+phase*9)*35+(i%2?12:-12),top+(ty-top)*q])
+   }
+   bolt.push([tx,ty])
+   if(!wait)fork(bolt,phase,pulse<9||hit?32:19)
+   for(let i=0;i<3;i++){
+    const [u,v]=pts[i],dx=u-x,dy=v-y
+    const branch=[[x,y],[x+.43*dx-.12*dy,y+.43*dy+.12*dx],[x+.54*dx+.07*dy,y+.54*dy-.07*dx],[u,v]]
+    path(branch,null,'#5949be',17,false);path(branch,null,sun,10,false)
+   }
+   if(pulse<10||hit){star(tx,ty,70,white,7,.33,T);star(tx,ty,44,sun)}
+  }
+  cloud(x,top,wait?.65+.35*clamp((n-z.born)/27):1,!wait&&pulse<12)
+ }
  function specialFinale(z){
+  if(s.signature&&z.p.name==='Nimbus'){
+   for(let i=0;i<z.parts.length;i+=10){
+    const row=z.parts.slice(i,i+10)
+    fork([[row[0].b.x,row[0].b.y],...row.map(q=>[q.c.x,q.c.y])],Math.floor(n/10)+i,30)
+   }
+   for(let i=0;i<5;i++)cloud(90+180*i,41,1.12,z.parts.some(q=>Math.abs(q.b.x-90-180*i)<58))
+   return true
+  }
   const {p,parts,progress:u}=z,{b,c:e,r,angle}=parts[0]||{}
   switch(p.name){
    case 'Drift':stag(z);break
    case 'Anchor':ship(z);break
    case 'Brine':local(e.x,e.y,atan2(e.y-b.y,e.x-b.x),()=>{
-    for(let i=0;i<16;i++)arc(-231-i*25,92*sin(i*4+T*5),9+i*.8,ice,6)
-    c.scale(1,2.94);c.translate(-521,0);relic(c,p,T,521,1,true)
+    for(let i=0;i<(s.signature?4:16);i++)arc(-231-i*25,92*sin(i*4+T*5),9+i*.8,ice,6)
+    if(!s.signature)c.scale(1,2.94)
+    c.translate(-521,0);relic(c,p,T,521,1,true)
    });break
    case 'Dusk':local(b.x,208,PI/2,()=>beam(parts[1].c.y-208,parts[1].r,true));moonlight(b.x,b.y,r);break
    case 'Zip':trap(b.x,b.y,r,clamp((u-.32)*3.7));break
@@ -780,6 +897,9 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   const {p,parts,start,end,progress}=z
   const wait=n<start
   const strength=(wait?.35+.32*(1-(start-n)/44):z.struck?.43+.57*exp(-(n-z.struck)/17):1)*clamp((end-n)/16)
+  if(s.showcase&&p.name==='Wisp')return starWeave(c,z,n)
+  if(s.showcase&&p.name==='Mason'&&!wait)return masonry(c,z,n,true)
+  if(s.signature&&(gardenRail(c,z,n,true)||finishArt(c,z,n)))return
   if(wait){
    const r=107+(start-n)*2
    alpha(.4,()=>glow(z.x,z.y,r*1.55,p.c))
@@ -793,6 +913,26 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    return
   }
   alpha(z.struck?strength*.51+.46*clamp((end-n)/16):strength,()=>{
+   if(s.signature&&p.name==='Foil'){
+    for(const {b,c:e,type} of parts)if(!type)local(b.x,b.y,atan2(e.y-b.y,e.x-b.x),()=>{
+     const len=dist(b,e)
+     line(0,0,len,0,sun,38)
+     c.translate(-40,0);relic(c,p,T,len+40)
+    })
+    return
+   }
+   if(s.signature&&p.name==='Slice'){
+    for(const {b,c:e} of parts)if(dist(b,e)>400)local(b.x,b.y,atan2(e.y-b.y,e.x-b.x),()=>{
+     const len=dist(b,e)
+     path([[0,-24],[len-94,-24],[len,0],[len-94,24],[0,24]],'#a6bad1',ink,9)
+     line(10,-12,len-94,-12,white,10)
+    })
+    for(const side of [-1,1]){
+     arc(56,z.y+side*79,48,ink,37);arc(56,z.y+side*79,48,'#f14248',21)
+    }
+    dot(56,z.y,31,ink);dot(56,z.y,17,sun)
+    return
+   }
    if(specialFinale(z)||fx.finale(z))return
    if(p.name==='Hiss'){
     // Overlap scales toward the head so the eyes and fangs stay visible.
@@ -821,14 +961,16 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    alpha(.19,()=>dot(x,y,p.r+25,col));arc(x,y,p.r+24,col,5)
    for(let j=0;j<3;j++)arc(x,y,p.r+30,white,4,T*5+2.09*j,T*5+2.09*j+.67)
   }
-  if(ready>.01&&!s.done)alpha(ready*.53,()=>glow(x,y,133,col))
+  if(ready>.01&&!s.done&&!s.signature)alpha(ready*.53,()=>glow(x,y,133,col))
   if(!plain&&!s.done&&p.dash>n)for(let j=1;j<5;j++){
    let o=p.trail.at(-j*2);if(o)alpha(.27/j,()=>{art(name,0,o.x,o.y,109);art(name,1,o.x,o.y,94)})
   }
   if(plain){
    const radius=p.r*(1+.81*ease)
    // B1 circles are painted with their HP on the high-resolution layer.
-   if(circles)return
+   if(circles){
+    return
+   }
    // Keep the number clear. All identifying marks sit behind the body.
    local(x,y,0,()=>{
     c.scale(radius/54,radius/54)
@@ -907,13 +1049,30 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   if(p.silence>n)label('×',x,y-64,42,pink,6)
   if(!s.done&&p.stun>n)for(let j=0;j<3;j++)star(x+cos(2.1*j+T*7)*47,y-p.r-18+sin(2.1*j+T*7)*10,12,sun,5,.5,T*6)
  }
+ // A short fan follows the measured angular velocity, including reversals.
+ function sweep(p,a,length,seconds){
+  const turn=clamp(Math.abs(p.omega||0)*seconds,0,.65)*Math.sign(p.omega||0)
+  if(!turn||p.deflect?.n>n-4)return
+  local(p.x,p.y,a,()=>{
+   // Two short arcs at the tip leave the blade's cutting edge unobstructed.
+   for(let j=0;j<2;j++){
+    const r=length*(j?.80:.96)
+    for(let i=0;i<8;i++){
+     const u=-turn*i/8,v=-turn*(i+1)/8
+     alpha((j?.32:.58)*(1-i/8),()=>line(r*cos(u),r*sin(u),r*cos(v),r*sin(v),p.c,j?4:7))
+    }
+   }
+  })
+ }
  function weapon(p,w){
   if(w.type==='blade'){
-   for(let j=1;j<=5;j++)alpha((6-j)*.047,()=>local(p.x,p.y,w.a-j*.102,()=>{
+   if(s.signature)sweep(p,w.a,p.arm?.length??p.reach,.039)
+   if(!s.impact)for(let j=1;j<=5;j++)alpha((6-j)*.047,()=>local(p.x,p.y,w.a-j*.102,()=>{
     path([[57,-9],[p.reach-25,-10],[p.reach,0],[p.reach-25,11],[57,11]],ice,white)
    }))
    local(p.x,p.y,w.a,()=>{
-    relic(c,p,T,p.reach)
+    relic(c,p,T,p.arm?.length??p.reach)
+    if(s.impact)return
     star(p.reach-8,0,12+4*sin(T*28),white)
     if(p.name==='Foil')for(let j=0;j<3;j++)star(62+(p.reach-70)*((j/3+T*.9)%1),0,8,white,4,.34,T*4)
    })
@@ -925,6 +1084,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   trail(m.trail,col,r*1.43)
   if(m.turned){arc(x,y,r+7,white,3);star(x,y-r-8,10,col)}
   if(m.frozen>n){arc(x,y,r+10,ice,4);star(x,y,r*1.4,white,6)}
+  if(s.signature&&(drawShot(c,m,n)||castArt(c,m,n)))return
   if(type==='arcblade')return local(x,y,a,()=>{
    path([[-21,-52],[14,-21],[22,0],[14,21],[-21,52],[1,0]],ice,white,5)
   })
@@ -941,7 +1101,8 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    }
    if(['Anchor','Brine'].includes(id)){
     if(id==='Anchor')c.rotate(T*10)
-    c.translate(id==='Anchor'?-120:-165,0);relic(c,m.source,T,174);return
+    const length=s.signature?(id==='Anchor'?184:213):174
+    c.translate(id==='Anchor'?-120:9-length,0);relic(c,m.source,T,length);return
    }
    const g=id==='Scope'?mint:sun
    line(-57,0,0,0,g,7);path([[-28,-11],[0,-11],[14,0],[0,11],[-28,11]],g,ink)
@@ -1026,7 +1187,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   const age=clamp((n-z.start)/(z.end-z.start)),wait=n<z.start
   const col=tone(z.p),pulse=1-clamp((n-(z.struck??-100))/19)
   const flash=wait?.35:1
-  if(wait){
+  if(wait&&!s.impact){
    const q=clamp((z.start-n)/27)
    alpha(.68*q,()=>{c.save();c.imageSmoothingEnabled=false
     const d=60+36*q
@@ -1034,10 +1195,11 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   }
   // Use the actual collision endpoints. Anticipation previews stay translucent.
   c.save()
-  c.globalAlpha*=flash*min(1,(1-age)*8)*(1-.58*Number(z.next===Infinity)+pulse*.51)
+  c.globalAlpha*=flash*min(1,(1-age)*8)*(1-(z.ringOut?.31:.58)*Number(z.next===Infinity)+pulse*.51)
   c.lineCap='round';c.lineJoin='round'
+  if(s.signature&&(gardenRail(c,z,n)||castArt(c,z,n))){c.restore();return}
   if(z.design==='Rift')fx.cosmos(z.parts,age)
-  if(z.design==='Bang')alpha(.35,()=>{
+  if(!s.signature&&z.design==='Bang')alpha(.35,()=>{
    for(let k=-2;k<=2;k++)line(0,z.center.y+k*43,900,z.center.y+k*43,col,4)
   })
   if(z.design==='Spot'){
@@ -1081,11 +1243,30 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    local(b.x,b.y,a,()=>{
     const bar=(w,fill)=>line(0,0,d,0,fill,w)
     const box=(x,y,w,h,fill,stroke=ink,j=4)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],fill,stroke,j)
+    if(s.signature&&z.design==='Toot'&&k==='domino'){
+     fx.point(z.p,d/2,-10,46,0,0,age,'train');return
+    }
     if(k==='joust')return
     if(k==='sunbeam'||k==='moonbeam'){if(part.live||k==='sunbeam'&&age<.31)beam(d,r,k==='moonbeam');return}
     if(k==='moonDisc'){moonlight(0,0,r);return}
     if(k==='twister'){funnel(0,0,r);return}
     if(k==='rails'){rail({x:0,y:0},{x:d,y:0});return}
+    if(k==='wing'){
+     const spread=15+10*Math.abs(sin(age*21+partIndex))
+     for(const side of [-1,1]){
+      const wing=(x,y,w,h,color)=>box(side*x-(side<0?w:0),y,w,h,color,ink,4)
+      wing(2,-21,spread,22,'#ff79c5')
+      wing(2,1,spread*.7,14,'#c696ff')
+      wing(7,-16,6,7,white)
+     }
+     box(-3,-10,6,22,ink);return
+    }
+    if(k==='pixieStar'){
+     local(0,0,age*3,()=>{
+      star(0,0,r+5,ink,4,.46);star(0,0,r,'#ffd235',4,.45)
+      star(0,0,r*.6,white,4,.4)
+     });return
+    }
     if(k==='littleStar'){
      const flash=part.live
      if(flash)glow(0,0,92,sun)
@@ -1356,6 +1537,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
 
  function field(z){
   if(z.type==='piece')return piece(z)
+  if(s.signature&&castArt(c,z,n))return
   const {p,x,y,r,to,type:k}=z,col=p.c,wait=n<z.start,age=clamp((n-z.start)/(z.end-z.start)),charge=clamp((n-z.born)/max(1,z.start-z.born))
   if(k==='drawing'){
    const pts=z.points,style=z.style,tint=z.hue||col
@@ -1586,12 +1768,14 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    return
   }
   if(k==='brick'){
+   if(s.showcase&&p.name==='Mason')return masonry(c,z,n)
    if(z.blocked)lightning(x-54,y-42,x+36,y+42,ink,6)
    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
     c.fillStyle=j===0?col:p.spec.dark;c.fillRect(x+i*46-21,y+j*40-18-95*(1-charge),42,36)
     line(x+i*46-15,y+j*40-13-95*(1-charge),x+i*46+9,y+j*40-13-95*(1-charge),white,3)
    }return
   }
+  if(s.signature&&k==='triangle'&&p.name==='Nimbus')return storm(z,wait)
   if(k==='triangle'){
    let pts=Array.from({length:3},(_,i)=>[x+cos(z.a+i*TAU/3)*r,y+sin(z.a+i*TAU/3)*r])
    alpha(wait?.045:.17,()=>path(pts,col));for(let i=0;i<3;i++){
@@ -1738,7 +1922,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
  let fx
  if(portrait){
   c=stage(out,true)
-  fx=effects(c,T,{line,dot,path,local,star,arc,alpha})
+  fx=effects(c,T,{line,dot,path,local,star,arc,alpha,flat:s.signature})
   c.save();c.lineCap='round';c.lineJoin='round';c.translate(108-A.x,108-A.y)
   if(['blade','fire','strike','focus'].includes(A.spec.style)){
    c.translate(A.x-38,A.y+29);c.scale(.76,.76);c.translate(-A.x,-A.y)
@@ -1755,10 +1939,10 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   caption(p,displayName(p.name),s.upNext?.[p.i]?-99:-63,70,tone(p),9,412)
   if(s.upNext?.[p.i])alpha(.60,()=>caption(p,'NEXT  '+s.upNext[p.i],-34,32,tone(p),4,412))
  }
- if(banner&&s.finale&&!s.done)ultimateBanner(s.finale)
+ if(banner&&!s.impact&&s.finale&&!s.done)ultimateBanner(s.finale)
  c.save();c.beginPath();c.rect(0,0,900,900);c.clip()
- c=stage(out,false)
- fx=effects(c,T,{line,dot,path,local,star,arc,alpha})
+ c=stage(out,false,s.signature)
+ fx=effects(c,T,{line,dot,path,local,star,arc,alpha,flat:s.signature})
  if(light){
   out.fillStyle='#ffffff';out.fillRect(0,0,900,900)
  }else{
@@ -1771,29 +1955,52 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    alpha(.25*(1-(n-e.born)/17),()=>glow(e.x,e.y,310,e.c))
  }
  if(!s.done){
-  if(s.finale){ultimateFX(s.finale);c.save();c.globalAlpha=.52}
+  if(s.release){
+   // Complete the spent motion behind the live combat, without adding
+   // a second active collider or another hit. Ease out of the strike.
+   const z=s.release,f=clamp((n-z.struck-14)/56)
+   const u=clamp(z.progress+.24*f*(2-f))
+   const after={...z,progress:u,parts:finaleParts(z,u),end:n+20}
+   alpha(.78*(1-f*f),()=>spectacle(after))
+  }
+  if(s.finale){if(!s.impact)ultimateFX(s.finale);c.save();c.globalAlpha=s.showcase?.68:s.impact?1:.52}
   for(let p of s.balls){
-   trail(p.trail,p.c,p.r*1.49,p.dash>n?19:10)
-   if(p.name==='Toot'&&p.casts)local(p.x,p.y,atan2(p.vy,p.vx),()=>{
+   if(s.impact){
+    if(p.launch>n)trail(p.trail,p.c,p.r*.85,4)
+   }else trail(p.trail,p.c,p.r*1.49,p.dash>n?19:10)
+   if(p.name==='Toot'&&!p.followTrack&&p.casts)local(p.x,p.y,atan2(p.vy,p.vx),()=>{
     for(let i=0;i<min(8,p.casts+1);i++){
      let x=-(i*43+T*p.v)%130-43,y=(i%2?1:-1)*(25+5*i)
      line(x,y,x-15-min(7,p.casts)*4,y,p.c,5)
     }
    })
   }
+  for(const z of s.settle||[]){
+   const q=(n-z.retired)/40
+   const remnant={...z,retired:undefined,next:0}
+   const target=z.parts.find(part=>part.live&&!part.broken)?.b||z.center
+   c.save();c.translate(target.x,target.y);c.scale(1-.23*q*q,1-.23*q*q);c.translate(-target.x,-target.y)
+   alpha(.84*(1-q*q),()=>piece(remnant));c.restore()
+  }
   for(let z of s.zones){
+   if(s.showcase&&z.retired&&!z.ringOut)continue
+   if(s.showcase&&z.design==='Toot'&&s.finale?.p===z.p){alpha(.31,()=>field(z));continue}
    // Reconstruct fading poses on a clone. Echoes never enter the collision list.
-   if(z.design&&['Lance','Knuckle','Slice','Mitt','Auger','Buck','Fold','Triad','Scout','Arc','Twirl','Hiss','Loop','Tether','Thud','Pogo','Crash','Rush'].includes(z.design)&&n-z.start>=12&&!z.struck){
+   if(!s.impact&&z.design&&['Lance','Knuckle','Slice','Mitt','Auger','Buck','Fold','Triad','Scout','Arc','Twirl','Hiss','Loop','Tether','Thud','Pogo','Crash','Rush'].includes(z.design)&&n-z.start>=12&&!z.struck){
     for(const lag of [12,6]){
      const ghost={...z};pose(ghost,n-lag)
      alpha(lag===12?.09:.19,()=>piece(ghost))
     }
    }
-   field(z)
+   if(z.retired&&!z.ringOut)alpha(.65*(1-(n-z.retired)/9),()=>field(z))
+   else field(z)
   }
+  if(s.signature&&!s.finale)drawStrikes(c,s,n)
   for(let p of s.balls){
    if(p.hp)for(let w of weapons(p,n))weapon(p,w)
-   for(let m of p.orbit){trail(m.trail,sun,19);glow(m.x,m.y,32,sun);p.name==='Halo'?fx.point(p,m.x,m.y,20,T,1,T,'moon'):pearl(m.x,m.y,15,sun)}
+   for(let m of p.orbit){
+    if(s.signature&&p.name==='Halo'&&castArt(c,{...m,type:'moon',p},n))continue
+    trail(m.trail,sun,19);glow(m.x,m.y,32,sun);p.name==='Halo'?fx.point(p,m.x,m.y,20,T,1,T,'moon'):pearl(m.x,m.y,15,sun)}
   }
   for(let p of s.balls)if(p.hp&&p.spec.boss)bossArt(c,p,n,false)
   for(let m of s.shots){
@@ -1807,31 +2014,97 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   if(s.finale){
    c.restore();spectacle(s.finale)
    const z=s.finale,hit=n-z.struck
-   if(hit>=0&&hit<31){
+   if(!s.impact&&hit>=0&&hit<31){
     const t=(s.balls[z.victim]||enemy(s,z.p)),q=hit/31
     alpha(1-q,()=>{arc(t.x,t.y,75+q*248,white,11-8*q);star(t.x,t.y,219*(1-q),z.p.c,8,.2,.18)})
    }
   }
  }
- for(let e of s.effects)if(e.kind!=='number')effect(e)
+ for(let e of s.effects)if(e.kind!=='number'&&e.kind!=='contact'&&(!s.showcase||!s.finale||['heal','hit'].includes(e.kind)))effect(e)
  if(!s.done)for(const p of s.balls)if(p.hp&&['strike','fire','focus'].includes(p.spec.style))grip(p)
  for(let p of s.balls)hero(p)
  if(s.squads)for(const p of s.balls)if(p.hp){
   arc(p.x,p.y,p.r+6,ink,11)
   arc(p.x,p.y,p.r+6,p.team?'#ff7067':'#45dcff',6)
  }
+ // Ink silhouette at contact, then tapered slivers separating along the normal.
+ for(const e of s.effects)if(e.kind==='contact'&&n-e.born<e.life){
+  const age=n-e.born,f=age/e.life,g=1-f
+  local(e.x,e.y,e.a,()=>{
+   const scale=.4+.14*e.weight
+   c.scale(scale,scale)
+   if(s.signature){
+    // Meeting edges throw neutral sparks. HP flashes are reserved for damage.
+    if(s.balls[e.i].clash===e.born){
+     for(let j=0;j<4;j++)local(0,0,.7+j*PI/2,()=>{
+      const d=12+79*f
+      path([[d,0],[d+11,-7*g],[d+59*g,0],[d+11,7*g]],sun,ink,3*g)
+     })
+    }else imprint(s.balls[e.i].name,e,age,{arc,dot,local,line,path,star,alpha})
+    return
+   }
+   if(age<5&&e.weight===3){
+    const r=1-age*.07
+    c.scale(r,r)
+    path([[-71,0],[-15,-9],[-35,-52],[0,-18],[27,-77],[17,-11],[64,-17],[28,3],[43,29],[8,16],[-15,79],[-17,13]],white,ink,6)
+    path([[-34,0],[-4,-6],[15,-39],[6,-3],[29,2],[2,6],[-9,36],[-7,6]],e.c)
+   }
+   // After the two exposures, the shape and travel show the force direction.
+   const k=e.material,col=e.c
+   if(k==='cut'){
+    for(const j of [-1,1])path([[-10*g,j*25],[12*g,j*34],[j*50,j*(75+96*f)]],white,ink,3*g)
+   }else if(k==='crush'||k==='bank'){
+    for(const j of [-1,1]){
+     const d=37+f*85
+     arc(0,0,d,ink,10*g,j*1.4-.72,j*1.4+.72)
+     arc(0,0,d,col,6*g,j*1.4-.72,j*1.4+.72)
+    }
+    if(k==='crush')for(let j=0;j<6;j++)local(0,0,j*1.05+.25,()=>{
+     const x=45+f*(j%2?95:70)
+     path([[x,0],[x+13*g,-7*g],[x+20*g,8*g],[x+2*g,9*g]],col,ink,3*g)
+    })
+   }else if(k==='pull'||k==='pin'){
+    for(let j=0;j<4;j++)local(0,0,j*PI/2+f*(k==='pull'?1.8:.14),()=>{
+     const r=22+95*g
+     path([[r,0],[r+35*g,-15*g],[r+21*g,0],[r+35*g,15*g]],col,ink,3*g)
+    })
+   }else if(k==='shock'){
+    for(let j=0;j<5;j++)local(0,0,j*TAU/5+.27,()=>{
+     const x=23+f*47
+     path([[x,0],[x+36*g,-19*g],[x+30*g,0],[x+90*g,-5*g],[x+16*g,15*g],[x+19*g,0]],white,col,5*g)
+    })
+   }else if(k==='chill'){
+    for(let j=0;j<6;j++)local(0,0,j*PI/3+f*.41,()=>{
+     const x=31+f*63
+     path([[x,0],[x+16*g,-9*g],[x+50*g,0],[x+16*g,9*g]],ice,ink,3*g)
+    })
+   }else if(k==='shot'){
+    for(const j of [-1,0,1])local(0,0,j*.43,()=>{
+     const d=39+95*f
+     path([[d,-6*g],[d+68*g,0],[d,6*g]],white,ink,3*g)
+    })
+   }else for(const a of [-1.97,-1.1,-.48,.61,1.46,2.3]){
+    local(0,0,a,()=>{
+     const d=25+(92+26*sin(7*a))*f
+     path([[d,0],[d+14*g,-5*g],[d+51*g,0],[d+14*g,5*g]],e.weight===3?'#ffd357':e.c,ink,3*g)
+    })
+   }
+  })
+ }
+ if(s.signature)flatInk(c)
  out.imageSmoothingEnabled=false
- if(light&&!s.finale){
+ if(light&&(!s.finale||s.impact)){
   // One logical pixel of ink under the transparent sprite layer keeps ice,
   // paper and white-hot projectile cores legible on a pure white surface.
   let rim=rims.get(out)
-  if(!rim){rim=surface(out,300,300);rims.set(out,rim)}
-  rim.clearRect(0,0,300,300)
-  rim.drawImage(c.canvas,0,0)
+  const size=c.canvas.width
+  if(!rim||rim.canvas.width!==size){rim=surface(out,size,size);rims.set(out,rim)}
+  rim.clearRect(0,0,size,size)
+  rim.imageSmoothingEnabled=false;rim.drawImage(c.canvas,0,0)
   rim.globalCompositeOperation='source-in'
-  rim.fillStyle='#201d4cb0';rim.fillRect(0,0,300,300)
+  rim.fillStyle=s.signature?'#151322dc':'#201d4cb0';rim.fillRect(0,0,size,size)
   rim.globalCompositeOperation='source-over'
-  for(const [x,y] of [[-3,0],[3,0],[0,-3],[0,3]])out.drawImage(rim.canvas,x,y,900,900)
+  for(const [x,y] of (s.signature?[[-1,0],[1,0],[0,-1],[0,1]]:[[-3,0],[3,0],[0,-3],[0,3]]))out.drawImage(rim.canvas,x,y,900,900)
  }
  out.drawImage(c.canvas,0,0,900,900)
  c=out
@@ -1843,7 +2116,14 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
    const x=p.x+(450-p.x)*ease,y=p.y+(404-p.y)*ease
    if(circles){
     dot(x,y,r+2,ink)
-    dot(x,y,r-3,tone(p))
+    if(s.signature)body(c,p,x,y,r-3,n);else dot(x,y,r-3,tone(p))
+    if(s.signature&&!s.done&&loadouts.bare.includes(p.name)){
+     const age=n-(passives.has(p.name)?p.bank:p.cast)
+     if(age>=0&&age<17){
+      const a=atan2(B.y-A.y,B.x-A.x)+(p.i?PI:0)
+      alpha(.88*(1-age/17),()=>arc(x,y,r-8,white,5,a-.84,a+.84))
+     }
+    }
     if(!s.done&&n-p.hit<11)alpha(.45*(1-(n-p.hit)/11),()=>dot(x,y,r-3,white))
    }
    label(p.hp,x,y,r*1.08,'#ffffff',r*.119,1.61*r)
@@ -1853,7 +2133,7 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
   if(s.latch){let {p,t,start}=s.latch,angle=atan2(t.y-p.y,t.x-p.x)
    local(p.x,p.y,angle,()=>{let f=((n-start)%22)/22;for(let j of [-1,1])path([[42,j*14],[58,j*34],[77-14*f,j*9]],white,ink,3)})
   }
-  for(let e of s.effects)if(e.kind==='number')effect(e)
+  for(let e of s.effects)if(e.kind==='number'&&!s.impact)effect(e)
   for(let p of s.balls){
    if(plain||!p.hp)continue
    let other=enemy(s,p),dy=p.y+p.r+65>900?-1:1
@@ -1867,8 +2147,65 @@ export function paint(c,s,post=0,portrait=false,{plain=false,circles=false,light
  }else if(post>61)alpha((post-61)/24,()=>{
   let p=s.balls[s.winner]
   label(p?displayName(p.name).toUpperCase()+' WINS':'DRAW',450,p?628:450,104,p?tone(p):white,9,790)
-  if(p)label(p.hp+' HP',450,723,62,white)
+  if(p&&!s.showcase)label(p.hp+' HP',450,723,62,white)
  })
+ // The held pose stays still while the ink exposure advances in real time.
+ // Keep the inversion on the fighters, never the screen or HUD.
+ if(s.signature&&!post)for(const p of s.balls){
+  if(p.inkAt==null||!p.hp)continue
+  const age=n-p.inkAt
+  const time=age===0?(s.freeze||0)-(s.hold||0):age+9
+  if(time>=15||time>=4&&time<7||time>=10&&time<13)continue
+  const dark=time>=7&&time<10
+  dot(p.x,p.y,p.r+2,'#07070b')
+  dot(p.x,p.y,p.r-3,dark?'#07070b':'#fff')
+  label(p.hp,p.x,p.y,p.r*.94,'#fff',dark?0:5,p.r*1.65)
+ }
+ const hit=s.flash
+ if(hit&&hit.born===s.n&&!post){
+  const elapsed=(s.freeze||0)-(s.hold||0)
+  if(elapsed<6){
+   const neg=elapsed<3,black='#050509',paper='#ffffff'
+   const fill=neg?black:paper,edge=neg?paper:black
+   const fighters=s.balls.filter(p=>p.i===hit.victim||hit.block&&p.i===hit.i)
+   for(const p of fighters){
+    if(!hit.block||!p.geometry||hypot(p.x-hit.x,p.y-hit.y)>p.arm.length+60)continue
+    for(const poly of p.geometry)path(poly.map(q=>[q.x,q.y]),fill,edge,4)
+   }
+   for(const p of fighters){
+    const a=atan2(hit.y-p.y,hit.x-p.x)
+    local(p.x,p.y,a,()=>{
+     const r=p.r
+     dot(0,0,r+5,black);dot(0,0,r+2,edge);dot(0,0,r-2,fill)
+     if(plain)local(0,0,-a,()=>label(p.hp,0,0,r*.95,edge,0,1.65*r))
+     arc(0,0,r-9,edge,4,-1.15,1.15)
+     for(const j of [-1,1])path([[-r*.85,j*r*.32],[-r*.2,j*r*.68],[-r*.56,j*r*.32]],edge)
+    })
+   }
+   local(hit.x,hit.y,hit.a,()=>{
+    if(!hit.block&&hit.weight<3){
+     const col=s.balls[hit.victim]?.c||black
+     for(let j=-2;j<=2;j++)local(0,0,PI+j*.46+.18*cos(hit.born+j),()=>{
+      const d=12+elapsed*7+8*sin(j*5)
+      path([[d,-4],[d+35+16*cos(j*3),0],[d,4]],j%2?col:black)
+     })
+     return
+    }
+    const power=(.29+hit.weight*.092)*(neg?1:1.12)
+    c.scale(power,power)
+    for(let j=0;j<16;j++){
+     const a=j*TAU/16+.14*sin(j*15+hit.born)
+     const len=65+84*(.5+.5*cos(j*13+hit.born))
+     local(0,0,a,()=>{
+      const x=neg?35:62
+      path([[x,-3],[x+len*.32,-5],[x+len,0],[x,2]],edge,fill,1.8)
+     })
+    }
+    path([[-114,-6],[-17,-12],[-63,-80],[-6,-26],[25,-138],[17,-21],[75,-57],[27,-7],[117,4],[20,14],[45,71],[1,24],[-36,146],[-21,23],[-78,54],[-32,4]],edge,fill,5)
+    path([[-64,-3],[-6,-6],[12,-66],[8,-4],[51,3],[4,6],[-17,78],[-11,6]],fill)
+   })
+  }
+ }
  if(s.inset){
   const m=s.inset
   c.fillStyle=light?'#e6e6eb':'#06060c'

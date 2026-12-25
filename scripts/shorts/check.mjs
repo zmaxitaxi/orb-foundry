@@ -4,6 +4,7 @@ import {mkdtempSync,writeFileSync,readdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 delete process.env.ORB_GARAGE_PROJECT
+await import('./check-battle.mjs')
 const root=mkdtempSync(tmpdir()+'/schedule-test-')
 const opts={date:'2027-07-04',root,clock:()=>Date.parse('2027-07-04T13:00Z')}
 await assert.rejects(run({...opts,slotId:'noon-longform'}))
@@ -36,6 +37,12 @@ for(let i=1;i<=7;i++){
   assert(entry.metadata.description.includes('#Shorts'))
   assert(entry.metadata.title.includes(' vs '))
   const game=entry.format==='R1'?'race':'battle'
+  if(game==='battle'){
+   assert.equal(entry.revision,'V19')
+   assert(entry.metrics.leadChanges>=4 && entry.metrics.lateReversal)
+   assert(entry.metrics.firstHitSeconds<=230/120 && entry.metrics.longestGapSeconds<=3)
+   assert(entry.metrics.winnerHealthFraction<=.2)
+  }
   for(const n of entry.internal){
    const id=game+n
    assert(![...last.flat(),...today].includes(id),id)

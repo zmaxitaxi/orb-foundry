@@ -2,12 +2,12 @@
 // collision primitive. The clock is simulation time, including on paused frames.
 const {sin,cos,abs,PI,atan2,hypot,min,max}=Math,turn=PI*2
 const K='#17142f',W='#fffbea',Y='#ffcb39',R='#f54252',B='#2471c7',C='#71eaff',M='#63edac',V='#9254df',D='#572758'
-export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
+export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha,flat=false}){
  const pair=f=>{for(const s of [-1,1])f(s)}
  const radial=(n,a,f)=>{for(let i=0;i<n;i++)at(0,0,a+i*turn/n,()=>f(i))}
  const box=(x,y,w,h,col,edge=K)=>P([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],col,edge,4)
  function bead(x,y,r,h){
-  O(x,y,r+4,K);O(x,y,r,h);O(x-r*.3,y-r*.4,r*.22,W)
+  O(x,y,r+4,K);O(x,y,r,h);if(!flat)O(x-r*.3,y-r*.4,r*.22,W)
  }
  function leaf(x,y,a,h){
   at(x,y,a,()=>{P([[0,0],[13,-14],[46,-10],[31,5],[15,9]],h,K,3);L(3,0,34,-7,W,3)})
@@ -17,6 +17,18 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
   O(0,y-14,6,R)
  }
  function sprite(name,h,j,u,kind){
+  if(flat)switch(name){
+   case 'Flare':O(0,0,59,B);O(0,0,46,C);O(0,0,27,W);return true
+   case 'Buzz':pair(s=>O(0,s*29,26,C));O(0,0,48,K,33);O(0,0,40,Y,26);box(-12,-26,13,52,K);O(24,-4,6,K);return true
+   case 'Fold':if(kind==='crane'||kind==='crane2'||kind==='paperCrane'){
+    P([[-59,-23],[-15,-5],[-27,-57],[18,-12],[47,-44],[62,-27],[47,-30],[19,28],[-22,18]],W,K,7)
+    P([[-32,-6],[14,5],[-13,46]],'#a6bad1',K,6);return true
+   }break
+   case 'Rivet':box(-53,-30,61,60,B);box(6,-17,51,34,K);box(-38,-10,20,20,Y);return true
+   case 'Halo':O(0,0,60,K);O(0,0,48,Y);O(-15,-12,17,W);return true
+   case 'Cinder':P([[-46,-33],[0,-58],[47,-31],[56,17],[18,53],[-34,46],[-55,4]],'#211c26',R,10);P([[-21,-39],[2,-4],[-13,7],[19,48]],null,R,13,false);return true
+   case 'Thorn':P([[-51,-33],[61,0],[-51,33]],M,K,8);return true
+  }
   const wave=sin(12*t+j*2.7),beat=sin(26*t+j),a=t*3+j
   switch(name){
    case 'Foil':
@@ -242,7 +254,7 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
  // arcs; space decorations by part index to keep the contours legible.
  function rib(name,h,j,u,d,r,k){
   const draw=(col,w,y=0)=>L(0,y,d,y,col,w)
-  const band=(col,edge=K)=>{draw(edge,r*2+3);draw(col,r*1.62);draw(W,max(3,r*.31),-r*.36)}
+  const band=(col,edge=K)=>{draw(edge,r*2+3);draw(col,r*1.62);if(!flat)draw(W,max(3,r*.31),-r*.36)}
   const blink=(t*1.8+j*.17)%1
   switch(name){
    case 'Anchor':case 'Tether':
@@ -296,6 +308,7 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
     if(j%4===0)P([[-13,-29],[13,-29],[0,8]],Y,K)
     break
    case 'Flare':
+    if(flat){draw(B,2*r);draw(C,1.4*r);draw(W,.6*r);break}
     P([[0,-r],[d*.61,-r*1.25],[d+9,0],[d*.4,r],[0,r]],'#ef502e',K,4)
     P([[0,-r*.6],[d*.85,0],[0,r*.6]],Y)
     S(blink*d,0,14,W);break
@@ -325,6 +338,7 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
     if(j%4===1){S(d*.5,0,17,Y);if(j===17){O(0,-33,32,Y);O(12,-45,26,'#554387')}}
     break
    case 'Rift':
+    if(flat){draw(K,54);draw(V,32);break}
     draw(K,52);draw(V,39);draw('#221930',27);draw(C,4,-18)
     if(j%2)P([[0,4],[d*.44,18],[d*.63,42+23*sin(j+t*9)],[d*.28,23]],h,K)
     break
@@ -424,8 +438,8 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
   const {p,progress:u,parts}=z,h=p.c
   if(['Pack','Wisp','Ember'].includes(p.name))return false
   const wave=sin(u*PI)
-  if(p.name==='Rift')cosmos(parts,u,true)
-  if(p.name==='Dusk')pair(j=>at(450+j*(560-575*wave),450,u*turn,()=>{
+  if(!flat&&p.name==='Rift')cosmos(parts,u,true)
+  if(!flat&&p.name==='Dusk')pair(j=>at(450+j*(560-575*wave),450,u*turn,()=>{
    alpha(.12,()=>O(0,0,293,'#252058'))
    for(let i=0;i<13;i++)S(264*cos(i*2.4),265*sin(i*2.4),5+6*abs(sin(t*5+i)),W)
   }))
@@ -438,10 +452,10 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
    radial(4,0,()=>P([[radius+28,-22],[radius-14,0],[radius+28,22]],R,K))
    alpha(.5,()=>A(0,0,26+8*sin(t*12),R,5))
   })
-  if(p.name==='Skitter')at(450,450,0,()=>{
+  if(!flat&&p.name==='Skitter')at(450,450,0,()=>{
    alpha(.28,()=>{for(let r=50;r<220;r+=53)P(Array.from({length:8},(_,i)=>[r*cos(i*.785+.48),r*sin(i*.785+.48)]),null,h,4)})
   })
-  if(p.name==='Drift')alpha(.38,()=>{
+  if(!flat&&p.name==='Drift')alpha(.38,()=>{
    for(let i=0;i<42;i++){
     const x=(i*571+1320*u)%1040-70,y=(i*229+1704*u)%998-50
     L(x,y,x+18,y+24,C,5)
@@ -457,8 +471,8 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
   })
   if(p.name==='Zip')alpha(.17,()=>P([[383,0],[517,0],[517,935*(1-(1-u)**3)],[383,935*(1-(1-u)**3)]],h))
   if(p.name==='Poles')pair(j=>alpha(.25,()=>P(Array.from({length:40},(_,i)=>[100+i*700/39,450+j*331*sin(PI*i/39)*wave]),null,j>0?R:B,6,false)))
-  if(p.name==='Flare')alpha(.14,()=>O(450,450,410*wave,Y))
-  if(p.name==='Vortex')alpha(.2,()=>O(450,450,153*wave,'#402276'))
+  if(!flat&&p.name==='Flare')alpha(.14,()=>O(450,450,410*wave,Y))
+  if(!flat&&p.name==='Vortex')alpha(.2,()=>O(450,450,153*wave,'#402276'))
   if(p.name==='Brine')alpha(.13,()=>P([[0,912],[900,912],[900,900-859*wave],[0,900-859*wave]],C))
   if(p.name==='Hiss')return false
 
@@ -486,11 +500,11 @@ export function effects(c,t,{line:L,dot:O,path:P,local:at,star:S,arc:A,alpha}){
 
    if(p.name==='Pip'||p.name==='Cinder'||p.name==='Inky'){
     const sign=p.name==='Pip'?sin(u*13+j):1
-    for(let i=1;i<4;i++)alpha(.3/i,()=>O(b.x-(p.name==='Cinder'?i*21:0),b.y-29*i*sign,r*(1-.18*i),h))
+    for(let i=1;i<(flat?2:4);i++)alpha(.3/i,()=>O(b.x-(p.name==='Cinder'?i*21:0),b.y-29*i*sign,r*(1-.18*i),h))
    }
    point(p,b.x,b.y,r,angle,j,u,type)
   }
-  if(p.name==='Skitter')at(450,450,.17*sin(t*6),()=>{
+  if(!flat&&p.name==='Skitter')at(450,450,.17*sin(t*6),()=>{
    bead(0,0,61,'#522d69');O(0,8,40,K)
    pair(s=>{O(s*16,5,10,R);O(s*33,-11,6,W);P([[s*14,29],[s*24,53],[s*33,31]],W)})
    S(0,-35,14,h)

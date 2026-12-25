@@ -1,3 +1,6 @@
+import {prepare,bellPose,slingPose} from './kinetics.mjs'
+import {onRail} from './track.mjs'
+import {attacks,trainSpeed,prismDamage} from './growth.mjs'
 // One move, one accumulating quantity. Here "cast" also handles borrowed powers.
 // Geometry is evaluated once per tick and shared by the painter and collisions.
 const {sin,cos,PI,min,max,round,ceil,floor,atan2,hypot,abs,sqrt}=Math,T=PI*2
@@ -123,12 +126,48 @@ const designs={
  Jitter:[2,1,10,'blinks',1.02,8,'cut'],
  Loop:[1,1,7,'loops',1.16,7,'bat'],
 }
+const densityKnee={Hiss:12,Toad:4,Pip:4,Buzz:5,Wisp:6,Bloom:7,Stack:5,Doze:3,
+ Prism:5,Bang:5,Poles:4,Crash:6,Cinder:4,Drift:5,Skitter:5,Tilt:3,Fold:8,Dune:4,Lucky:3}
 export const growthUnit=name=>designs[name]?.[3]
+function displayedSize(level,count,gain){
+ if(!count||level<=count)return level
+ return count+floor(Math.sqrt((level-count)/max(1,gain)))*gain
+}
+export function nextSize(p){
+ const def=designs[p.name]
+ if(!def)return 1
+ const [base,gain,cap]=def,raw=base+gain*attacks(p)
+ return p.spec.style==='form'?displayedSize(raw,densityKnee[p.name]||cap,gain):raw
+}
+export const paperTravel=1.24
+// Keep traps away from both starting bodies and from open jaws.
+// Use the duel seed so a replay draws the same sequence of candidate positions.
+export function trapSite(s){
+ const occupied=s.zones.filter(q=>q.trap&&!q.retired&&q.end>s.n)
+ let best,clearance=-Infinity
+ const margin=96+(s.inset||0)
+ for(let i=0;i<40;i++){
+  const pick=()=>margin+s.rand()*(900-2*margin)
+  const q=pt(pick(),pick())
+  const gap=min(...s.balls.map(b=>hypot(q.x-b.x,q.y-b.y)-b.r-125),
+    ...occupied.map(z=>hypot(q.x-z.center.x,q.y-z.center.y)-185))
+  if(gap>=0)return q
+  if(gap>clearance){clearance=gap;best=q}
+ }
+ return best
+}
+export const beamRadius=L=>24+.28*L
+export const vortexRadius=(L,wave)=>L*(.38+.52*wave)
+export const arcGap=L=>6+L
+export const arcRadius=L=>(7+L)*.59
 export function construct(s,p,t,name,pred){
  const def=designs[name]
  if(!def)return false
  const [base,gain,cap,unit,seconds,d,method]=def
- const level=min(cap,base+gain*(p.casts-1+p.rank))
+ // Only a landed hit earns more pieces. Recasting into empty space does nothing.
+ const steps=s.signature?attacks(p):p.casts-1+p.rank+(s.impact?floor(p.casts/3):0)
+ const raw=base+gain*steps
+ const level=s.signature?raw:min(cap,raw)
  const o=pt(p.x,p.y),a=towards(o,pred),sign=p.casts%2?1:-1
  const z={p,type:'piece',design:name,o,a,level,sign,center:pt(min(790,max(110,pred.x)),min(790,max(110,pred.y))),
   born:s.n,start:s.n+27,end:s.n+27+round(seconds*120),d,method,parts:[],next:0,spent:0,
@@ -148,23 +187,71 @@ export function construct(s,p,t,name,pred){
  if(name==='Anchor'){z.center=pt(pred.x,pred.y);z.start=z.born;z.d=0}
  if(name==='Lance'){z.start=z.born+18;z.end=z.born+56;p.stat=(1680+100*p.rank)+' PX/S'}
  if(name==='Vortex')z.method='vortex'
+ if(s.signature&&name==='Zip'){
+  const old=s.zones.filter(q=>q.trap&&q.p===p&&!q.retired&&q.end>s.n)
+  // Only replace an open trap. A triggered one finishes its bite.
+  if(old.length>=4)s.zones=s.zones.filter(q=>q!==old.find(v=>v.snapped==null))
+  Object.assign(z,{trap:true,signature:true,center:trapSite(s),level:76,d:11,method:'stun',end:z.start+780})
+  p.castSize=z.level
+  s.zones.push(z);return true
+ }
+ if(s.signature&&name==='Prism'){
+  z.fan=z.signature=true
+  z.start=z.born+32;z.end=z.start+300
+  z.d=prismDamage(p);z.level=p.castSize=5
+  const anchor=ray(o,a,min(116,dist2(o,pred)*.4))
+  z.pivot=pt(max(55,min(845,anchor.x)),max(55,min(845,anchor.y)))
+  z.axis=towards(z.pivot,pred)
+  s.zones.push(z);return true
+ }
  if(name==='Nova'||name==='Toot'||name==='Zip'){
   const old=s.zones.filter(v=>v.p===p&&v.design===name)
   if(old.length>=4)s.zones.splice(s.zones.indexOf(old[0]),1)
   z.end=z.start+(name==='Zip'?710:2400)
   if(name==='Toot'){
    p.baseSpeed??=p.v
-   const scale=1+.14*min(7,p.casts)
+   const scale=s.signature?trainSpeed(p):1+.14*min(7,p.casts)
    p.v=p.baseSpeed*scale
    p.stat=round(100*scale)+'% SPEED'
    z.center.y=100+((p.casts*3+((s.seed>>>2)%4))%4)*225
    z.method='rail';z.d=6
+   if(p.followTrack){
+    const active=old.find(q=>!q.lost?.size)
+    if(active){active.level=level;active.d=9+.37*attacks(p);active.end=s.n+2400;return true}
+    for(const q of old)q.end=s.n
+    z.d=9+.37*attacks(p)
+   }
   }
   if(name==='Nova'){
    z.center=pt(min(721,max(pred.x,179)),min(721,max(pred.y,179)))
    p.stat=(4+(p.starlight||0))+' STAR DMG';z.method='pulse'
   }
   if(name==='Zip'){z.method='stun';p.stat=level+' PX JAWS'}
+ }
+ if(prepare(s,z)){s.zones.push(z);return true}
+ if(s.signature&&p.spec.style==='form'){
+  z.signature=true
+  // Preserve a readable silhouette as the attack scales. Spend excess growth
+  // on speed and reach instead of repeatedly filling the whole board.
+  const count=densityKnee[name]||cap
+  if(name!=='Fold'&&count&&level>count){
+   // Keep the attack readable. Overflow always adds force and cadence.
+   const excess=(level-count)/max(1,gain)
+   // Additional pieces arrive progressively farther apart, with no final tier.
+   z.level=displayedSize(level,count,gain)
+   z.d+=excess*.55
+   z.end=z.start+max(1,round((z.end-z.start)/(1+.04*excess)))
+   if(name!=='Fold')p.stat=z.level+' '+unit
+  }
+  if(name==='Fold')z.level=1
+  p.castSize=z.level
+  if(name==='Flare')p.stat=round(24+z.level*.28)+' PX BEAM'
+  if(name==='Lucky')z.roll=1+((s.seed>>>3)+5*p.casts+p.banks)%3
+  if(name==='Zip'||name==='Nova'||name==='Toot'){
+   const old=s.zones.filter(q=>q.p===p&&q.design===name)
+   const maxActive=name==='Zip'?3:2
+   for(const q of old.slice(0,max(0,old.length-maxActive+1)))q.end=s.n
+  }
  }
  s.zones.push(z)
  return true
@@ -187,7 +274,211 @@ export function pose(z,n){
  const B=bar,N=node,R=ray,P=pt
  const each=f=>{for(let i=0;i<L;i++)f(i)}
  const each4=f=>{for(let i=0;i<4;i++)f(i*PI/2,i)}
+ if(z.reworked&&z.design==='Chime')return bellPose(z,n,N,B)
+ if(z.reworked&&z.design==='Poles')return slingPose(z,n,N)
  const X=j=>(x+across(j,L,min(147,840/L))+1800)%900
+ if(z.signature){
+  // Every moving surface is both the illustration and the collider.
+  const around=(j,count,spread)=>P(x+across(j,count,spread)*cos(a+PI/2),y+across(j,count,spread)*sin(a+PI/2))
+  const pointAt=(b,c,q)=>P(mix(b.x,c.x,q),mix(b.y,c.y,q))
+  const bounce=(v,pad=43)=>{const d=900-2*pad;return 900-pad-abs(((v-pad)%(2*d)+2*d)%(2*d)-d)}
+  switch(z.design){
+  case 'Zip':{
+   if(z.trap){
+    const bite=sat((n-(z.snapped??n))/17)
+    N(C,L,'jawTrap',null,bite>.14&&!z.retired);return
+   }
+   // Ratchets creep toward the center, then clamp where the victim stepped.
+   const t=min(n,z.snapped??n),v=ease((t-z.start)/98)
+   z.anchor??={...C}
+   C.x=mix(z.anchor.x,450,.22*v);C.y=mix(z.anchor.y,450,.22*v)
+   const bite=z.snapped==null?0:sat((n-z.snapped)/17)
+   N(C,L*(1+.08*sin(PI*bite)),'jawTrap',null,bite>.57);return}
+  case 'Flare':{
+   const fire=u>.31&&u<.76,h=a+S*.23*sat((u-.31)/.45)
+   const len=fire?1120*ease((u-.31)*15):1120
+   B(o,R(o,h,len),fire?beamRadius(L)*sin(PI*(u-.31)/.45):3,'sunbeam','#ff9229',fire)
+   return}
+  case 'Hiss':{
+   // Compress into a spring before the head darts out.
+   each(j=>{
+    const q=sat((u-j*.031)*1.54),t=ease((q-.19)*1.36)
+    const b=pointAt(o,C,t)
+    N(R(b,a+PI/2,(1-t)*67*sin(13*q-j*.41)+sin(PI*t)*42),j?26:45,j?'scale':'snake')
+   });return}
+  case 'Toad':{
+   const q=sat(u*1.32),landing=pointAt(o,C,q),height=113*abs(sin(PI*L*q))
+   const frog=P(landing.x,landing.y-height)
+   N(frog,46,'frog')
+   const tip=R(frog,towards(frog,C),min(dist2(frog,C),194*height/113))
+   B(frog,tip,10,'rod','#f74879');N(tip,16,'pivot','#ff92b9')
+   return}
+  case 'Pip':{
+   // The first bounce sends a fruit back toward its owner for a catch.
+   each(j=>{
+    const q=sat(u*1.36-.32*j/L),b=around(j,L,98)
+    const v=sat((q-.55)/.45),tip=pointAt(b,p,v)
+    N(P(tip.x,mix(-45,tip.y,min(1,(q/.55)**2))-173*sin(PI*v)),41,'apple')
+   });return}
+  case 'Buzz':{
+   poly(C,u*S,84,6,7,'rod','#e89416')
+   each(j=>{
+    const q=sat((u-.13-j*.22/L)*1.8)
+    N(R(C,j*T/L+S*u*7,72+184*sin(PI*q)-72*q),26,'wasp')
+   });return}
+  case 'Toot':{
+   if(p.followTrack){
+    const path=p.track||[],last=path.at(-1)
+    if(!last||z.lost?.size)return
+    for(let i=0;i<3;i++){
+     const b=onRail(path,last.at-102-i*99)
+     if(b)N(b,39,i?'car':'engine')
+    }
+    for(let i=1;i<path.length;i++)B(path[i-1],path[i],12,'rails')
+    return
+   }
+   const age=n-z.start,q=sat(age/69),lead=S>0?900*q:900*(1-q)
+   const rear=S>0?0:900
+   B(P(rear,y),P(lead,y),13,'rails',null,!z.lost?.size)
+   // A short express piston runs the rail after deployment.
+   const v=age<=69?lead:bounce(lead+S*(age-69)*(7+min(5,L)),38)
+   B(P(v-S*48,y),P(v,y),34,'domino',null,!z.lost?.size);return}
+  case 'Lucky':{
+   const count=min(L,z.roll)
+   for(let j=0;j<count;j++){
+    const q=sat((u-.06*j)*1.35),h=a+across(j,count,.6)
+    const b=R(C,h+S*5*q,183*(1-q))
+    N(b,44,'seven',null,q>.15)
+    if(q>.78)N(R(b,h,T*155*(q-.78)),25,'coin2')
+   }return}
+  case 'Wisp':{
+   // A trail of sprites, crossing butterflies, then an inward starfall.
+   if(z.variant===1){
+    each(j=>{
+     const q=sat(u*1.4-.35*j/L),side=j%2?1:-1
+     const mid=around(j,L,min(53,310/L))
+     const b=R(mid,a+side*PI/2,310*(1-2*q))
+     N(R(b,a,side*81*sin(2*PI*q)),31,'wing')
+    });return
+   }
+   if(z.variant===2){
+    each(j=>{
+     const q=sat(u*1.28-.24*j/L)
+     N(R(C,a+j*T/L+S*q*1.3,265*(1-q*q)),25,'pixieStar')
+    });return
+   }
+   const trace=z.haunt
+   each(j=>{
+    const q=sat(u*1.42-j*.35/L)
+    const pos=trace[floor((1-q)*(trace.length-1))]||C
+    const b=pointAt(pos,C,ease((q-.5)*2))
+    N(R(b,j*T/L+q*4*S,97*sin(q*PI)),29,'spark')
+   });return}
+  case 'Bloom':{
+   const bud=pointAt(o,C,ease(u*2))
+   each(j=>{
+    const h=a+j*T/L+S*u*3,d=35+184*wave
+    B(R(bud,h,d),R(bud,h+.51,d+47),24,'petal')
+   })
+   N(bud,32,'pivot','#ffbd27');return}
+  case 'Stack':{
+   each(j=>{
+    const b=P(x+S*across(j,L,min(111,810/L)),min(830,y+77))
+    const t=sat((u-.47*j/L)*3.2)
+    B(b,R(b,-PI/2+S*1.54*t*t,151),25,'domino',null,t>.04)
+   });return}
+  case 'Doze':{
+   each(j=>{
+    const q=sat(1.32*u-.32*j/L),b=pointAt(o,C,q)
+    const h=171*sin(q*PI)
+    N(P(b.x,b.y-h),49,'sheep')
+    if(q>.42)N(P(b.x-32*S,b.y-h*.5),29,'bubble')
+   });return}
+  case 'Prism':{
+   if(z.fan){
+    const h=z.axis-S*.50*cos(PI*u),open=ease(u*7)*ease((1-u)*9)
+    B(o,z.pivot,8,'feeder','#fff',false)
+    const colors=['#ff3863','#ff992e','#47ce83','#20b7fe','#8755eb']
+    // Five physical strips spanning 104 degrees. Sweeping fills the gaps.
+    for(let j=0;j<5;j++){
+     const angle=h+(j-2)*.455*open
+     const dx=cos(angle),dy=sin(angle)
+     const toWall=min((dx>0?900-z.pivot.x:z.pivot.x)/max(1e-7,abs(dx)),(dy>0?900-z.pivot.y:z.pivot.y)/max(1e-7,abs(dy)))
+     B(z.pivot,R(z.pivot,angle,toWall*open),17*open,'spectrum',colors[j],open>.12)
+    }
+    return
+   }
+   const pivot=pointAt(o,C,.52)
+   B(o,pivot,9,'light','#fff')
+   each(j=>{
+    const h=a+across(j,L,.32)*cos(PI*u)
+    B(pivot,R(pivot,h,(145+dist2(pivot,C))*ease(5*u)),10,'light',rainbow[j%rainbow.length])
+   });return}
+  case 'Bang':{
+   each(j=>{
+    const q=1.35*u-j*.35/L,b=from(q*1100-100,y+sin(PI*4*q)*93+across(j,L,43))
+    B(b,P(b.x,b.y-73),6,'key');N(b,32,'note')
+   });return}
+  case 'Poles':{
+   const h=a+S*wave*.56,d=S>0?237-172*wave:58+188*wave
+   const l=R(C,h,d),right=R(C,h+PI,d)
+   each(j=>chain(range(9,i=>R(pointAt(l,right,i/8),h+PI/2,sin(i*PI/8)*across(j,L,53))),7,'flux',j%2?'#ff5871':'#4cbfff'))
+   N(l,42,'pole','#ff5871');N(right,42,'pole','#4cbfff');return}
+  case 'Crash':{
+   for(const h of [a,a+PI]){
+    const b=R(C,h,30+310*(1-sin(PI*u)))
+    B(b,R(b,h,103),42,'ram',null,u<.58)
+   }
+   if(u>.5)each(j=>N(R(C,a+j*T/L,467*(u-.5)),20,'bolt2'))
+   return}
+  case 'Cinder':{
+   each(j=>{
+    const q=sat(1.36*u-.36*j/L),h=PI/2+.48*S
+    const b=R(P(x+across(j,L,min(113,800/L)),y),h,648*(q*q-.49))
+    B(R(b,h+PI,112),b,15,'comet');N(b,31,'lava')
+   });return}
+  case 'Nova':{
+   const age=max(0,n-z.start),lit=age%132<38,d=135-74*cos(T*age/132)
+   for(let j of [-1,1])for(let k of [-1,1])N(R(C,atan2(j,k)+S*age*.011,d),lit?44:19,'littleStar',null,lit)
+   return}
+  case 'Drift':{
+   const d=160*ease(u*3),q=sat((u-.52)/.48)
+   for(let j=0;j<6;j++){
+    const h=z.heading+j*T/6+S*u*.42
+    B(R(C,h,q*d),R(C,h,d),9,'crystal')
+   }
+   each(j=>N(R(C,z.heading+j*T/L+S*u*.42,d+241*q*q),32,'flake'))
+   return}
+  case 'Skitter':{
+   each(j=>{
+    const h=a+j*T/L,q=sat((u-.22*j/L)*1.32)
+    const knee=R(C,h+S*.44,182+38*cos(q*PI))
+    const claw=R(C,h,168-157*sin(PI*q))
+    B(R(C,h,246),knee,9,'bone');B(knee,claw,15,'claw');N(knee,13,'pivot','#ef4082')
+   });return}
+  case 'Vortex':{
+   const b=pointAt(o,C,ease(u*1.33))
+   N(R(b,a+S*T*u,103*wave),vortexRadius(L,wave),'twister')
+   return}
+  case 'Tilt':{
+   each(j=>{
+    const h=a+across(j,L,.28),d=1110*u+1330*u*u
+    N(P(bounce(o.x+d*cos(h)),bounce(o.y+d*sin(h))),39,'pinball')
+   });return}
+  case 'Fold':{
+   const q=ease(u*paperTravel),b=pointAt(o,C,q)
+   if(z.variant===0)N(R(b,a+PI/2,81*sin(q*T)) ,48,'crane2')
+   if(z.variant===1)N(P(b.x,b.y-147*abs(sin(PI*3*q))),50,'paperFrog')
+   if(z.variant===2)N(P(b.x,b.y+49*sin(q*PI*3)),58,'paperBoat')
+   return}
+  case 'Dune':{
+   each(j=>{
+    const h=j*T/L+S*u*6,d=239*(1-u*u)+14
+    for(let i=0;i<3;i++)B(R(C,h-S*i*.18,d+8*i),R(C,h-S*(i+1)*.18,d+8*(i+1)),13-3*i,'sand',null,false)
+    N(R(C,h,d),39,'digger')
+   });return}
+  }
+ }
  switch(z.design){
  case 'Melty':{
   for(let j=0;j<3;j++)for(let i=-4;i<=4;i++){let h=j*T/3+u*3+i*.12;B(R(C,h,48),R(C,h,86+L*r),11,'light','#beff33')}N(C,35,'bomb')
@@ -335,8 +626,8 @@ export function pose(z,n){
   // Two ends of a single rainbow travel along opposite bearings.
   for(const angle of [z.angle??a,(z.angle??a)+PI]){
   const start=max(0,u*1.56-.66),end=min(1,u*1.56)
-  const curve=(f,k)=>R(R(o,angle,1100*f),angle+PI/2,S*sin(PI*f)*168+k*(6+L))
-  for(let i=0;i<6;i++)chain(range(20,j=>curve(mix(start,end,j/19),i-2.5)),(7+L)*.59,'light',rainbow[i])
+  const curve=(f,k)=>R(R(o,angle,1100*f),angle+PI/2,S*sin(PI*f)*168+k*arcGap(L))
+  for(let i=0;i<6;i++)chain(range(20,j=>curve(mix(start,end,j/19),i-2.5)),arcRadius(L),'light',rainbow[i])
   }
   break}
  case 'Crust':{
@@ -747,7 +1038,7 @@ export function pose(z,n){
   each(j=>{
    const h=a+across(j,L,.34)*wave
    const b=R(tip,h,491)
-   B(tip,b,10,'light',rainbow[j]);B(b,R(b,h+S*1.35*wave,263),9,'light',rainbow[j])
+   B(tip,b,10,'light',rainbow[j%rainbow.length]);B(b,R(b,h+S*1.35*wave,263),9,'light',rainbow[j])
   });break}
  case 'Bang':{
   // A chord travels on a stave. Only inked notes and their stems hit.
@@ -785,3 +1076,4 @@ export function pose(z,n){
  }
 }
 function dist2(b,c){return hypot(b.x-c.x,b.y-c.y)}
+export const initialSize=name=>designs[name]?.[0]??1

@@ -1,3 +1,5 @@
+import {swordProfile} from './contact.mjs'
+import {gear} from './pixel-gear.mjs'
 import {equipment} from './armory.mjs'
 // Sprite coordinates in four-unit texels. A dark silhouette surrounds the
 // large facets, with single-texel inlays and stepped highlights inside.
@@ -201,4 +203,33 @@ export function relic(c,p,time,len,kick=0,flying=false){
   break
  }
  c.restore()
+}
+
+export function cleanRelic(c,p,time,len,kick=0){
+ if(p.name==='Foil')return drawSword(c,len)
+ gear(c,p,time,len,kick)
+}
+
+// Use four-unit steps on the arena grid. The hilt never stretches as reach grows.
+function drawSword(c,len){
+ const {guard,half,tip}=swordProfile(len)
+ const bar=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+ const steel='#a6bad1',edge='#ffffff',deep='#545369'
+ bar(40,-9,guard-40,18,K);bar(40,-5,guard-40,10,U)
+ for(let x=57;x<85;x+=10)bar(x,-6,4,12,G)
+ for(let x=guard+4;x<len;x+=4){
+  const w=Math.min(4,len-x)
+  const h=Math.max(4,4*Math.round(half*Math.min(1,(len-x)/(len-tip))/4))
+  bar(x,-h,w,2*h,K)
+  if(h>4){
+   bar(x,-h+4,w,h-4,edge)
+   bar(x,0,w,h-4,steel)
+   if(h>=12&&x<tip-4)bar(x,0,w,4,deep)
+  }
+ }
+ bar(guard-9,-38,18,76,K);bar(guard-5,-34,10,68,G)
+ for(const side of [-1,1]){
+  bar(guard-3,side*32-6,18,12,K);bar(guard-3,side*32-2,14,4,G)
+ }
+ bar(guard-12,-12,24,24,K);bar(guard-8,-8,16,16,G);bar(guard-4,-4,8,8,A)
 }

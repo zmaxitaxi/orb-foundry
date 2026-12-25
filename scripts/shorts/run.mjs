@@ -163,6 +163,7 @@ export async function run({date=localDateKey(new Date()),root=resolve(process.en
             const metadata=shortMetadata(plan,runTag);
             Object.assign(item,{status:'planned',file:plan.file,metadata});
             item.format=game==='race'?'R1':'B1';
+            if(game==='battle')item.revision=plan.config.ruleset;
             item.metrics=plan.metrics;item.internal=plan.names;item.autoId=plan.id;item.policy=plan.policy;
             const prior=await read(join(root,tagFor(plan)+'.json'));
             assert(!prior,'Reconcile prior generated clip claim');

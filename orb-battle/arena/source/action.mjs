@@ -8,14 +8,14 @@ export const ordnance={
  Brine:[1080,7,23,213], Anchor:[730,8,34,184], Grove:[1290,6,12,177],
  Dealer:[960,5,19,151], Inky:[880,5,18,181]
 }
-const swings={
+export const swings={
  // reach, arc, edge radius, damage
  Thud:[204,2.9,48,10],Knuckle:[166,-1.1,42,8],Tether:[248,5.8,39,8],
  Slice:[218,0,21,7],Lance:[282,0,17,9],Rift:[220,3.7,33,9],
  Dusk:[201,-3.35,34,7],Zenith:[242,4.6,24,9],Mason:[184,2.22,38,6],
  Butter:[175,-2.5,27,5],Doodle:[191,.9,13,5]
 }
-export function stance(p,t,n){
+export function stance(p,t,n,signature=false){
  const id=p.name,age=n-p.cast,wind=smooth(1-(p.next-n)/30),dir=atan2(t.y-p.y,t.x-p.x)
  const shot=ordnance[id],swing=swings[id],side=p.casts%2?1:-1
  const idle=dir-.33*p.side+.085*sin(n*.055+p.i)
@@ -26,11 +26,11 @@ export function stance(p,t,n){
   const [reach,arc,r,d]=swing
   if(id==='Lance'){
    const run=smooth((age-9)/12)*(1-smooth((age-54)/13))
-   return {angle:age<67?aimed-p.swingSide*.85*(1-run):idle,length:245+17*p.rank,kick:run,active:age>=18&&age<=55,r,d,age,from:66}
+   return {angle:age<67?aimed-p.swingSide*.85*(1-run):idle,length:signature?245:245+17*p.rank,kick:run,active:age>=18&&age<=55,r,d,age,from:66}
   }
   if(id==='Zenith'&&age<91){
    const second=age>=44,frame=age%44,progress=smooth(frame/40)
-   return {angle:aimed+side*(second?-1:1)*(progress-.5)*3.9,length:reach*(second?1.25:1),kick:sin(progress*PI),active:frame>=6&&frame<37,r,d:second?11:7,age,from:68}
+   return {angle:aimed+side*(second?-1:1)*(progress-.5)*3.9,length:reach*(second&&!signature?1.25:1),kick:sin(progress*PI),active:frame>=6&&frame<37,r,d:second?11:7,age,from:68}
   }
   const q=smooth(age/43),back=smooth((age-44)/37),strength=sin(q*PI)
   const sign=['Knuckle','Thud','Butter'].includes(id)?(age<81?p.swingSide:p.side):side
@@ -39,7 +39,9 @@ export function stance(p,t,n){
   if(age<81)angle=target+back*atan2(sin(idle-target),cos(idle-target))
   else angle-=wind*.5*travel
   kick=strength
-  length=reach*(1+(p.rank*.07)+(['Lance','Knuckle'].includes(id)?.55:.12)*strength-.16*wind)
+  // A jab moves the glove. Other signature grips rotate as rigid weapons.
+  if(signature)length=reach*(id==='Knuckle'?1+.55*strength-.16*wind:1)
+  else length=reach*(1+p.rank*.07+(id==='Knuckle'?.55:.12)*strength-.16*wind)
   active=age>=7&&age<=36&&(id!=='Slice'||strength>.87)
   return {angle,length,kick,active,r,d,age,from:id==='Thud'||id==='Tether'||id==='Knuckle'?length-r:85}
  }

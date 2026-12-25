@@ -1,3 +1,12 @@
+import {chargeTicks,aimSling,drawField} from './kinetics.mjs'
+import {boosted,traitFactor,adjustment} from './specialists.mjs'
+import {layTrack} from './track.mjs'
+import {abilityInterval,prismDamage,recordContact,hasTempo,haste,solarBolts,volley,returnBonus,packLimit,moonLimit,fireCount,spinSpeed,spikeLength,sniperRecovery,hunterSpeed,starPower,tridentBase,ramPower,burst} from './growth.mjs'
+import {signatureTuning,attackGrowth} from './signature-tuning.mjs'
+import {windup,followThrough} from './signature.mjs'
+import {closest,edges as bladeEdges,touch,crossing} from './contact.mjs'
+import {response,impulse,surface,rebound} from './momentum.mjs'
+import {impactTuning} from './impact-tuning.mjs'
 import {bossStep} from './bosses.mjs'
 import {tuning} from './tuning.mjs'
 import {ordnance,stance,sight} from './action.mjs'
@@ -81,7 +90,25 @@ function heal(s,p,d){
  const v=min(d,p.maxHp-p.hp)
  if(v>0&&p.hp>0){p.hp+=v;p.stolen+=v;fx(s,p,'heal',p,.62,{v});emit(s,p,'heal',p,v)}
 }
-function damage(s,p,t,d,tag='',pos=p){
+function stop(s,p,point,a,weight,target,block=false){
+ fx(s,p,'contact',point,.155,{a,weight,victim:target?.i,material:response[p.name]})
+ if(s.signature&&!block){
+  // Keep the exposure clock running through hitstop. Each victim owns its own flash.
+  if(!(target.inkUntil>s.n)){
+   target.inkAt=s.n
+   target.inkUntil=s.n+28
+  }
+ }else if(!s.signature&&!(s.flashUntil>s.n)){
+  s.flash={...xy(point),i:p.i,victim:target?.i,a,weight,born:s.n,block}
+  s.flashUntil=s.n+42
+ }
+ if(!(s.thaw>s.n)){
+  s.hold=s.signature?(block?1:weight===3?7:weight===2?4:2):weight===3?8:weight===2?5:3
+  s.freeze=s.hold
+  s.thaw=s.n+13
+ }
+}
+function damage(s,p,t,d,tag='',pos=p,physical=false){
  if(t.hp<=0||p.hp<=0||p.team===t.team)return
  if(t.shield>s.n){if(!(t.blockedAt>s.n)){emit(s,t,'block',t);t.blockedAt=s.n+7}fx(s,t,'guard',t,.24);return}
  if(t.name==='Rime'&&t.blinks>0&&tag!=='verdict'){
@@ -115,17 +142,44 @@ function damage(s,p,t,d,tag='',pos=p){
  if(tag==='mitt')p.next=max(s.n+52,p.next-25)
  // Weight regular hits and recovery separately. Keep ultimate damage predictable.
  if(!p.spec.boss&&s.finale?.struck!==s.n&&d>1){
-  const exact=d*(tuning[p.name]||1)**.72+(p.rounding||0)
+  const growth=s.signature?attackGrowth(p.name,p.rank):1
+  // A wounded fighter gets more force from a landed attack. No change to aim,
+  // collision checks, ultimate damage, or the opponent's existing upgrades.
+  const deficit=s.signature?max(0,t.hp/t.maxHp-p.hp/p.maxHp):0
+  const pressure=s.signature?1.045+1.35*deficit:1
+  if(p.specialist){
+   if(boosted(p,s,t)){d*=traitFactor(p);p.triggered=s.n}
+   d*=adjustment[p.name]??1
+  }
+  const exact=d*growth*pressure*(s.closeCombat?.97:1)*(s.signature?signatureTuning[p.name]??1:1)*(s.impact?(impactTuning[p.name]||1):1)*(tuning[p.name]||1)**.72+(p.rounding||0)
   d=max(1,round(exact));p.rounding=clamp(exact-d,-.5,.5)
  }
- const a=aim(pos,t),v=min(t.hp,max(1,round(d*(s.n>35*HZ?1.65:1))))
+ const a=pos.gap!=null&&s.impact?pos.a:aim(pos,t),v=min(t.hp,max(1,round(d*(s.n>35*HZ?1.65:1))))
  if(t.name==='Ditto')t.memory=p.trail.slice(-35).reverse().map(xy)
  if(t.name==='Fury'&&t.hp>t.maxHp/2&&t.hp-v<=t.maxHp/2)emit(s,t,'slam',t,5)
+ recordContact(s,p,physical)
  earn(s,p,v);earn(s,t,v*.5)
  p.hits++;p.total+=min(v,t.hp);t.hp=max(0,t.hp-v);t.hit=s.n;t.last=v
+ if(s.impact&&physical&&response[p.name]&&physical!=='blade')impulse(s,p,t,a,v,pos)
+ else{
  const knock=min(470,60+v*25)
  t.vx+=cos(a)*knock;t.vy+=sin(a)*knock
- emit(s,p,'hit',t,v);fx(s,p,'hit',at(t,a,-t.r*.65),.32,{a,v})
+ }
+ if(s.impact&&physical){
+  if(s.signature){
+   s.lastDamage=s.lastExchange=s.n
+   p.contacts=(p.contacts||0)+1
+   // A heavy contact fills one extra pip. Passive damage never charges.
+   if(!p.specialist&&s.finale?.p!==p)p.pips=min(6,(p.pips||0)+(v>=21?2:1))
+   p.meter=p.pips/6
+   if(p.name==='Rift'&&physical==='blade')p.hooks=(p.hooks||0)+1
+  }
+  const point=at(t,a,-t.r)
+  emit(s,p,'hit',point,v)
+  stop(s,p,point,a,v>=15?3:v>=7?2:1,t)
+  if(!t.hp)s.hold=0
+  if(pos.gap!=null&&['crush','cut','bank','shock','burst','shot'].includes(response[p.name]))rebound(t,pos,s.n)
+ }else{emit(s,p,'hit',t,v);fx(s,p,'hit',at(t,a,-t.r*.65),.32,{a,v})}
  const last=s.effects.findLast(e=>e.kind==='number'&&e.i===p.i&&e.victim===t.i)
  if(last&&s.n-last.born<14&&dist(last,t)<131){
   last.v+=v;last.life=s.n-last.born+47
@@ -161,6 +215,7 @@ function drive(s,p,a,v,d,time=.27,tag=''){
 }
 function bank(s,p){
  const t=enemy(s,p),b=++p.banks,n=s.n
+ if(s.signature&&p.name==='Thud')p.weight=(p.weight||0)+1
  p.bank=n;emit(s,p,'bank');fx(s,p,'bank',p,.23)
  const wall=inside(p,0)
  if(p.x<=s.inset+p.r+.1)wall.x=0;else if(p.x>=900-s.inset-p.r-.1)wall.x=900
@@ -181,17 +236,22 @@ function bank(s,p){
  }
  switch(p.name){
  case 'Halo':
-  if(b%4===0&&p.orbit.length>=3){
+  if(!s.signature&&b%4===0&&p.orbit.length>=3){
    const orbit=p.orbit.slice().sort((u,v)=>aim(p,u)-aim(p,v))
    stroke(s,p,[...orbit,orbit[0]],'circuit',5,.14,.37,7,'stun',{linked:true,speed:7})
   }
-  if(p.orbit.length<7&&n-(p.lastMoon||-100)>65){moon(p,angle);p.lastMoon=n;let m=p.orbit.at(-1);m.u*=.46;m.v*=.46;emit(s,p,'moon',p,p.orbit.length)}break
- case 'Pack':if(!(b%2)&&s.shots.filter(m=>m.p===p).length<7){spawn(s,p,p,'mini',4,min(735,460+13*b),aim(p,t)+.48*sin(b),13,9,27);emit(s,p,'cast')}break
+  if(p.orbit.length<(s.signature?moonLimit(p):7)&&n-(p.lastMoon||-100)>65){moon(p,angle);p.lastMoon=n;let m=p.orbit.at(-1);m.u*=.46;m.v*=.46;emit(s,p,'moon',p,p.orbit.length)}break
+ case 'Pack':if(!(b%2)&&s.shots.filter(m=>m.p===p).length<(s.signature?packLimit(p):7)){spawn(s,p,p,'mini',4,min(735,460+13*b),aim(p,t)+.48*sin(b),13,9,27);emit(s,p,'cast')}break
  case 'Thorn':
   if(!s.zones.some(z=>z.p===p&&dist(z,wall)<66)){
-   if(p.briar&&dist(wall,p.briar)<500)stroke(s,p,[p.briar,inside(at(wall,angle,100)),wall],'vine',4,.21,1.7,8,'web')
+   if(!s.signature&&p.briar&&dist(wall,p.briar)<500)stroke(s,p,[p.briar,inside(at(wall,angle,100)),wall],'vine',4,.21,1.7,8,'web')
+   if(s.signature){
+    const thorns=s.zones.filter(z=>z.type==='spike'&&z.p===p)
+    if(thorns.length>=8)thorns[0].end=n
+    p.stat='Spikes '+min(8,thorns.length+1)
+   }
    p.briar=xy(wall)
-   zone(s,p,wall,'spike',min(135,56+9*b)+p.rank*18,11,.17,45,'',{a:angle,period:88});emit(s,p,'cast')
+   zone(s,p,wall,'spike',s.signature?spikeLength(p,b):min(135,56+9*b)+p.rank*18,11,.17,45,'',{a:angle,period:88});emit(s,p,'cast')
   }break
  case 'Spool':if(p.pin&&dist(wall,p.pin)>109){zone(s,p,wall,'wire',8,5,.12,min(10,5+b*.35),'',{to:p.pin,period:100});emit(s,p,'cast')};p.pin=wall;break
  case 'Tangle':zone(s,p,wall,'web',9,6,.11,min(8,3.4+.4*b),'web',{to:p,period:85});emit(s,p,'cast');break
@@ -231,23 +291,41 @@ function contact(s,p,t){
  case 'Coil':case 'Grind':v=7;break
  }
  if(p.dash>s.n){v=max(v,p.dmg);tag=p.tag||tag;p.dash=0}
- damage(s,p,t,v,tag)
+ damage(s,p,t,v,tag,p,true)
 }
 // Each move resolves against current positions. A lock stores a point, not a guaranteed hit.
 function fireArm(s,p,t,j=0){
  if(p.silence>s.n||p.stun>s.n)return
  const id=p.name,[v,d,r,len]=ordnance[id],a=p.bearing=sight(p,t)
  const muzzle=at(p,a,min(len,max(54,dist(p,t)-t.r-r)))
- const dir=a+(id==='Dealer'?j*.25:0)
+ const dir=a+(id==='Dealer'?j*(s.signature?.36-.025*(p.casts%4):.25):0)
+ const speed=s.signature&&id==='Scope'?v+550:v
+ if(s.impact&&!j){
+  const kick=id==='Scope'?390:id==='Anchor'?305:160
+  p.vx-=cos(dir)*kick;p.vy-=sin(dir)*kick
+ }
  p.fired=s.n
- const m=spawn(s,p,muzzle,'ordnance',d,v,dir,2,0,r,id==='Anchor'?'hook':'',{
-  model:id,source:p,deploy:!j&&id!=='Rivet',range:max(20,dist(muzzle,t)),travel:0
+ const m=spawn(s,p,muzzle,'ordnance',d,speed,dir,2,0,r,id==='Anchor'?'hook':'',{
+  model:id,source:p,deploy:!j&&id!=='Rivet'&&!(s.signature&&['Scope','Dealer','Pixel','Brine','Inky','Grove'].includes(id)),range:max(20,dist(muzzle,t)),travel:0
  })
+ if(s.signature){
+  if(id==='Dealer'){m.banks=j?1:0;m.d=j?5:9}
+  if(id==='Pixel'){m.r+=j*3;m.d+=j;m.banks=0}
+  if(id==='Brine'){m.d=tridentBase;m.back=46+5*p.rank}
+  if(id==='Scope'){m.banks=1;p.next=min(p.next,s.n+sniperRecovery(p))}
+  if(id==='Grove'){m.d=j?5:9;if(!j)m.pin=xy(muzzle);m.banks=1}
+  if(id==='Inky'){m.tag='drain';m.d=11}
+ }
  if(id==='Brine'||id==='Anchor')p.thrown=m
  if(j===0||id!=='Dealer')emit(s,p,'launch',m)
  if(id==='Rivet'&&!j){
   const last=s.zones.findLast(z=>z.p===p&&z.fire)
-  if(last)stroke(s,p,[xy(last),xy(p)],'circuit',5,.27,2.2,11)
+  if(s.signature){
+   const guns=s.zones.filter(z=>z.p===p&&z.type==='cannon')
+   if(guns.length>=2)guns[0].end=s.n
+   if(last)last.fire=max(38,last.fire-18)
+  }
+  if(last&&!s.signature)stroke(s,p,[xy(last),xy(p)],'circuit',5,.27,2.2,11)
   zone(s,p,p,'cannon',30,6,.25,13,'',{fire:max(72,112-(p.casts+p.rank)*5),barrel:a})
  }
 }
@@ -257,7 +335,7 @@ function trigger(s,p,t){
  if(id==='Lance'){
   p.joust=s.n+66;p.struck=false
   p.bearing=aim(p,inside({x:t.x+t.vx*.22,y:t.y+t.vy*.22},55))
-  construct(s,p,t,id,t)
+  if(!s.signature)construct(s,p,t,id,t)
   later(s,.15,()=>{if(p.stun<=s.n)emit(s,p,'swing')})
   return
  }
@@ -265,19 +343,32 @@ function trigger(s,p,t){
   later(s,.37,()=>{
    if(p.stun>s.n||p.silence>s.n)return
    p.struck=false;p.bearing=aim(p,t);emit(s,p,'swing')
+   if(s.signature){
+    const count=solarBolts(p)
+    for(let j=0;j<count;j++){
+     const a=p.bearing+(j-(count-1)/2)*.29
+     spawn(s,p,at(p,a,70),'fire',4,850,a,1.4,0,19)
+    }
+   }
   })
  }
  if(ordnance[id]){
   fireArm(s,p,t)
+  if(s.signature&&id==='Grove'){
+   const count=volley(p)
+   for(let j=1;j<count;j++)later(s,.11*j,()=>fireArm(s,p,t,j))
+  }
   if(id==='Dealer')for(const j of [-1,1])fireArm(s,p,t,j)
-  if(id==='Pixel'||id==='Rivet')for(let j=1;j<=(id==='Pixel'?2+p.rank:p.rank);j++)later(s,j*.088,()=>fireArm(s,p,t,j))
+  if(id==='Pixel'||id==='Rivet')for(let j=1;j<burst(p);j++)later(s,j*.088,()=>fireArm(s,p,t,j))
  }else{
   p.struck=false
   later(s,.175,()=>{
    if(p.silence>s.n||p.stun>s.n)return
    const w=stance(p,t,s.n)
-   const tip=inside(at(p,w.angle,w.length))
+   const grip=p.arm??w
+   const tip=inside(at(p,grip.angle,grip.length))
    emit(s,p,'swing',tip)
+   if(s.signature)return
    const focus=inside(at(p,w.angle,dist(p,t)),54)
    if(construct(s,p,t,id,focus)){
     const z=s.zones.at(-1)
@@ -287,20 +378,132 @@ function trigger(s,p,t){
   })
  }
 }
+// One pose for drawing, projectile cuts, blade locks and body contacts.
+// Integrate free rotation through the old windup and recovery intervals.
+function arm(s,p){
+ const t=enemy(s,p),foil=p.name==='Foil',n=s.n
+ if(foil&&!s.signature)p.reach=max(p.reach,min(347,208+6*p.banks))
+ const w=foil?{length:p.reach,d:11,age:0}:stance(p,t,n,s.signature)
+ const previous=p.arm
+ const fixed=p.name==='Knuckle'||(p.name==='Lance'&&w.age<67)
+ let motor=s.signature&&p.name==='Rift'?spinSpeed(p)+(w.active?2.4:0):(1+.09*p.rank)*(foil?4.44+min(1.25,(p.reach-179)*.009):w.active?9.2:4.6)
+ if(s.signature)motor=windup(p,w,motor)
+ p.spin??=p.team?-1:1
+ // Let a blade linger on its forward pass and recover on the backswing.
+ // Knuckle and Lance retain their authored jab and thrust directions.
+ if(s.closeCombat&&!fixed&&previous){
+  const off=previous.angle-aim(p,t)
+  const effort=clamp((n-(s.lastDamage??0)-50)/85,0,1)
+  motor*=1+effort*(.48-.83*cos(off))
+  if(n-(s.lastExchange??0)>195)motor=max(motor,12)
+ }
+ p.omega??=motor*p.spin
+ p.omega+=(motor*p.spin-p.omega)*.075
+ const angle=fixed?w.angle:(previous?.angle??(foil?p.angle:aim(p,t)-p.spin*1.5))+p.omega/HZ
+ const length=previous?clamp(w.length,previous.length-6,previous.length+6):w.length
+ p.arm={...w,angle,length,longGrip:s.signature,flip:p.team?-1:1,solid:true}
+ if(foil)p.angle=angle
+ p.geometry=bladeEdges(p,p.arm,n)
+}
+function deflect(s,p){
+ if(p.deflect?.n===s.n)return
+ p.spin=-p.spin
+ p.omega=p.spin*10
+ p.deflect={n:s.n}
+}
+function physicalWeapons(s){
+ const armed=s.balls.filter(p=>p.hp&&(p.name==='Foil'||p.spec.style==='strike'))
+ for(const p of armed)arm(s,p)
+ const touching=new Set()
+ for(const p of armed){
+  if(p.silence>s.n||p.stun>s.n)continue
+  for(const t of s.balls){
+   if(!t.hp||t.team===p.team||!p.hp)continue
+   const key=p.i+'>'+t.i
+   let point=touch(p.geometry,{x:t.x,y:t.y,r:t.r+3})
+   // Deep spawns or warps have no approaching edge. Eject away from the grip.
+   if(point?.embedded)point=at(t,aim(t,p),t.r)
+   if(!point)continue
+   touching.add(key)
+   if(s.touching?.has(key))continue
+   const a=aim(point,t),dx=cos(a),dy=sin(a),hp=t.hp
+   const speed=(t.vx-p.vx)*dx+(t.vy-p.vy)*dy
+   const impulse=clamp(760-speed*.64,380,1480)
+   damage(s,p,t,p.arm.d,p.name==='Tether'?'hook':'',point,'blade')
+   deflect(s,p)
+   p.vx-=dx*impulse*.44;p.vy-=dy*impulse*.44
+   if(hp===t.hp){
+    stop(s,p,point,a,1,t,true)
+    continue
+   }
+   if(p.name!=='Tether'){
+    const push=max(0,impulse*.87-(t.vx*dx+t.vy*dy)*.58)
+    t.vx+=dx*push;t.vy+=dy*push
+    t.launch=s.n+12
+   }
+   if(p.name==='Knuckle')t.vy=-abs(t.vy)-280
+   if(p.name==='Zenith'&&p.arm.age<44)t.slow=s.n+46
+   if(p.name==='Lance'){t.vx+=cos(p.arm.angle)*340;t.vy+=sin(p.arm.angle)*340}
+
+   if(s.signature)followThrough(s,p,t,point,{heal,zone,stroke,xy,emit})
+   if(p.name==='Foil')riposte(s,p,t,p.arm.angle)
+  }
+ }
+ for(const p of armed)for(const b of armed){
+  if(p.i>=b.i||p.team===b.team||!p.hp||!b.hp||max(p.silence,b.silence,p.stun,b.stun)>s.n)continue
+  const key=p.i+'='+b.i,point=crossing(p.geometry,b.geometry)
+  if(!point||point.x<s.inset||point.y<s.inset||point.x>900-s.inset||point.y>900-s.inset)continue
+  touching.add(key)
+  if(s.touching?.has(key)||p.deflect?.n===s.n||b.deflect?.n===s.n)continue
+  const a=aim(p,b),dx=cos(a),dy=sin(a)
+  const kick=(s.closeCombat?.54:1)*clamp(460+((p.vx-b.vx)*dx+(p.vy-b.vy)*dy)*.68,240,1350)
+  for(const [orb,dir] of [[p,-1],[b,1]]){
+   orb.vx+=dir*kick*dx;orb.vy+=dir*kick*dy
+   deflect(s,orb)
+   if(s.closeCombat){
+    // Glance past a locked guard instead of recoiling along the same line.
+    const slip=dir*clamp(kick*.38,80,216)
+    orb.vx-=dy*slip;orb.vy+=dx*slip
+   }
+   orb.clash=s.n
+  }
+  if(s.closeCombat)s.lastExchange=s.n
+  emit(s,p,'cut',point,1);stop(s,p,point,a,2,b,true)
+ }
+ s.touching=touching
+}
+function riposte(s,p,t,angle){
+ p.riposte=(p.riposte||0)+1
+ if(!s.signature&&p.riposte%2===0){
+  const a=aim(p,t)
+  spawn(s,p,at(p,a,72),'arcblade',5,903,a,.96,0,32)
+  emit(s,p,'swing',p)
+ }
+ if(s.signature)p.reach+=18
+ else if(!p.lastCut)p.reach=min(419+44*p.rank,p.reach+16)
+ t.vx-=sin(angle)*280;t.vy+=cos(angle)*280;emit(s,p,'cut',t,0)
+}
 function strike(s,p,t){
- const w=stance(p,t,s.n)
- if(!w.active||p.stun>s.n)return
+ const w=p.arm??stance(p,t,s.n)
+ if((!s.impact&&!w.active)||p.stun>s.n)return
  const from=at(p,w.angle,w.from),to=at(p,w.angle,w.length)
- if(!p.struck&&seg(t,from,to)<w.r+t.r){
-  p.struck=true;damage(s,p,t,w.d,p.name==='Tether'?'hook':'',p)
-  fx(s,p,'cleave',t,.25,{a:w.angle})
+ const shape=p.geometry
+ const point=!shape&&seg(t,from,to)<w.r+t.r?p:null
+ if(!p.struck&&point){
+  p.struck=true;damage(s,p,t,w.d,p.name==='Tether'?'hook':'',point,true)
+  if(!shape)fx(s,p,'cleave',t,.25,{a:w.angle})
   if(p.name==='Knuckle')t.vy=-abs(t.vy)-280
   if(p.name==='Zenith'&&w.age<44)t.slow=s.n+46
   if(p.name==='Lance'){t.vx+=cos(w.angle)*340;t.vy+=sin(w.angle)*340}
  }
  if(['Rift','Slice','Zenith','Dusk'].includes(p.name))for(const m of s.shots){
-  if(m.p.team!==p.team&&!m.dead&&seg(m,from,to)<w.r+m.r&&!(m.immune>s.n)){
-   m.dead=true;emit(s,p,'cut',m,1);fx(s,p,'cleave',m,.24,{a:w.angle})
+  if(m.p.team!==p.team&&!m.dead&&(!shape?seg(m,from,to)<w.r+m.r:touch(shape,m))&&!(m.immune>s.n)){
+   if(s.impact&&m.model&&!m.turned&&w.active){
+    returnShot(s,p,m,'PARRY')
+    deflect(s,p)
+    m.deploy=false
+   }else m.dead=true
+   emit(s,p,'cut',m,1);fx(s,p,'cleave',m,.24,{a:w.angle})
   }
  }
 }
@@ -308,7 +511,7 @@ function cast(s,p,t,name=p.name){
  const k=p.casts+p.rank,n=s.n,rand=s.rand
  // Growth follows local cast count, including borrowed moves.
  const grow=(base,step,limit,unit)=>{
-  const value=min(limit,base+(k-1)*step)
+  const value=s.signature?base+(k-1)*step:min(limit,base+(k-1)*step)
   p.stat=value+' '+unit
   return value
  }
@@ -329,7 +532,34 @@ function cast(s,p,t,name=p.name){
  const power=(v,type='token')=>{stat(v);let m=seek(type,clamp(round(v),4,23),620,3,'',26,2);m.label=String(v);return m}
  const stamp=(v,r=205)=>{stat(v);blast(r,clamp(round(v),5,24),.26,pred,'','stamp').label=String(v)}
  if(name===p.name&&(p.spec.style==='strike'||p.spec.style==='fire'))return trigger(s,p,t)
- if(construct(s,p,t,name,pred))return
+ if(s.signature&&name==='Bobber'){
+  const range=dist(p,t)
+  shot('hook',range>500?17:11,1160,lead,0,'hook',24,1.4,{turn:1.6,back:64})
+  p.stat=range>500?'Deep cast':'Short cast'
+  return
+ }
+ if(s.signature&&name==='Crypt'){
+  const skulls=s.zones.filter(z=>z.p===p&&z.type==='skull')
+  if(skulls.length>=3)skulls[0].end=n
+  const grave=p.grave||xy(p)
+  zone(s,p,grave,'skull',30,5,.13,6,'',{fire:88})
+  p.grave=xy(p)
+  p.stat='Skulls '+min(3,skulls.length+1)
+  return
+ }
+ if(s.signature&&name==='Nimbus'){
+  zone(s,p,pred,'triangle',236,8,.23,1.1,'stun',{a,period:54})
+  return
+ }
+ if(construct(s,p,t,name,pred)){
+  if(s.signature){
+   const z=s.zones.at(-1)
+   if(name==='Arc'||name==='Chime')p.castSize=z.level
+   if(name==='Arc')z.angle=lead+(p.casts%2?-.31:.31)
+   if(name==='Chime'&&!z.reworked){z.end=z.start+max(89,152-8*p.casts);p.stat=z.level+' BELLS'}
+  }
+  return
+ }
  topology(s,p,t,name,pred,lead,k,grow)
  switch(name){
  case 'Foil':case 'Pack':case 'Halo':case 'Thorn':case 'Spool':case 'Tangle':case 'Grind':case 'Coil':break
@@ -398,7 +628,7 @@ function cast(s,p,t,name=p.name){
   dash(1100+(100-100*p.hp/p.maxHp)*2,5+round((100-100*p.hp/p.maxHp)/12))
  };break
  case 'Stitch':shot('needle',8,1285,lead,min(7,3+Math.floor(k/3)),'',14,2.89);break
- case 'Mist':salvo(9,.093,j=>{let o={x:clamp(pred.x+(j-4)*min(104,30+10*k)*(k%2?1:-1),20,880),y:14};shot('drop',4,789,PI/2+.15*sin(j*.8),0,'',j%3?15:25,1.5,{gravity:500},o)});break
+ case 'Mist':salvo(s.signature?5:9,.093,j=>{let o={x:clamp(pred.x+(j-(s.signature?2:4))*min(104,30+10*k)*(k%2?1:-1),20,880),y:14};shot('drop',4,789,PI/2+.15*sin(j*.8),0,'',j%3?15:25,1.5,{gravity:500},o)});break
  case 'Patch':shot('code',10,947,lead,min(8,2+Math.floor(k/2)),'jam',27,2.1,{turn:min(4,1+.45*k)});break
  case 'Doorway':{
   const entrance=xy(p)
@@ -412,9 +642,9 @@ function cast(s,p,t,name=p.name){
   if(p.glass)stroke(s,p,[p.glass,xy(p)],'mirror',4,.18,min(3.8,.55+.34*k),11)
   p.glass=xy(p);p.reflect=n+grow(89,9,181,'TICKS');shot('ink',9,844,lead,1,'',26);break
  case 'Ember':
-  salvo(grow(3,1,7,'FLAMES'),.074,j=>{
+  salvo(s.signature?fireCount(p):grow(3,1,7,'FLAMES'),.074,j=>{
    const h=aim(p,inside({x:t.x+t.vx*.19,y:t.y+t.vy*.19},48))+.09*sin(j*2.4)
-   shot('fire',3,995,h,0,'burn',26+j*2,1.4,{},at(p,h,60))
+   shot('fire',s.impact?4:3,s.impact?1160:995,h,s.signature&&j===0?1:0,s.signature&&j%2?'':'burn',s.signature?max(13,35-j*4):26+j*2,1.4,{},at(p,h,60))
   })
   break
  default:throw Error(name)
@@ -440,9 +670,29 @@ function move(s,p,t){
   }
   const d=hypot(p.vx,p.vy)||1
   if(p.dash<=n){
-   const scale=clamp(d+(p.v-d)*2/HZ,p.v*.66,p.v*1.62)/d
+   const cruise=s.impact&&p.spec.weapon?p.v*(1.22+.075*p.rank+.19*min(1,n/(20*HZ))):p.v
+   const scale=clamp(d+(cruise-d)*(s.impact?3.6:2)/HZ,cruise*(s.impact?.81:.66),p.launch>n?1650:cruise*1.62)/d
    p.vx*=scale;p.vy*=scale
-   const pull=210+max(0,n/HZ-24)*35
+   // Keep the original outgoing impulse. As the fighters separate, bend
+   // their free flight into a return pass, with no teleport or timed dash.
+   const pressure=s.closeCombat?clamp((n-(s.lastDamage??0)-18)/72,0,1):0
+   // Bleed tangential drift only on a separated approach so equal speed
+   // fighters cannot settle into a mutual orbit.
+   if(pressure>0&&dist(p,t)>148){
+    const a=aim(p,t),lateral=cos(a)*p.vy-sin(a)*p.vx
+    const drag=lateral*pressure*6/HZ
+    p.vx+=sin(a)*drag;p.vy-=cos(a)*drag
+   }
+   // Long misses get a tighter turn radius on the next approach.
+   // Steer with bounded angular velocity, preserving speed and knockback.
+   const turn=s.closeCombat?clamp((n-(s.lastExchange??0)-128)/55,0,1):0
+   if(turn&&dist(p,t)>p.r+t.r+18){
+    const course=atan2(p.vy,p.vx),speed=hypot(p.vx,p.vy)
+    const offset=aim(p,t)-course
+    const next=course+clamp(atan2(sin(offset),cos(offset)),-.087*turn,.087*turn)
+    p.vx=speed*cos(next);p.vy=speed*sin(next)
+   }
+   const pull=s.closeCombat?385+pressure*clamp((dist(p,t)-120)*7.2,0,2950):(s.signature&&p.spec.style==="strike"?405:210)+max(0,n/HZ-24)*35
    p.vx+=pull*cos(aim(p,t))/HZ;p.vy+=pull*sin(aim(p,t))/HZ
   }
   let dt=(p.slow>n?.48:1)/HZ
@@ -455,6 +705,12 @@ function move(s,p,t){
  if(touch&&n-p.bank>12&&n>=p.stun){
   if(n-p.cast>=18)p.joust=0
   let theta=atan2(p.vy,p.vx)+(s.rand()-.5)*.18,v=hypot(p.vx,p.vy)
+  if(s.closeCombat&&n-(s.lastDamage??0)>62){
+   const delta=aim(p,t)-theta
+   theta+=clamp(atan2(sin(delta),cos(delta)),-.55,.55)
+   if(p.x<=p.r||p.x>=900-p.r)theta=atan2(sin(theta),abs(cos(theta))*(p.x<450?1:-1))
+   if(p.y<=p.r||p.y>=900-p.r)theta=atan2(abs(sin(theta))*(p.y<450?1:-1),cos(theta))
+  }
   p.vx=cos(theta)*v;p.vy=sin(theta)*v
   if(n>=p.silence)bank(s,p);else p.bank=n
  }
@@ -472,12 +728,12 @@ export function weapons(p,n){
 }
 function melee(s,p,t){
  const n=s.n
- if(p.name==='Foil')p.reach=max(p.reach,min(347,208+6*p.banks))
- p.angle+=p.name==='Foil'?(4.44+min(1.25,(p.reach-179)*.009))/HZ:.039
+ if(p.name==='Foil'&&!s.signature)p.reach=max(p.reach,min(347,208+6*p.banks))
+ if(!s.impact||p.name!=='Foil')p.angle+=p.name==='Foil'?(4.44+min(1.25,(p.reach-179)*.009))/HZ:.039
  if(n<p.silence)return
  if(p.spec.style==='strike')strike(s,p,t)
  for(let w of weapons(p,n)){
-  const near=o=>w.type==='blade'?seg(o,p,w):dist(w,o)
+  const near=o=>w.type==='blade'?(s.impact?(touch(p.geometry,o)?0:Infinity):seg(o,p,w)):dist(w,o)
   for(let m of s.shots)if(m.p.team!==p.team&&!m.dead&&near(m)<w.r+m.r){
    if(w.type==='scale'){
     if(!(m.coiled||m.frozen>n)){m.frozen=n+30;m.coiled=true;m.end+=30;react(s,p,m,'COILED','arc',w)}
@@ -485,15 +741,20 @@ function melee(s,p,t){
    }
    if(m.immune>n||reroll(s,m))continue
    if(m.type==='mini'&&m.p.name==='Pack'&&s.n-m.born<21)continue
-   m.dead=true;fx(s,p,'cleave',m,.34,{a:w.a})
+   if(s.impact&&m.model&&!m.turned){
+    returnShot(s,p,m,'PARRY')
+    deflect(s,p)
+    m.deploy=false
+   }else m.dead=true
+   fx(s,p,'cleave',m,.34,{a:w.a})
    p.combo=n-p.lastCut<38?p.combo+1:1;p.lastCut=n
    emit(s,p,'cut',m,p.combo)
-   if(p.reach)p.reach=min(419+44*p.rank,p.reach+14)
+   if(p.reach&&!s.signature)p.reach=min(419+44*p.rank,p.reach+14)
   }
   if(w.type!=='scale')for(const z of s.zones){
    if(z.p.team!==p.team&&z.type==='drawing'&&!z.broken&&n>=z.start&&z.points.some((o,j)=>j&&seg(w,z.points[j-1],o)<w.r+z.r)){
     z.broken=true;z.end=n;react(s,p,w,'CUT THROUGH')
-    if(p.reach)p.reach=min(419+44*p.rank,p.reach+13)
+    if(p.reach&&!s.signature)p.reach=min(419+44*p.rank,p.reach+13)
     continue
    }
    if(z.p.team===p.team||z.broken||z.start>n)continue
@@ -506,17 +767,10 @@ function melee(s,p,t){
    }
   }
   if(s.squads)t=s.balls.find(b=>b.hp&&b.team!==p.team&&near(b)<w.r+b.r)||t
-  if(near(t)<w.r+t.r&&!(p.cool>n)){
-   damage(s,p,t,p.reach?11:w.type==='scale'?10:7,'',w);p.cool=n+(p.name==='Coil'?43:55)
+  if(!(s.impact&&p.name==='Foil')&&near(t)<w.r+t.r&&!(p.cool>n)){
+   damage(s,p,t,p.reach?11:w.type==='scale'?10:7,'',s.impact&&w.type==='blade'?closest(t,p,w):w,true);p.cool=n+(p.name==='Coil'?43:55)
    if(p.reach){
-    p.riposte=(p.riposte||0)+1
-    if(p.riposte%2===0){
-     const a=aim(p,t)
-     spawn(s,p,at(p,a,72),'arcblade',5,903,a,.96,0,32)
-     emit(s,p,'swing',p)
-    }
-    if(!p.lastCut)p.reach=min(419+44*p.rank,p.reach+16)
-    t.vx-=sin(w.a)*280;t.vy+=cos(w.a)*280;emit(s,p,'cut',t,0)
+    riposte(s,p,t,w.a)
    }else if(w.type==='saw'){emit(s,p,'rattle',w,3);fx(s,p,'cleave',w,.23,{a:w.a})}
    else {t.slow=n+40;emit(s,p,'rattle',t,w.a)}
   }
@@ -524,7 +778,7 @@ function melee(s,p,t){
  for(let m of p.orbit){
   if(s.squads)t=enemy(s,p,m)
   let r=hypot(m.u,m.v)||1,x=m.u/r,y=m.v/r,u=x*m.dx+y*m.dy,v=x*m.dy-y*m.dx
-  let radial=(146+min(74,p.banks*5)+p.rank*18-r)*95-u*12-v*v/max(84,r),tan=(482-v)*6
+  let radial=(146+min(74,p.banks*5)+p.rank*18-r)*95-u*12-v*v/max(84,r),tan=((s.signature&&p.name==='Halo'?420+80*(moonLimit(p)-p.orbit.length):482)-v)*6
   let g=(t.pull||0)*8200/(1+(dist(t,m)/290)**2),a=aim(m,t)
   m.dx+=(radial*x-tan*y+g*cos(a))/HZ;m.dy+=(radial*y+tan*x+g*sin(a))/HZ
   for(let other of p.orbit)if(other!==m){
@@ -544,7 +798,7 @@ function melee(s,p,t){
   }
   if(!m.dead&&dist(t,m)<t.r+15){
    if(t.pull>CAPTURE)eat(s,t,m)
-   else{damage(s,p,t,10,'',m);emit(s,p,'sting',m)}
+   else{damage(s,p,t,s.signature?10+max(0,5-p.orbit.length):10,'',m,true);emit(s,p,'sting',m)}
    m.dead=true
   }
  }
@@ -646,12 +900,12 @@ function projectile(s,m){
  if(m.type==='mini'&&p.name==='Pack'){
   // Circle to alternate flanks before each short feeding rush.
   let dir=aim(m,t),v=hypot(m.vx,m.vy)||1
-  if(!m.bites&&age>37&&dist(m,t)<217){
+  if((!m.bites||s.signature&&s.n>m.cool)&&age>37&&dist(m,t)<217){
    if(!m.rush){m.rush=s.n+32;emit(s,p,'rattle',m,1)}
    if(s.n<m.rush){m.vx=835*cos(dir);m.vy=835*sin(dir);v=835}
   }else dir+=(m.id%2?1:-1)*.58
 
-  const cruise=s.n<m.rush?835:min(740,496+12*p.banks)+44*p.rank
+  const cruise=s.n<m.rush?835:s.signature?hunterSpeed(p):min(740,496+12*p.banks)+44*p.rank
   m.vx=m.vx*cruise/v+cos(dir)*(3+p.rank);m.vy=m.vy*cruise/v+sin(dir)*(3+p.rank)
  }
  if(home||m.turn){
@@ -669,7 +923,7 @@ function projectile(s,m){
   u.dead=true;emit(s,p,'cut',m,1);fx(s,p,'cleave',m,.31,{a:aim(m,u)})
  }
  if(m.type==='star'&&p.name==='Wisp'&&m.trail.length>2&&!(m.graze>s.n)&&dist(m,t)>t.r+24&&m.trail.some(q=>dist(q,t)<t.r+7)){
-  m.graze=s.n+61;damage(s,p,t,4,'',m.trail[0]);emit(s,p,'rattle',t,2)
+  m.graze=s.n+61;damage(s,p,t,4,'',m.trail[0],true);emit(s,p,'rattle',t,2)
  }
  if(m.gravity)m.vy+=m.gravity/HZ
  m.x+=m.vx/HZ;m.y+=m.vy/HZ
@@ -688,7 +942,8 @@ function projectile(s,m){
      const target=inside(m,54)
      p.moor={...target,go:s.n+10,end:s.n+113}
      m.dead=true;emit(s,p,'rattle',m,1)
-     construct(s,p,t,'Anchor',target)
+     if(!s.signature)construct(s,p,t,'Anchor',target)
+     else if(dist(t,m)<t.r+m.r)damage(s,p,t,7,'hook',m,true)
      return
     }
     construct(s,p,t,m.model,m)
@@ -702,6 +957,10 @@ function projectile(s,m){
  if(wall){
   leaveMark(s,m,t,true)
   if(m.type==='apple')p.seedSpot=xy(m)
+  if(s.signature&&m.model==='Inky'&&!m.turned){
+   zone(s,p,m,'pool',95,6,.08,1.45,'web',{once:true})
+   m.dead=true;return
+  }
   if(m.type==='fork')zone(s,p,m,'barb',37,4,.14,3,'stun',{once:true,a:atan2(m.vy,m.vx)})
   if(m.type==='bone'){for(let j of [-1,1])spawn(s,p,m,'shard',2,709,aim(m,t)+j*.27,1.2,0,9);emit(s,p,'split',m);m.dead=true;return}
   if(m.pin){zone(s,p,m,'thread',8,5,.065,min(4.8,1.67+.28*p.casts),'hook',{once:true,to:m.pin});m.pin=xy(m);emit(s,p,'rattle',m,m.banks)}
@@ -735,11 +994,20 @@ function projectile(s,m){
    p.wingHit=m.pair
   }
   if(m.type==='boomer'&&home&&p.name==='Loop')m.d+=4
-  damage(s,p,t,m.d,m.tag,m)
+  const bonus=s.signature&&m.model==='Scope'&&!m.turned?Math.floor(m.travel/75):0
+  // A returning fork can hit again. Apply its current bonus once per contact.
+  const recall=s.signature&&m.model==='Brine'&&home?returnBonus(p):0
+  if(s.signature&&m.model==='Scope')p.lastShot=m.d+bonus
+  damage(s,p,t,m.d+bonus+recall,m.tag,m,true)
   if(m.model==='Brine'&&home){m.cool=s.n+30}
   else if(m.type==='mini'&&p.name==='Pack'){
    let u=aim(t,m);m.cool=s.n+62;m.vx=cos(u)*452;m.vy=sin(u)*452
    m.bites=(m.bites||0)+1
+   if(s.signature){
+    m.r=max(14,m.r-4)
+    m.d+=1
+    m.rush=0
+   }
    if(m.bites>=3)m.dead=true
    fx(s,p,'bite',m,.23)
   }else if(m.back&&!home){m.back=age-1||1;m.cool=s.n+29}
@@ -852,7 +1120,7 @@ function intercept(s,z){
        u.charged=true;u.end=min(u.end,n+46)
        react(s,p,q,'LIVE CIRCUIT','arc',u.to||u)
        if(u.to)fx(s,p,'reaction',u,.4,{mode:'arc',to:u.to,other:t.c})
-       later(s,.14,()=>{if(!u.broken){damage(s,p,t,5,'',q);fx(s,p,'reaction',q,.22,{mode:'arc',to:t,other:t.c})}})
+       later(s,.14,()=>{if(!u.broken){damage(s,p,t,5,'',q,true);fx(s,p,'reaction',q,.22,{mode:'arc',to:t,other:t.c})}})
       }else if(u.to){
        u.broken=true;u.end=n;react(s,p,q,'SEVERED');fx(s,p,'cleave',q,.3,{a:z.a||0})
       }else if(k==='ray'){breakZone(s,p,u,'EVAPORATE','steam')}
@@ -950,11 +1218,16 @@ function drawing(s,z,t){
  const time=(n-z.start)/max(1,z.end-z.start)
  z.fraction=min(1,time*(z.speed||3))
  if(n===z.start&&!(p.ping>n)){emit(s,p,'release',z);p.ping=n+14}
+ let contactPoint=z
  const touches=o=>{
   const limit=z.fraction*(pts.length-1)
   for(let j=1;j<pts.length&&j<=Math.ceil(limit);j++){
    const a=pts[j-1],b=pts[j],q=min(1,limit-j+1)
-   if(seg(o,a,{x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q})<z.r+o.r)return true
+   const end={x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q}
+   if(seg(o,a,end)<z.r+o.r){
+    if(s.impact&&o===t)contactPoint=closest(t,a,end)
+    return true
+   }
   }
   return false
  }
@@ -980,7 +1253,7 @@ function drawing(s,z,t){
    if(p.groundHit>n)return
    p.groundHit=n+38
   }
-  damage(s,p,t,z.d,z.tag,z)
+  damage(s,p,t,z.d,z.tag,contactPoint,true)
   z.next=z.period?n+z.period:Infinity
  }
 }
@@ -995,7 +1268,7 @@ function topology(s,p,t,name,pred,a,k,grow){
   for(let i=0;i<min(4,level);i++){const lane=(x+150*i)%900;line(atEdge(lane),far(lane),'march',3,.56+.11*i,.28,23)}
   break}
  case 'Mist':
-  stroke(s,p,samplePath({x:0,y:900},0,900,()=>0),'flood',4,.87,1.1,26,'ice',{rise:min(470,66*k),speed:8})
+  stroke(s,p,samplePath({x:0,y:900},0,900,()=>0),'flood',4,.87,1.1,26,'ice',{rise:s.signature?min(240,42*k):min(470,66*k),speed:8})
   break
 
  }
@@ -1075,8 +1348,14 @@ function crossPieces(s,z,u){
 const rhythm={Chime:[.82,0],Fold:[.58,.12],Penny:[.75,0],Stack:[.6,.1],Flush:[.19,.31],Bang:[.62,.08],Solo:[.5,.2],Zip:[.67,0],Thud:[1,0],Toot:[0,0],Pop:[.35,.213],Boom:[.87,.2],Atlas:[0,0],Cinder:[1,0],Skip:[1,0]}
 function pieceContact(s,z,t){
  const p=z.p,n=s.n,mode=z.method
- if(n<z.start)return
+ if(n<z.start||s.impact&&z.retired)return
  if(n===z.start)emit(s,p,'release',z.center)
+ if(z.fan){
+  // One recovery for the whole fan. A passing ray never cancels the sweep.
+  if(n<z.next)return
+  z.next=0
+  z.d=prismDamage(p)
+ }
  if(z.design==='Nova'&&(n-z.start)%132===0)emit(s,p,'pulse',z.center,1+(p.starlight||0)%4)
  if(z.design==='Flare'&&n===z.start+39)emit(s,p,'solar',z.o)
  if(z.design==='Dusk'&&n===z.start+34)emit(s,p,'lunar',z.center)
@@ -1091,7 +1370,7 @@ function pieceContact(s,z,t){
   }
  }
  if(z.design==='Nova'&&z.parts[0].live&&n>=z.next){
-  z.next=0;z.d=min(13,4+(p.starlight||0))
+  z.next=0;z.d=starPower(p)
  }
  if(z.design==='Zip'&&z.snapped==null&&dist(t,z.center)<t.r+z.level){
   z.snapped=n;z.end=n+43;emit(s,p,'rattle',z.center,2)
@@ -1103,7 +1382,11 @@ function pieceContact(s,z,t){
  }
  if(z.design==='Toot'&&z.next&&n>=z.next)z.next=0
 
- if(Object.hasOwn(rhythm,z.design)){
+ if(mode==='sling'){
+  if(n-z.start<chargeTicks)drawField(z,t,s.shots)
+  if(n-z.start===chargeTicks)emit(s,p,'slam',z.parts[0].b)
+ }
+ if(!z.trap&&!(z.reworked&&z.design==='Chime')&&Object.hasOwn(rhythm,z.design)){
   const [duration,offset]=rhythm[z.design]
   const span=z.design==='Toot'?69/(z.end-z.start):z.design==='Atlas'?.049*z.level:duration
   const beat=Math.floor((phase-offset)*z.level/span)
@@ -1124,10 +1407,15 @@ function pieceContact(s,z,t){
  }
  const isFragile=mode==='snare'||mode==='freeze'||mode==='drain'
  const blades=isFragile?weapons(t,n):[]
+ let resting=false
  for(let j=0;j<z.parts.length;j++){
   let q=z.parts[j]
   if(z.lost?.has(j)){q.broken=true;continue}
-  if(!q.live)continue
+  if(!q.live||q.broken)continue
+  if(s.impact&&z.next&&within(q,t)){
+   resting=true
+   if(!z.resting&&mode!=='drag'&&mode!=='vortex')rebound(t,surface(t,q,z.prev?.[j]),n)
+  }
   function sever(w,title){
    q.broken=true;(z.lost??=new Set()).add(j)
    react(s,t,w,title);fx(s,t,'cleave',w,.27,{a:t.angle})
@@ -1151,22 +1439,44 @@ function pieceContact(s,z,t){
   if(s.squads&&!z.next&&!q.broken)t=s.balls.find(b=>b.team!==p.team&&b.hp&&b.shield<=n&&within(q,b))||t
   if(!q.broken&&!z.next&&within(q,t)&&t.shield<=n){
    const tag=({snare:'web',freeze:'ice',burn:'burn',stun:'stun',drain:'drain'})[mode]||''
-   const impact=dist(q.b,t)<dist(q.c,t)?q.b:q.c
-   damage(s,p,t,z.d,tag,impact);z.next=Infinity;z.struck=n
+   const impact=s.impact?surface(t,q,z.prev?.[j]):dist(q.b,t)<dist(q.c,t)?q.b:q.c
+   damage(s,p,t,z.d,tag,impact,true);z.next=Infinity;z.struck=n
    if(z.design==='Nova'){
-    p.starlight=min(9,(p.starlight||0)+1);p.stat=(4+p.starlight)+' STAR DMG';z.next=n+108
+    // Preserve the original ceiling for saved pre-signature replays.
+    p.starlight=(p.starlight||0)+1
+    if(!s.signature)p.starlight=min(9,p.starlight)
+    p.stat=(4+p.starlight)+' STAR DMG';z.next=n+108
    }
-   if(z.design==='Toot'){z.next=n+160;emit(s,p,'rattle',impact,1)}
+   if(z.design==='Toot'){z.next=n+(p.followTrack?76:160);emit(s,p,'rattle',impact,1)}
    if(z.design==='Pip'&&q.skin==='apple'){(z.lost??=new Set()).add(j);q.broken=true}
+   if(z.fan){z.next=n+78;break}
+   if(z.trap){z.ringOut=true;z.end=n+30}
    if(z.design==='Zip'){t.stun=n+62;emit(s,p,'slam',t)}
    if(z.design==='Tilt')emit(s,p,'rattle',impact,3)
-   if(mode==='push'||mode==='smash'){
+   if(!s.impact&&(mode==='push'||mode==='smash')){
     const a=aim(z.o,t)
     t.vx=cos(a)*1030;t.vy=sin(a)*1030
    }
    if(mode==='drain')fx(s,p,'heart',t,.33,{target:p})
+   if(s.impact){
+    resting=true
+    if(z.next===Infinity){
+     if(z.reworked&&z.design==='Chime'){
+      // A struck bell keeps swinging. Spent heads can ring but cannot hit.
+      z.ringOut=true
+      z.end=min(z.end,n+68)
+      if(!(p.rang>n-6)){
+       p.rang=n
+       emit(s,p,'beat',q.b,Math.floor(j/2));s.events.at(-1).instrument='Chime'
+      }
+     }
+     z.retired=n
+     break
+    }
+   }
   }
  }
+ if(s.impact)z.resting=resting
 }
 function floorLevel(p){return Math.floor(p.casts/4)}
 
@@ -1187,7 +1497,10 @@ function field(s,z){
   drawing(s,z,t);return
  }
  sceneryStep(s,z,t)
- if(z.type==='triangle'&&n>=z.start)z.a+=.012
+ if(z.type==='triangle'&&n>=z.start){
+  z.a+=s.signature?.036:.012
+  if(s.signature)z.r=max(68,z.r-1.25)
+ }
  if(z.type==='block'&&n>=z.start){
   z.y=900*((n-z.start)/(z.end-z.start))**2
   if(z.end===n){emit(s,p,'slam',z,z.level);zone(s,p,z,'wave',420,4,0,.41,'',{once:true})}
@@ -1257,7 +1570,8 @@ function touchField(s,z,t){
   if(hit)t.pressure=n+120
  }
  if(z.type==='tile')hit=max(abs(t.x-z.x),abs(t.y-z.y))<z.r+t.r*.58
- if(z.type==='hand')hit=seg(t,p,z)<t.r+11
+ let point=z
+ if(z.type==='hand'){hit=seg(t,p,z)<t.r+11;if(s.impact)point=closest(t,p,z)}
  if(z.type==='wedge'){
   let a=aim(z,t)-z.a
   hit=hit&&abs(atan2(sin(a),cos(a)))<z.angle+t.r/max(d,1)
@@ -1266,6 +1580,7 @@ function touchField(s,z,t){
   let tip=z.to
   if(isArm(z.type))tip=at(z,z.a,dist(z,z.to)*extension((n-z.start)/(z.end-z.start)))
   hit=seg(t,z,tip)<z.r+t.r
+  if(s.impact)point=closest(t,z,tip)
  }
  if(z.type==='spike'){
   const tip=at(z,z.a,z.r*.91)
@@ -1273,7 +1588,10 @@ function touchField(s,z,t){
    if(s.latch&&(s.latch.p===t||s.latch.t===t))unlatch(s)
    let u=aim(tip,t)
    t.vx=cos(u)*780;t.vy=sin(u)*780
-   t.quill=n+38;z.flex=n;z.next=n+68;damage(s,p,t,z.d,'',tip)
+   if(s.signature&&p.name==='Thorn'){
+    z.r+=28;z.d+=3
+   }
+   t.quill=n+38;z.flex=n;z.next=n+68;damage(s,p,t,z.d,'',tip,true)
    emit(s,p,'rattle',tip,2)
   }
   return
@@ -1297,17 +1615,20 @@ function touchField(s,z,t){
   if(z.type==='stamp'&&p.name==='Cubit'&&z.label==='27'){tag='ice';dHit=18}
   if(z.type==='drill'&&p.name==='Auger'){dHit=3;z.once=false;z.period=8}
   if(['web','wire','thread'].includes(z.type)){z.touched=n;emit(s,p,'rattle',t,2)}
-  damage(s,p,t,dHit,tag,z);z.next=z.once?Infinity:n+z.period
+  damage(s,p,t,dHit,tag,point,p.spec.weapon||z.once||!!z.to||z.type==='hand'||z.type==='wave'||z.type==='bumper');z.next=z.once?Infinity:n+z.period
   if(['bubble','coil','pip','vault','flower','spore','target','float','cake','tile','barb','mine','decoy','bumper'].includes(z.type)){z.end=n;fx(s,p,'explode',z,.35)}
  }
 }
 // Weapon upgrades are earned independently of the recurring ultimate clock.
 function earn(s,p,points){
- if(!p.spec.weapon||p.rank>=2)return
- p.power=min(40,p.power+points)
- while(p.rank<2&&p.power>=20*(p.rank+1)){
+ if(!p.spec.weapon||(!s.signature&&p.rank>=2))return
+ const gained=points*(s.impact?1.45:1)
+ p.power=s.signature?p.power+gained:min(40,p.power+gained)
+ // Preserve the opening upgrades. Each subsequent step costs ten more power.
+ const threshold=r=>20*(r+1)+(s.signature?5*r*(r-1):0)
+ while((s.signature||p.rank<2)&&p.power>=threshold(p.rank)){
   p.rank++;p.rankedAt=s.n
-  if(p.name==='Foil')p.reach=min(510,p.reach+44)
+  if(p.name==='Foil'&&!s.signature)p.reach=min(510,p.reach+44)
   emit(s,p,'upgrade',p,p.rank)
  }
 
@@ -1315,14 +1636,27 @@ function earn(s,p,points){
 function finaleStep(s){
  const n=s.n
  if(!s.finale){
-  const p=s.balls.filter(p=>p.hp&&p.spec.weapon&&n>=p.readyAt&&p.silence<=n&&p.stun<=n)
+  if(s.impact&&s.nextFinale>n)return
+  const p=s.balls.filter(p=>p.hp&&!p.specialist&&!(p.name==='Prism'&&s.zones.some(z=>z.p===p&&z.fan))&&(!s.signature||p.meter>=1)&&(!s.impact||s.signature||!p.ultimates)&&p.spec.weapon&&n>=p.readyAt&&p.silence<=n&&p.stun<=n)
     .sort((a,b)=>a.readyAt-b.readyAt||((s.seed&1)?b.i-a.i:a.i-b.i))[0]
   if(!p||s.latch||s.balls.some(b=>b.spell?.ultimate))return
   const t=enemy(s,p)
-  p.readyAt=n+8*HZ;p.ultimates++;p.cue=n
+  p.readyAt=n+(p.interval||8*HZ);p.ultimates++;p.cue=n
+  if(s.signature){
+   // Spend only the caster's charge. A ready opponent retains their full meter.
+   p.pips=0;p.meter=0
+  }else if(s.impact){
+   p.spent=true
+   s.nextFinale=n+600
+   for(const b of s.balls)if(!b.spent&&b.spec.weapon)b.readyAt=max(b.readyAt,s.nextFinale)
+  }
   s.finale={p,o:xy(p),x:clamp(t.x+t.vx*.32,165,735),y:clamp(t.y+t.vy*.32,165,735),born:n,start:n+44,end:n+239,parts:[]}
   const f=s.finale
   f.dir=p.x<450?1:-1
+  if(s.showcase&&p.name==='Chime'){
+   f.peal=true
+   s.zones=s.zones.filter(q=>q.p!==p||q.design!=='Chime')
+  }
   if(p.name==='Doodle'){
    const book=[0,1,2,3,4,5]
    f.sketches=Array.from({length:3},()=>book.splice(Math.floor(s.rand()*book.length),1)[0])
@@ -1333,7 +1667,8 @@ function finaleStep(s){
     f.stars=zones.flatMap(z=>z.parts.filter(q=>!q.broken).map(q=>xy(q.b)))
     for(const z of zones)z.end=n-1
     s.zones=s.zones.filter(z=>!zones.includes(z))
-   }else f.rails=zones.filter(z=>!z.lost?.size).map(z=>({y:z.center.y,sign:z.sign}))
+   }else if(p.followTrack)f.route=p.track.slice()
+   else f.rails=zones.filter(z=>!z.lost?.size).map(z=>({y:z.center.y,sign:z.sign}))
   }
   if(p.name==='Anchor'){
    p.moor=null
@@ -1345,15 +1680,24 @@ function finaleStep(s){
   })
   if(p.name==='Nova')for(let j=0;j<f.stars.length;j+=4)later(s,.53+.10*j/4,()=>emit(s,p,'slam',p))
   if(p.name==='Anchor'||p.name==='Tilt')later(s,1.54,()=>emit(s,p,'slam',p))
-  p.next=max(p.next,n+270)
+  p.next=max(p.next,n+(s.impact?130:270))
   emit(s,p,'ultimate',p,p.spec.ultimate)
  }
  const z=s.finale,p=z.p,t=enemy(s,p)
- if(n>z.end){s.finale=null;return}
+ if(n>z.end||s.impact&&!s.squads&&z.struck&&n-z.struck>14){
+  if(s.signature)s.nextFinale=n+90
+  s.finale=null;return
+ }
  z.progress=clamp((n-z.start)/(z.end-z.start),0,1)
+ if(s.impact)z.prev=z.parts
  z.parts=finaleParts(z,z.progress)
  if(n<z.start)return
  if(n===z.start)emit(s,p,'unleash',p)
+ if(z.peal&&[0,29,58,87].includes(n-z.start)){
+  const i=(n-z.start)/29
+  emit(s,p,'beat',z.parts.filter(q=>q.type)[i].b,i)
+  s.events.at(-1).instrument='Chime'
+ }
  if(p.name==='Vortex'){
   const b=z.parts[0].b,a=aim(t,b)
   t.vx+=cos(a)*29;t.vy+=sin(a)*29
@@ -1371,18 +1715,33 @@ function finaleStep(s){
  ;(z.victims??=new Set()).add(t.i)
  z.victim=t.i;z.struck=n
  const tag=['Mist','Drift','Doze'].includes(p.name)?'ice':['Hiss','Ember','Cinder'].includes(p.name)?'burn':['Crypt','Inky'].includes(p.name)?'drain':['Tether','Bobber','Anchor'].includes(p.name)?'hook':['Chime','Nimbus'].includes(p.name)?'stun':''
- damage(s,p,t,p.name==='Tilt'?34:tag?16:19,tag,hit.b)
+ damage(s,p,t,p.name==='Tilt'?34:tag?16:19,tag,s.impact?surface(t,hit,z.prev[z.parts.indexOf(hit)]):hit.b,true)
  emit(s,p,'resolve',t)
  }
+}
+export function castDelay(p,s){
+ if(s.signature&&abilityInterval(p)!=null)return HZ*abilityInterval(p)
+ if(s.signature&&hasTempo(p))return p.spec.cd*HZ*.80/haste(p)/(tuning[p.name]||1)**.28
+ const interval=s.signature&&p.rank>2 ? .764/(1+.066*(p.rank-2)) : .86-.048*p.rank
+ return p.spec.cd*HZ*(s.signature?.93:1)*(s.impact&&p.spec.weapon?interval:1)/(tuning[p.name]||1)**.28
 }
 export function step(s){
  if(s.done)return
  let n=++s.n
+ if(s.signature&&n===1)s.closeCombat=s.balls.every(p=>['blade','strike'].includes(p.spec.style))
+ if(s.impact&&n===1)for(const p of s.balls)if(p.spec.weapon){
+  p.interval=960
+  p.spent=!!p.ultimates
+  p.readyAt=min(p.readyAt,p.interval)
+  p.vx*=1.22;p.vy*=1.22
+  p.next=round(p.next*(s.signature?.36:.54))
+ }
  s.effects=s.effects.filter(e=>n<e.born+e.life)
  let q=s.queue;s.queue=[]
  for(let job of q)if(job.n<=n)job.f();else s.queue.push(job)
  for(let p of s.balls){
   if(!p.hp)continue
+  if(s.signature&&p.name==='Knuckle'&&n-p.lastJab>=165)p.chain=0
   if(p.form&&p.shed<=n)p.form=null
   let t=enemy(s,p)
   if(p.counterstep&&n<=p.counterstep.until){
@@ -1390,24 +1749,47 @@ export function step(s){
    p.vx=(dest.x-p.x)*10;p.vy=(dest.y-p.y)*10;p.dash=n+1
   }
   move(s,p,t)
+  if(p.followTrack)layTrack(p)
   if(p.spec.boss){if(p.hp)bossStep(s,p,t,{damage,emit,seg,react,returnShot});continue}
   if(p.hp&&s.finale?.p!==p&&(!s.latch||s.squads&&s.latch.p!==p&&s.latch.t!==p)&&!passive.has(p.name)&&n>=p.next&&n>=max(p.stun,p.silence)){
-   p.cast=n;p.casts++;p.next=n+round(p.spec.cd*HZ/(tuning[p.name]||1)**.28*(.88+.24*s.rand()))
+   p.cast=n;p.casts++;const roll=.88+.24*s.rand()
+   p.next=n+max(1,round(castDelay(p,s)*(s.signature&&abilityInterval(p)!=null?1:roll)))
    emit(s,p,'cast',p,p.casts);cast(s,p,t)
   }
  }
  for(const a of s.balls)for(const b of s.balls){
   if(a.i<b.i&&a.hp&&b.hp)collidePair(s,a,b)
  }
+ if(s.impact){
+  for(const p of s.balls)if(p.hp)Object.assign(p,inside(p,p.r+s.inset))
+  physicalWeapons(s)
+ }
  for(let p of s.balls)if(p.hp){Object.assign(p,inside(p,p.r+s.inset));melee(s,p,enemy(s,p))}
  const pieces=s.zones.filter(z=>z.p.hp&&z.type==='piece')
- for(const z of pieces)pose(z,n)
  for(const z of pieces){
-  if(z.start<=n)for(const u of pieces)if(u.p.team!==z.p.team&&u.start<=n)crossPieces(s,z,u)
+  if(s.impact&&z.retired&&!z.ringOut)continue
+  if(s.impact)z.prev=z.parts
+  if(z.method==='sling')aimSling(z,enemy(s,z.p),n)
+  pose(z,n)
+  if(z.reworked&&z.design==='Chime'){
+   const p=z.p
+   for(let i=1;i<z.parts.length;i+=2){
+    const q=z.parts[i],prev=z.prev?.[i]
+    if(prev&&cos(q.phase)*cos(prev.phase)<=0&&n>z.start){
+     if(p.rang>n-6)continue
+     p.rang=n
+     emit(s,p,'beat',q.b,(i-1)/2)
+     s.events.at(-1).instrument='Chime'
+    }
+   }
+  }
+ }
+ for(const z of pieces){
+  if(z.start<=n&&!z.retired)for(const u of pieces)if(!u.retired&&u.p.team!==z.p.team&&u.start<=n)crossPieces(s,z,u)
  }
  for(const z of pieces)pieceContact(s,z,enemy(s,z.p,z.center||z))
  for(let z of s.zones)if(z.p.hp)field(s,z)
- s.zones=s.zones.filter(z=>n<z.end)
+ s.zones=s.zones.filter(z=>n<z.end&&(!z.retired||z.ringOut||n-z.retired<9))
  collideShots(s)
  s.shots.forEach(m=>projectile(s,m))
  s.shots=s.shots.filter(m=>!m.dead&&n<m.end)
@@ -1460,7 +1842,7 @@ function collidePair(s,a,b){
   }
   if(a.team===b.team)return
   for(const p of [a,b])if(p.moor&&n>=p.moor.go&&!p.moor.hit&&p.stun<=n){
-   p.moor.hit=true;damage(s,p,p===a?b:a,14+2*p.rank,'',p);emit(s,p,'slam')
+   p.moor.hit=true;damage(s,p,p===a?b:a,s.signature?ramPower(p):14+2*p.rank,'',p,true);emit(s,p,'slam')
   }
   if(s.rand()<.5){contact(s,a,b);contact(s,b,a)}else{contact(s,b,a);contact(s,a,b)}
  }

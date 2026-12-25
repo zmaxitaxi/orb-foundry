@@ -8,6 +8,6 @@ export const aliases = Object.freeze({
     Lance: 'Piercer', Slice: 'Scissor', Pixel: 'RGB', Poles: 'Magnet',
     Mason: 'Architect', Cinder: 'Meteor', Nova: 'Purple Sun', Zenith: 'The Sun',
     Drift: 'Snowball', Doodle: 'Artist', Butter: 'Pancake', Grove: 'Tree',
-    Bobber: 'John Rod', Tilt: 'Pinball', Fold: 'Origami', Dune: 'Sand Pharaoh',
+    Bobber: 'John Rod', Tilt: 'Pinball', Fold: 'Paper', Dune: 'Sand Pharaoh',
 })
 export const displayName = internal => Object.hasOwn(aliases, internal) ? aliases[internal] : internal

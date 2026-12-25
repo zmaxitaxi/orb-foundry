@@ -1,3 +1,5 @@
+import {specialistNames} from './specialists.mjs'
+import {colors} from './heraldry.mjs'
 import {broadcast} from './broadcast.mjs'
 import {setup,step} from './fight.mjs'
 import {roster} from './roster.mjs'
@@ -10,14 +12,24 @@ export function series(config){
   m.round=1
   m.s=setup(null,null,config.seed,{inset:config.inset,squads:config.teams})
  }else spawnPair(m)
+ if(config.impact)m.s.impact=true
  return m
 }
 function spawnPair(m){
  const {teams,seed,inset}=m.config,entries=teams.map((team,i)=>team[m.at[i]])
  const prev=m.s
  const s=setup(entries[0].name,entries[1].name,(seed+Math.imul(m.round++,2654435761))>>>0,{inset,hp:entries.map(e=>e.hp),radius:entries.map(e=>e.radius)})
+ if(m.config.impact)s.impact=true
+ if(s.impact&&m.config.signature&&!m.config.relay&&!m.config.wide)s.signature=true
+ s.showcase=!!(s.signature&&(m.config.specialists||m.config.showcase))
  s.upNext=teams.map((team,i)=>team[m.at[i]+1]?.name)
  for(const p of s.balls){
+  if(s.showcase){
+   p.specialist=!!m.config.specialists&&specialistNames.includes(p.name)
+   if(p.name==='Toot')p.followTrack=true
+  }
+  if(s.signature&&colors[p.name])p.c=colors[p.name][3]
+  if(s.signature&&p.name==="Foil")p.reach=298
   const old=prev?.balls[p.i]
   if(old?.hp){
    for(const key of ['x','y','vx','vy','angle','hp','power','rank','phase','blinks','reach','ultimates'])if(old[key]!=null)p[key]=old[key]
@@ -56,8 +68,24 @@ export function tick(m){
  if(m.over)return
  m.tick++
  const s=m.s
+ // Presentation ticks continue while the simulation clock holds at contact.
+ if(m.breath){m.breath--;return}
+ if(s.hold>0){s.hold--;return}
  const start=s.events.length
+ const before=s.finale
  step(s)
+ if(s.showcase){
+  // Extra presentation ticks have no collision step. Audio events inherit
+  // the same clock as the frame exporter and the interactive preview.
+  const z=s.finale
+  if(z&&s.n-z.born<116&&(s.n-z.born)%3===0)m.breath=1
+  if(before&&!z&&before.struck)s.release=before
+  if(s.release&&(z||s.n-s.release.struck>=70))s.release=null
+  if(s.settle)s.settle=s.settle.filter(q=>s.n-q.retired<40&&!z&&q.p.cast<=q.retired)
+  for(const q of s.zones)if(!z&&q.type==='piece'&&q.retired===s.n&&q.design!=='Toot'&&!q.ringOut){
+   s.settle=[q]
+  }
+ }
  for(const e of s.events.slice(start))m.events.push({...e,n:m.tick})
  if(!s.done)return
  if(s.squads){
@@ -190,7 +218,7 @@ function teamPanels(c,s,text,fg,light){
     c.fillStyle=col;c.fillRect(x-182,y+offset,364*pct,h)
    }
    bar(size*.33,size*.35,p.hp/p.maxHp,color)
-   if(p.hp&&(p.spec.weapon||p.spec.boss))bar(size*.82,size*.16,Math.max(0,Math.min(1,1-(p.readyAt-s.n)/960)),'#ffc43b')
+   if(p.hp&&!p.spent&&(p.spec.weapon||p.spec.boss))bar(size*.82,size*.16,Math.max(0,Math.min(1,1-(p.readyAt-s.n)/960)),'#ffc43b')
    if(stride>150&&p.hp)text(c,p.caption?.until>s.n?p.caption.title:p.spec.rule,x,y+size*1.56,28,fg,0,362)
    c.restore()
   }

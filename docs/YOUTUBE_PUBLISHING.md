@@ -1,6 +1,6 @@
 # YouTube Publishing
 
-The opt-in [Arena pilot and Grok Bot handoff](GROKBOT_ARENA.md) covers the updated studio renders, music-only Racer and safe cutover. This page documents the existing Classic command.
+Use the [Shorts publisher](../scripts/shorts/README.md) for the current daily V19 Battle and music-free Racer releases. The rest of this page describes the older Classic command.
 
 Orb Foundry's approved YouTube publishing contract is stored in
 [`config/youtube-publishing.json`](../config/youtube-publishing.json).

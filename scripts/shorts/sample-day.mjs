@@ -27,6 +27,7 @@ const client={
 const opts={date:'2027-01-13',clock:()=>Date.parse('2027-01-13T15:00Z'),root,mode:'publish',getClient:async()=>client}
 const day=await run(opts)
 assert.deepEqual(day.map(i=>i.status),Array(3).fill('uploaded'),JSON.stringify(day))
+assert.equal(day[1].revision,'V19')
 assert.deepEqual(day.map(i=>i.format),['R1','B1','R1'])
 assert.deepEqual((await run(opts)).map(i=>i.status),Array(3).fill('existing'))
 assert.equal(items.length,3)
