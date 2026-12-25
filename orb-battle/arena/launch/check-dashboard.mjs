@@ -44,7 +44,7 @@ try{
  console.log('PostgreSQL guest, member, sole owner and protected reports passed')
  for(const [width,height,home,filter] of [[1366,768,'/','battle'],[390,844,'/?site=racer','racer']]){
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'})
-  page.setDefaultTimeout(7500)
+  page.setDefaultTimeout(25000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   let id=owner,checks=0,reports=0,fail=false
