@@ -87,15 +87,22 @@
  addEventListener('error',()=>log('error'))
  if(!q.has('code')&&!(hub&&q.has('v')))log('open')
  // Feedback is sent only by explicit submission, even when analytics are off.
+ const forms=/* STUDIO_FORMS */ {}
  function bindFeedback(form){
   const send=form.querySelector('button'),status=form.querySelector('[role=status]')
   const field=form.querySelector('textarea')
-  field.oninput=()=>{status.textContent=''}
+  function invalid(value){
+   field.setAttribute('aria-invalid',String(value))
+   field.closest('[data-slot=field]')?.setAttribute('data-invalid',String(value))
+  }
+  field.oninput=()=>{invalid(false);status.textContent=''}
+  field.oninvalid=()=>invalid(true)
+  form.onreset=()=>invalid(false)
   form.onsubmit=async e=>{
    e.preventDefault()
    if(send.disabled)return
    const message=field.value.trim()
-   if(message.length<3){status.textContent='Please enter at least three characters.';field.focus();return}
+   if(message.length<3){invalid(true);status.textContent='Please enter at least three characters.';field.focus();return}
    const category=form.querySelector('select')
    const product=game()
    send.disabled=field.disabled=category.disabled=true
@@ -114,12 +121,7 @@
   const dialog=document.createElement('dialog')
   dialog.id='giveFeedback'
   dialog.setAttribute('aria-labelledby','feedbackTitle')
-  dialog.innerHTML=`<button type="button" aria-label="Close feedback" class="dismiss">×</button>
-   <small></small><h2 id="feedbackTitle">Give feedback</h2>
-   <form><label>Topic<select aria-label="Feedback category"><option>Suggestion</option><option>Bug</option><option>Orb idea</option><option>Other</option></select></label>
-   <label>Message<textarea aria-label="Feedback" required minlength="3" maxlength="500" placeholder="What worked well? What would you change?"></textarea></label>
-   <p>Only the team can see your message. Leave out personal details.</p>
-   <button type="submit">Send feedback</button><div role="status"></div></form>`
+  dialog.innerHTML=forms.dialog
   document.body.append(dialog)
   const form=dialog.querySelector('form')
   bindFeedback(form)
@@ -242,11 +244,11 @@
   }).observe($('#community'),{childList:true,subtree:true})
   for(const section of document.querySelectorAll('#battlePrefs,#racePrefs')){
    const group=document.createElement('details')
-   group.innerHTML='<summary style="cursor:pointer;padding:14px 0">Feedback &amp; privacy</summary><label class="prefRow">Studio insights<select><option value="off">Off</option><option value="session">Session only</option><option value="return">Include return visits</option></select></label><form style="display:grid;gap:10px;padding:12px 0"><select aria-label="Feedback category"><option>Suggestion</option><option>Bug</option><option>Orb idea</option><option>Other</option></select><textarea aria-label="Feedback" placeholder="What could we improve? Leave out personal details." minlength="3" maxlength="500" required style="padding:12px;border-radius:10px;font:inherit"></textarea><button>Send feedback</button><small role="status"></small><a style="color:inherit" href="/privacy">Privacy policy</a></form>'
+   group.innerHTML=forms[section.id]
    section.append(group)
    group.addEventListener('keydown',e=>e.stopPropagation())
    const choice=group.querySelector('select'),form=group.querySelector('form')
-   choice.className='studioConsent'
+   choice.classList.add('studioConsent')
    choice.disabled=!!locked
    choice.value=pref()
    choice.onchange=()=>{

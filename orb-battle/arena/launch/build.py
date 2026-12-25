@@ -1,5 +1,5 @@
 """Run from arena after building cloud/supabase.mjs. Stage only browser assets."""
-import json, hashlib, re, shutil, sys
+import json, hashlib, re, shutil, sys, subprocess
 from pathlib import Path
 out = Path(sys.argv[1]).resolve()
 design = sys.argv[2] if len(sys.argv)>2 else 'dusk'
@@ -8,6 +8,13 @@ if design not in ('ivory','dusk'):
 assert out != Path.cwd() and not (out / 'public').exists(), 'Use an empty staging folder'
 public = out/'public'
 public.mkdir(parents=True)
+# Render registry components at build time. The browser only needs the native DOM adapter.
+ui=Path('launch/ui')
+subprocess.run(['npm','run','--silent','build'],cwd=ui,check=True)
+fragments=json.loads((ui/'dist/markup.json').read_text())
+for name in ('controls.css','controls.js'):
+    shutil.copy(ui/'dist'/name,public/name)
+
 (out/'.vercelignore').write_text('.env*\n.git*\n')
 shutil.copy('launch/vercel.json', out)
 shutil.copytree('launch/api', out/'api')
@@ -75,7 +82,9 @@ links = Path('launch/home-links.html').read_text().replace('<!--social-->',socia
 anchor = '<section id="catalog"'
 assert anchor in page
 page = page.replace(anchor, links+anchor)
-(public/'index.html').write_text(page.replace('Watch a fight','Watch feed').replace('Watch a race','Watch feed'))
+start=page.index('<div id="launch">')
+end=page.index('</section>',start)
+(public/'index.html').write_text(page[:start]+fragments['home']+'\n'+page[end:])
 for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
     content = Path('launch/'+slug+'.html').read_text()
     (public/(slug+'.html')).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{favicon}<title>{title} · Orb Studio</title>
@@ -107,6 +116,12 @@ for slug,title in [('picks','Double Pick'),('rank','Creator rankings'),('admin',
 for name in ['picks.css','picks.mjs','daily.js','daily.css','recommend.mjs','recommend.css','rank.mjs','rank.css','releases.mjs','studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:
     (public/name).write_text(Path('launch',name).read_text().replace('__BASE__',base).replace('__BATTLE_LABELS__',json.dumps(aliases)))
 
+signals=public/'signals.js'
+del fragments['home']
+placeholder='/* STUDIO_FORMS */ {}'
+assert signals.read_text().count(placeholder)==1
+signals.write_text(signals.read_text().replace(placeholder,json.dumps(fragments)))
+
 # Include just the unmodified simulation imports needed to check published durations.
 modules.clear()
 for name in ['race.mjs','series.mjs']:
@@ -123,4 +138,4 @@ for file in Path('launch/lib').glob('*.mjs'):
 for path in [*public.glob('*.html'),lab_page]:
     html=path.read_text()
     assert '<body ' in html
-    path.write_text(html.replace('<body ',f'<link rel="stylesheet" href="/shell.css"><body data-design="{design}" ',1))
+    path.write_text(html.replace('<body ',f'<link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/controls.css"><script defer src="/controls.js"></script><body data-design="{design}" ',1))

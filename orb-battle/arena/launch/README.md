@@ -5,6 +5,7 @@ The standalone Vercel project serves [Orb Studio](https://orb-battle-ground.verc
 ```sh
 npm ci --prefix cloud
 npm run build --prefix cloud
+npm ci --prefix launch/ui
 stage=$(mktemp -d)
 python3 launch/build.py "$stage" dusk &&
   (cd "$stage" && vercel link --project orb-battle-ground --scope max-abac --yes &&
@@ -15,6 +16,15 @@ node source/saved-test.mjs https://orb-battle-ground.vercel.app/
 Only deploy a fresh staging folder. Keep the build ID in sync with source/saved.mjs for compatible engines. The website uses the same Supabase project as the configured loopback site. The production migrations are applied. Never reapply them on release. Keep the Google website OAuth secret in Supabase.
 
 Check both Saved pages, the Vercel Web Analytics dashboard and runtime logs for Studio browser failure events. Logs contain category labels only from the reporter. Do not send error strings or replay links. Roll back by promoting the previous verified deployment in the Vercel project. This does not roll back the database.
+
+## Studio controls
+
+The website uses shadcn/ui with the Radix Nova preset and Lucide icons. Run `npm ci --prefix launch/ui` when setting up the project or changing the UI lockfile. Each call to `launch/build.py` builds the controls automatically. Use a staging build for visual review. The raw game HTML is also used independently and retains its own controls.
+
+- Edit the home actions and feedback forms in `launch/ui/render.tsx`. React renders them to HTML at build time.
+- The existing simulation, account and admin pages create some native controls at runtime. `launch/ui/controls.js` applies the same shadcn variants and slots to those nodes. Preserve their IDs, focus and listeners. Portraits, charts and other illustrated targets keep their custom layout.
+- Edit the palette in `launch/ui/theme.css`. `studio.css` limits Tailwind scanning to this package and omits the global reset. Keep the dashboard’s existing `.table` wrapper independent of Tailwind display utilities.
+- Run `npm run typecheck --prefix launch/ui` and the loopback checks below. Exercise the Growth report on a narrow phone when changing table styles.
 
 ## Local design review
 
@@ -32,6 +42,8 @@ Serve each staged `public` directory on loopback with clean URLs and the staged 
 ```sh
 node launch/check-navigation.mjs http://127.0.0.1:8891
 node launch/check-feedback.mjs http://127.0.0.1:8891
+node launch/check-controls.mjs http://127.0.0.1:8891
+node launch/check-insights.mjs http://127.0.0.1:8891/
 ```
 
 Check both homes at narrow and wide sizes. Verify the four Racer tabs across Race, Music race, Scaling and Saved. Confirm that feedback can be opened and dismissed on both homes and each result. Keep unreleased changes out of the public patch notes until release review.
