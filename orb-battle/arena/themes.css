@@ -8,7 +8,7 @@ body{
  background-attachment:fixed;min-height:100dvh
 }
 body.racing,body.racing.light{
- --big:Grid,Impact,sans-serif;--action:#ff392d;--ink:white;--pop:#ff7466;--depth:#9d1612;
+ --big:Grid,Impact,sans-serif;--action:#d52c22;--ink:white;--pop:#ff7466;--depth:#9d1612;
  --line:#323845;--panel:#161a23;--flat:#202631;--muted:#b3bdcf;--radius:8px;
  background:linear-gradient(122deg,#60171830,transparent 33%),repeating-linear-gradient(125deg,#ffffff02 0 1px,transparent 1px 6px),#090c12;
  color:#f5f8ff
@@ -319,7 +319,7 @@ body.ready #shortcuts button,#circuit.gridStart #raceOptions button{display:bloc
  header .identity{gap:2px}
  #racer{flex-direction:column;gap:0;padding:1px 4px;font-size:10px}
  #settingsButton{grid-column:3;padding:7px}
- body.ready main,#circuit.gridStart{display:grid;grid-template-columns:1fr min(40%,325px);grid-template-rows:repeat(4,auto);align-content:center;column-gap:12px;justify-items:center}
+ body.ready:not(.home,.preferences,.browsing,.library,.racing,.dashboard) main,#circuit.gridStart{display:grid;grid-template-columns:1fr min(40%,325px);grid-template-rows:repeat(4,auto);align-content:center;column-gap:12px;justify-items:center}
  body.ready #arena,#circuit.gridStart #startR{grid-row:1/5;grid-column:1;height:calc(100dvh - 70px)}
  body.ready #actions,#circuit.gridStart #raceActions{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:8px}
  #actions button,#raceActions button{min-width:0;height:30px;font-size:11px;padding:4px;gap:3px}
@@ -471,7 +471,7 @@ body:not(.ready) .transport,body:not(.ready) .player{margin-block:5px}
 #studioTools button:hover,#studioTools #settingsButton:hover{border-color:var(--action);transform:translateY(-2px)}
 body:is(.home,.preferences,.library,.dashboard,.browsing) #studioTools #shareMatch{display:none}
 #community{width:min(94vw,486px);max-height:92dvh;box-sizing:border-box;padding:clamp(16px,4vw,28px);text-align:left;border-radius:14px;background:radial-gradient(ellipse at 0 -15%,#692e23,transparent 65%),#1a1113;border:1px solid #674437;color:#fff2de;box-shadow:0 24px 100px #000a;--muted:#d2bcae;--pop:#ffce78;--line:#ffffff26;--flat:#ffffff0a;--panel:#211618;--action:#f6c66d;--ink:#311709}
-.racing #community{background:linear-gradient(145deg,#272637,#12151e 50%);border-color:#434754;--muted:#bfc5d7;--pop:#ff8073;--action:#ec3329;--ink:white;color:white}
+.racing #community{background:linear-gradient(145deg,#272637,#12151e 50%);border-color:#434754;--muted:#bfc5d7;--pop:#ff8073;--action:#ce2b20;--ink:white;color:white}
 #community::backdrop{background:#050509ba;backdrop-filter:blur(8px)}
 #community h2{font:clamp(20px,5.9vw,27px)/1.16 var(--big);margin:8px 0 6px;text-transform:uppercase;padding-right:15px}
 .racing #community h2{font-size:34px;letter-spacing:.01em}
@@ -821,7 +821,7 @@ body:not(.discover) #discovery,body.discover #shelf,body.discover #studioTools #
 }
 
 /* Maintain contrast on the parchment setup screen and leave the scene visible. */
-body.ready.light:not(.racing) #studioTools :is(button,#settingsButton){
+body.ready.light:not(.racing,.home) #studioTools :is(button,#settingsButton){
  background:#fff9ed;color:#642713;border-color:#b68c59
 }
 body.ready #arena .vs{z-index:2;opacity:1;color:#fff0bc;text-shadow:0 3px #732603,0 4px 12px #230606;pointer-events:none}
@@ -835,3 +835,69 @@ body.ready #arena .vs{z-index:2;opacity:1;color:#fff0bc;text-shadow:0 3px #73260
 #raceBookmarks a{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;color:white;background:#ffffff0b;border-radius:9px;font-size:14px;text-decoration:none;font-weight:650}
 #raceBookmarks a:last-child{color:#ff9887;margin-left:auto}
 #raceBookmarks a:hover{background:#ffffff19}
+
+
+/* The home artwork stays dark regardless of the saved arena preference. */
+body.home header{--panel:#171015ed;--line:#ffffff42;--pop:#ffda96;--muted:#fff2dc;color:white}
+body.home.racing header{--panel:#101520ed;--pop:#ff8375;--muted:#f4f7ff}
+body.home header .identity #goHome b{color:var(--pop)}
+body.home.racing header .identity #goHome b{color:white}
+body.home header #studioTools button{background:var(--panel);border-color:var(--line);color:white}
+body.home header #studioTools button:hover,body.home header #racer:hover{border-color:var(--pop);color:var(--pop)}
+body.home #launch{--pop:#ffe3aa}
+body.home.racing #launch{--pop:#ff9d91}
+body.light:not(.racing,.home,.preferences) header>nav button[aria-pressed=true]{
+ color:var(--pop);border-bottom-color:currentColor;background:linear-gradient(transparent,#a74b1714)
+}
+body.light:not(.racing,.home) #studioTools button:hover{border-color:var(--pop);color:var(--pop)}
+.ready #arena #format button:not([aria-pressed=true]){color:#ffe8c2;background:transparent}
+.ready #arena #format button:not([aria-pressed=true]):hover{background:#ffffff1c}
+body.racing header>nav button[aria-pressed=true]{border-bottom-color:var(--pop)}
+body.racing #scaling nav [aria-pressed=true],body.racing #preferences nav [aria-pressed=true]{background:#ca291f;color:white}
+body :where(button,a,summary,select,input):focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+body #arena :focus-visible{outline-color:#fff}
+body.home #launch :focus-visible{outline:3px solid white;outline-offset:3px}
+body :is(input,select){accent-color:var(--pop)}
+body.racing :is(input,select),body:not(.light) :is(input,select){color-scheme:dark}
+body:not(.racing).light input::placeholder{color:#745e50;opacity:1}
+@media (prefers-reduced-motion:reduce){
+ header *,#launch *,#catalog *,#discovery *{animation:none!important;transition:none!important}
+}
+
+
+/* Library, community and preferences share the active studio palette. */
+#feedState:has(p){border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:26px 18px}
+#feedState button,#savedList.empty button{min-height:44px;padding-inline:20px}
+#savedList.empty button{color:var(--ink);background:var(--action);white-space:nowrap}
+#savedList.empty{flex-wrap:wrap;gap:16px;text-wrap:balance}
+#preferences details summary{font-weight:650;line-height:1.4}
+#preferences details form{min-width:0}
+#preferences details :is(textarea,select){box-sizing:border-box;min-width:0;width:100%;color:inherit;background:var(--flat);border:1px solid var(--line)}
+#preferences details textarea{min-height:112px;resize:vertical}
+#preferences details textarea::placeholder{color:var(--muted);opacity:1}
+#preferences details textarea:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+#preferences details form button{min-height:44px;color:var(--ink);background:var(--action)}
+#preferences details form a{width:fit-content;text-underline-offset:4px}
+#preferences details form small:empty{display:none}
+body.preferences header #settingsButton{border-color:var(--pop);color:var(--pop)}
+body.preferences header>nav button[aria-pressed=true]{border-color:transparent;background:transparent;color:var(--muted)}
+@media(max-width:650px){
+ #savedList.empty{flex-direction:column}
+ .creatorHero .creatorName h1{font-size:clamp(17px,4.6vw,23px);text-wrap:balance}
+ #preferences :is(input,select,textarea),#discovery #feedSearch,#catalog #findOrb{font-size:16px}
+ #preferences details .prefRow{flex-wrap:wrap;gap:8px;padding:10px 0}
+ #preferences details .prefRow select{max-width:100%;width:auto}
+}
+/* Match the course editor to the race builder. */
+body.racing #layersR #layerTitle{font:italic clamp(21px,6vw,30px)/1 var(--big);text-transform:uppercase}
+body.racing #layersR input{background:#0e1119;border-color:#414654;color:white;font:16px system-ui;font-variant-numeric:tabular-nums}
+body.racing #layersR #applyWalls{background:var(--action);color:white}
+body.racing #layersR .bar button{min-height:38px}
+@media(max-width:440px){
+ body.racing #layersR .bar:has(#course){display:grid;grid-template-columns:1fr auto}
+ body.racing #layersR #course{grid-area:2/1/3/3;width:100%;font-size:16px}
+ body.racing #layersR #closeLayers{grid-area:1/2}
+}
+body.racing #layersR[open]{display:flex;flex-direction:column;box-sizing:border-box}
+body.racing #layersR[open]>*:not(#wallRows){flex-shrink:0}
+body.racing #layersR #wallRows{min-height:92px}

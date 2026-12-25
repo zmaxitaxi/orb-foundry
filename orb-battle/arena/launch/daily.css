@@ -65,3 +65,11 @@ body.home main{display:none!important}
 #dailyConsent{display:flex;gap:8px;align-items:flex-start;text-align:left;margin:14px auto 0;color:#e2dfda;font:600 12px/1.4 system-ui;cursor:pointer}
 #dailyConsent input{appearance:auto;accent-color:var(--gold);width:16px;height:16px;flex:none;margin:1px 0}
 #orbDaily #dailyConsent small{display:block;margin-top:2px;letter-spacing:0;text-transform:none;color:#bbb9c4;font:400 11px/1.4 system-ui}
+
+/* Make room for all links on compact phones in landscape. */
+@media (orientation:landscape) and (max-height:480px) and (min-width:540px) and (max-width:740px){
+ body.home #launch{width:min(94%,540px);grid-template-columns:2fr 3fr;bottom:3%;gap:8px}
+ body.home #launch .studioLinks{grid-column:1/-1;width:100%;margin:0}
+ body.home #launch .studioLinks a{font-size:12px}
+ body.home #launch .row button{font-size:12px}
+}

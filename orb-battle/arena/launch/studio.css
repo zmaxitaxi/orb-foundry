@@ -5,7 +5,7 @@
 [hidden]{display:none!important}
 body{color-scheme:dark;--gold:#ffcf87;--wash:#4b251d;--display:Cinzel,Georgia;--line:#ffffff20;--mute:#bbb9c4;margin:0;background:radial-gradient(ellipse at 50% -310px,var(--wash),transparent 700px),#0c0c11;color:#fffcf6;font:500 15px/1.5 system-ui;min-height:100dvh}
 .racing{--gold:#ff806b;--wash:#381a20;--display:Barlow,Impact}
-button,select,nav a,dialog a{font:inherit;font-weight:650;font-size:14px;color:inherit;background:#ffffff09;border:1px solid var(--line);border-radius:11px;padding:10px 16px;cursor:pointer;text-decoration:none;transition:background .18s,transform .18s}
+button,select,nav a,dialog a{font:inherit;font-weight:650;font-size:14px;color:inherit;background:#ffffff09;border:1px solid var(--line);border-radius:11px;padding:10px 16px;cursor:pointer;text-decoration:none;transition:border-color .18s,transform .18s}
 select{background-color:#1d1e26}
 button:hover,a:hover,select:hover{color:var(--gold);border-color:var(--gold)}
 button:active,a:active{transform:scale(.96)}
@@ -127,7 +127,7 @@ dialog .accent{color:black;background:var(--gold)}
 .play h1{margin:8px 0 12px;font-size:clamp(30px,5.2vw,62px)}
 .play #filters,.play #alternate{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:28px 0 20px}
 .play input{font:inherit;font-size:16px;background:#121218;color:inherit;border:1px solid var(--line);border-radius:12px;width:min(100%,340px);padding:12px 15px}
-#releases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+#releases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:20px}
 .release{padding:0;overflow:hidden}
 .cover{aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;position:relative;background:radial-gradient(ellipse,var(--wash),#111)}
 .cover img{width:100%;height:100%;object-fit:cover;position:absolute;transition:transform .25s}
@@ -224,3 +224,37 @@ dialog .accent{color:black;background:var(--gold)}
 .admin .measure b{font-variant-numeric:tabular-nums;color:var(--gold);text-align:right}
 .admin .playerReport p{color:var(--mute);margin-top:6px}
 .admin #report .table table{font-variant-numeric:tabular-nums}
+
+
+/* Keep actions readable while changing reports and game filters. */
+.admin #tabs button,.admin #controls>*{min-height:42px}
+.admin #tabs [aria-pressed=true],.admin #tabs [aria-pressed=true]:hover{color:#161017;background:var(--gold)}
+.admin #views [aria-pressed=true]:hover{background:none}
+.admin #tabs button:not([aria-pressed=true]):hover{background:#ffffff10}
+.admin #controls select{color-scheme:dark}
+.admin :is(summary,button,select){touch-action:manipulation}
+.admin .table .scroll{overscroll-behavior-inline:contain}
+.admin #report>button{min-height:44px}
+@media(max-width:560px){
+ .admin #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0}
+ .admin #tabs button{padding:8px 2px;font-size:13px}
+ .admin #controls{display:grid;width:100%;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px}
+ .admin #controls:has(#game[hidden]){grid-template-columns:1fr auto}
+ .admin #controls>*{padding-inline:6px}
+}
+.watch #loading:not(:empty){background:#191a23;border:1px solid var(--line);padding:20px;line-height:1.5;max-width:90%}
+.watch #loading button{margin:14px auto 0;padding:0 22px;background:var(--gold);color:#15101a;font-weight:700}
+.watch #loading button:hover{filter:brightness(1.12)}
+.watch dialog button.accent:hover{color:#15101a;filter:brightness(1.08)}
+.watch #back{font:900 16px Cinzel,Georgia,serif}
+.watch.racing #back{font:italic 22px Barlow,Impact,sans-serif}
+.play .cover:has(img[hidden]){display:flex;flex-direction:column;gap:16px;justify-content:center;align-items:center}
+.play .cover:has(img[hidden]):before{content:attr(data-game);font:900 clamp(22px,3vw,36px) var(--display);color:var(--gold);text-transform:uppercase}
+.play .release.racing .cover:has(img[hidden]):before{font-style:italic;color:#ff9d92}
+.play .cover:focus-visible{outline-offset:-4px}
+.play .cover:has(img[hidden]):hover .playmark{background:var(--gold);color:#121117}
+.play #notice:not(:empty){font-size:15px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){
+ button,select,nav a,dialog a,.cover img{transition:none}
+ .cover:hover img{transform:none}
+}

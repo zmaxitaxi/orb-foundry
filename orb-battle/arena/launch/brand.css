@@ -39,10 +39,12 @@ body:is(.play,.rank,.picks,.legal,.admin) header>a:first-child{display:inline-fl
  .raceControl .studioMark{width:58px}
 }
 @media(max-width:750px){
- .raceControl header nav{display:none}
+ .raceControl header{flex-wrap:wrap;row-gap:0;padding-top:4px;height:auto}
+ .raceControl header nav{order:4;width:100%;display:flex;justify-content:center;border-top:1px solid #ffffff15}
+ .raceControl header nav a{flex:1;text-align:center;padding:10px 0;font-size:13px}
  .raceControl header .studioBrand{font-size:20px}
  .raceControl header .switchGame{font-size:11px}
- .raceControl header{height:54px}
+
 }
 @media(max-width:560px){
  .studioMark{width:35px}
@@ -58,3 +60,24 @@ body:is(.play,.rank,.picks,.legal,.admin) header>a:first-child{display:inline-fl
  .rank header .studioBrand>span:last-child,.play header .studioBrand>span:last-child,.raceControl header .studioBrand>span:last-child{display:none}
  .raceControl header .studioMark{width:68px}
 }
+
+@media(min-width:751px) and (max-width:900px){
+ .raceControl main{padding-inline:2vw;gap:3vw}
+ .raceControl #monitor{width:min(38vw,calc((100svh - 185px)*.5625))}
+}
+body.racing:is(.rank,.play,.watch){--gold:#ff9586;--wash:#381d29;background:radial-gradient(ellipse at 65% 0,#381d2960,transparent 550px),#0b0e15;color:#f5f8ff}
+body.racing:is(.play,.rank) header{background:#0e1119}
+body:is(.play,.rank,.picks,.legal,.admin) header a:focus-visible,.raceControl :focus-visible{outline:3px solid #ffdb99;outline-offset:2px}
+.play .channel{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.play #retryVideos{border-color:var(--gold);color:var(--gold);min-height:44px}
+.play #filters :disabled{cursor:wait;opacity:.6}
+.play #filters input{font-size:16px;color-scheme:dark}
+.play #filters input::placeholder{color:#bbbcca}
+.play #filters button,.rank header nav a{min-height:40px}
+.watch #back{min-height:42px}
+@media(prefers-reduced-motion:reduce){
+ header *,body.notes .studioMark *{animation:none!important;transition:none!important}
+}
+.raceControl #scope button[aria-pressed=true],.raceControl #editor .save{background:#cc291f;color:white}
+.raceControl #editor input{font-variant-numeric:tabular-nums}
+.raceControl dialog :focus-visible{outline-color:#ff9788}

@@ -47,6 +47,8 @@ page = page.replace('<title>',preloads+'''<meta name="orb-project" content="http
 <link rel="stylesheet" href="/daily.css"><link rel="stylesheet" href="/picks.css"><script type="module" src="/picks.mjs"></script><script src="/daily.js"></script><script src="/signals.js"></script><script src="/client.js"></script><title>''')
 page = page.replace('<body class="home">','''<body class="home">
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0c0c12;color:#ffd797;letter-spacing:.22em;font:bold 14px system-ui;text-align:center">ORB STUDIO<progress aria-label="Loading studio" style="margin:16px auto;accent-color:#ffc466;width:128px"></progress><noscript>Enable JavaScript to play</noscript></div>''')
+# Use the same tab icon on deep links opened without the studio shell.
+favicon = re.search(r'<link rel="icon"[^>]+>',page)[0]
 # Reuse the home page mascots without loading the game on standalone pages.
 mascots = re.search(r'<span class="logo" aria-hidden="true">(.*?)</span>',page,re.S)[1]
 # Avoid colliding with the rankings progress crest.
@@ -60,9 +62,9 @@ aliases = dict(re.findall(r"(\w+): '([^']+)'",Path('source/display-names.mjs').r
 assert aliases.get('Zenith')=='The Sun'
 lab_page = public/'racer-lab/index.html'
 lab_meta = ''.join(re.findall(r'<meta name="orb-(?:project|publishable-key)"[^>]+>',page))
-lab_page.write_text(lab_page.read_text().replace('<!--studio-mark-->',mark).replace('<title>',lab_meta+'<script src="/signals.js"></script><title>'))
+lab_page.write_text(lab_page.read_text().replace('<!--studio-mark-->',mark).replace('<title>',favicon+lab_meta+'<script src="/signals.js"></script><title>'))
 social = Path('launch/social.html').read_text()
-notes = Path('launch/patch-notes.html').read_text().replace('<!--social-->',social).replace('<!--mark-->',mark)
+notes = Path('launch/patch-notes.html').read_text().replace('<!--social-->',social).replace('<title>',favicon+'<title>').replace('<!--mark-->',mark)
 (public/'patch-notes.html').write_text(notes)
 (public/'patch-notes.css').write_text(Path('launch/patch-notes.css').read_text().replace('__BASE__',base))
 shutil.copy('launch/patch-notes.mjs',public)
@@ -78,7 +80,7 @@ page = page.replace(anchor, '</div>'+links+anchor[6:])
 (public/'index.html').write_text(page.replace('Watch a fight','Watch feed').replace('Watch a race','Watch feed'))
 for slug,title in [('privacy','Privacy policy'),('terms','Terms of use')]:
     content = Path('launch/'+slug+'.html').read_text()
-    (public/(slug+'.html')).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Orb Studio</title>
+    (public/(slug+'.html')).write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{favicon}<title>{title} · Orb Studio</title>
 <link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/brand.css">
 <body class="legal"><header><a href="/">{brand}</a><span class="tag">Site information</span></header><main><h1>{title}</h1><small>Effective December 21, 2026</small>{content}</main>
 <footer><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/zmaxitaxi/orb-foundry/issues">Contact the team</a><p>Issues are public. Please leave out personal information.</p></footer></html>''')
@@ -97,7 +99,7 @@ for slug,title in [('picks','Double Pick'),('rank','Creator rankings'),('admin',
 <meta name="twitter:card" content="summary_large_image">""" if slug=='picks' else '<meta name="robots" content="noindex">'
     (public/f'{slug}.html').write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{meta}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{share}<title>{title} · Orb Studio</title>
+{share}{favicon}<title>{title} · Orb Studio</title>
 <link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/brand.css"></head><body class="{slug}">{body}
 <script type="module" src="/{slug}.mjs"></script></body></html>''')
 for name in ['picks.css','picks.mjs','daily.js','daily.css','recommend.mjs','recommend.css','rank.mjs','rank.css','releases.mjs','studio.css','play.mjs','watch.mjs','admin.mjs','signals.js']:

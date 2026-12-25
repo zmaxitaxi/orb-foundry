@@ -119,3 +119,7 @@ Apply 01300 before deploying the new event labels. The owner-only /admin#growth 
 Only browsers that choose Include return visits contribute to cross-day reporting. First seen uses the available trailing 120 days for that filter. Returning browsers had a visit on a later UTC date, including today. D1, D7 and D30 use exact dates and exclude incomplete follow-up days. The cohort table groups by the first observed date or first-day behavior. First-day behavior groups overlap. Neither the comparisons nor the invite and calendar campaign tags establish causality. A calendar download request does not establish import or attendance. No messages are sent.
 
 Run node launch/check-growth.mjs /path/to/isolated-test-project with @electric-sql/pglite installed there to exercise the migration in memory. Run check-return.mjs, check-daily.mjs and check-insights.mjs under launch with a trailing-slash website URL for isolated browser fixtures.
+
+### Navigation regression check
+
+Run `node launch/check-navigation.mjs http://127.0.0.1:8873` from the arena directory against a clean-URL local build, substituting its port. Chromium clicks from the home screen through Battle, catalog, preferences, Racer, the watch feed, library, patch notes and rankings. The test blocks external requests and exercises a failed library load followed by a successful retry. It checks 320, 568 (landscape), 768 and 1366 pixel widths. Use the dashboard fixture separately for identity and permissions. Keep browser captures outside release builds.

@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s)
 const params=new URLSearchParams(location.search),search=$('input'),list=$('#releases'),status=$('#notice')
 import {releases} from './releases.mjs'
-let game=params.get('mode')==='race'?'race':'all',videos=[]
+let game=['race','battle'].includes(params.get('mode'))?params.get('mode'):'all',videos=[]
 const origin=params.get('src')==='youtube'||/(^|\.)youtube\.com$/.test(document.referrer&&new URL(document.referrer).hostname)
 function link(video){
  const query=new URLSearchParams({...video.config,play:1,campaign:video.id})
@@ -24,6 +24,7 @@ function show(){
   const article=make(list,'article','','release '+(v.game==='race'?'racing':''))
   const card=make(article,'a','','cover')
   card.href=link(v)
+  card.dataset.game=v.game==='race'?'Orb Racer':'Orb Battle'
   const image=make(card,'img','')
   image.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'
   image.alt='';image.loading='lazy'
@@ -48,17 +49,38 @@ function filter(mode){
  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
  show()
 }
-filter(game)
-status.textContent="Finding matchups…"
-try{
- videos=await releases()
- const requested=params.get('v')
- const video=videos.find(v=>v.id===requested)
- if(video)location.replace(link(video))
- else{
-  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>filter(b.dataset.mode)
-  search.oninput=show
-  filter(game)
+const retry=$('#retryVideos'),tabs=document.querySelectorAll('[data-mode]')
+for(const b of tabs)b.onclick=()=>{
+ const url=new URL(location.href)
+ const mode=b.dataset.mode
+ if(mode==='all')url.searchParams.delete('mode')
+ else url.searchParams.set('mode',mode)
+ history.replaceState(null,'',url)
+ filter(mode)
+}
+search.oninput=show
+async function loadVideos(){
+ const retrying=!retry.hidden
+ retry.hidden=true
+ search.disabled=true
+ for(const b of tabs)b.disabled=true
+ status.textContent='Finding matchups…'
+ try{
+  videos=await releases()
+  const requested=params.get('v')
+  const video=videos.find(v=>v.id===requested)
+  if(video){location.replace(link(video));return}
+  show()
+  search.disabled=false
+  for(const b of tabs)b.disabled=false
+  if(retrying)search.focus()
   if(requested){window.orbLog('open');status.textContent='This video is unavailable. Choose another matchup below.'}
+ }catch{
+  status.textContent='Could not load matchups. Check your connection and try again.'
+  retry.hidden=false
+  if(retrying)retry.focus()
  }
-}catch{status.textContent='Could not load videos. Check your connection and reload.'}
+}
+filter(game)
+retry.onclick=loadVideos
+loadVideos()

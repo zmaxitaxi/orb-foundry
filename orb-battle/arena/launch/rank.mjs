@@ -99,6 +99,7 @@ async function load(){
   const {data,error}=await db.rpc('orb_rank',{p_game:game})
   if(error)throw error
   progress(data)
+  $('#progress').hidden=false
   status.replaceChildren()
   for(const creator of data.leaders)row(creator)
   if(!data.leaders.length){
@@ -107,7 +108,7 @@ async function load(){
    el(status,'a','Open Saved →').href='/?saved=1'+mode
   }
  }catch{
-  $('#goal').textContent='Progress unavailable'
+  $('#progress').hidden=true
   status.replaceChildren('Couldn’t load rankings. ')
   el(status,'button','Try again').onclick=load
  }
